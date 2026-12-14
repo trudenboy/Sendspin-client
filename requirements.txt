@@ -60,7 +60,7 @@ frozenlist==1.8.0
     # via
     #   aiohttp
     #   aiosignal
-idna==3.21
+idna==3.22
     # via
     #   requests
     #   yarl
