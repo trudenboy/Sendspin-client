@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the Sendspin and audio decoding libraries for Music Assistant 2.11 playback.
+
+### Fixed
+
+- Repeated playback status updates no longer wake a speaker placed in standby while music is already playing. A new playback start can still wake it ([#618](https://github.com/trudenboy/sendspin-bt-bridge/issues/618)).
+- Album artwork and visualizer updates no longer make an idle speaker appear to play or interrupt audio on a playing speaker.
+- When Music Assistant replaces audio from a specified time, the bridge keeps earlier queued audio and skips overlapping replacement samples.
+
 ## [2.77.0-rc.10] - 2026-12-08
 
 ### Fixed
