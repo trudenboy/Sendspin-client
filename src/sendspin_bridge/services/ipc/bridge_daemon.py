@@ -92,6 +92,7 @@ class BridgeDaemon:
         self._decoder: Any = None
         self._decoder_format: tuple[str, int, int, int, bytes | None] | None = None
         self._next_play_time_us: int | None = None
+        self._resume_floor_us: int | None = None
         self._pending_play_time_us: int | None = None
         self._pairing_window_task: asyncio.Task[None] | None = None
         self._volume = args.initial_volume
@@ -556,6 +557,7 @@ class BridgeDaemon:
             and self._bridge_status.get("group_id") is None
             and self._decoder is None
             and self._next_play_time_us is None
+            and self._resume_floor_us is None
             and self._pending_play_time_us is None
             and not self._bridge_status.get("audio_streaming")
         )
@@ -566,6 +568,7 @@ class BridgeDaemon:
         self._decoder = None
         self._decoder_format = None
         self._next_play_time_us = None
+        self._resume_floor_us = None
         self._pending_play_time_us = None
         self._bridge_status["server_connected"] = False
         self._bridge_status["connected"] = False
@@ -851,7 +854,7 @@ class BridgeDaemon:
         if player_cfg is None:
             player_cfg = getattr(message, "player", None)
         if player_cfg is None:
-            self._on_stream_event("start")
+            # Other roles (artwork or visualizer) can start while audio is idle.
             return
         codec = getattr(player_cfg, "codec", None)
         codec_name = str(getattr(codec, "value", codec or "PCM"))
@@ -941,21 +944,46 @@ class BridgeDaemon:
             self._pending_play_time_us = None
         else:
             self._pending_play_time_us = None
+        frame_bytes = fmt.frame_bytes()
+        if self._resume_floor_us is not None:
+            overlap_us = self._resume_floor_us - play_time_us
+            if overlap_us > 0:
+                # Round up to whole frames so the first replacement sample never overlaps.
+                skip = (overlap_us * fmt.sample_rate + 999_999) // 1_000_000
+                payload = payload[skip * frame_bytes :]
+                if not payload:
+                    return
+                play_time_us += skip * 1_000_000 // fmt.sample_rate
+            self._resume_floor_us = None
         self._player.start(fmt)
         self._player.submit(play_time_us, payload)
-        frame_bytes = fmt.frame_bytes()
         duration_us = (len(payload) // frame_bytes) * 1_000_000 // fmt.sample_rate if frame_bytes else 0
         self._next_play_time_us = play_time_us + duration_us
 
-    def _on_stream_clear(self, _roles: object = None) -> None:
+    def _on_stream_clear(self, message: object = None) -> None:
+        payload = getattr(message, "payload", message)
+        roles = getattr(payload, "roles", None)
+        if roles is not None and "player" not in roles:
+            return
         self._decoder = None
         self._decoder_format = None
-        self._next_play_time_us = None
         self._pending_play_time_us = None
+        cut = getattr(payload, "from_timestamp", None)
+        if cut is not None:
+            # GStreamer cannot retract only the tail of an appsrc queue. A full flush
+            # would also discard the audio before MA's cut. Trim the replacement instead.
+            compute = getattr(self._client, "compute_play_time", None)
+            cut_us = compute(cut) if compute is not None else cut
+            self._resume_floor_us = max(cut_us, self._next_play_time_us or cut_us)
+            return
+        self._resume_floor_us = None
+        self._next_play_time_us = None
         if self._player is not None:
             self._player.clear()
 
-    def _on_stream_end(self, _roles: object = None) -> None:
+    def _on_stream_end(self, roles: list[str] | None = None) -> None:
+        if roles is not None and "player" not in roles:
+            return
         # The player role defines no completion behaviour, so stream/end means
         # stop output and clear buffers (Sendspin spec). Playing out what was
         # queued made Pause/Stop lag by the send-ahead, 5-30 s (#464). Tear the
@@ -964,6 +992,7 @@ class BridgeDaemon:
         self._decoder = None
         self._decoder_format = None
         self._next_play_time_us = None
+        self._resume_floor_us = None
         self._pending_play_time_us = None
         if self._player is not None:
             self._player.stop()

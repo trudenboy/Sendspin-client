@@ -444,3 +444,48 @@ async def test_an_outbound_connection_is_reported_as_connected(tmp_path: Path):
         loop_task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await loop_task
+
+
+def test_non_player_start_leaves_speaker_idle(tmp_path: Path):
+    from aiosendspin.models.core import StreamStartMessage, StreamStartPayload
+
+    daemon = _daemon(tmp_path)
+    daemon._on_stream_start(StreamStartMessage(payload=StreamStartPayload()))
+
+    assert not daemon._bridge_status.get("playing")
+    assert not daemon._bridge_status.get("audio_streaming")
+    daemon._player.start.assert_not_called()
+
+
+@pytest.mark.parametrize("roles", [["visualizer"], ["_custom"], ["player"], ["player", "visualizer"], None])
+def test_only_player_events_interrupt_audio(tmp_path: Path, roles: list[str] | None):
+    from aiosendspin.models.core import StreamClearMessage, StreamClearPayload
+
+    daemon = _daemon(tmp_path)
+    daemon._bridge_status["playing"] = True
+    affects_audio = roles is None or "player" in roles
+    daemon._on_stream_clear(StreamClearMessage(payload=StreamClearPayload(roles=roles)))
+    assert daemon._player.clear.called == affects_audio
+    daemon._on_stream_end(roles)
+    assert daemon._player.stop.called == affects_audio
+    assert daemon._bridge_status["playing"] is not affects_audio
+
+
+def test_timestamped_clear_preserves_queued_audio_and_trims_overlap(tmp_path: Path):
+    from aiosendspin.models.core import StreamClearMessage, StreamClearPayload
+
+    daemon = _daemon(tmp_path)
+    fmt = _audio_format(AudioCodec.PCM)
+    daemon._client = SimpleNamespace(compute_play_time=lambda ts: ts + 100_000)
+    daemon._on_audio_chunk(10_000, bytes(480 * 4), fmt)
+    daemon._on_stream_clear(StreamClearMessage(payload=StreamClearPayload(from_timestamp=12_000)))
+    daemon._player.clear.assert_not_called()
+    daemon._on_audio_chunk(12_000, bytes(144 * 4), fmt)
+    assert daemon._player.submit.call_count == 1
+    tail = b"\x01" * (240 * 4)
+    daemon._on_audio_chunk(15_000, bytes(240 * 4) + tail, fmt)
+    daemon._player.submit.assert_called_with(120_000, tail)
+
+    daemon._on_stream_clear(StreamClearMessage(payload=StreamClearPayload()))
+    daemon._on_audio_chunk(10_000, tail, fmt)
+    daemon._player.submit.assert_called_with(110_000, tail)
