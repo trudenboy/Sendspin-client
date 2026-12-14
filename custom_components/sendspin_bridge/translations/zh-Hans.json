@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "连接 Sendspin BT Bridge",
+        "description": "输入桥接器的主机地址和端口。**在 HAOS 上，将令牌留空即可自动配对。** 桥接器会通过 Supervisor 创建令牌。如果无法自动配对，请在桥接器的网页中选择 **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**。\n\n_如需连接多个桥接器，请逐一设置。每个桥接器都会单独显示在“设置 → 设备与服务”中。_",
+        "data": {
+          "host": "主机",
+          "port": "端口",
+          "token": "Bearer 令牌",
+          "use_https": "使用 HTTPS"
+        }
+      },
+      "pair": {
+        "title": "在 {host}:{port} 发现 Sendspin BT Bridge",
+        "description": "{ui_url_block}在桥接器的网页中选择 **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**，然后将令牌粘贴到下方。\n\n_如果发现多个桥接器，请逐一执行此步骤。Home Assistant 会为每个桥接器创建独立的配置条目。_",
+        "data": {
+          "token": "Bearer 令牌",
+          "use_https": "使用 HTTPS"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新验证 Sendspin BT Bridge",
+        "description": "令牌被拒绝。{ui_url_block}请在桥接器的网页中选择 **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** 创建新令牌，然后粘贴到下方。",
+        "data": {
+          "token": "Bearer 令牌"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "令牌被拒绝。请确认令牌是刚刚创建的，且未被撤销。",
+      "auto_pair_failed": "无法通过 Supervisor 自动配对。请从桥接器的网页中获取令牌并粘贴到此处（Configuration → Home Assistant → Access tokens (HACS only) → Generate token）。"
+    },
+    "abort": {
+      "already_configured": "此桥接器已配置。",
+      "missing_host_id": "桥接器的 mDNS 广播中缺少 host_id TXT 记录。",
+      "reauth_successful": "令牌已更新。"
+    }
+  }
+}

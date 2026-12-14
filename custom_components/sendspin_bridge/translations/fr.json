@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connexion à Sendspin BT Bridge",
+        "description": "Saisissez l’hôte et le port du pont. **Laissez le jeton vide pour l’appairage automatique sous HAOS.** Le pont le créera via Supervisor. Si cette option est indisponible, ouvrez l’interface web du pont et sélectionnez **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**.\n\n_Répétez cette procédure pour chaque pont. Ils apparaîtront séparément dans Paramètres → Appareils et services._",
+        "data": {
+          "host": "Hôte",
+          "port": "Port",
+          "token": "Jeton Bearer",
+          "use_https": "Utiliser HTTPS"
+        }
+      },
+      "pair": {
+        "title": "Sendspin BT Bridge détecté sur {host}:{port}",
+        "description": "{ui_url_block}Dans l’interface web du pont, sélectionnez **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**, puis collez le jeton ci-dessous.\n\n_Répétez cette étape pour chaque pont. Home Assistant crée une entrée distincte pour chacun._",
+        "data": {
+          "token": "Jeton Bearer",
+          "use_https": "Utiliser HTTPS"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Réauthentifier Sendspin BT Bridge",
+        "description": "Le jeton a été refusé. {ui_url_block}Dans l’interface web du pont, créez-en un autre via **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**, puis collez-le ci-dessous.",
+        "data": {
+          "token": "Jeton Bearer"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Jeton refusé. Vérifiez qu’il vient d’être créé et n’a pas été révoqué.",
+      "auto_pair_failed": "Échec de l’appairage automatique via Supervisor. Collez un jeton obtenu dans l’interface web du pont (Configuration → Home Assistant → Access tokens (HACS only) → Generate token)."
+    },
+    "abort": {
+      "already_configured": "Ce pont est déjà configuré.",
+      "missing_host_id": "L’annonce mDNS du pont ne contient pas l’enregistrement TXT host_id.",
+      "reauth_successful": "Jeton mis à jour."
+    }
+  }
+}

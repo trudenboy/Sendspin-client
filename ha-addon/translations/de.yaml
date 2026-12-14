@@ -1,0 +1,150 @@
+---
+configuration:
+  sendspin_server:
+    name: "Music Assistant-Server"
+    description: >-
+      Hostname oder IP ohne Protokoll, Port oder Pfad, z. B. 192.168.1.11 oder ma.local. Mit
+      „auto“ findet die Bridge den Server per mDNS.
+  sendspin_port:
+    name: "Sendspin-Port"
+    description: >-
+      WebSocket-Port von Sendspin in Music Assistant. Ändere 8927 nur bei abweichender
+      Konfiguration. Beim alten Wert 9000 erkennt die Bridge beim Start den offenen Port.
+  base_listen_port:
+    name: "Erster Empfangsport für Player"
+    description: >-
+      Ab hier werden Sendspin-Ports automatisch vergeben. Leer lassen für den Standardbereich.
+      Pro Gerät kannst du listen_port festlegen.
+  bridge_name:
+    name: "Name der Bridge"
+    description: >-
+      Unterscheidet mehrere Bridges im Netzwerk. Leer lassen für den Standardnamen.
+  tz:
+    name: "Zeitzone"
+    description: >-
+      IANA-Zeitzone wie Europe/Berlin. Leer lassen für die Systemzeitzone von Home Assistant.
+  pulse_latency_msec:
+    name: "PulseAudio-Latenz (ms)"
+    description: >-
+      Der Puffer ist auf 600 ms voreingestellt. Höhere Werte reduzieren Aussetzer auf langsamer
+      Hardware. Auf schneller Hardware kannst du die Latenz senken.
+  startup_banner_grace_seconds:
+    name: "Wartezeit beim Start (s)"
+    description: >-
+      So lange bleibt die Neustartseite nach der Bereitschaftsmeldung sichtbar. Verringere den
+      Wert bei langen Pausen um 90 %. Mit 0 geht es sofort weiter.
+  recovery_banner_grace_seconds:
+    name: "Verzögerung der Warnungen (s)"
+    description: >-
+      So lange bleiben Hinweise zur Wiederherstellung nach dem Neustart verborgen, damit
+      Bluetooth-Geräte Zeit zum Verbinden haben.
+  prefer_sbc_codec:
+    name: "SBC bevorzugen"
+    description: >-
+      Versucht nach jeder A2DP-Verbindung, mit SBC die CPU-Last bei mehreren Lautsprechern zu
+      senken. Ohne send-message (PulseAudio vor Version 15) oder bei aktivem SBC ohne Wirkung.
+      Für die geringste Last wähle in MA auch PCM 44,1 kHz / 16 Bit.
+  bt_check_interval:
+    name: "Bluetooth-Prüfintervall (s)"
+    description: >-
+      Die Bridge prüft jedes Gerät und stellt getrennte Verbindungen wieder her. Standardmäßig
+      alle 10 Sekunden.
+  bt_max_reconnect_fails:
+    name: "Maximale Fehlversuche"
+    description: >-
+      Nach so vielen Fehlschlägen in Folge enden die Verbindungsversuche. 0 bedeutet unbegrenzt
+      und ist voreingestellt.
+  auth_enabled:
+    name: "Authentifizierung aktivieren"
+    description: >-
+      Schützt das Dashboard per Anmeldung. Lege danach in der Weboberfläche ein Passwort fest.
+  log_level:
+    name: "Protokollstufe"
+    description: >-
+      „info“ für den Normalbetrieb oder „debug“ für die Fehlersuche mit deutlich mehr Einträgen.
+  ma_api_url:
+    name: "URL der Music Assistant-API"
+    description: >-
+      REST-URL wie http://192.168.1.100:8095. Nur für die Lautstärkeregelung über MA
+      erforderlich, sonst leer lassen.
+  ma_api_token:
+    name: "Token der Music Assistant-API"
+    description: >-
+      Nur bei aktivierter Authentifizierung in MA nötig. Sonst leer lassen.
+  ma_auto_silent_auth:
+    name: "MA-Token beim Öffnen abrufen"
+    description: >-
+      Versucht beim Öffnen über die aktuelle Home Assistant-Sitzung ein langlebiges MA-Token zu
+      erstellen. Nur im Ingress des Add-ons.
+  volume_via_ma:
+    name: "Lautstärke über Music Assistant"
+    description: >-
+      Regelt die Lautstärke über die MA-API statt direkt über PulseAudio. So bleibt die Anzeige
+      synchron. Die API-URL ist erforderlich.
+  bluetooth_devices:
+    name: "Bluetooth-Geräte"
+    description: >-
+      Gib für jeden Lautsprecher die MAC-Adresse und den Playernamen für Music Assistant an.
+    fields:
+      mac:
+        name: "MAC-Adresse"
+        description: >-
+          Bluetooth-Adresse des Lautsprechers im Format AA:BB:CC:DD:EE:FF. Nach der Kopplung mit
+          devices in bluetoothctl abrufbar.
+      player_name:
+        name: "Playername"
+        description: >-
+          Eindeutiger Name des Lautsprechers in Music Assistant.
+      adapter:
+        name: "Bluetooth-Adapter"
+        description: >-
+          MAC-Adresse des gewünschten Adapters. Leer lassen für den Systemstandard.
+      static_delay_ms:
+        name: "Feste Verzögerung (ms)"
+        description: >-
+          Zusatz zur DAC-Synchronisierung von 0 bis 5000 ms. Standardwert 0. Nur bei leicht
+          verspätetem Ton kleine Werte wie 50 testen.
+      listen_host:
+        name: "Empfangsadresse"
+        description: >-
+          Netzwerkadresse des Players für spezielle Netzwerke. Leer lassen für die Standardadresse.
+      listen_port:
+        name: "Empfangsport"
+        description: >-
+          Port des Players. Leer lassen für die automatische Vergabe.
+      enabled:
+        name: "Aktiviert"
+        description: >-
+          Deaktivierte Geräte bleiben getrennt und werden erst nach erneuter Aktivierung
+          eingebunden.
+      preferred_format:
+        name: "Bevorzugtes Audioformat"
+        description: >-
+          Format wie pcm,44100,16,2. Leer lassen für den Standard von Music Assistant.
+      keepalive_silence:
+        name: "Verbindung mit Stille halten"
+        description: >-
+          Sendet bei Inaktivität Stille über Bluetooth, damit sich manche Lautsprecher nicht
+          automatisch ausschalten.
+      keepalive_interval:
+        name: "Intervall für Stille (s)"
+        description: >-
+          Abstand zwischen den Audiopaketen bei aktivierter Übertragung von Stille.
+  bluetooth_adapters:
+    name: "Bluetooth-Adapter"
+    description: >-
+      Gib je Adapter die ID (hci0, hci1 …) und optional die MAC-Adresse an. Leer lassen für die
+      automatische Erkennung.
+    fields:
+      id:
+        name: "Adapter-ID"
+        description: >-
+          Kennung wie hci0 oder hci1 für das Gerätefeld adapter und die Auswahllisten in Ingress.
+      mac:
+        name: "MAC-Adresse des Adapters"
+        description: >-
+          Optionale MAC-Adresse, nur zur Anzeige.
+      name:
+        name: "Adaptername"
+        description: >-
+          Anzeigename in der Weboberfläche. Ohne Eingabe erscheint die Adapter-ID.

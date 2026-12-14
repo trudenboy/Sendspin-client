@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar a Sendspin BT Bridge",
+        "description": "Introduce el host y el puerto del puente. **Deja el token en blanco para el emparejamiento automático en HAOS.** El puente lo creará mediante Supervisor. Si no es posible, abre la interfaz web del puente y selecciona **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**.\n\n_Repite el proceso para cada puente. Aparecerán por separado en Ajustes → Dispositivos y servicios._",
+        "data": {
+          "host": "Host",
+          "port": "Puerto",
+          "token": "Token de tipo Bearer",
+          "use_https": "Usar HTTPS"
+        }
+      },
+      "pair": {
+        "title": "Sendspin BT Bridge detectado en {host}:{port}",
+        "description": "{ui_url_block}En la interfaz web del puente, selecciona **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** y pega el token abajo.\n\n_Repite este paso para cada puente. Home Assistant crea una entrada independiente para cada uno._",
+        "data": {
+          "token": "Token de tipo Bearer",
+          "use_https": "Usar HTTPS"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Volver a autenticar Sendspin BT Bridge",
+        "description": "Se rechazó el token. {ui_url_block}Crea otro en la interfaz web del puente en **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** y pégalo abajo.",
+        "data": {
+          "token": "Token de tipo Bearer"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Token rechazado. Comprueba que sea nuevo y que no se haya revocado.",
+      "auto_pair_failed": "Falló el emparejamiento automático mediante Supervisor. Pega un token de la interfaz web del puente (Configuration → Home Assistant → Access tokens (HACS only) → Generate token)."
+    },
+    "abort": {
+      "already_configured": "Este puente ya está configurado.",
+      "missing_host_id": "Falta el registro TXT host_id en el anuncio mDNS del puente.",
+      "reauth_successful": "Token actualizado correctamente."
+    }
+  }
+}

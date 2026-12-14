@@ -1,0 +1,157 @@
+---
+configuration:
+  sendspin_server:
+    name: "Serveur Music Assistant"
+    description: >-
+      Nom d’hôte ou adresse IP sans protocole, port ni chemin, par exemple 192.168.1.11 ou
+      ma.local. Utilisez « auto » pour la détection par mDNS.
+  sendspin_port:
+    name: "Port Sendspin"
+    description: >-
+      Port WebSocket de Sendspin dans Music Assistant. Ne modifiez 8927 que si MA utilise un
+      autre port. Si l’ancien port 9000 est indiqué, le pont détecte le port ouvert au
+      démarrage.
+  base_listen_port:
+    name: "Premier port d’écoute des lecteurs"
+    description: >-
+      Point de départ de l’attribution automatique des ports Sendspin. Laissez vide pour la
+      plage par défaut. Vous pouvez définir listen_port par appareil.
+  bridge_name:
+    name: "Nom du pont"
+    description: >-
+      Permet de distinguer plusieurs ponts sur un réseau. Laissez vide pour le nom par défaut.
+  tz:
+    name: "Fuseau horaire"
+    description: >-
+      Nom IANA tel que Europe/Paris. Laissez vide pour utiliser le fuseau de Home Assistant.
+  pulse_latency_msec:
+    name: "Latence PulseAudio (ms)"
+    description: >-
+      Le tampon utilise 600 ms par défaut. Augmentez cette valeur pour limiter les coupures sur
+      du matériel lent ou réduisez-la sur du matériel rapide.
+  startup_banner_grace_seconds:
+    name: "Délai de fin de démarrage (s)"
+    description: >-
+      Temps d’affichage de la page de redémarrage une fois le serveur prêt. Réduisez-le si la
+      progression semble bloquée à 90 %. Utilisez 0 pour un accès immédiat.
+  recovery_banner_grace_seconds:
+    name: "Délai des alertes de récupération (s)"
+    description: >-
+      Masque les alertes après le déverrouillage de la page pour laisser aux appareils Bluetooth
+      le temps de se reconnecter.
+  prefer_sbc_codec:
+    name: "Privilégier le codec SBC"
+    description: >-
+      Tente d’activer SBC à chaque connexion A2DP pour réduire la charge du processeur avec
+      plusieurs enceintes. Sans effet si SBC est actif ou si send-message est indisponible
+      (PulseAudio avant 15). Pour alléger encore la charge, sélectionnez PCM 44,1 kHz / 16 bits
+      dans MA.
+  bt_check_interval:
+    name: "Intervalle de vérification Bluetooth (s)"
+    description: >-
+      Le pont vérifie chaque appareil et rétablit les connexions interrompues. Par défaut toutes
+      les 10 secondes.
+  bt_max_reconnect_fails:
+    name: "Nombre maximal d’échecs de reconnexion"
+    description: >-
+      Après ce nombre d’échecs consécutifs, le pont cesse les tentatives. La valeur par défaut 0
+      autorise un nombre illimité d’essais.
+  auth_enabled:
+    name: "Activer l’authentification"
+    description: >-
+      Exige une connexion pour ouvrir le tableau de bord. Définissez le mot de passe dans
+      l’interface web après activation.
+  log_level:
+    name: "Niveau de journalisation"
+    description: >-
+      Utilisez « info » en temps normal ou « debug » pour le dépannage. Ce dernier produit
+      beaucoup plus de données.
+  ma_api_url:
+    name: "URL de l’API Music Assistant"
+    description: >-
+      URL de l’API REST, par exemple http://192.168.1.100:8095. Requise pour régler le volume
+      via MA. Sinon, laissez vide.
+  ma_api_token:
+    name: "Jeton de l’API Music Assistant"
+    description: >-
+      Requis uniquement si l’authentification est activée dans MA. Sinon, laissez vide.
+  ma_auto_silent_auth:
+    name: "Obtenir le jeton MA à l’ouverture"
+    description: >-
+      À l’ouverture de la page, le pont tente de créer un jeton longue durée avec la session
+      Home Assistant en cours. Uniquement via Ingress du module complémentaire.
+  volume_via_ma:
+    name: "Volume via Music Assistant"
+    description: >-
+      Utilise l’API de MA plutôt que PulseAudio directement pour garder le volume affiché à
+      jour. L’URL de l’API est requise.
+  bluetooth_devices:
+    name: "Appareils Bluetooth"
+    description: >-
+      Indiquez pour chaque enceinte son adresse MAC et le nom du lecteur à afficher dans Music
+      Assistant.
+    fields:
+      mac:
+        name: "Adresse MAC"
+        description: >-
+          Adresse Bluetooth de l’enceinte au format AA:BB:CC:DD:EE:FF. Après l’appairage, utilisez
+          devices dans bluetoothctl pour la retrouver.
+      player_name:
+        name: "Nom du lecteur"
+        description: >-
+          Nom unique de l’enceinte dans Music Assistant.
+      adapter:
+        name: "Adaptateur Bluetooth"
+        description: >-
+          Adresse MAC de l’adaptateur à utiliser. Laissez vide pour l’adaptateur par défaut du
+          système.
+      static_delay_ms:
+        name: "Retard fixe (ms)"
+        description: >-
+          Correction ajoutée à la synchronisation sur le DAC, de 0 à 5000 ms. Par défaut 0. Essayez
+          une petite valeur comme 50 uniquement si le son arrive un peu tard.
+      listen_host:
+        name: "Adresse d’écoute"
+        description: >-
+          Adresse réseau du lecteur pour les configurations avancées. Laissez vide pour l’adresse
+          par défaut.
+      listen_port:
+        name: "Port d’écoute"
+        description: >-
+          Port du lecteur. Laissez vide pour une attribution automatique.
+      enabled:
+        name: "Activé"
+        description: >-
+          Les appareils désactivés restent déconnectés et exclus du pont jusqu’à leur réactivation.
+      preferred_format:
+        name: "Format audio préféré"
+        description: >-
+          Format tel que pcm,44100,16,2. Laissez vide pour le format par défaut de Music Assistant.
+      keepalive_silence:
+        name: "Maintenir la connexion par du silence"
+        description: >-
+          Envoie du silence par Bluetooth en période d’inactivité pour éviter l’arrêt automatique de
+          certaines enceintes.
+      keepalive_interval:
+        name: "Intervalle d’envoi du silence (s)"
+        description: >-
+          Délai entre les paquets de silence. Utilisé uniquement si l’envoi de silence est activé.
+  bluetooth_adapters:
+    name: "Adaptateurs Bluetooth"
+    description: >-
+      Pour chaque adaptateur, indiquez son identifiant (hci0, hci1…) et éventuellement son
+      adresse MAC. Laissez la liste vide pour la détection automatique.
+    fields:
+      id:
+        name: "Identifiant de l’adaptateur"
+        description: >-
+          Identifiant tel que hci0 ou hci1 pour le champ adapter de l’appareil et les listes
+          déroulantes d’Ingress.
+      mac:
+        name: "Adresse MAC de l’adaptateur"
+        description: >-
+          Adresse MAC facultative, uniquement pour l’affichage.
+      name:
+        name: "Nom de l’adaptateur"
+        description: >-
+          Nom affiché dans l’interface web. Si le champ est vide, l’identifiant apparaît.
