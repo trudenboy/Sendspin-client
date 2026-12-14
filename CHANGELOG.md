@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.77.0-rc.11] - 2026-12-14
+
+### Added
+
+- Home Assistant integration setup, reauthentication and add-on options are now available in 11 languages including Arabic, English, French, German, Italian, Japanese, Korean, Russian, Simplified Chinese, Spanish and Turkish. Thanks to @A-AL-ANAZI for the Arabic translation ([#619](https://github.com/trudenboy/sendspin-bt-bridge/pull/619)).
+
 ### Changed
 
 - Updated the Sendspin and audio decoding libraries for Music Assistant 2.11 playback.
@@ -6135,7 +6141,8 @@ Stable rollup of the rc.1 → rc.5 series. Headline theme: **multi-adapter corre
 - mDNS auto-discovery for Music Assistant server (`SENDSPIN_SERVER=auto`)
 - Config persistence via `/config/config.json`
 
-[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.6...HEAD
+[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.11...HEAD
+[2.77.0-rc.11]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.10...v2.77.0-rc.11
 [2.77.0-rc.10]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.9...v2.77.0-rc.10
 [2.77.0-rc.9]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.8...v2.77.0-rc.9
 [2.77.0-rc.8]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.7...v2.77.0-rc.8
