@@ -31,7 +31,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.5"
+          version: "0.13.13"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
           # setup-uv v9 defaults this to false; preserve v7 cache pruning.

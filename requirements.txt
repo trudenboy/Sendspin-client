@@ -11,7 +11,7 @@ aiomqtt==2.5.1
     # via sendspin-bt-bridge
 aiooui==0.1.9
     # via bluetooth-adapters
-aiosendspin==12.1.1
+aiosendspin==13.1.0
     # via sendspin-bt-bridge
 aiosignal==1.4.0
     # via aiohttp
@@ -19,7 +19,7 @@ anyascii==0.3.3
     # via music-assistant-models
 attrs==26.1.0
     # via aiohttp
-av==18.1.0
+av==19.0.2
     # via sendspin-bt-bridge
 bleak==3.0.2
     # via bluetooth-adapters
@@ -60,7 +60,7 @@ frozenlist==1.8.0
     # via
     #   aiohttp
     #   aiosignal
-idna==3.20
+idna==3.21
     # via
     #   requests
     #   yarl
