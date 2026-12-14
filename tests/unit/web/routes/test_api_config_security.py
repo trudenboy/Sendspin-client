@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 
+from flask import Flask
+
 import sendspin_bridge.config as config_module
-from sendspin_bridge.web.routes.api_config import _sanitize_download_config
+from sendspin_bridge.web.routes.api_config import _sanitize_download_config, config_bp
 
 
 def test_download_config_redacts_auth_tokens_and_secrets():
@@ -32,10 +34,15 @@ def test_get_config_redacts_ma_api_token_and_post_blocks_secret_overwrite(tmp_pa
         "BLUETOOTH_DEVICES": [],
     }
     cfg_file.write_text(json.dumps(initial))
+    monkeypatch.setattr(config_module, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(config_module, "CONFIG_FILE", cfg_file)
     monkeypatch.setattr("sendspin_bridge.web.routes.api_config.CONFIG_FILE", cfg_file)
 
-    from sendspin_bridge.web.interface import app
+    # Match the config round-trip tests. Startup auth settings from another
+    # test must not decide whether the config handler is exercised.
+    app = Flask(__name__)
+    app.config.update(TESTING=True, SECRET_KEY="testing")
+    app.register_blueprint(config_bp)
 
     client = app.test_client()
 
