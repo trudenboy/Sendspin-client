@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "الاتصال بجسر Sendspin BT",
+        "description": "أدخل عنوان المضيف والمنفذ الخاصين بالجسر. **اترك الرمز فارغًا للاقتران التلقائي على HAOS**؛ إذ سيُنشئ الجسر رمزًا تلقائيًا عبر Supervisor. إذا لم يتوفر الاقتران التلقائي، فافتح واجهة الويب للجسر واختر **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**.\n\n_لربط عدة جسور، شغّل هذه الخطوات مرة لكل جسر؛ وسيظهر كل جسر بشكل مستقل ضمن الإعدادات ← الأجهزة والخدمات._",
+        "data": {
+          "host": "المضيف",
+          "port": "المنفذ",
+          "token": "رمز الحامل (Bearer)",
+          "use_https": "استخدام HTTPS"
+        }
+      },
+      "pair": {
+        "title": "تم اكتشاف جسر Sendspin BT على {host}:{port}",
+        "description": "{ui_url_block}في واجهة الويب للجسر انتقل إلى **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**، ثم الصق الرمز أدناه.\n\n_هل اكتُشفت عدة جسور؟ شغّل هذه الخطوة لكل منها؛ إذ يتعامل Home Assistant مع كل جسر كإدخال إعداد مستقل._",
+        "data": {
+          "token": "رمز الحامل (Bearer)",
+          "use_https": "استخدام HTTPS"
+        }
+      },
+      "reauth_confirm": {
+        "title": "إعادة مصادقة جسر Sendspin BT",
+        "description": "رُفض رمز الحامل الخاص بك. {ui_url_block}في واجهة الويب للجسر انتقل إلى **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** لإنشاء رمز جديد، ثم الصقه أدناه.",
+        "data": {
+          "token": "رمز الحامل (Bearer)"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "رُفض الرمز. تأكد من أنه أُنشئ للتو ولم يُلغَ.",
+      "auto_pair_failed": "تعذّر الاقتران التلقائي عبر Supervisor. الصق رمزًا من واجهة الويب للجسر (Configuration → Home Assistant → Access tokens (HACS only) → Generate token)."
+    },
+    "abort": {
+      "already_configured": "هذا الجسر مُعدّ مسبقًا.",
+      "missing_host_id": "إعلان mDNS الخاص بالجسر لا يحتوي على سجل TXT باسم host_id.",
+      "reauth_successful": "تم تحديث الرمز بنجاح."
+    }
+  }
+}
