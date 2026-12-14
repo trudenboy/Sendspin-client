@@ -79,6 +79,12 @@ mashumaro==3.23
     # via
     #   aiosendspin
     #   music-assistant-models
+meteorjson==3.13.0
+    # via
+    #   meteorjson-orjson
+    #   sendspin-bt-bridge
+meteorjson-orjson==0.1.0
+    # via sendspin-bt-bridge
 multidict==6.9.1
     # via
     #   aiohttp
@@ -89,11 +95,6 @@ music-assistant-models==1.1.259
     # via music-assistant-client
 noiseprotocol==0.3.1
     # via aiosendspin
-orjson==3.13.0
-    # via
-    #   aiosendspin
-    #   music-assistant-client
-    #   music-assistant-models
 paho-mqtt==2.1.0
     # via aiomqtt
 pillow==13.0.0

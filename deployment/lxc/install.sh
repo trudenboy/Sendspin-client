@@ -128,7 +128,7 @@ msg "Installing Python dependencies..."
 # whole class of bug disappear — pip writes to /usr/local/lib/.../site-packages/
 # which sits ahead of /usr/lib/python3/dist-packages/ on sys.path.
 
-pip3 install --break-system-packages --ignore-installed -q -r /opt/sendspin-client/requirements.txt
+pip3 install --break-system-packages --ignore-installed -q -r /opt/sendspin-client/requirements.txt --no-deps
 # Install the bridge package itself so `python3 -m sendspin_bridge` resolves.
 pip3 install --break-system-packages -q --no-deps -e /opt/sendspin-client
 ok "Python dependencies installed"

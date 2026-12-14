@@ -46,12 +46,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Layer 1: Python dependencies from the exported pinset.
 COPY requirements.txt /tmp/
+# Install the complete uv export as-is. Resolving dependencies again would
+# reinstall orjson alongside the meteorjson compatibility module.
 # `--no-binary` whitelist for armv7: these ship no `linux_armv7l` wheel
 # anywhere (PyPI nor piwheels) so under `--only-binary :all:` the resolver
 # would error out. PyGObject is built from source against the GIR in this
 # stage. Lift entries when upstream starts shipping armv7 wheels.
 RUN if [ "${TARGETARCH}${TARGETVARIANT}" = "armv7" ]; then \
-        uv pip install --system --no-cache --prefix=/install \
+        uv pip install --system --no-cache --no-deps --prefix=/install \
             --only-binary :all: \
             --no-binary dbus-fast \
             --no-binary mpris-api \
@@ -62,7 +64,7 @@ RUN if [ "${TARGETARCH}${TARGETVARIANT}" = "armv7" ]; then \
             --index-strategy unsafe-best-match \
             -r /tmp/requirements.txt; \
     else \
-        uv pip install --system --no-cache --prefix=/install -r /tmp/requirements.txt; \
+        uv pip install --system --no-cache --no-deps --prefix=/install -r /tmp/requirements.txt; \
     fi
 
 # Layer 3: the bridge package itself (sendspin_bridge). Install into the same

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import sys
 from pathlib import Path
@@ -37,6 +38,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if importlib.import_module("orjson") is not importlib.import_module("meteorjson"):
+        print("The Music Assistant JSON compatibility module is inactive", file=sys.stderr)
+        return 1
     dependencies = get_runtime_dependency_versions()
     expected_aiosendspin = str(args.expect_aiosendspin or "").strip()
     aiosendspin_pin_matches = not expected_aiosendspin or dependencies.get("aiosendspin") == expected_aiosendspin

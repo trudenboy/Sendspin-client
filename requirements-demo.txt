@@ -16,6 +16,8 @@
 # cannot build it without cairo headers; the demo never plays audio.
 
 aiosendspin==13.1.0
+meteorjson==3.13.0
+meteorjson-orjson==0.1.0
 flask==3.1.3
 waitress==3.0.2
 dbus-fast==5.2.0
