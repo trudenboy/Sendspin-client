@@ -555,3 +555,54 @@ class TestGroupAutoWake:
             state._check_group_auto_wake({"solo-player-abc": {"state": "idle"}})
 
         client._wake_from_standby.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_standby_ignores_repeated_daemon_playing_until_play_restarts():
+    client = _make_client(daemon_alive=True)
+    client.status.update({"playing": True, "bt_standby": True})
+    client._ipc_service = MagicMock()
+
+    def update(message):
+        client.status.update(message["updates"])
+        return message["updates"]
+
+    client._ipc_service.handle_message.side_effect = update
+    scheduled = []
+
+    def schedule(coro, **kwargs):
+        scheduled.append(kwargs["description"])
+        coro.close()
+
+    with patch("sendspin_bridge.bridge.client.schedule_on_bridge_loop", schedule):
+        await client._handle_daemon_message({"type": "status", "updates": {"playing": True}})
+        assert scheduled == []
+        for playing in (False, True, True):
+            await client._handle_daemon_message({"type": "status", "updates": {"playing": playing}})
+        assert scheduled == ["standby play detected"]
+
+
+@pytest.mark.asyncio
+async def test_group_poll_does_not_undo_standby_during_existing_playback():
+    import sendspin_bridge.bridge.state as state
+
+    client = _make_client(daemon_alive=True)
+    client.status.update({"group_id": "group-1", "bt_standby": False})
+    client._wake_from_standby = AsyncMock()
+    state.clear_ma_now_playing()
+    try:
+        with (
+            patch.object(state, "_get_registry_active_clients_snapshot", return_value=[client]),
+            patch.object(state, "get_main_loop", return_value=asyncio.get_running_loop()),
+        ):
+            state.replace_ma_now_playing({"group-1": {"state": "playing"}})
+            client.status.update({"bt_standby": True})
+            state.replace_ma_now_playing({"group-1": {"state": "playing", "elapsed_time": 42}})
+            client._wake_from_standby.assert_not_called()
+            state.replace_ma_now_playing({"group-1": {"state": "paused"}})
+            state.replace_ma_now_playing({"group-1": {"state": "playing"}})
+            await asyncio.sleep(0)
+            await asyncio.sleep(0)
+            client._wake_from_standby.assert_awaited_once()
+    finally:
+        state.clear_ma_now_playing()

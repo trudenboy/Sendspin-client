@@ -590,10 +590,10 @@ def set_ma_now_playing_for_group(syncgroup_id: str, data: dict) -> None:
 
 def replace_ma_now_playing(new_data: dict[str, dict]) -> None:
     """Atomically replace all now-playing entries. Removes stale keys."""
-    _ma_runtime_state.replace_ma_now_playing(new_data)
+    started = _ma_runtime_state.replace_ma_now_playing(new_data)
     # Check for sync group auto-wake: if any group started playing,
     # wake standby members belonging to that group.
-    _check_group_auto_wake(new_data)
+    _check_group_auto_wake({key: new_data[key] for key in started})
 
 
 def clear_ma_now_playing() -> None:

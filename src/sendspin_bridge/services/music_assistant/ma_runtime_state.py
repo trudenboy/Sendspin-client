@@ -23,6 +23,9 @@ _ma_connected_lock = threading.Lock()
 _ma_server_version = ""
 _ma_now_playing: dict[str, dict[str, Any]] = {}
 _ma_now_playing_lock = threading.Lock()
+# Only confirmed queue transitions wake a speaker. UI predictions can change
+# the visible snapshot before the monitor confirms playback.
+_monitor_playing: set[str] = set()
 _MA_SYNC_META_KEY = "_sync_meta"
 
 _duplicate_device_warnings: list[Any] = []
@@ -275,8 +278,8 @@ def set_ma_now_playing_for_group(syncgroup_id: str, data: dict[str, Any]) -> Non
     notify_status_changed()
 
 
-def replace_ma_now_playing(new_data: dict[str, dict[str, Any]]) -> None:
-    """Atomically replace all now-playing entries."""
+def replace_ma_now_playing(new_data: dict[str, dict[str, Any]]) -> set[str]:
+    """Replace all entries and return queues that just started playing."""
     now = _time.time()
     with _ma_now_playing_lock:
         fresh: dict[str, dict[str, Any]] = {}
@@ -296,13 +299,19 @@ def replace_ma_now_playing(new_data: dict[str, dict[str, Any]]) -> None:
             fresh[syncgroup_id] = snapshot
         _ma_now_playing.clear()
         _ma_now_playing.update(fresh)
+        playing = {key for key, data in fresh.items() if data.get("state") == "playing"}
+        started = playing - _monitor_playing
+        _monitor_playing.clear()
+        _monitor_playing.update(playing)
     notify_status_changed()
+    return started
 
 
 def clear_ma_now_playing() -> None:
     """Clear all now-playing state."""
     with _ma_now_playing_lock:
         _ma_now_playing.clear()
+        _monitor_playing.clear()
     notify_status_changed()
 
 
