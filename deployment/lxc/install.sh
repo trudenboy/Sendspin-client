@@ -43,7 +43,12 @@ trap cleanup EXIT
 
 download_repo_snapshot() {
   local extract_dir="$1"
-  wget -qO- "${ARCHIVE_URL}" | tar -xzf - -C "${extract_dir}"
+  # Tagged 3.x builds need the SPA compiled by the release workflow.
+  local url="${ARCHIVE_URL}"
+  if [[ "${REF_KIND}" == tags && "${GITHUB_BRANCH}" == v3.* ]]; then
+    url="https://github.com/${GITHUB_REPO}/releases/download/${GITHUB_BRANCH}/sendspin-bt-bridge-${GITHUB_BRANCH#v}.tar.gz"
+  fi
+  wget -qO- "${url}" | tar -xzf - -C "${extract_dir}"
   find "${extract_dir}" -mindepth 1 -maxdepth 1 -type d | head -n 1
 }
 
@@ -119,18 +124,13 @@ ok "Application files downloaded"
 # ─── 3. Python dependencies ───────────────────────────────────────────────────
 msg "Installing Python dependencies..."
 
-# `--ignore-installed` tells pip to install our requested versions *over* any
-# Debian-shipped duplicates in /usr/lib/python3/dist-packages/ instead of
-# trying to uninstall them first.  Ubuntu's apt-managed Python packages have
-# no `RECORD` file, so without this flag pip aborts with "Cannot uninstall <X>,
-# RECORD not found".  Affected packages observed during fresh-install testing:
-# typing-extensions, blinker, requests, pygments, rich.  The flag makes the
-# whole class of bug disappear — pip writes to /usr/local/lib/.../site-packages/
-# which sits ahead of /usr/lib/python3/dist-packages/ on sys.path.
-
-pip3 install --break-system-packages --ignore-installed -q -r /opt/sendspin-client/requirements.txt
-# Install the bridge package itself so `python3 -m sendspin_bridge` resolves.
-pip3 install --break-system-packages -q --no-deps -e /opt/sendspin-client
+if [[ -f /opt/sendspin-client/deployment/lxc/install-runtime.sh ]]; then
+  bash /opt/sendspin-client/deployment/lxc/install-runtime.sh /opt/sendspin-client
+else
+  # Support installing an older release with the current installer.
+  pip3 install --break-system-packages --ignore-installed -q -r /opt/sendspin-client/requirements.txt
+  pip3 install --break-system-packages -q --no-deps -e /opt/sendspin-client
+fi
 ok "Python dependencies installed"
 
 # ─── 4. Config directory ──────────────────────────────────────────────────────

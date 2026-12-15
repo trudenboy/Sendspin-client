@@ -68,3 +68,122 @@ def test_a_script_handed_off_without_its_arguments_stops_instead_of_installing_m
 
     assert result.returncode != 0
     assert "run the update again" in (result.stdout + result.stderr).lower()
+
+
+@pytest.mark.parametrize("install_fails", [False, True])
+def test_lxc_runtime_survives_staged_directory_move(tmp_path, install_fails):
+    """Ubuntu 24.04 has Python 3.12. The wrapper must use the staged 3.13 even after the swap."""
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    pip = bindir / "pip3"
+    pip.write_text(
+        """#!/bin/bash
+set -eu
+[[ " $* " == *" --target "* ]] || exit 42
+while [[ "$1" != --target ]]; do shift; done
+mkdir -p "$2/bin"
+cat >"$2/bin/uv" <<'UV'
+#!/bin/bash
+set -eu
+echo "$@" >> "$LOG"
+if [[ "$1" = pip && "$FAIL_INSTALL" = yes ]]; then exit 43; fi
+if [[ "$1" = venv ]]; then
+    mkdir -p "${!#}/bin"
+    printf '#!/bin/sh\necho "$@"\n' > "${!#}/bin/python"
+    chmod +x "${!#}/bin/python"
+fi
+UV
+chmod +x "$2/bin/uv"
+"""
+    )
+    pip.chmod(0o755)
+    log = tmp_path / "log"
+    env = dict(
+        os.environ, PATH=f"{bindir}:{os.environ['PATH']}", LOG=str(log), FAIL_INSTALL="yes" if install_fails else "no"
+    )
+    # Execute the real dependency and registration steps, with no system pip access.
+    source = UPGRADE.read_text()
+    functions = source[source.index("update_python_dependencies() {") : source.index("backup_systemd_units() {")]
+    target = stage / "deployment" / "lxc"
+    target.mkdir(parents=True)
+    shutil.copy(UPGRADE.with_name("install-runtime.sh"), target)
+    (stage / "pyproject.toml").touch()
+    harness = (
+        'set -eu\ndie() { echo "$*" >&2; exit 1; }\n'
+        + functions
+        + """
+update_python_dependencies "$1/requirements.txt"
+mv "$1" "$2"
+register_editable_install "$2"
+validate_import_tree "$2"
+"""
+    )
+    result = subprocess.run(
+        ["bash", "-c", harness, "upgrade", str(stage), str(tmp_path / "app")],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    if install_fails:
+        assert result.returncode == 43
+        assert stage.is_dir()
+        assert not (tmp_path / "app").exists()
+        return
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "-"
+    app = tmp_path / "app"
+    assert subprocess.check_output([app / "sendspin-client", "--version"], text=True).strip() == (
+        "-m sendspin_bridge --version"
+    )
+    assert "--python 3.13" in log.read_text()
+    assert "--relocatable" in log.read_text()
+    assert "--no-deps" in log.read_text()
+    assert str(stage / "requirements.txt") in log.read_text()
+
+
+def test_lxc_preflight_imports_current_bridge(tmp_path):
+    """Exercise the embedded Python against the current tree after module moves (#615)."""
+    source = UPGRADE.read_text()
+    check = source[source.index("validate_import_tree() {") : source.index("backup_systemd_units() {")]
+    result = subprocess.run(
+        ["bash", "-c", check + '\nvalidate_import_tree "$1"', "preflight", str(REPO)],
+        env=dict(os.environ, CONFIG_DIR=str(tmp_path)),
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "import-ok" in result.stdout
+
+
+def test_tagged_lxc_install_downloads_the_release_with_the_web_ui(tmp_path):
+    """GitHub source archives lack the compiled SPA included in the release asset."""
+    source = UPGRADE.with_name("install.sh").read_text()
+    download = source[source.index("download_repo_snapshot() {") : source.index("sync_app_tree() {")]
+    wget = tmp_path / "wget"
+    wget.write_text(
+        '#!/bin/bash\n[[ "$*" == *"/releases/download/v3.3.1-beta.7/sendspin-bt-bridge-3.3.1-beta.7.tar.gz"* ]]'
+        ' || exit 1\ntar -czf - -C "$FIXTURE" release\n'
+    )
+    wget.chmod(0o755)
+    (tmp_path / "release").mkdir()
+    (tmp_path / "extract").mkdir()
+    harness = """set -euo pipefail
+REF_KIND=tags
+GITHUB_REPO=example/repo
+GITHUB_BRANCH=v3.3.1-beta.7
+ARCHIVE_URL=source.tar.gz
+"""
+    result = subprocess.run(
+        ["bash", "-c", harness + download + '\ndownload_repo_snapshot "$FIXTURE/extract"'],
+        env=dict(os.environ, PATH=f"{tmp_path}:/usr/bin:/bin", FIXTURE=str(tmp_path)),
+        text=True,
+        capture_output=True,
+        timeout=5,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == str(tmp_path / "extract" / "release")

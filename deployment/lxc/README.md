@@ -11,6 +11,26 @@ Run Sendspin Client as a **native LXC container** — no Docker required.
 
 Both platforms use the same `install.sh` inside the container — the host-side scripts differ.
 
+### Python runtime and upgrades
+
+The bridge runs in `/opt/sendspin-client/.venv` with Python 3.13. Ubuntu
+24.04 keeps its system Python 3.12. The first upgrade needs access to PyPI
+and, if Python 3.13 is missing, the Python builds downloaded by uv.
+Include `/opt/sendspin-python`, `/opt/sendspin-client` and `/config` in backups.
+
+The UI confirms that the update job started. To check installation errors
+and the running version inside the container, use
+
+```bash
+journalctl -u sendspin-upgrade.service -n 80 --no-pager
+curl -fsS http://127.0.0.1:8080/api/v1/health
+/opt/sendspin-client/sendspin-client --version
+```
+
+If an update to 3.3.1-beta.6 fails on Python 3.12 (#615), select a newer
+beta containing the runtime fix. The updater fetches the new installer
+automatically. Keep the system Python in place.
+
 ### Minimum Requirements (OpenWrt)
 
 | Resource | Minimum |

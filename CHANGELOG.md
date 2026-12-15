@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- LXC installs and updates on Ubuntu 24.04 now run the bridge in a private Python 3.13 environment, so installing the Music Assistant client no longer fails on the system Python 3.12 ([#615](https://github.com/trudenboy/sendspin-bt-bridge/issues/615)).
+
 ## [3.3.1-beta.6] - 2026-12-10
 
 ### Added

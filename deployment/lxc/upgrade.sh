@@ -201,6 +201,12 @@ ensure_system_packages() {
 
 update_python_dependencies() {
   local requirements_file="$1"
+  local root="${requirements_file%/*}"
+  if [[ -f "$root/deployment/lxc/install-runtime.sh" ]]; then
+    bash "$root/deployment/lxc/install-runtime.sh" "$root"
+    return
+  fi
+  # Older snapshots still use the system Python.
 
   pip3 install --break-system-packages --ignore-installed -q -r "${requirements_file}" \
     || die "pip3 install of requirements failed; aborting upgrade. Check that the host has network access."
@@ -213,6 +219,7 @@ register_editable_install() {
   # the EXIT trap will delete, leaving `python3 -m sendspin_bridge` with
   # `No module named sendspin_bridge` until manually fixed.
   local app_root="$1"
+  if [[ -x "$app_root/.venv/bin/python" ]]; then return; fi
   if [[ -n "${app_root}" && -f "${app_root}/pyproject.toml" ]]; then
     pip3 install --break-system-packages -q --no-deps -e "${app_root}" \
       || die "pip3 install -e ${app_root} failed; the bridge package is not registered against its final on-disk path"
@@ -221,17 +228,27 @@ register_editable_install() {
 
 validate_import_tree() {
   local app_root="$1"
-  APP_ROOT="${app_root}" python3 - <<'PY'
+  local python=python3
+  if [[ -x "$app_root/.venv/bin/python" ]]; then python="$app_root/.venv/bin/python"; fi
+  APP_ROOT="${app_root}" "$python" - <<'PY'
 import importlib
 import os
 import sys
 
 app_root = os.environ["APP_ROOT"]
 src_root = os.path.join(app_root, "src")
-sys.path = [src_root, app_root] + [p for p in sys.path if p not in ("", src_root, app_root)]
+if sys.prefix == os.path.join(app_root, ".venv"):
+    # Test the installed wheel, including the SPA shipped in the release asset.
+    if os.path.isfile(os.path.join(src_root, "sendspin_bridge", "spa", "index.html")):
+        from sendspin_bridge.api.spa import find_spa_dir
+        if find_spa_dir() is None:
+            raise RuntimeError("The installed bridge is missing the packaged web interface")
+else:
+    sys.path = [src_root, app_root] + [p for p in sys.path if p not in ("", src_root, app_root)]
 for module_name in (
     "sendspin_bridge.config",
-    "sendspin_bridge.bridge.state",
+    "sendspin_bridge.bridge.orchestrator",
+    "sendspin_bridge.bridge.client",
     "sendspin_bridge.services.music_assistant.ma_artwork",
     "sendspin_bridge.services.music_assistant.ma_monitor",
     "sendspin_bridge.application.music_assistant.playback",
@@ -308,7 +325,7 @@ msg "Sendspin Client Upgrade"
 msg "Repo: ${GITHUB_REPO}  Branch: ${GITHUB_BRANCH}"
 
 # Save current version
-OLD_VERSION=$(python3 -m sendspin_bridge --version 2>/dev/null \
+OLD_VERSION=$("${APP_DIR}/sendspin-client" --version 2>/dev/null \
   || cat "${APP_DIR}/VERSION" 2>/dev/null \
   || echo "unknown")
 msg "Current version: ${OLD_VERSION}"
