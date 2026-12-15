@@ -258,3 +258,14 @@ def test_docker_and_release_workflow_never_embed_github_app_private_key():
     for secret_name in ("BUGREPORTER_PRIVATE_KEY", "GITHUB_APP_PRIVATE_KEY"):
         assert secret_name not in dockerfile
         assert secret_name not in release_yml
+
+
+def test_sendspin_and_ma_use_meteorjson():
+    """MA 2.11's JSON replacement must cover transitive orjson imports too."""
+    import importlib
+
+    meteor = importlib.import_module("meteorjson")
+    assert importlib.import_module("orjson") is meteor
+    assert importlib.import_module("orjson.orjson").loads(b'{"ok":true}') == {"ok": True}
+    requirements = (Path(__file__).resolve().parents[2] / "requirements.txt").read_text()
+    assert not any(line.startswith("orjson==") for line in requirements.splitlines())
