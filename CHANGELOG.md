@@ -7,9 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.1-beta.7] - 2026-12-15
+
 ### Fixed
 
 - LXC installs and updates on Ubuntu 24.04 now run the bridge in a private Python 3.13 environment, so installing the Music Assistant client no longer fails on the system Python 3.12 ([#615](https://github.com/trudenboy/sendspin-bt-bridge/issues/615)).
+- Fixed an LXC upgrade check that could reject a working installation after downloading the update.
+- New LXC installs from 3.x release tags now include the compiled web interface.
+
+### Security
+
+- Updated the audio decoder to address a memory error with custom channel layouts and switched to Music Assistant’s maintained JSON parser.
 
 ## [3.3.1-beta.6] - 2026-12-10
 
@@ -7222,7 +7230,8 @@ Stable rollup of the rc.1 → rc.5 series. Headline theme: **multi-adapter corre
 - mDNS auto-discovery for Music Assistant server (`SENDSPIN_SERVER=auto`)
 - Config persistence via `/config/config.json`
 
-[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.2.0-beta.27...HEAD
+[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.7...HEAD
+[3.3.1-beta.7]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.6...v3.3.1-beta.7
 [3.2.0-beta.27]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.2.0-beta.26...v3.2.0-beta.27
 [3.2.0-beta.26]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.2.0-beta.25...v3.2.0-beta.26
 [3.2.0-beta.25]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.2.0-beta.24...v3.2.0-beta.25
