@@ -11,6 +11,16 @@ Run Sendspin Client as a **native LXC container** — no Docker required.
 
 Both platforms use the same `install.sh` inside the container — the host-side scripts differ.
 
+### Python runtime for 2.77
+
+Install and upgrade scripts use a private Python 3.13 environment under
+`/opt/sendspin-client/.venv`. On Ubuntu 24.04 the system Python remains at
+3.12. The first installation needs network access to PyPI and, if Python
+3.13 is missing, to the Python builds downloaded by uv. Keep
+`/opt/sendspin-python` when backing up or restoring the application.
+Check the installed version with `/opt/sendspin-client/sendspin-client --version`.
+Before upgrading, take a container snapshot that includes `/config` and `/opt`.
+
 ### Minimum Requirements (OpenWrt)
 
 | Resource | Minimum |
