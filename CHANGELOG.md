@@ -6151,7 +6151,7 @@ Stable rollup of the rc.1 → rc.5 series. Headline theme: **multi-adapter corre
 - mDNS auto-discovery for Music Assistant server (`SENDSPIN_SERVER=auto`)
 - Config persistence via `/config/config.json`
 
-[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.12...HEAD
+[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.7...HEAD
 [2.77.0-rc.12]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.11...v2.77.0-rc.12
 [2.77.0-rc.11]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.10...v2.77.0-rc.11
 [2.77.0-rc.10]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.9...v2.77.0-rc.10
