@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Updated Sendspin playback to use the same protocol library as Music Assistant 2.11.0rc10.
 
+### Fixed
+
+- LXC installations and upgrades on Ubuntu 24.04 now use a private Python 3.13 environment so the Music Assistant client can run alongside the system Python 3.12.
+
 ## [2.77.0-rc.11] - 2026-12-14
 
 ### Added

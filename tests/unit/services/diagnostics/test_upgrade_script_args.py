@@ -68,3 +68,43 @@ def test_a_script_handed_off_without_its_arguments_stops_instead_of_installing_m
 
     assert result.returncode != 0
     assert "run the update again" in (result.stdout + result.stderr).lower()
+
+
+def test_lxc_runtime_survives_staged_directory_move(tmp_path):
+    """Ubuntu 24.04 has Python 3.12. The wrapper must use the staged 3.13 even after the swap."""
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    pip = bindir / "pip3"
+    pip.write_text(
+        """#!/bin/bash
+set -eu
+while [[ "$1" != --target ]]; do shift; done
+mkdir -p "$2/bin"
+cat >"$2/bin/uv" <<'UV'
+#!/bin/bash
+set -eu
+echo "$@" >> "$LOG"
+if [[ "$1" = venv ]]; then
+    mkdir -p "${!#}/bin"
+    printf '#!/bin/sh\necho "$@"\n' > "${!#}/bin/python"
+    chmod +x "${!#}/bin/python"
+fi
+UV
+chmod +x "$2/bin/uv"
+"""
+    )
+    pip.chmod(0o755)
+    log = tmp_path / "log"
+    env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}", LOG=str(log))
+    helper = UPGRADE.with_name("install-runtime.sh")
+    subprocess.run(["bash", str(helper), str(stage)], check=True, env=env, timeout=10)
+    app = stage.rename(tmp_path / "app")
+    assert subprocess.check_output([app / "sendspin-client", "--version"], text=True).strip() == (
+        "-m sendspin_bridge --version"
+    )
+    assert "--python 3.13" in log.read_text()
+    assert "--relocatable" in log.read_text()
+    assert "--no-deps" in log.read_text()
+    assert str(stage / "requirements.txt") in log.read_text()
