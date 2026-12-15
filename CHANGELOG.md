@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.77.0-rc.12] - 2026-12-15
+
+### Changed
+
+- Updated Sendspin playback to use the same protocol library as Music Assistant 2.11.0rc10.
+
 ## [2.77.0-rc.11] - 2026-12-14
 
 ### Added
@@ -6141,7 +6147,8 @@ Stable rollup of the rc.1 → rc.5 series. Headline theme: **multi-adapter corre
 - mDNS auto-discovery for Music Assistant server (`SENDSPIN_SERVER=auto`)
 - Config persistence via `/config/config.json`
 
-[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.11...HEAD
+[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.12...HEAD
+[2.77.0-rc.12]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.11...v2.77.0-rc.12
 [2.77.0-rc.11]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.10...v2.77.0-rc.11
 [2.77.0-rc.10]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.9...v2.77.0-rc.10
 [2.77.0-rc.9]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0-rc.8...v2.77.0-rc.9
