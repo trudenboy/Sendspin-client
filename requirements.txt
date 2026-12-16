@@ -11,7 +11,7 @@ aiomqtt==2.5.1
     # via sendspin-bt-bridge
 aiooui==0.1.9
     # via bluetooth-adapters
-aiosendspin==13.1.0
+aiosendspin==14.0.0
     # via sendspin-bt-bridge
 aiosignal==1.4.0
     # via aiohttp
@@ -25,7 +25,7 @@ anyio==4.15.1
     # via starlette
 attrs==26.1.0
     # via aiohttp
-av==18.1.1
+av==19.0.2
     # via sendspin-bt-bridge
 bleak==3.0.2
     # via bluetooth-adapters
@@ -95,7 +95,7 @@ music-assistant-models==1.1.259
     # via music-assistant-client
 noiseprotocol==0.3.1
     # via aiosendspin
-numpy==2.5.4
+numpy==2.3.5
     # via sendspin-bt-bridge
 opentelemetry-api==1.46.1
     # via fastapi
@@ -171,7 +171,7 @@ usb-devices==0.5.1
     #   bluetooth-auto-recovery
 uvicorn==0.54.0
     # via sendspin-bt-bridge
-websockets==17.0.1
+websockets==17.3
     # via sendspin-bt-bridge
 winrt-runtime==3.2.1 ; sys_platform == 'win32'
     # via

@@ -125,3 +125,72 @@ async def test_persistence_failure_is_reported_as_applied_but_not_saved():
     assert error.value.code == "config_write_failed"
     assert host.static_delay_ms == 42
     assert host.status["static_delay_source"] == "manual"
+
+
+async def test_observe_server_zero_is_deferred_while_ma_calibration_is_active():
+    import asyncio
+
+    host = speaker()
+    host.player_id = "spk-1"
+    host.static_delay_ms = 120
+    host.status["static_delay_ms"] = 120
+    saved = []
+    measurement_calls = []
+    host._schedule_persist = lambda _key, save, identity, value: save(identity, value)
+
+    async def set_measurement(enabled, **_kwargs):
+        measurement_calls.append(enabled)
+
+    host.set_measurement_mode = set_measurement
+
+    async def active_checker(_ids):
+        return True
+
+    owner = SpeakerTiming(
+        host,
+        persist=lambda *args: saved.append(args),
+        busy=lambda: False,
+        calibration_checker=active_checker,
+    )
+    owner.observe_server(0)
+    await asyncio.sleep(0)
+    assert host.status["static_delay_ms"] == 0
+    assert saved == []
+    assert measurement_calls == [True]
+
+    await owner.on_calibration_session_ended(persist_if_zero=True)
+    assert measurement_calls == [True, False]
+    assert saved == [("static_delay_ms", 0, "music_assistant", None)]
+
+
+async def test_observe_server_zero_persists_when_calibration_is_inactive():
+    """Matches MA 2.11 #9048: a speaker returning after calibration ends receives 0 and persists it."""
+    import asyncio
+
+    host = speaker()
+    host.player_id = "spk-1"
+    host.static_delay_ms = 120
+    host.status["static_delay_ms"] = 120
+    saved = []
+    measurement_calls = []
+    host._schedule_persist = lambda _key, save, identity, value: save(identity, value)
+
+    async def set_measurement(enabled, **_kwargs):
+        measurement_calls.append(enabled)
+
+    host.set_measurement_mode = set_measurement
+
+    async def inactive_checker(_ids):
+        return False
+
+    owner = SpeakerTiming(
+        host,
+        persist=lambda *args: saved.append(args),
+        busy=lambda: False,
+        calibration_checker=inactive_checker,
+    )
+    owner.observe_server(0)
+    await asyncio.sleep(0)
+    assert host.status["static_delay_ms"] == 0
+    assert measurement_calls == []
+    assert saved == [("static_delay_ms", 0, "music_assistant", None)]

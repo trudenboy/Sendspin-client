@@ -8,10 +8,11 @@ description = "Bridge Music Assistant Sendspin protocol to Bluetooth speakers"
 requires-python = ">=3.13"
 dynamic = ["version"]
 dependencies = [
-    "aiosendspin==13.1.0",
+    "aiosendspin==14.0.0",
     # aiosendspin[server] (the Sendspin source, #563) needs numpy for its audio pipeline.
-    "numpy>=2.3.0",
-    "av>=16.1.0",
+    # Pin <2.4 (matching MA 2.11.0): numpy 2.4+ uses x86-64-v2 (SSE4.2) which breaks older CPUs.
+    "numpy>=2.3.0,<2.4",
+    "av==19.0.2",
     "PyGObject>=3.48",
     # API v1 (ADR-0001): FastAPI on uvicorn inside the bridge loop.
     "fastapi==0.143.0",
@@ -24,7 +25,7 @@ dependencies = [
     "music-assistant-client==1.10.0",
     "meteorjson==3.13.0",
     "meteorjson-orjson==0.1.0",
-    "websockets==17.0.1",
+    "websockets==17.3",
     "zeroconf==0.151.5",
     "PyJWT>=2.13.0",
     "cryptography>=50.0.0",

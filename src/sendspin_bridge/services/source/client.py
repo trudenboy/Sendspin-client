@@ -12,7 +12,7 @@ Two things drive the capture independently, matching ``sendspin_source``'s autos
   the source has active audio;
 * the server's ``server/command`` (``start``/``stop``) is what starts and stops the capture.
 
-Uses ``SendspinClient.set_source_signal()`` (``aiosendspin`` 13.1.0+).
+Uses ``SendspinClient.set_source_signal()`` (``aiosendspin`` 14.0.0+).
 """
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ SIGNAL_PEAK_THRESHOLD = 0.002
 SILENCE_HOLD_S = 5.0
 
 #: Keep in sync with the exact aiosendspin pin in pyproject.toml.
-AIOSENDSPIN_PIN = "aiosendspin==13.1.0"
+AIOSENDSPIN_PIN = "aiosendspin==14.0.0"
 
 
 class SourceError(RuntimeError):
