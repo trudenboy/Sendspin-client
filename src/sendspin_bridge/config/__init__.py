@@ -48,8 +48,8 @@ from sendspin_bridge.config.network import (  # noqa: F401
     resolve_web_port,
 )
 
-VERSION = "3.3.1-beta.7"
-BUILD_DATE = "2026-12-15"
+VERSION = "3.4.0-rc.1"
+BUILD_DATE = "2026-12-16"
 _RUNTIME_VERSION_REF_RE = re.compile(r"^v?\d+\.\d+\.\d+(?:-(?:rc|beta)\.\d+)?$")
 
 __all__ = [
