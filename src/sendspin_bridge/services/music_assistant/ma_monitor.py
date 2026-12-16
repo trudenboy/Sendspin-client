@@ -1001,9 +1001,9 @@ class MaMonitor:
                 np = _build_now_playing(q)
                 await _hydrate_missing_queue_neighbors(fetch_items, q, np)
                 fresh[np["syncgroup_id"]] = np
-            # Atomically replace to clear stale entries, then check group auto-wake.
-            ma_runtime_state.replace_ma_now_playing(fresh)
-            check_group_auto_wake(fresh)
+            # Atomically replace to clear stale entries, then wake only newly started queues.
+            started = ma_runtime_state.replace_ma_now_playing(fresh)
+            check_group_auto_wake({key: fresh[key] for key in started})
             return
         except Exception as exc:
             logger.debug("MA monitor poll error: %s", exc)

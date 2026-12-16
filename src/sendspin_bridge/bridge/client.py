@@ -1834,7 +1834,7 @@ class SendspinClient:
         Starts BT reconnect directly via ``run_in_executor`` for minimal
         latency — bt_monitor still handles the post-connect flow.
         """
-        if not self.status.get("bt_standby"):
+        if not self.status.get("bt_standby") or self.status.get("bt_waking"):
             return
 
         self._update_status(
@@ -2801,6 +2801,7 @@ class SendspinClient:
         # handle_message applies updates atomically via _update_status;
         # use the returned updates dict to detect volume changes without
         # separate lock acquisitions that could race.
+        was_playing = self.status.get("playing")
         updates = self._ipc_service.handle_message(msg)
         if not updates:
             return
@@ -2808,7 +2809,7 @@ class SendspinClient:
         if updates.get("server_connected") is True:
             self._clear_ma_reconnecting()
         # Auto-wake: MA started playback while daemon is on null sink
-        if updates.get("playing") is True and self.status.get("bt_standby"):
+        if not was_playing and updates.get("playing") is True and self.status.get("bt_standby"):
             schedule_on_bridge_loop(self._on_standby_play_detected(), description="standby play detected")
         new_volume = updates.get("volume")
         _mac = self.bt_manager.mac_address if self.bt_manager else None

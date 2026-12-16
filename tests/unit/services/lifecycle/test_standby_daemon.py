@@ -656,3 +656,66 @@ class TestStartInStandby:
                 start_in_standby=True,
                 backend=PulseSinkBackend(sink="alsa_output.pci"),
             )
+
+
+@pytest.mark.asyncio
+async def test_standby_ignores_repeated_daemon_playing_until_play_restarts():
+    client = _make_client(daemon_alive=True)
+    client.status.update({"playing": True, "bt_standby": True})
+    client._ipc_service = MagicMock()
+
+    def update(message):
+        client.status.update(message["updates"])
+        return message["updates"]
+
+    client._ipc_service.handle_message.side_effect = update
+    scheduled = []
+
+    def schedule(coro, **kwargs):
+        scheduled.append(kwargs["description"])
+        coro.close()
+
+    with patch("sendspin_bridge.bridge.client.schedule_on_bridge_loop", schedule):
+        await client._handle_daemon_message({"type": "status", "updates": {"playing": True}})
+        assert scheduled == []
+        for playing in (False, True, True):
+            await client._handle_daemon_message({"type": "status", "updates": {"playing": playing}})
+        assert scheduled == ["standby play detected"]
+
+
+@pytest.mark.asyncio
+async def test_group_poll_does_not_undo_standby_during_existing_playback():
+    from sendspin_bridge.services.lifecycle import standby_wake
+    from sendspin_bridge.services.music_assistant import ma_runtime_state
+
+    client = _make_client(daemon_alive=True)
+    client.status.update({"group_id": "group-1", "bt_standby": False})
+    client.wake_from_standby = AsyncMock()
+    ma_runtime_state.clear_ma_now_playing()
+    try:
+        with (
+            patch.object(standby_wake, "get_active_clients_snapshot", return_value=[client]),
+            patch.object(standby_wake, "get_main_loop", return_value=asyncio.get_running_loop()),
+        ):
+            snap = {"group-1": {"state": "playing"}}
+            started = ma_runtime_state.replace_ma_now_playing(snap)
+            standby_wake.check_group_auto_wake({k: snap[k] for k in started})
+            client.status.update({"bt_standby": True})
+
+            snap2 = {"group-1": {"state": "playing", "elapsed_time": 42}}
+            started2 = ma_runtime_state.replace_ma_now_playing(snap2)
+            standby_wake.check_group_auto_wake({k: snap2[k] for k in started2})
+            client.wake_from_standby.assert_not_called()
+
+            snap3 = {"group-1": {"state": "paused"}}
+            started3 = ma_runtime_state.replace_ma_now_playing(snap3)
+            standby_wake.check_group_auto_wake({k: snap3[k] for k in started3})
+
+            snap4 = {"group-1": {"state": "playing"}}
+            started4 = ma_runtime_state.replace_ma_now_playing(snap4)
+            standby_wake.check_group_auto_wake({k: snap4[k] for k in started4})
+            await asyncio.sleep(0)
+            await asyncio.sleep(0)
+            client.wake_from_standby.assert_awaited_once()
+    finally:
+        ma_runtime_state.clear_ma_now_playing()
