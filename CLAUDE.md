@@ -50,7 +50,7 @@ pytest -q
 
 Unit tests: `uv run pytest` (or `pytest` inside an activated venv); see `tests/` for the current suite. Manual testing via `docker logs` and the web UI at `http://localhost:8080`.
 
-CI/CD: The `VERSION` file is the single source of truth. Pushing a VERSION change to `main` triggers `release.yml` which runs lint+pytest, updates `config.py`, creates the git tag, builds Docker images (amd64+arm64), syncs HA addon directories, creates a GitHub Release (stable only), and builds armv7 (stable only). Regular development pushes and PRs trigger `ci.yml` (lint+test only).
+CI/CD: The `VERSION` file is the single source of truth across a 4-branch cycle: `main` (stable `X.Y.Z` releases and the HA add-on repository storefront), `bugfix` (patch fixes `X.Y.(Z+1)` for the active stable minor line, merged into `main` to release), `rc` (v3 release candidates `X.Y.Z-rc.N` targeting stable Music Assistant `2.11.x`), and `beta` (experimental/new features `X.Y.Z-beta.N` targeting Music Assistant `beta`/`dev`). Pushing a matching `VERSION` change to `main`, `rc`, or `beta` triggers `release.yml`, which runs lint+pytest, updates `config.py`, creates the git tag, builds Docker images (`amd64`+`arm64`), syncs `ha-addon*/` directories on `main`, and creates a GitHub Release (`stable` only) + `armv7` build (`stable` only) or prerelease tarball (`rc`/`beta`). Regular pushes and PRs across `main`, `bugfix`, `rc`, and `beta` trigger `ci.yml` (lint+test only).
 
 ## Changelog rules (for AI agents)
 

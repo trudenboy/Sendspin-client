@@ -94,9 +94,11 @@ ruff format --check .           # Проверка форматирования 
 
 ## Стратегия веток
 
-- `main` — стабильная, всегда готова к релизу
-- Ветки фич — ответвляйтесь от `main`, называйте `feat/<описание>` или `fix/<описание>`
-- PR — направляйте в `main`
+- `main` — последний стабильный релиз (`X.Y.Z`) и витрина репозитория HA add-on (`ha-addon/`, `ha-addon-rc/`, `ha-addon-beta/`)
+- `bugfix` — исправления ошибок и безопасности (`X.Y.(Z+1)`) для текущей стабильной минорной серии; выпускаются через merge `bugfix → main`
+- `rc` — предрелизная стабилизация v3 (`X.Y.Z-rc.N`) под стабильный Music Assistant `2.11.x`
+- `beta` — экспериментальные и новые функции (`X.Y.Z-beta.N`) на базе ветки `beta`/`dev` Music Assistant
+- Тематические ветки — ответвляются от целевой ветки (`bugfix`, `rc` или `beta`) как `fix/<описание>` или `feat/<описание>` и направляются PR в неё же
 
 ## Сообщение об ошибке
 
@@ -109,11 +111,11 @@ ruff format --check .           # Проверка форматирования 
 
 ## CI/CD
 
-Пуш тега `v*` в `main` автоматически:
+Изменение `VERSION` в `main` (`X.Y.Z`, включая патч-релизы из `bugfix`), `rc` (`X.Y.Z-rc.N`) или `beta` (`X.Y.Z-beta.N`) автоматически:
 
-1. Собирает multi-platform Docker образ (`linux/amd64`, `linux/arm64`)
-2. Публикует в `ghcr.io/trudenboy/sendspin-bt-bridge`
-3. Синхронизирует версию в `ha-addon/config.yaml`
+1. Проверяет соответствие ветки и формата версии, запускает lint + pytest и ставит тег `v{version}`
+2. Собирает multi-platform Docker-образы (`linux/amd64`, `linux/arm64`, а для stable также `linux/arm/v7`) и публикует в `ghcr.io/trudenboy/sendspin-bt-bridge`
+3. Синхронизирует `ha-addon/`, `ha-addon-rc/` и `ha-addon-beta/` на `main` и публикует GitHub Release / prerelease tarball
 
 ## Attribution
 

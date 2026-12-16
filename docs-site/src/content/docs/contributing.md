@@ -86,9 +86,11 @@ Use this checklist when making changes:
 
 ## Branching Strategy
 
-- `main` — stable, always releasable
-- Feature branches — branch off `main`, name `feat/<description>` or `fix/<description>`
-- Submit a PR against `main`
+- `main` — canonical latest stable release (`X.Y.Z`) and Home Assistant add-on repository storefront (`ha-addon/`, `ha-addon-rc/`, `ha-addon-beta/`)
+- `bugfix` — bugfixes and security patches (`X.Y.(Z+1)`) for the active stable minor line, merged into `main` to cut a patch release
+- `rc` — v3 release candidates (`X.Y.Z-rc.N`) targeting stable Music Assistant `2.11.x`
+- `beta` — experimental and new features (`X.Y.Z-beta.N`) tracking Music Assistant `beta`/`dev`
+- Topic branches — branch off the target lane (`bugfix`, `rc`, or `beta`) as `fix/<description>` or `feat/<description>` and submit a PR against that branch
 
 ## Reporting a Bug
 
@@ -100,10 +102,10 @@ Open an [issue on GitHub](https://github.com/trudenboy/sendspin-bt-bridge/issues
 
 ## CI/CD
 
-Pushing a `v*` tag to `main` automatically:
-1. Builds multi-platform Docker image (`linux/amd64`, `linux/arm64`)
-2. Publishes to `ghcr.io/trudenboy/sendspin-bt-bridge`
-3. Syncs the version to `ha-addon/config.yaml`
+Updating `VERSION` on `main` (`X.Y.Z`, including patch releases merged from `bugfix`), `rc` (`X.Y.Z-rc.N`), or `beta` (`X.Y.Z-beta.N`) automatically:
+1. Enforces branch-to-channel rules, runs lint + pytest, and tags `v{version}`
+2. Builds multi-platform Docker images (`linux/amd64`, `linux/arm64`, plus `linux/arm/v7` for stable) and pushes to `ghcr.io/trudenboy/sendspin-bt-bridge`
+3. Syncs `ha-addon/`, `ha-addon-rc/`, and `ha-addon-beta/` on `main` and publishes the GitHub Release / prerelease tarball
 
 ## Attribution
 
