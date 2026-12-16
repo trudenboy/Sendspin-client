@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.1] - 2026-12-17
+
+### Changed
+
+- Opened the 3.5 experimental beta series tracking upcoming Music Assistant beta releases; the 3.4 series now advances on the RC channel for stable Music Assistant 2.11.
+
 ## [3.3.1-beta.7] - 2026-12-15
 
 ### Fixed

@@ -1,0 +1,60 @@
+---
+configuration:
+  sendspin_server:
+    name: "Serveur Music Assistant"
+    description: >-
+      Nom d’hôte ou adresse IP sans protocole, port ni chemin, par exemple 192.168.1.11 ou
+      ma.local. Utilisez « auto » pour la détection par mDNS.
+  sendspin_port:
+    name: "Port Sendspin"
+    description: >-
+      Port WebSocket de Sendspin dans Music Assistant. Ne modifiez 8927 que si MA utilise un
+      autre port. Si l’ancien port 9000 est indiqué, le pont détecte le port ouvert au
+      démarrage.
+  base_listen_port:
+    name: "Premier port d’écoute des lecteurs"
+    description: >-
+      Point de départ de l’attribution automatique des ports Sendspin. Laissez vide pour la
+      plage par défaut. Vous pouvez définir listen_port par appareil.
+  bridge_name:
+    name: "Nom du pont"
+    description: >-
+      Permet de distinguer plusieurs ponts sur un réseau. Laissez vide pour le nom par défaut.
+  tz:
+    name: "Fuseau horaire"
+    description: >-
+      Nom IANA tel que Europe/Paris. Laissez vide pour utiliser le fuseau de Home Assistant.
+  bt_max_reconnect_fails:
+    name: "Nombre maximal d’échecs de reconnexion"
+    description: >-
+      Après ce nombre d’échecs consécutifs, le pont cesse les tentatives. La valeur par défaut 0
+      autorise un nombre illimité d’essais.
+  auth_enabled:
+    name: "Activer l’authentification"
+    description: >-
+      Exige une connexion pour ouvrir le tableau de bord. Définissez le mot de passe dans
+      l’interface web après activation.
+  log_level:
+    name: "Niveau de journalisation"
+    description: >-
+      Utilisez « info » en temps normal ou « debug » pour le dépannage. Ce dernier produit
+      beaucoup plus de données.
+  bluetooth_adapters:
+    name: "Adaptateurs Bluetooth"
+    description: >-
+      Pour chaque adaptateur, indiquez son identifiant (hci0, hci1…) et éventuellement son
+      adresse MAC. Laissez la liste vide pour la détection automatique.
+    fields:
+      id:
+        name: "Identifiant de l’adaptateur"
+        description: >-
+          Identifiant tel que hci0 ou hci1 pour le champ adapter de l’appareil et les listes
+          déroulantes d’Ingress.
+      mac:
+        name: "Adresse MAC de l’adaptateur"
+        description: >-
+          Adresse MAC facultative, uniquement pour l’affichage.
+      name:
+        name: "Nom de l’adaptateur"
+        description: >-
+          Nom affiché dans l’interface web. Si le champ est vide, l’identifiant apparaît.
