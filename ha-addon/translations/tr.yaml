@@ -1,0 +1,61 @@
+---
+configuration:
+  sendspin_server:
+    name: "Music Assistant sunucusu"
+    description: >-
+      Yalnızca sunucu adını veya IP adresini girin (ör. 192.168.1.11 veya ma.local). Protokol,
+      bağlantı noktası ve yol eklemeyin. mDNS ile keşif için “auto” kullanın.
+  sendspin_port:
+    name: "Sendspin bağlantı noktası"
+    description: >-
+      MA’daki Sendspin WebSocket bağlantı noktasıdır. 8927 değerini yalnızca MA farklı bir
+      bağlantı noktası kullanıyorsa değiştirin. Eski 9000 değeri girilmişse köprü açılışta açık
+      bağlantı noktasını bulur.
+  base_listen_port:
+    name: "İlk dinleme bağlantı noktası"
+    description: >-
+      Sendspin oynatıcılarına otomatik atanan aralığın başlangıcı. Varsayılan aralık için boş
+      bırakın. Her cihazın listen_port değeri ayrı ayarlanabilir.
+  bridge_name:
+    name: "Köprü adı"
+    description: >-
+      Aynı ağdaki köprüleri ayırt etmeye yarar. Varsayılan ad için boş bırakın.
+  tz:
+    name: "Saat dilimi"
+    description: >-
+      Europe/Istanbul gibi bir IANA adı girin. Home Assistant saat dilimini kullanmak için boş
+      bırakın.
+  bt_max_reconnect_fails:
+    name: "Başarısız bağlantı denemesi sınırı"
+    description: >-
+      Art arda bu kadar başarısız denemeden sonra köprü durur. Varsayılan 0 değeri sınırsız
+      deneme sağlar.
+  auth_enabled:
+    name: "Kimlik doğrulamayı etkinleştir"
+    description: >-
+      Panele erişmek için oturum açmayı zorunlu kılar. Etkinleştirdikten sonra web arayüzünde
+      parola ayarlayın.
+  log_level:
+    name: "Günlük düzeyi"
+    description: >-
+      Normal kullanım için “info”, ayrıntılı tanılama için “debug” seçin. “debug” çok daha fazla
+      kayıt oluşturur.
+  bluetooth_adapters:
+    name: "Bluetooth bağdaştırıcıları"
+    description: >-
+      Her bağdaştırıcı için kimlik (hci0, hci1…) ve isteğe bağlı MAC adresi girin. Otomatik
+      algılama için boş bırakın.
+    fields:
+      id:
+        name: "Bağdaştırıcı kimliği"
+        description: >-
+          Cihazın adapter alanında ve Ingress listelerinde kullanılan hci0 veya hci1 gibi bir
+          kimlik.
+      mac:
+        name: "Bağdaştırıcı MAC adresi"
+        description: >-
+          İsteğe bağlı MAC adresi. Yalnızca bilgi amaçlıdır.
+      name:
+        name: "Bağdaştırıcı adı"
+        description: >-
+          Web arayüzünde görünen ad. Boş bırakılırsa kimlik gösterilir.

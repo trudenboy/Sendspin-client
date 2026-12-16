@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sendspin BT Bridge bağlantısı",
+        "description": "Köprünün adresini ve bağlantı noktasını girin. **HAOS’ta otomatik eşleştirme için belirteç alanını boş bırakın.** Köprü, Supervisor üzerinden bir belirteç oluşturur. Bu seçenek kullanılamıyorsa köprünün web arayüzünde **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** yolunu izleyin.\n\n_Her köprü için işlemi tekrarlayın. Köprüler Ayarlar → Cihazlar ve hizmetler altında ayrı ayrı görünür._",
+        "data": {
+          "host": "Sunucu",
+          "port": "Bağlantı noktası",
+          "token": "Bearer belirteci",
+          "use_https": "HTTPS kullan"
+        }
+      },
+      "pair": {
+        "title": "{host}:{port} adresinde Sendspin BT Bridge bulundu",
+        "description": "{ui_url_block}Köprünün web arayüzünde **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** yolunu izleyin ve belirteci aşağıya yapıştırın.\n\n_Bu adımı her köprü için tekrarlayın. Home Assistant her biri için ayrı bir kayıt oluşturur._",
+        "data": {
+          "token": "Bearer belirteci",
+          "use_https": "HTTPS kullan"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sendspin BT Bridge kimliğini yeniden doğrula",
+        "description": "Belirteç reddedildi. {ui_url_block}Köprünün web arayüzünde **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** yoluyla yeni bir belirteç oluşturup aşağıya yapıştırın.",
+        "data": {
+          "token": "Bearer belirteci"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Belirteç reddedildi. Yeni oluşturulduğundan ve iptal edilmediğinden emin olun.",
+      "auto_pair_failed": "Supervisor üzerinden otomatik eşleştirme başarısız oldu. Köprünün web arayüzünden bir belirteç alıp yapıştırın (Configuration → Home Assistant → Access tokens (HACS only) → Generate token)."
+    },
+    "abort": {
+      "already_configured": "Bu köprü zaten yapılandırılmış.",
+      "missing_host_id": "Köprünün mDNS duyurusunda host_id TXT kaydı eksik.",
+      "reauth_successful": "Belirteç güncellendi."
+    }
+  }
+}

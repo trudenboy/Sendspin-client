@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connetti Sendspin BT Bridge",
+        "description": "Inserisci host e porta del bridge. **Lascia vuoto il token per l’associazione automatica su HAOS.** Il bridge lo creerà tramite Supervisor. Se l’associazione automatica non è disponibile, apri l’interfaccia web del bridge e scegli **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**.\n\n_Ripeti la procedura per ciascun bridge. Li vedrai separatamente in Impostazioni → Dispositivi e servizi._",
+        "data": {
+          "host": "Host",
+          "port": "Porta",
+          "token": "Token Bearer",
+          "use_https": "Usa HTTPS"
+        }
+      },
+      "pair": {
+        "title": "Sendspin BT Bridge rilevato su {host}:{port}",
+        "description": "{ui_url_block}Nell’interfaccia web del bridge scegli **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** e incolla il token qui sotto.\n\n_Ripeti questo passaggio per ciascun bridge. Home Assistant crea una voce distinta per ognuno._",
+        "data": {
+          "token": "Token Bearer",
+          "use_https": "Usa HTTPS"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Autentica di nuovo Sendspin BT Bridge",
+        "description": "Token rifiutato. {ui_url_block}Genera un nuovo token nell’interfaccia web del bridge tramite **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** e incollalo qui sotto.",
+        "data": {
+          "token": "Token Bearer"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Token rifiutato. Verifica che sia appena stato creato e che non sia stato revocato.",
+      "auto_pair_failed": "Associazione automatica tramite Supervisor non riuscita. Incolla un token dall’interfaccia web del bridge (Configuration → Home Assistant → Access tokens (HACS only) → Generate token)."
+    },
+    "abort": {
+      "already_configured": "Questo bridge è già configurato.",
+      "missing_host_id": "Nell’annuncio mDNS del bridge manca il record TXT host_id.",
+      "reauth_successful": "Token aggiornato."
+    }
+  }
+}

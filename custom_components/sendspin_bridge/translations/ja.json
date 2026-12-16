@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sendspin BT Bridge に接続",
+        "description": "ブリッジのホストとポートを入力してください。**HAOS で自動ペアリングする場合はトークンを空欄にします。** ブリッジが Supervisor 経由でトークンを発行します。自動ペアリングが使えない場合は、ブリッジのウェブ画面で **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** を選択してください。\n\n_複数のブリッジを接続する場合は、1 台ずつ設定してください。「設定 → デバイスとサービス」に個別に表示されます。_",
+        "data": {
+          "host": "ホスト",
+          "port": "ポート",
+          "token": "Bearer トークン",
+          "use_https": "HTTPS を使用"
+        }
+      },
+      "pair": {
+        "title": "{host}:{port} で Sendspin BT Bridge が見つかりました",
+        "description": "{ui_url_block}ブリッジのウェブ画面で **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** を選択し、下にトークンを貼り付けてください。\n\n_複数のブリッジが見つかった場合は、1 台ずつこの手順を繰り返してください。Home Assistant には個別に登録されます。_",
+        "data": {
+          "token": "Bearer トークン",
+          "use_https": "HTTPS を使用"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sendspin BT Bridge を再認証",
+        "description": "トークンが拒否されました。{ui_url_block}ブリッジのウェブ画面で **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** を選択し、新しいトークンを発行して下に貼り付けてください。",
+        "data": {
+          "token": "Bearer トークン"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "トークンが拒否されました。発行直後のトークンで、失効していないことを確認してください。",
+      "auto_pair_failed": "Supervisor 経由の自動ペアリングに失敗しました。ブリッジのウェブ画面（Configuration → Home Assistant → Access tokens (HACS only) → Generate token）でトークンを取得して貼り付けてください。"
+    },
+    "abort": {
+      "already_configured": "このブリッジは設定済みです。",
+      "missing_host_id": "ブリッジの mDNS 通知に host_id の TXT レコードがありません。",
+      "reauth_successful": "トークンを更新しました。"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+---
+configuration:
+  sendspin_server:
+    name: "Music Assistant 서버"
+    description: >-
+      프로토콜, 포트, 경로 없이 호스트 이름이나 IP 주소만 입력하세요(예: 192.168.1.11 또는 ma.local). “auto”를 사용하면 mDNS로 서버를
+      자동 검색합니다.
+  sendspin_port:
+    name: "Sendspin 포트"
+    description: >-
+      Music Assistant의 Sendspin WebSocket 포트입니다. MA에서 다른 포트를 사용할 때만 기본값 8927을 변경하세요. 이전 값 9000을
+      사용 중이면 시작할 때 열린 포트를 찾아 전환합니다.
+  base_listen_port:
+    name: "플레이어 수신 시작 포트"
+    description: >-
+      Sendspin 플레이어에 포트를 자동 할당할 때 사용할 첫 번째 포트입니다. 비워 두면 기본 범위를 사용합니다. 기기별로 listen_port를 지정할 수
+      있습니다.
+  bridge_name:
+    name: "브리지 이름"
+    description: >-
+      같은 네트워크의 여러 브리지를 구분하는 이름입니다. 비워 두면 기본 이름을 사용합니다.
+  tz:
+    name: "시간대"
+    description: >-
+      Asia/Seoul과 같은 IANA 이름을 입력하세요. 비워 두면 Home Assistant의 시스템 시간대를 사용합니다.
+  bt_max_reconnect_fails:
+    name: "최대 재연결 실패 횟수"
+    description: >-
+      연속 실패 횟수가 이 값에 도달하면 재시도를 중지합니다. 기본값 0은 무제한입니다.
+  auth_enabled:
+    name: "인증 사용"
+    description: >-
+      대시보드를 열려면 로그인해야 합니다. 활성화한 후 웹 화면에서 비밀번호를 설정하세요.
+  log_level:
+    name: "로그 수준"
+    description: >-
+      평소에는 “info”, 자세한 문제 진단에는 “debug”를 사용하세요. “debug”에서는 로그가 크게 늘어납니다.
+  bluetooth_adapters:
+    name: "Bluetooth 어댑터"
+    description: >-
+      각 어댑터의 ID(hci0, hci1 등)를 입력하세요. MAC 주소는 선택 사항입니다. 비워 두면 자동으로 검색합니다.
+    fields:
+      id:
+        name: "어댑터 ID"
+        description: >-
+          기기의 adapter 필드와 Ingress 선택 목록에서 사용하는 식별자입니다(예: hci0, hci1).
+      mac:
+        name: "어댑터 MAC 주소"
+        description: >-
+          표시용으로만 사용하는 선택 사항입니다.
+      name:
+        name: "어댑터 이름"
+        description: >-
+          웹 화면에서 어댑터를 구분하는 이름입니다. 비워 두면 ID를 표시합니다.

@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sendspin BT Bridge 연결",
+        "description": "브리지의 호스트와 포트를 입력하세요. **HAOS에서 자동으로 페어링하려면 토큰을 비워 두세요.** 브리지가 Supervisor를 통해 토큰을 발급합니다. 자동 페어링을 사용할 수 없으면 브리지 웹 화면에서 **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**을 선택하세요.\n\n_브리지가 여러 대라면 각 브리지에 대해 이 과정을 반복하세요. 설정 → 기기 및 서비스에 각각 표시됩니다._",
+        "data": {
+          "host": "호스트",
+          "port": "포트",
+          "token": "Bearer 토큰",
+          "use_https": "HTTPS 사용"
+        }
+      },
+      "pair": {
+        "title": "{host}:{port}에서 Sendspin BT Bridge 발견",
+        "description": "{ui_url_block}브리지 웹 화면에서 **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**을 선택한 후 아래에 토큰을 붙여 넣으세요.\n\n_여러 브리지를 발견한 경우 각각 이 단계를 반복하세요. Home Assistant가 각 브리지를 별도 항목으로 등록합니다._",
+        "data": {
+          "token": "Bearer 토큰",
+          "use_https": "HTTPS 사용"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sendspin BT Bridge 재인증",
+        "description": "토큰이 거부되었습니다. {ui_url_block}브리지 웹 화면의 **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**에서 새 토큰을 발급하고 아래에 붙여 넣으세요.",
+        "data": {
+          "token": "Bearer 토큰"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "토큰이 거부되었습니다. 방금 발급한 토큰인지, 취소되지 않았는지 확인하세요.",
+      "auto_pair_failed": "Supervisor를 통한 자동 페어링에 실패했습니다. 브리지 웹 화면에서 토큰을 발급해 붙여 넣으세요(Configuration → Home Assistant → Access tokens (HACS only) → Generate token)."
+    },
+    "abort": {
+      "already_configured": "이미 설정된 브리지입니다.",
+      "missing_host_id": "브리지의 mDNS 알림에 host_id TXT 레코드가 없습니다.",
+      "reauth_successful": "토큰이 업데이트되었습니다."
+    }
+  }
+}
