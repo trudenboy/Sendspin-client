@@ -7,6 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.0-rc.1] - 2026-12-17
+
+### Added
+
+- Home Assistant integration setup, reauthentication, and add-on configuration options are now available in 11 languages, including Arabic, English, French, German, Italian, Japanese, Korean, Russian, Simplified Chinese, Spanish, and Turkish ([#619](https://github.com/trudenboy/sendspin-bt-bridge/pull/619)).
+
+### Changed
+
+- Moved the v3 release line into the RC channel targeting stable Music Assistant 2.11.
+- Updated the Sendspin transport and audio decoding libraries to match Music Assistant 2.11.0, and constrained NumPy below 2.4 for compatibility with CPUs without SSE4.2.
+
+### Fixed
+
+- Repeated playback status updates no longer wake a speaker placed in standby while music is already playing; a new playback start still wakes it ([#618](https://github.com/trudenboy/sendspin-bt-bridge/issues/618)).
+
+## [2.77.0-rc.2] - 2026-10-09
+
+### Fixed
+
+- A speaker that is already connected when the bridge starts gets its
+  player even if the Bluetooth adapter was busy at that moment. It used to
+  stay connected but silent, with no player in Music Assistant, until its
+  link dropped and came back.
+- Updating an LXC or bare-metal install to a chosen version, including from
+  the web interface, installs that version. When the update script first
+  updated itself it lost the requested version and installed the newest
+  development snapshot instead, which could be a release candidate. An
+  update started by an older script now stops with "run the update again"
+  rather than guessing; the second run installs the version asked for.
+
+## [2.77.0-rc.1] - 2026-10-09
+
+### Changed
+
+- The bridge now speaks the Sendspin 1.0 protocol through aiosendspin 10 and
+  needs Music Assistant 2.11 or later (currently in beta). Music Assistant
+  2.10 cannot accept these connections; stay on the stable channel until
+  2.11 is released. Music Assistant no longer reports the bridge as a
+  non-compliant client.
+- Speakers that require Sendspin pairing may need to be paired with Music
+  Assistant again after upgrading, because the stored pairing record format
+  changed.
+- Scanning for, pairing and inspecting Bluetooth speakers now talks to
+  BlueZ directly instead of running `bluetoothctl`. With the web UI open
+  the bridge no longer starts a `bluetoothctl` process every few seconds,
+  and pairing can no longer be answered by `bluetoothctl`'s own agent
+  instead of the bridge's, which made the confirmation time out on some
+  speakers. `bluetoothctl` is still used as a fallback when BlueZ's
+  system bus cannot be reached.
+
+### Fixed
+
+- Artwork hosted outside Music Assistant, such as radio station logos on
+  Wikimedia, shows in the web interface again. Addresses that were already
+  encoded were encoded a second time, and some hosts refused the request
+  without a proper client name. An image a host refuses is no longer asked
+  for again on every status refresh, which filled the log with a warning
+  every few seconds.
+
 ## [2.65.1-rc.1] - 2026-04-29
 
 ### Added — Per-adapter Class of Device override (Samsung Q-series workaround)

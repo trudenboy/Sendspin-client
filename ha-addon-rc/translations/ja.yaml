@@ -22,27 +22,6 @@ configuration:
     name: "タイムゾーン"
     description: >-
       Asia/Tokyo などの IANA 名を入力します。空欄で Home Assistant のシステム設定を使います。
-  pulse_latency_msec:
-    name: "PulseAudio の遅延（ミリ秒）"
-    description: >-
-      バッファーの遅延は既定で 600 ミリ秒です。低速な機器では値を上げると音切れを抑えられます。高速な機器では値を下げて遅延を減らせます。
-  startup_banner_grace_seconds:
-    name: "起動完了までの待ち時間（秒）"
-    description: >-
-      サーバーの準備完了後も再起動画面を表示する時間です。進捗が 90% 付近で止まる場合は短くしてください。0 ですぐに操作できます。
-  recovery_banner_grace_seconds:
-    name: "復旧通知の表示待ち時間（秒）"
-    description: >-
-      再起動後に画面が操作可能になってから復旧通知を表示するまでの時間です。Bluetooth デバイスの再接続を待つために使います。
-  prefer_sbc_codec:
-    name: "SBC コーデックを優先"
-    description: >-
-      A2DP 接続のたびに SBC への切り替えを試み、複数のスピーカー使用時の CPU 負荷を抑えます。SBC 使用中や send-message 非対応の
-      PulseAudio（15 未満）では効果がありません。MA でも PCM 44.1 kHz / 16 ビットを選ぶとさらに負荷を抑えられます。
-  bt_check_interval:
-    name: "Bluetooth の確認間隔（秒）"
-    description: >-
-      各デバイスの接続を確認し、切断時は自動で再接続します。既定は 10 秒です。
   bt_max_reconnect_fails:
     name: "再接続の失敗上限"
     description: >-
@@ -55,67 +34,6 @@ configuration:
     name: "ログレベル"
     description: >-
       通常は「info」、詳しい調査には「debug」を使います。「debug」ではログの量が大幅に増えます。
-  ma_api_url:
-    name: "Music Assistant API の URL"
-    description: >-
-      REST API の URL（例 http://192.168.1.100:8095）です。MA 経由で音量を調整する場合は必須です。それ以外は空欄にしてください。
-  ma_api_token:
-    name: "Music Assistant API トークン"
-    description: >-
-      MA の認証が有効な場合にのみ必要な REST API トークンです。それ以外は空欄にしてください。
-  ma_auto_silent_auth:
-    name: "画面を開くときに MA トークンを取得"
-    description: >-
-      現在の Home Assistant セッションを使って、画面を開くときに MA の長期トークンの発行を試みます。アドオンの Ingress 経由でのみ動作します。
-  volume_via_ma:
-    name: "Music Assistant 経由で音量を調整"
-    description: >-
-      PulseAudio を直接操作せず MA API 経由で音量を調整し、表示と実際の音量を一致させます。API の URL が必要です。
-  bluetooth_devices:
-    name: "Bluetooth デバイス"
-    description: >-
-      スピーカーごとに MAC アドレスと Music Assistant に表示するプレーヤー名を指定します。
-    fields:
-      mac:
-        name: "MAC アドレス"
-        description: >-
-          スピーカーの Bluetooth アドレス（形式 AA:BB:CC:DD:EE:FF）です。ペアリング後に bluetoothctl の devices コマンドで確認できます。
-      player_name:
-        name: "プレーヤー名"
-        description: >-
-          Music Assistant に表示するスピーカー名です。機器ごとに異なる名前を付けてください。
-      adapter:
-        name: "Bluetooth アダプター"
-        description: >-
-          使用するアダプターの MAC アドレスです。空欄でシステム既定のアダプターを使います。
-      static_delay_ms:
-        name: "固定遅延（ミリ秒）"
-        description: >-
-          DAC 基準の同期に 0～5000 ミリ秒を加算します。既定は 0 です。音がわずかに遅れる場合のみ 50 などの小さな値を試してください。
-      listen_host:
-        name: "待ち受けアドレス"
-        description: >-
-          高度なネットワーク設定でプレーヤーが待ち受けるアドレスを指定します。空欄で既定のアドレスを使います。
-      listen_port:
-        name: "待ち受けポート"
-        description: >-
-          プレーヤーの待ち受けポートです。空欄で自動的に割り当てます。
-      enabled:
-        name: "有効"
-        description: >-
-          無効にした機器は再度有効にするまで接続されず、ブリッジでも使用できません。
-      preferred_format:
-        name: "優先する音声形式"
-        description: >-
-          pcm,44100,16,2 などの形式を指定します。空欄で Music Assistant の既定の形式を使います。
-      keepalive_silence:
-        name: "無音で接続を維持"
-        description: >-
-          待機中に無音を送り、Bluetooth 接続を維持します。一部のスピーカーで自動的に電源が切れるのを防ぎます。
-      keepalive_interval:
-        name: "無音の送信間隔（秒）"
-        description: >-
-          無音パケットを送る間隔です。無音で接続を維持する場合のみ有効です。
   bluetooth_adapters:
     name: "Bluetooth アダプター"
     description: >-
