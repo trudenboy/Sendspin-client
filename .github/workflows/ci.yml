@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+      - bugfix
+      - rc
       - beta
     paths-ignore:
       - VERSION
@@ -13,6 +15,8 @@ on:
   pull_request:
     branches:
       - main
+      - bugfix
+      - rc
       - beta
     paths-ignore:
       - "docs-site/**"

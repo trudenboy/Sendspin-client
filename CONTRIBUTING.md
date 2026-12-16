@@ -155,12 +155,12 @@ Keep the current runtime layering in mind when making code or docs changes:
 
 - `VERSION` file in the repo root is the **single source of truth** for the project version.
 - `CHANGELOG.md` is the release notes source of truth. Put user-facing release notes there first.
-- **To release:** edit `VERSION` (e.g. `2.49.0-rc.9`), update `CHANGELOG.md`, commit and push to `main`. The `release.yml` workflow handles everything else automatically:
-  1. Validates version format, runs lint + pytest
+- **To release:** edit `VERSION` (stable `X.Y.Z` on `main`, `X.Y.Z-rc.N` on `rc`, `X.Y.Z-beta.N` on `beta`), update `CHANGELOG.md`, commit and push to the matching branch (patch releases prepared on `bugfix` are merged via `bugfix → main` after absorbing `main`'s add-on sync commits). The `release.yml` workflow handles everything else automatically:
+  1. Enforces branch-to-channel rules on push, validates version format, runs lint + pytest
   2. Updates `config.py` VERSION/BUILD_DATE, commits, creates `v{version}` tag
   3. Builds Docker images (amd64 + arm64), pushes to ghcr.io
-  4. Syncs `ha-addon*/` directories via `generate_ha_addon_variants.py`
-  5. Creates GitHub Release (stable only), builds armv7 (stable only)
+  4. Syncs `ha-addon*/` directories on `main` via `generate_ha_addon_variants.py` (rebuilding `ha-addon-rc/` from the latest `rc` tag and `ha-addon-beta/` from the latest `beta` tag so channel forms stay isolated)
+  5. Creates GitHub Release + source tarball (stable) or prerelease tarball (`rc`/`beta`), builds armv7 (stable only)
 - `ha-addon/` is the hand-maintained stable source surface. RC/Beta directories are generated/published variants; prefer regenerating them via the script/workflow instead of hand-editing multiple channel copies.
 - `update_channel` in config only controls release lookup/warning surfaces. It does **not** switch the installed Home Assistant add-on variant by itself.
 
@@ -489,9 +489,11 @@ The web interface is translated through JSON files in `ui/src/i18n/locales/`: En
 
 ## Branching Strategy
 
-- `main` — stable, always releasable
-- Feature branches — branch off `main`, name them `feat/<description>` or `fix/<description>`
-- Submit a pull request against `main` when ready
+- `main` — canonical latest stable release (`X.Y.Z`) and Home Assistant add-on repository storefront (`ha-addon/`, `ha-addon-rc/`, `ha-addon-beta/`)
+- `bugfix` — bugfixes and security patches (`X.Y.(Z+1)`) for the active stable minor line; validated by `ci.yml` and merged into `main` (`bugfix → main`) to publish a patch release
+- `rc` — v3 release candidates (`X.Y.Z-rc.N`) stabilizing for compatibility with stable Music Assistant `2.11.x`
+- `beta` — experimental and new features (`X.Y.Z-beta.N`) tracking Music Assistant `beta`/`dev`
+- Topic branches — branch off the target lane (`bugfix`, `rc`, or `beta`) as `fix/<description>` or `feat/<description>` and submit a PR against that branch
 
 ---
 
@@ -543,9 +545,9 @@ When contributing:
 
 ## Release workflow
 
-- Edit `VERSION` file with the new version (e.g. `2.49.0`, `2.49.0-rc.9`, `2.50.0-beta.1`).
+- Edit `VERSION` with the new version (`X.Y.Z` on `main`/`bugfix→main`, `X.Y.Z-rc.N` on `rc`, `X.Y.Z-beta.N` on `beta`).
 - Move entries from `[Unreleased]` to the new version section in `CHANGELOG.md`.
-- Validate locally with `python3 -m pytest -q && node --check static/app.js && git --no-pager diff --check`.
-- Validate docs changes with `cd docs-site && npm run build`.
-- Commit `VERSION` + `CHANGELOG.md` and push to `main`. CI handles: config.py update, tagging, Docker build, addon sync, GitHub Release (stable), armv7 (stable).
+- Validate locally with `uv run ruff check . && uv run ruff format --check . && uv run pytest -q && uv run python scripts/lint_changelog.py CHANGELOG.md`.
+- Validate docs changes with `cd docs-site && npm ci && npm run build`.
+- Commit `VERSION` + `CHANGELOG.md` and push to the target release branch (`main` for stable/patch via `bugfix → main`, `rc` for RC, `beta` for beta). CI handles: `config.py` & manifest version update, tagging, Docker build, HA add-on sync on `main`, GitHub Release (stable), and armv7 (stable).
 - GitHub Release notes are composed from the matching `CHANGELOG.md` section; GitHub-generated notes are supplemental only.
