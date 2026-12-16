@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.77.0] - 2026-12-17
+
+### Added
+
+- Speakers now offer Music Assistant 24-bit audio at 44.1, 48 and 96 kHz besides 16-bit. A player set to a hi-res output format in Music Assistant gets it instead of falling back to 16-bit; players left at their default stay on 16-bit 48 kHz.
+- Home Assistant integration setup, reauthentication and add-on options are now available in 11 languages including Arabic, English, French, German, Italian, Japanese, Korean, Russian, Simplified Chinese, Spanish and Turkish. Thanks to @A-AL-ANAZI for the Arabic translation ([#619](https://github.com/trudenboy/sendspin-bt-bridge/pull/619)).
+
+### Changed
+
+- Updated Sendspin playback and the Music Assistant client for stable Music Assistant 2.11 (`aiosendspin` 14.0.0, `music-assistant-client` 1.10.0, and the updated audio decoder), and Python 3.13+ is now required. Music Assistant 2.10 cannot accept Sendspin 1.0 connections; Music Assistant no longer reports the bridge as a non-compliant client.
+- Speakers that require Sendspin pairing may need to be paired with Music Assistant again after upgrading because the stored pairing record format changed.
+- Scanning for, pairing and inspecting Bluetooth speakers now talks to BlueZ directly instead of running `bluetoothctl`, eliminating periodic polling processes and agent timeouts (`bluetoothctl` remains as fallback when BlueZ's system bus cannot be reached).
+
+### Removed
+
+- Built-in anonymous GitHub issue submission has been disabled by default; bug reports now use the diagnostics download and direct GitHub issue flow.
+
+### Fixed
+
+- LXC installations and upgrades on Ubuntu 24.04 now use a private Python 3.13 environment so the Music Assistant client can run alongside the system Python 3.12 ([#615](https://github.com/trudenboy/sendspin-bt-bridge/issues/615)).
+- Repeated playback status updates no longer wake a speaker placed in standby while music is already playing; a new playback start still wakes it ([#618](https://github.com/trudenboy/sendspin-bt-bridge/issues/618)).
+- Album artwork and visualizer updates no longer make an idle speaker appear to play or interrupt audio on a playing speaker.
+- When Music Assistant replaces audio from a specified time, the bridge keeps earlier queued audio and skips overlapping replacement samples.
+- Containers started without optional Bluetooth capabilities (`CAP_NET_ADMIN` or `CAP_NET_RAW`) now start cleanly and degrade RSSI and AVRCP monitoring instead of entering a restart loop.
+- Starting the bridge on a host with a physical default audio output no longer switches the system default sink to the bridge's fallback null sink.
+- Restoring a previously released Bluetooth speaker at startup no longer triggers a blocking disconnect on the event loop, and a speaker already connected when the bridge starts gets its player even when the Bluetooth adapter is busy.
+- Leaving the Bluetooth adapter set to the default controller now resolves its controller name reliably instead of leaving it blank, and clicking Add device in Configuration no longer fills the MAC address field with `[object PointerEvent]`.
+- Signing in to Music Assistant with the Home Assistant account keeps working in the add-on with newer Music Assistant versions, and Music Assistant no longer logs "Invalid command: subscribe_events" on connect.
+- Updating an LXC or bare-metal install to a chosen version installs the requested version cleanly, and external artwork URLs are no longer double-encoded or re-requested when refused.
+
+### Security
+
+- Switched to Music Assistant's maintained JSON parser and updated `aiohttp`, `Pillow`, `certifi`, and `cryptography` to address published vulnerabilities.
+- Hardened configuration saves and exports by preventing overwrites of server-owned signing keys or password hashes, redacting the Music Assistant API token on read, and excluding bearer token hashes from configuration exports.
+- Restricted Home Assistant Ingress authentication, add-on pairing, login methods, cross-site requests, and admin panel access, and prevented Ingress sessions from bleeding onto direct ports.
+- Sandboxed artwork proxying to raster image formats with a Content-Security-Policy, and enforced network safety rules on MQTT and Sendspin connection tests and redirects.
+
 ## [2.76.6] - 2026-10-27
 
 ### Fixed

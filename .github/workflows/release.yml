@@ -545,14 +545,23 @@ jobs:
         env:
           TAG: ${{ needs.prepare.outputs.tag }}
           VERSION: ${{ needs.prepare.outputs.version }}
-        run: scripts/build_release_tarball.sh "${TAG}" "${VERSION}"
+        run: |
+          if [ ! -f scripts/build_release_tarball.sh ]; then
+            echo "scripts/build_release_tarball.sh not present on this branch — skipping tarball build"
+            exit 0
+          fi
+          scripts/build_release_tarball.sh "${TAG}" "${VERSION}"
 
       - name: Upload source tarball
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
           VERSION: ${{ needs.prepare.outputs.version }}
-        run: gh release upload "${TAG}" "sendspin-bt-bridge-${VERSION}.tar.gz" --clobber
+        run: |
+          TARBALL="sendspin-bt-bridge-${VERSION}.tar.gz"
+          if [ -f "${TARBALL}" ]; then
+            gh release upload "${TAG}" "${TARBALL}" --clobber
+          fi
 
   # ── 8b. Pre-release source tarball (rc / beta) ──────────────────
   # LXC installs of a pre-release download the tagged tarball (with the
