@@ -1,0 +1,52 @@
+---
+configuration:
+  sendspin_server:
+    name: "Music Assistant 服务器"
+    description: >-
+      仅填主机名或 IP 地址，例如 192.168.1.11 或 ma.local，不要包含协议、端口或路径。建议使用“auto”通过 mDNS 自动发现服务器。
+  sendspin_port:
+    name: "Sendspin 端口"
+    description: >-
+      Music Assistant 中 Sendspin 的 WebSocket 端口，默认为 8927。仅在 MA 使用非标准端口时修改。若仍设为旧端口
+      9000，桥接器会在启动时自动检测并切换到实际开放的端口。
+  base_listen_port:
+    name: "播放器起始监听端口"
+    description: >-
+      自动分配 Sendspin 播放器端口时的起始值。留空使用默认范围。可为每台蓝牙设备单独设置 listen_port。
+  bridge_name:
+    name: "桥接器名称"
+    description: >-
+      用于区分同一网络中的多个桥接器。留空使用默认名称。
+  tz:
+    name: "时区"
+    description: >-
+      填写 IANA 时区名称，例如 Asia/Shanghai。留空使用 Home Assistant 的系统时区。
+  bt_max_reconnect_fails:
+    name: "最大连续重连失败次数"
+    description: >-
+      连续失败达到此次数后停止重试。默认值 0 表示不限次数。
+  auth_enabled:
+    name: "启用身份验证"
+    description: >-
+      启用后需登录才能访问控制面板。请在启用后通过网页设置密码。
+  log_level:
+    name: "日志级别"
+    description: >-
+      日常使用请选择“info”，排查问题时请选择“debug”。后者会生成更多日志。
+  bluetooth_adapters:
+    name: "蓝牙适配器"
+    description: >-
+      为每个适配器填写标识符（hci0、hci1 等），也可填写 MAC 地址。留空自动检测。
+    fields:
+      id:
+        name: "适配器标识符"
+        description: >-
+          例如 hci0 或 hci1，用于设备的 adapter 字段和 Ingress 界面的下拉列表。
+      mac:
+        name: "适配器 MAC 地址"
+        description: >-
+          此适配器的 MAC 地址，可选，仅用于显示。
+      name:
+        name: "适配器名称"
+        description: >-
+          网页中用于区分适配器的显示名称。留空显示适配器标识符。

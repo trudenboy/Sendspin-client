@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.0-rc.1] - 2026-12-17
+
+### Added
+
+- Home Assistant integration setup, reauthentication, and add-on configuration options are now available in 11 languages, including Arabic, English, French, German, Italian, Japanese, Korean, Russian, Simplified Chinese, Spanish, and Turkish ([#619](https://github.com/trudenboy/sendspin-bt-bridge/pull/619)).
+
+### Changed
+
+- Moved the v3 release line into the RC channel targeting stable Music Assistant 2.11.
+- Updated the Sendspin transport and audio decoding libraries to match Music Assistant 2.11.0, and constrained NumPy below 2.4 for compatibility with CPUs without SSE4.2.
+
+### Fixed
+
+- Repeated playback status updates no longer wake a speaker placed in standby while music is already playing; a new playback start still wakes it ([#618](https://github.com/trudenboy/sendspin-bt-bridge/issues/618)).
+
 ## [2.77.0-rc.2] - 2026-10-09
 
 ### Fixed
