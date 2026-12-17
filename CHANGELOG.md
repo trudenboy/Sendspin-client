@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.2] - 2026-12-17
+
 ### Fixed
 
 - Recovery checklist now recognizes active Sendspin transports for connected speakers instead of reporting them as inactive ([#620](https://github.com/trudenboy/sendspin-bt-bridge/issues/620)).
@@ -7258,7 +7260,10 @@ Stable rollup of the rc.1 → rc.5 series. Headline theme: **multi-adapter corre
 - mDNS auto-discovery for Music Assistant server (`SENDSPIN_SERVER=auto`)
 - Config persistence via `/config/config.json`
 
-[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.7...HEAD
+[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.2...HEAD
+[3.5.0-beta.2]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.1...v3.5.0-beta.2
+[3.5.0-beta.1]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.4.0-rc.1...v3.5.0-beta.1
+[3.4.0-rc.1]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.7...v3.4.0-rc.1
 [3.3.1-beta.7]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.6...v3.3.1-beta.7
 [3.2.0-beta.27]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.2.0-beta.26...v3.2.0-beta.27
 [3.2.0-beta.26]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.2.0-beta.25...v3.2.0-beta.26
