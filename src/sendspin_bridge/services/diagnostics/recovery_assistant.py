@@ -36,6 +36,11 @@ class NormalizedRecoveryDevice:
     # (SimpleNamespace test fixtures, devices without bridge-state) working.
     enabled: bool = True
 
+    @property
+    def server_connected(self) -> bool:
+        """Expose the normalized Sendspin connection to the recovery checklist (#620)."""
+        return bool((self.state_model.get("transport") or {}).get("daemon_connected"))
+
 
 def _device_state_model(device: Any) -> dict[str, Any]:
     state_model = getattr(device, "state_model", None)

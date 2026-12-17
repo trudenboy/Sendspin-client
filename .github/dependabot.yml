@@ -3,6 +3,7 @@ version: 2
 updates:
   - package-ecosystem: pip
     directory: /
+    target-branch: "bugfix"
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -11,14 +12,9 @@ updates:
     commit-message:
       prefix: "chore(deps):"
     ignore:
-      # piwheels armv7 cp313 wheel availability — bumping past these
-      # caps either fails the supplementary armv7 release outright
-      # (no wheel anywhere) or forces a multi-minute sdist compile.
-      # Lift each cap (in pyproject.toml AND here) once piwheels
-      # publishes the matching cp313 armv7l wheel. See CHANGELOG
-      # v2.66.2 (av) and v2.66.4 (yarl) for the original incidents.
-      - dependency-name: "av"
-        versions: [">=17.0.0"]
+      # piwheels armv7 cp313 wheel availability — bumping past yarl's
+      # cap either fails the supplementary armv7 release outright or forces a
+      # multi-minute sdist compile. Lift once piwheels publishes the cp313 armv7l wheel.
       - dependency-name: "yarl"
         versions: [">=1.23.0"]
       # Transitive deps that dependabot only sees because they appear
@@ -34,6 +30,7 @@ updates:
 
   - package-ecosystem: docker
     directory: /
+    target-branch: "bugfix"
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
@@ -44,6 +41,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: "bugfix"
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

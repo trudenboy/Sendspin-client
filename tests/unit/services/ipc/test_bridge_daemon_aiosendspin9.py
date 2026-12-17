@@ -489,3 +489,62 @@ def test_timestamped_clear_preserves_queued_audio_and_trims_overlap(tmp_path: Pa
     daemon._on_stream_clear(StreamClearMessage(payload=StreamClearPayload()))
     daemon._on_audio_chunk(10_000, tail, fmt)
     daemon._player.submit.assert_called_with(110_000, tail)
+
+
+@pytest.mark.asyncio
+async def test_stream_end_natural_finish_flushes_and_drains_before_stop(tmp_path: Path):
+    """#616: when stream/end arrives near the end of audio, flush trailing PCM and drain."""
+    daemon = _daemon(tmp_path)
+    daemon._player.now_us = None
+    daemon._player._raw_now_us = lambda: 10_000_000
+    daemon._decoder = MagicMock(flush=MagicMock(return_value=b"trailing-pcm"))
+    daemon._decoder_format = ("flac", 48000, 16, 2, None)
+    daemon._next_play_time_us = 10_050_000  # 50 ms remaining -> natural end
+
+    daemon._on_stream_end(None)
+
+    assert daemon._decoder_format is None
+    assert daemon._decoder is None
+    daemon._player.submit.assert_called_once_with(10_050_000, b"trailing-pcm")
+    daemon._player.close_stream.assert_called_once_with()
+    daemon._player.stop.assert_not_called()
+    assert daemon._end_drain_handle is not None
+
+    daemon._finish_stream_end_drain()
+    daemon._player.stop.assert_called_once_with()
+    assert daemon._end_drain_handle is None
+
+
+@pytest.mark.asyncio
+async def test_stream_end_mid_track_with_large_send_ahead_stops_immediately(tmp_path: Path):
+    """#464: mid-track Pause/Stop with multi-second send-ahead drops buffer immediately."""
+    daemon = _daemon(tmp_path)
+    daemon._player.now_us = None
+    daemon._player._raw_now_us = lambda: 10_000_000
+    daemon._decoder = MagicMock(flush=MagicMock(return_value=b"trailing-pcm"))
+    daemon._decoder_format = ("flac", 48000, 16, 2, None)
+    daemon._next_play_time_us = 20_000_000  # 10 s ahead -> Pause/Stop
+
+    daemon._on_stream_end(None)
+
+    daemon._player.stop.assert_called_once_with()
+    daemon._player.submit.assert_not_called()
+    daemon._player.close_stream.assert_not_called()
+    assert daemon._end_drain_handle is None
+
+
+@pytest.mark.asyncio
+async def test_stream_clear_cancels_pending_end_drain(tmp_path: Path):
+    """A full stream/clear arriving during drain cancels the drain timer."""
+    daemon = _daemon(tmp_path)
+    daemon._player.now_us = None
+    daemon._player._raw_now_us = lambda: 10_000_000
+    daemon._next_play_time_us = 10_000_000
+
+    daemon._on_stream_end(None)
+    handle = daemon._end_drain_handle
+    assert handle is not None
+
+    daemon._on_stream_clear(None)
+    assert daemon._end_drain_handle is None
+    assert handle.cancelled() is True

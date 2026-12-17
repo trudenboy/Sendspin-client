@@ -37,6 +37,13 @@ logger = logging.getLogger(__name__)
 # Player commands the bridge accepts. Sendspin 1.0.0-rc1 declares them in
 # client/state (never the hello) and names the delay command set_output_delay.
 _PLAYER_COMMANDS = [PlayerCommand.VOLUME, PlayerCommand.MUTE, PlayerCommand.SET_OUTPUT_DELAY]
+# Bounded natural end-of-stream drain window (#616): when MA finishes a short
+# clip (like TTS) without multi-second send-ahead left, flush the decoder tail
+# and let PulseAudio/A2DP play it out instead of cutting off the last word.
+_NATURAL_END_MIN_REMAINING_US = -5_000_000
+_NATURAL_END_MAX_REMAINING_US = 1_000_000
+_END_DRAIN_MARGIN_S = 0.25
+_MAX_END_DRAIN_S = 2.5
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +101,7 @@ class BridgeDaemon:
         self._next_play_time_us: int | None = None
         self._resume_floor_us: int | None = None
         self._pending_play_time_us: int | None = None
+        self._end_drain_handle: asyncio.TimerHandle | None = None
         self._pairing_window_task: asyncio.Task[None] | None = None
         self._volume = args.initial_volume
         self._muted = args.initial_muted
@@ -173,6 +181,7 @@ class BridgeDaemon:
             if self._volume_controller is not None:
                 with contextlib.suppress(Exception):
                     await self._volume_controller.stop_monitoring()
+            self._cancel_end_drain()
             if self._player is not None:
                 self._player.stop()
                 self._player = None
@@ -324,6 +333,7 @@ class BridgeDaemon:
     def retarget_sink(self, sink_name: str | None) -> None:
         if self._player is None:
             return
+        self._cancel_end_drain()
         self._player.stop()
         self._player = StreamPlayer(
             sink_factory=default_pulsesink_factory(
@@ -563,6 +573,7 @@ class BridgeDaemon:
         )
         if already_disconnected:
             return
+        self._cancel_end_drain()
         if self._player is not None:
             self._player.clear()
         self._decoder = None
@@ -862,6 +873,7 @@ class BridgeDaemon:
         bit_depth = int(getattr(player_cfg, "bit_depth", 16))
         channels = int(getattr(player_cfg, "channels", 2))
         header = getattr(player_cfg, "codec_header", None)
+        self._cancel_end_drain()
         self._reset_decoder(codec_name, sample_rate, bit_depth, channels, header)
         self._handle_format_change(codec_name, sample_rate, bit_depth, channels)
         if self._player is not None:
@@ -976,26 +988,80 @@ class BridgeDaemon:
             cut_us = compute(cut) if compute is not None else cut
             self._resume_floor_us = max(cut_us, self._next_play_time_us or cut_us)
             return
+        self._cancel_end_drain()
         self._resume_floor_us = None
         self._next_play_time_us = None
         if self._player is not None:
             self._player.clear()
 
+    def _cancel_end_drain(self) -> None:
+        if self._end_drain_handle is not None:
+            self._end_drain_handle.cancel()
+            self._end_drain_handle = None
+
+    def _finish_stream_end_drain(self) -> None:
+        self._end_drain_handle = None
+        player = self._player
+        if player is None or self._bridge_status.get("playing"):
+            return
+        player.stop()
+
+    def _natural_end_drain_seconds(self, player: object, next_play_time_us: int | None) -> float | None:
+        if next_play_time_us is None or not callable(getattr(player, "close_stream", None)):
+            return None
+        now_fn = getattr(player, "now_us", None) or getattr(player, "_raw_now_us", None)
+        if not callable(now_fn):
+            return None
+        now_us = now_fn()
+        if type(now_us) is not int:
+            return None
+        remaining_us = next_play_time_us - now_us
+        if not (_NATURAL_END_MIN_REMAINING_US <= remaining_us <= _NATURAL_END_MAX_REMAINING_US):
+            return None
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return None
+        remaining_s = max(0.0, remaining_us / 1_000_000.0)
+        buffer_s = max(0, int(getattr(self._args, "pulse_latency_msec", 0) or 0)) / 1000.0
+        delay_s = max(0.0, float(self._args.static_delay_ms or 0.0)) / 1000.0
+        return min(_MAX_END_DRAIN_S, remaining_s + buffer_s + delay_s + _END_DRAIN_MARGIN_S)
+
     def _on_stream_end(self, roles: list[str] | None = None) -> None:
         if roles is not None and "player" not in roles:
             return
-        # The player role defines no completion behaviour, so stream/end means
-        # stop output and clear buffers (Sendspin spec). Playing out what was
-        # queued made Pause/Stop lag by the send-ahead, 5-30 s (#464). Tear the
-        # pipeline down rather than flush it: flush events deadlocked the
-        # daemon on some A2DP sinks, and the next stream/start rebuilds it.
+        # The player role defines no completion behaviour, so stream/end normally
+        # means stop output and clear buffers (#464: mid-track Pause/Stop drops
+        # 5-30 s of send-ahead immediately). When a short clip (such as TTS) reaches
+        # stream/end right at the end of its audio, flush trailing decoder frames
+        # and give the active output a bounded drain window (#616) so the final
+        # word is not cut off.
+        self._cancel_end_drain()
+        decoder = self._decoder
+        trailing_play_time = self._next_play_time_us or self._pending_play_time_us
+        next_play_time_us = self._next_play_time_us
         self._decoder = None
         self._decoder_format = None
         self._next_play_time_us = None
         self._resume_floor_us = None
         self._pending_play_time_us = None
-        if self._player is not None:
-            self._player.stop()
+        player = self._player
+        drain_s = self._natural_end_drain_seconds(player, next_play_time_us) if player is not None else None
+        if drain_s is not None and player is not None:
+            if decoder is not None and trailing_play_time is not None:
+                try:
+                    trailing = decoder.flush()
+                except Exception:
+                    logger.exception("audio decoder flush failed")
+                else:
+                    if trailing:
+                        player.submit(trailing_play_time, trailing)
+            player.close_stream()
+            self._end_drain_handle = asyncio.get_running_loop().call_later(drain_s, self._finish_stream_end_drain)
+            self._on_stream_event("stop")
+            return
+        if player is not None:
+            player.stop()
         self._on_stream_event("stop")
 
     def metrics(self) -> dict[str, object]:
