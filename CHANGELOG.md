@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added Arabic (RTL) translation for the web interface.
 - Saved per-path Bluetooth delay profiles by codec, sample rate, and adapter, and added a diagnostic notice when the active Bluetooth transport path or air sensor state diverges from the calibrated delay.
 
 ### Fixed

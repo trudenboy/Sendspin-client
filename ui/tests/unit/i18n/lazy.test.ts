@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { i18n, loadLocale, setLocale, availableLocales, matchLocale } from '@/i18n'
+import { i18n, loadLocale, setLocale, availableLocales, matchLocale, isRtlLocale } from '@/i18n'
 
 describe('lazy locales', () => {
   it('bundles only English up front', async () => {
@@ -15,7 +15,7 @@ describe('lazy locales', () => {
 
   it('lists every shipped language and sorts by its own name', () => {
     const locales = availableLocales()
-    expect(locales).toEqual(expect.arrayContaining(['de', 'es', 'fr', 'it', 'ja', 'ko', 'tr', 'zh-Hans']))
+    expect(locales).toEqual(expect.arrayContaining(['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'tr', 'zh-Hans']))
     expect(locales.indexOf('de')).toBeLessThan(locales.indexOf('ja'))
   })
 
@@ -35,6 +35,9 @@ describe('lazy locales', () => {
   })
 
   it('maps browser tags to a supported locale', () => {
+    expect(matchLocale('ar')).toBe('ar')
+    expect(matchLocale('ar-SA')).toBe('ar')
+    expect(matchLocale('ar-EG')).toBe('ar')
     expect(matchLocale('ru-RU')).toBe('ru')
     expect(matchLocale('RU')).toBe('ru')
     expect(matchLocale('en-GB')).toBe('en')
@@ -52,5 +55,17 @@ describe('lazy locales', () => {
     expect(matchLocale('zh-Hant')).toBeNull()
     expect(matchLocale('xx')).toBeNull()
     expect(matchLocale(null)).toBeNull()
+  })
+
+  it('tracks RTL direction for Arabic and resets to LTR for English', async () => {
+    expect(isRtlLocale('ar')).toBe(true)
+    expect(isRtlLocale('ar-SA')).toBe(true)
+    expect(isRtlLocale('en')).toBe(false)
+    await setLocale('ar')
+    expect(document.documentElement.lang).toBe('ar')
+    expect(document.documentElement.dir).toBe('rtl')
+    await setLocale('en')
+    expect(document.documentElement.lang).toBe('en')
+    expect(document.documentElement.dir).toBe('ltr')
   })
 })
