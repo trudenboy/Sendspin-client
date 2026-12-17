@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.5] - 2026-12-17
+
+### Added
+
+- Added a two-stage Guided Troubleshooter in the Diagnostics view and per-speaker detail drawer with symptom-based checks, safe one-click setting suggestions, redacted prompt export for external AI assistants, and optional Home Assistant AI Task (`ai_task.generate_data`) analysis attached to diagnostics and bug reports.
+- Added a built-in Streamable HTTP Model Context Protocol (MCP) server at `/mcp` (disabled by default, toggleable live under Home Assistant settings) with per-token capability profiles (`disabled`, `read_only`, `control`, `troubleshoot`), curated bridge and speaker tools, diagnostic resources and prompts, cross-site origin protection, and audit logging.
+- Added Home Assistant Supervisor discovery (`mcp`) for the add-on so Home Assistant can automatically discover the bridge MCP server using a dedicated rotated bearer token and configurable capability profile.
+
 ## [3.5.0-beta.4] - 2026-12-17
 
 ### Added
