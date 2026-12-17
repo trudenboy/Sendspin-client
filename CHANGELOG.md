@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.77.3] - 2026-12-18
+
+### Fixed
+
+- Verified actual Bluetooth link disconnection when releasing a speaker from its adapter and surfaced operation-scoped release status instead of masking failures with a generic error ([#630](https://github.com/trudenboy/sendspin-bt-bridge/issues/630)).
+
 ## [2.77.2] - 2026-12-17
 
 ### Fixed
