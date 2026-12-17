@@ -25,6 +25,7 @@ _DISCOVERY_FAILURE_TTL_SECONDS: Final[float] = 30.0
 _DISCOVERY_TIMEOUT_SECONDS: Final[float] = 5.0
 _DEFAULT_QUERY_TIMEOUT_SECONDS: Final[float] = 150.0
 _TASK_NAME: Final[str] = "sendspin_bt_bridge_troubleshoot"
+_EXCLUDED_CONVERSATION_ENTITIES: Final[frozenset[str]] = frozenset({"conversation.home_assistant"})
 
 _cache_lock = threading.Lock()
 _cached_target_key: str = ""
@@ -124,30 +125,36 @@ def _open_json_request(
 def _parse_ai_task_entities(states: Any) -> tuple[HaAiTaskEntity, ...]:
     if not isinstance(states, list):
         return ()
-    entities: list[HaAiTaskEntity] = []
+    ai_task_entities: list[HaAiTaskEntity] = []
+    conversation_entities: list[HaAiTaskEntity] = []
     for item in states:
         if not isinstance(item, dict):
             continue
         entity_id = str(item.get("entity_id") or "").strip()
-        if not entity_id.startswith("ai_task."):
+        is_ai_task = entity_id.startswith("ai_task.")
+        is_conversation = entity_id.startswith("conversation.") and entity_id not in _EXCLUDED_CONVERSATION_ENTITIES
+        if not (is_ai_task or is_conversation):
             continue
         state_val = str(item.get("state") or "").strip().lower()
-        # HA ai_task.* entities normally report "unknown" before their first run
+        # HA ai_task.*/conversation.* entities normally report "unknown" before their first run
         # (their state is the timestamp of the last execution); only "unavailable" means offline.
         if state_val == "unavailable":
             continue
         raw_attrs = item.get("attributes")
         attrs: dict[str, Any] = raw_attrs if isinstance(raw_attrs, dict) else {}
-        try:
-            features = int(attrs.get("supported_features") or 0)
-        except (TypeError, ValueError):
-            features = 0
-        if not (features & _AI_TASK_GENERATE_DATA_FEATURE):
-            continue
+        if is_ai_task:
+            try:
+                features = int(attrs.get("supported_features") or 0)
+            except (TypeError, ValueError):
+                features = 0
+            if not (features & _AI_TASK_GENERATE_DATA_FEATURE):
+                continue
         friendly_name = str(attrs.get("friendly_name") or entity_id).strip() or entity_id
-        entities.append(HaAiTaskEntity(entity_id=entity_id, name=friendly_name))
-    entities.sort(key=lambda e: (e.name.casefold(), e.entity_id))
-    return tuple(entities)
+        target_list = ai_task_entities if is_ai_task else conversation_entities
+        target_list.append(HaAiTaskEntity(entity_id=entity_id, name=friendly_name))
+    ai_task_entities.sort(key=lambda e: (e.name.casefold(), e.entity_id))
+    conversation_entities.sort(key=lambda e: (e.name.casefold(), e.entity_id))
+    return tuple(ai_task_entities + conversation_entities)
 
 
 def discover_ha_ai_tasks(*, force_refresh: bool = False) -> HaAiTaskDiscovery:
@@ -230,28 +237,58 @@ def _extract_http_error_message(exc: HTTPError) -> str:
     return collapsed[:237] + "..." if len(collapsed) > 240 else collapsed
 
 
+def _extract_conversation_reply(payload: dict[str, Any]) -> str:
+    raw_service_response = payload.get("service_response")
+    service_response: dict[str, Any] = raw_service_response if isinstance(raw_service_response, dict) else {}
+    raw_response = service_response.get("response") if "response" in service_response else payload.get("response")
+    response_obj: dict[str, Any] = raw_response if isinstance(raw_response, dict) else {}
+    raw_speech = response_obj.get("speech")
+    speech_obj: dict[str, Any] = raw_speech if isinstance(raw_speech, dict) else {}
+    raw_plain = speech_obj.get("plain")
+    plain_obj: dict[str, Any] = raw_plain if isinstance(raw_plain, dict) else {}
+    speech = str(plain_obj.get("speech") or "").strip()
+    if response_obj.get("response_type") == "error":
+        raise HaAiTaskError(
+            "ha_ai_failed",
+            f"Home Assistant Assist agent error: {speech or 'unknown error'}",
+            status=502,
+        )
+    if not speech:
+        raise HaAiTaskError("ha_ai_failed", "Home Assistant Assist agent returned an empty response", status=502)
+    return speech
+
+
 def query_ha_ai_task(
     prompt: str,
     *,
     entity_id: str | None = None,
     timeout: float = _DEFAULT_QUERY_TIMEOUT_SECONDS,
 ) -> str:
-    """Execute ``ai_task.generate_data`` on Home Assistant and return its text response."""
+    """Execute ``ai_task.generate_data`` or ``conversation.process`` on Home Assistant."""
     target = _resolve_ha_rest_target()
     if target is None:
         raise HaAiTaskError("ha_ai_unavailable", "Home Assistant runtime is not configured", status=503)
 
     base_url, token, ssl_ctx = target
-    body: dict[str, Any] = {
-        "task_name": _TASK_NAME,
-        "instructions": prompt,
-    }
-    if entity_id:
-        body["entity_id"] = entity_id
+    is_conversation = bool(entity_id and entity_id.startswith("conversation."))
+    if is_conversation:
+        endpoint = f"{base_url}/services/conversation/process?return_response"
+        body: dict[str, Any] = {
+            "agent_id": entity_id,
+            "text": prompt,
+        }
+    else:
+        endpoint = f"{base_url}/services/ai_task/generate_data?return_response"
+        body = {
+            "task_name": _TASK_NAME,
+            "instructions": prompt,
+        }
+        if entity_id:
+            body["entity_id"] = entity_id
 
     try:
         payload = _open_json_request(
-            f"{base_url}/services/ai_task/generate_data?return_response",
+            endpoint,
             token=token,
             method="POST",
             body=body,
@@ -303,6 +340,9 @@ def query_ha_ai_task(
 
     if not isinstance(payload, dict):
         raise HaAiTaskError("ha_ai_failed", "Home Assistant AI Task returned an unexpected payload", status=502)
+
+    if is_conversation:
+        return _extract_conversation_reply(payload)
 
     service_response = payload.get("service_response")
     if isinstance(service_response, dict) and "data" in service_response:

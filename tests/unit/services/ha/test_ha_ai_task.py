@@ -90,6 +90,21 @@ def test_discovery_filters_features_unavailable_and_caches(monkeypatch):
             "state": "idle",
             "attributes": {"friendly_name": "Alpha Ollama", "supported_features": 1},
         },
+        {
+            "entity_id": "conversation.home_assistant",
+            "state": "unknown",
+            "attributes": {"friendly_name": "Home Assistant", "supported_features": 1},
+        },
+        {
+            "entity_id": "conversation.offline",
+            "state": "unavailable",
+            "attributes": {"friendly_name": "Offline Agent", "supported_features": 1},
+        },
+        {
+            "entity_id": "conversation.deepseek_flash_2",
+            "state": "unknown",
+            "attributes": {"friendly_name": "deepseek-flash", "supported_features": 1},
+        },
     ]
 
     def _urlopen(req, **_kw):
@@ -102,7 +117,11 @@ def test_discovery_filters_features_unavailable_and_caches(monkeypatch):
     first = ha_ai_task.discover_ha_ai_tasks()
     assert first.available is True
     assert first.reason == "ok"
-    assert [e.entity_id for e in first.entities] == ["ai_task.ollama", "ai_task.openai"]
+    assert [e.entity_id for e in first.entities] == [
+        "ai_task.ollama",
+        "ai_task.openai",
+        "conversation.deepseek_flash_2",
+    ]
     assert first.entities[0].name == "Alpha Ollama"
     assert len(calls) == 1
 
@@ -170,3 +189,45 @@ def test_query_ha_ai_task_success_and_errors(monkeypatch):
     with pytest.raises(ha_ai_task.HaAiTaskError) as net_err:
         ha_ai_task.query_ha_ai_task("hi")
     assert net_err.value.code == "ha_ai_failed"
+
+
+def test_query_conversation_agent_success_and_error(monkeypatch):
+    monkeypatch.setenv("SUPERVISOR_TOKEN", "conv-secret-token")
+
+    def _ok_conv(req, **_kw):
+        assert req.full_url == "http://supervisor/core/api/services/conversation/process?return_response"
+        body = json.loads(req.data.decode("utf-8"))
+        assert body == {"agent_id": "conversation.deepseek_flash_2", "text": "why stutter?"}
+        return _FakeResponse(
+            {
+                "service_response": {
+                    "response": {
+                        "response_type": "action_done",
+                        "speech": {"plain": {"speech": '{"answer":"Increase latency"}'}},
+                    }
+                }
+            }
+        )
+
+    monkeypatch.setattr(ha_ai_task._ur, "urlopen", _ok_conv)
+    reply = ha_ai_task.query_ha_ai_task("why stutter?", entity_id="conversation.deepseek_flash_2")
+    assert reply == '{"answer":"Increase latency"}'
+
+    monkeypatch.setattr(
+        ha_ai_task._ur,
+        "urlopen",
+        lambda *_a, **_k: _FakeResponse(
+            {
+                "service_response": {
+                    "response": {
+                        "response_type": "error",
+                        "speech": {"plain": {"speech": "Model timed out"}},
+                    }
+                }
+            }
+        ),
+    )
+    with pytest.raises(ha_ai_task.HaAiTaskError) as conv_err:
+        ha_ai_task.query_ha_ai_task("hi", entity_id="conversation.deepseek_flash_2")
+    assert conv_err.value.code == "ha_ai_failed"
+    assert "Model timed out" in conv_err.value.detail
