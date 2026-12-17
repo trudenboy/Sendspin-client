@@ -333,6 +333,9 @@ def _payload_for_device_spec(
             payload["state_class"] = spec.state_class
         if spec.unit:
             payload["unit_of_measurement"] = spec.unit
+        if spec.expose_attrs:
+            payload["json_attributes_topic"] = state_topic
+            payload["json_attributes_template"] = f"{{{{ value_json.{spec.object_id}_attrs | tojson }}}}"
 
         if spec.kind is EntityKind.SWITCH:
             payload.update(
@@ -458,6 +461,8 @@ def build_device_state_payload(projection: HAStateProjection, player_id: str) ->
         if spec is None:
             continue
         out[object_id] = _state_value_for_publish(spec, state.value)
+        if spec.expose_attrs:
+            out[f"{object_id}_attrs"] = dict(state.attrs)
     return out
 
 

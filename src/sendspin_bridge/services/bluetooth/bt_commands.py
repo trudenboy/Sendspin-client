@@ -506,7 +506,7 @@ def apply_device_enabled(player_id: str, enabled: bool) -> CommandResult:
     return CommandResult(
         success=not summary.errors,
         message=f"Device {'enabled' if enabled else 'disabled'}",
-        details={"errors": list(summary.errors)},
+        details={"errors": list(summary.errors), "stopped": list(summary.stopped)},
     )
 
 

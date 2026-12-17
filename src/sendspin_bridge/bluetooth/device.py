@@ -18,6 +18,7 @@ the controller's verbs and they live behind the bluetoothctl transport.
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 import threading
 import time
@@ -75,6 +76,7 @@ class DeviceState:
     transport_state: str | None
     has_media_endpoint: bool
     object_path: str | None
+    connected_known: bool = True
 
 
 def _unwrap(value: Any) -> Any:
@@ -201,12 +203,15 @@ class BluetoothDevice:
             if ENDPOINT_INTERFACE in interfaces:
                 endpoint = True
 
+        raw_connected = _unwrap(device.get("Connected")) if "Connected" in device else None
+        connected_known = isinstance(raw_connected, bool)
+        connected = bool(raw_connected) if connected_known else False
         paired = _unwrap(device.get("Paired")) if "Paired" in device else None
         resolved = _unwrap(device.get("ServicesResolved")) if "ServicesResolved" in device else None
         raw_uuids = _unwrap(device.get("UUIDs")) or []
         raw_battery = _unwrap(battery.get("Percentage")) if "Percentage" in battery else None
         return DeviceState(
-            connected=bool(_unwrap(device.get("Connected", False))),
+            connected=connected,
             paired=None if paired is None else bool(paired),
             services_resolved=None if resolved is None else bool(resolved),
             uuids=tuple(str(u) for u in raw_uuids),
@@ -214,6 +219,7 @@ class BluetoothDevice:
             transport_state=transport_state,
             has_media_endpoint=endpoint,
             object_path=path,
+            connected_known=connected_known,
         )
 
     async def identity(self) -> DeviceIdentity:
@@ -355,7 +361,24 @@ class BluetoothDevice:
         return self._blocking(self.transport_snapshot(), timeout=timeout, default=BluetoothTransportSnapshot())
 
     def disconnect_blocking(self, *, timeout: float = _BLOCKING_TIMEOUT_S) -> bool:
-        return bool(self._blocking(self.disconnect(), timeout=timeout, default=False))
+        call = self.disconnect()
+
+        async def _with_reason() -> tuple[bool, str | None]:
+            ok = await call
+            return bool(ok), self.last_error
+
+        wrapped = _with_reason()
+        try:
+            result = self._blocking(wrapped, timeout=timeout, default=None)
+        finally:
+            if inspect.getcoroutinestate(call) == inspect.CORO_CREATED:
+                call.close()
+        if result is None:
+            self._remember(f"no reply from BlueZ within {timeout:.0f}s")
+            return False
+        ok, reason = result
+        self._remember(None if ok else reason)
+        return ok
 
     def _blocking(self, coro: Any, *, timeout: float, default: Any) -> Any:
         """Run *coro* on the bridge loop and wait for it.

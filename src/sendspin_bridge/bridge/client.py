@@ -17,6 +17,7 @@ import struct
 import sys
 import threading
 import time
+import uuid
 from collections import deque
 from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
@@ -26,8 +27,9 @@ if TYPE_CHECKING:
     import concurrent.futures
 
 import sendspin_bridge.bridge.state as _state
-from sendspin_bridge.bluetooth.adapter_session import bt_executor
+from sendspin_bridge.bluetooth.adapter_session import LinkState, bt_executor
 from sendspin_bridge.bluetooth.manager import BluetoothManager
+from sendspin_bridge.bluetooth.release import BtReleaseOutcome, BtReleaseResult
 from sendspin_bridge.bluetooth.vendor_map import vendor_from_modalias
 from sendspin_bridge.bridge.calibration_metronome import CalibrationMetronome
 from sendspin_bridge.bridge.daemon_supervisor import DaemonSupervisor, Halted, RestartAfter, SpawnRecord
@@ -93,6 +95,9 @@ UTC = timezone.utc
 # restart loop halts. At that point the collision is no longer transient and
 # further attempts only spam logs — user must intervene (`lsof -i :<port>`).
 _MAX_BIND_FAILURES = 5
+_BT_RELEASE_LEASE_TIMEOUT_S = 10.0
+_BT_RELEASE_VERIFY_TIMEOUT_S = 3.0
+_BT_RELEASE_VERIFY_INTERVAL_S = 0.25
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -435,6 +440,7 @@ class DeviceStatus:
     stopping: bool = False
     bt_management_enabled: bool = True
     bt_released_by: str | None = None
+    bt_release_result: dict | None = None
     adapter_recovery_last_at: str | None = None
     adapter_recovery_adapter: str | None = None
     adapter_recovery_stage: str = "idle"
@@ -679,6 +685,8 @@ class SendspinClient:
             else str(__import__("uuid").uuid5(__import__("uuid").NAMESPACE_DNS, player_name.lower()))
         )
         self.bt_management_enabled: bool = True
+        self._bt_management_seq: int = 0
+        self._bt_release_lock = threading.Lock()
         self.bluetooth_sink_name: str | None = None  # Store Bluetooth sink name for volume sync
         self.connected_server_url: str = ""  # actual resolved ws:// URL (populated after connect)
         self._seen_ipc_protocol_warnings: set[str] = set()
@@ -778,12 +786,30 @@ class SendspinClient:
         and D-Bus callback thread. Callbacks are invoked OUTSIDE the lock to avoid deadlocks.
         """
         recorded_events: list[dict[str, object]] = []
+        release_reconnected_event: dict[str, Any] | None = None
+        updates = dict(updates)
         if "artwork_url" in updates:
             raw_art = updates.get("artwork_url")
             if isinstance(raw_art, str) and raw_art.strip():
                 updates["artwork_url"] = build_artwork_proxy_url(raw_art)
         with self._status_lock:
             previous = self.status.copy()
+            if (
+                updates.get("bluetooth_connected") is True
+                and not getattr(self, "bt_management_enabled", True)
+                and "bt_release_result" not in updates
+            ):
+                prev_release = self.status.get("bt_release_result")
+                if (
+                    isinstance(prev_release, dict)
+                    and prev_release.get("outcome") == BtReleaseOutcome.DISCONNECTED.value
+                ):
+                    updated_release = dict(prev_release)
+                    updated_release["outcome"] = BtReleaseOutcome.STILL_CONNECTED.value
+                    updated_release["verified_link_state"] = "connected"
+                    updated_release["completed_at"] = datetime.now(tz=UTC).isoformat()
+                    updates["bt_release_result"] = updated_release
+                    release_reconnected_event = updated_release
             self._playback_health.observe_status_update(
                 previous_playing=bool(self.status.get("playing")),
                 updates=updates,
@@ -814,6 +840,8 @@ class SendspinClient:
                 details=event["details"] if isinstance(event["details"], dict) else None,
             )
         _state.notify_status_changed()
+        if release_reconnected_event is not None:
+            self._publish_bt_release_internal_event("bt-release-updated", release_reconnected_event)
         # ── Idle disconnect timer ─────────────────────────────────────
         # Daemon-reported playback flags always participate in idle timer
         # management, regardless of SinkMonitor availability.  PipeWire's
@@ -2749,74 +2777,316 @@ class SendspinClient:
         """Stop the client and its subprocess."""
         self.running = False
 
-    def set_bt_management_enabled(self, enabled: bool, *, restore_only: bool = False) -> None:
+    def _get_bt_release_lock(self) -> threading.Lock:
+        lock = getattr(self, "_bt_release_lock", None)
+        if lock is None:
+            lock = threading.Lock()
+            self._bt_release_lock = lock
+        return lock
+
+    def _bump_bt_management_seq(self) -> int:
+        with self._get_bt_release_lock():
+            seq = int(getattr(self, "_bt_management_seq", 0)) + 1
+            self._bt_management_seq = seq
+            return seq
+
+    def _is_bt_management_seq_current(self, seq: int) -> bool:
+        with self._get_bt_release_lock():
+            return int(getattr(self, "_bt_management_seq", 0)) == seq
+
+    def _commit_bt_release_result(
+        self,
+        seq: int,
+        result: BtReleaseResult,
+        *,
+        connected_update: bool | None = None,
+    ) -> bool:
+        with self._get_bt_release_lock():
+            if int(getattr(self, "_bt_management_seq", 0)) != seq:
+                return False
+            updates: dict[str, Any] = {"bt_release_result": result.to_dict()}
+            if connected_update is not None:
+                updates["bluetooth_connected"] = connected_update
+            self._update_status(updates)
+        if connected_update is not None and self.bt_manager and hasattr(self.bt_manager, "apply_connected_state"):
+            if self._is_bt_management_seq_current(seq):
+                self.bt_manager.apply_connected_state(connected_update)
+        self._publish_bt_release_internal_event("bt-release-completed", result.to_dict())
+        return True
+
+    def _publish_bt_release_internal_event(self, event_type: str, payload: dict[str, Any]) -> None:
+        subject_id = str(getattr(self, "player_id", "") or getattr(self, "player_name", "") or "unknown")
+        try:
+            _state.publish_internal_event(
+                event_type=event_type,
+                category="device_status",
+                subject_id=subject_id,
+                payload=dict(payload),
+            )
+        except Exception as exc:
+            logger.debug(
+                "[%s] Failed to publish %s internal event: %s",
+                getattr(self, "player_name", ""),
+                event_type,
+                exc,
+            )
+
+    @staticmethod
+    def _disconnect_for_release(bt_manager: Any) -> tuple[bool, str | None]:
+        try:
+            try:
+                ok = bool(bt_manager.disconnect_device(update_connected_state=False))
+            except TypeError:
+                ok = bool(bt_manager.disconnect_device())
+        except Exception as exc:
+            return False, str(exc) or type(exc).__name__
+        if ok:
+            return True, None
+        detail = getattr(bt_manager, "last_disconnect_error", None)
+        return False, str(detail).strip() if detail else "disconnect returned False"
+
+    @staticmethod
+    def _probe_link_for_release(bt_manager: Any) -> tuple[LinkState, str | None]:
+        try:
+            try:
+                state = bt_manager.link_state(require_present=True)
+            except TypeError:
+                state = bt_manager.link_state()
+        except Exception as exc:
+            return LinkState.UNKNOWN, str(exc) or type(exc).__name__
+        if isinstance(state, LinkState):
+            return state, None
+        return LinkState.UNKNOWN, f"unexpected link state: {state!r}"
+
+    def set_bt_management_enabled(
+        self,
+        enabled: bool,
+        *,
+        restore_only: bool = False,
+        verify_timeout: float | None = None,
+        verify_interval: float | None = None,
+    ) -> BtReleaseResult | None:
         """Release or reclaim the BT adapter.
 
         Restoring a persisted release state must not disconnect
         a device or stop a daemon during activation.
-        """
-        self.bt_management_enabled = enabled
-        self._update_status(
-            {
-                "bt_management_enabled": enabled,
-                "bt_released_by": None if enabled else "user",
-            }
-        )
-        if self.bt_manager:
-            if enabled:
-                self.bt_manager.allow_reconnect()
-            else:
-                self.bt_manager.cancel_reconnect()
 
-        if restore_only and not enabled:
+        When explicitly releasing (``enabled=False, restore_only=False``),
+        verifies the controller ACL link state under the adapter lease and
+        returns an operation-scoped :class:`BtReleaseResult` (or ``None`` if
+        superseded by a newer reclaim/release call).
+        """
+        if enabled:
+            with self._get_bt_release_lock():
+                self._bt_management_seq = int(getattr(self, "_bt_management_seq", 0)) + 1
+                self.bt_management_enabled = True
+                self._update_status(
+                    {
+                        "bt_management_enabled": True,
+                        "bt_released_by": None,
+                        "bt_release_result": None,
+                    }
+                )
+            self._publish_bt_release_internal_event("bt-release-cleared", {"bt_management_enabled": True})
+            if self.bt_manager:
+                self.bt_manager.allow_reconnect()
+            logger.info("[%s] BT adapter reclaimed — monitor will reconnect", self.player_name)
+            return None
+
+        if restore_only:
+            with self._get_bt_release_lock():
+                self._bt_management_seq = int(getattr(self, "_bt_management_seq", 0)) + 1
+                self.bt_management_enabled = False
+                self._update_status(
+                    {
+                        "bt_management_enabled": False,
+                        "bt_released_by": "user",
+                        "bt_release_result": None,
+                    }
+                )
+            if self.bt_manager:
+                self.bt_manager.cancel_reconnect()
             logger.info(
                 "[%s] Restored BT release state without disconnecting",
                 self.player_name,
             )
-            return
+            return None
 
-        if not enabled:
-            # Stop daemon via asyncio event loop (subprocess objects are not thread-safe)
-            if self.is_running() and self._daemon_proc:
-                logger.info("[%s] BT released — stopping sendspin daemon", self.player_name)
-                loop = _state.get_main_loop()
-                if loop and loop.is_running():
-                    fut = asyncio.run_coroutine_threadsafe(self.stop_sendspin(), loop)
-                    try:
-                        fut.result(timeout=5.0)
-                    except (TimeoutError, asyncio.CancelledError, RuntimeError) as exc:
-                        logger.debug("[%s] stop_sendspin timed out on BT release: %s", self.player_name, exc)
-                else:
-                    # Fallback: direct os.kill is safe from any thread
-                    try:
-                        self._daemon_proc.kill()
-                    except Exception as exc:
-                        logger.debug("daemon proc kill on BT release failed: %s", exc)
-            # Disconnect BT device (synchronous subprocess call, safe from any
-            # thread) — but under the adapter lease, so releasing a speaker
-            # cannot drive the controller while a scan or pair is running.
-            if self.bt_manager:
-                handle = getattr(self.bt_manager, "adapter_handle", None)
-                lease = None
-                if handle is not None:
-                    try:
-                        lease = handle.lease(f"release {self.player_name}", timeout=10.0)
-                    except TimeoutError:
-                        logger.info(
-                            "[%s] Adapter busy — released without dropping the link",
-                            self.player_name,
-                        )
-                if handle is None or lease is not None:
-                    try:
-                        self.bt_manager.disconnect_device()
-                    except Exception as e:
-                        logger.warning("[%s] Disconnect on release failed: %s", self.player_name, e)
-                    finally:
-                        if lease is not None:
-                            lease.release()
-            logger.info("[%s] BT adapter released to host", self.player_name)
+        operation_id = uuid.uuid4().hex[:12]
+        started_at = datetime.now(tz=UTC).isoformat()
+        in_progress = BtReleaseResult(
+            operation_id=operation_id,
+            outcome=BtReleaseOutcome.IN_PROGRESS,
+            started_at=started_at,
+            released_by="user",
+        )
+        with self._get_bt_release_lock():
+            seq = int(getattr(self, "_bt_management_seq", 0)) + 1
+            self._bt_management_seq = seq
+            self.bt_management_enabled = False
+            self._update_status(
+                {
+                    "bt_management_enabled": False,
+                    "bt_released_by": "user",
+                    "bt_release_result": in_progress.to_dict(),
+                }
+            )
+        self._publish_bt_release_internal_event("bt-release-started", in_progress.to_dict())
+        if self.bt_manager:
+            self.bt_manager.cancel_reconnect()
+
+        # Stop daemon via asyncio event loop (subprocess objects are not thread-safe)
+        if self.is_running() and self._daemon_proc:
+            logger.info("[%s] BT released — stopping sendspin daemon", self.player_name)
+            loop = _state.get_main_loop()
+            if loop and loop.is_running():
+                fut = asyncio.run_coroutine_threadsafe(self.stop_sendspin(), loop)
+                try:
+                    fut.result(timeout=5.0)
+                except (TimeoutError, asyncio.CancelledError, RuntimeError) as exc:
+                    logger.debug("[%s] stop_sendspin timed out on BT release: %s", self.player_name, exc)
+            else:
+                # Fallback: direct os.kill is safe from any thread
+                try:
+                    self._daemon_proc.kill()
+                except Exception as exc:
+                    logger.debug("daemon proc kill on BT release failed: %s", exc)
+
+        if not self._is_bt_management_seq_current(seq):
+            return None
+
+        if not self.bt_manager:
+            no_mgr_result = BtReleaseResult(
+                operation_id=operation_id,
+                outcome=BtReleaseOutcome.UNKNOWN,
+                command_ok=None,
+                command_error="No Bluetooth manager",
+                verified_link_state="unknown",
+                started_at=started_at,
+                completed_at=datetime.now(tz=UTC).isoformat(),
+                released_by="user",
+            )
+            if self._commit_bt_release_result(seq, no_mgr_result):
+                logger.warning(
+                    "[%s] BT management released without Bluetooth manager (op=%s)",
+                    self.player_name,
+                    operation_id,
+                )
+                return no_mgr_result
+            return None
+
+        handle = getattr(self.bt_manager, "adapter_handle", None)
+        lease = None
+        if handle is not None:
+            try:
+                lease = handle.lease(f"release {self.player_name}", timeout=_BT_RELEASE_LEASE_TIMEOUT_S)
+            except TimeoutError as exc:
+                busy_result = BtReleaseResult(
+                    operation_id=operation_id,
+                    outcome=BtReleaseOutcome.ADAPTER_BUSY,
+                    command_ok=None,
+                    command_error=str(exc) or "Adapter busy",
+                    verified_link_state=None,
+                    started_at=started_at,
+                    completed_at=datetime.now(tz=UTC).isoformat(),
+                    released_by="user",
+                )
+                if self._commit_bt_release_result(seq, busy_result):
+                    logger.warning(
+                        "[%s] Adapter busy — BT management released without dropping or verifying link (op=%s)",
+                        self.player_name,
+                        operation_id,
+                    )
+                    return busy_result
+                return None
+
+        try:
+            if not self._is_bt_management_seq_current(seq):
+                return None
+            command_ok, command_error = self._disconnect_for_release(self.bt_manager)
+            if not command_ok:
+                logger.warning("[%s] Disconnect on release failed: %s", self.player_name, command_error)
+
+            timeout_s = _BT_RELEASE_VERIFY_TIMEOUT_S if verify_timeout is None else max(0.0, float(verify_timeout))
+            interval_s = _BT_RELEASE_VERIFY_INTERVAL_S if verify_interval is None else max(0.0, float(verify_interval))
+            deadline = time.monotonic() + timeout_s
+            verified = LinkState.UNKNOWN
+            verify_error: str | None = None
+            while True:
+                if not self._is_bt_management_seq_current(seq):
+                    return None
+                verified, verify_error = self._probe_link_for_release(self.bt_manager)
+                if verified is LinkState.DISCONNECTED:
+                    break
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    break
+                time.sleep(min(interval_s, remaining))
+        finally:
+            if lease is not None:
+                lease.release()
+
+        if not self._is_bt_management_seq_current(seq):
+            return None
+
+        completed_at = datetime.now(tz=UTC).isoformat()
+        if verified is LinkState.DISCONNECTED:
+            outcome = BtReleaseOutcome.DISCONNECTED
+            verified_link_state = "disconnected"
+            connected_update: bool | None = False
+        elif verified is LinkState.CONNECTED:
+            outcome = BtReleaseOutcome.STILL_CONNECTED
+            verified_link_state = "connected"
+            connected_update = True
         else:
-            logger.info("[%s] BT adapter reclaimed — monitor will reconnect", self.player_name)
+            outcome = BtReleaseOutcome.UNKNOWN
+            verified_link_state = "unknown"
+            connected_update = None
+            if command_error is None and verify_error:
+                command_error = verify_error
+
+        result = BtReleaseResult(
+            operation_id=operation_id,
+            outcome=outcome,
+            command_ok=command_ok,
+            command_error=command_error,
+            verified_link_state=verified_link_state,
+            started_at=started_at,
+            completed_at=completed_at,
+            released_by="user",
+        )
+        if not self._commit_bt_release_result(seq, result, connected_update=connected_update):
+            return None
+
+        if outcome is BtReleaseOutcome.DISCONNECTED:
+            if command_ok:
+                logger.info(
+                    "[%s] BT adapter released to host (disconnect verified, op=%s)",
+                    self.player_name,
+                    operation_id,
+                )
+            else:
+                logger.warning(
+                    "[%s] BT adapter released to host (link verified down despite disconnect error %r, op=%s)",
+                    self.player_name,
+                    command_error,
+                    operation_id,
+                )
+        elif outcome is BtReleaseOutcome.STILL_CONNECTED:
+            logger.warning(
+                "[%s] BT adapter management released, but speaker link remains connected (error=%r, op=%s)",
+                self.player_name,
+                command_error,
+                operation_id,
+            )
+        else:
+            logger.warning(
+                "[%s] BT adapter management released, link state unknown after release (error=%r, op=%s)",
+                self.player_name,
+                command_error,
+                operation_id,
+            )
+        return result
 
 
 async def main():

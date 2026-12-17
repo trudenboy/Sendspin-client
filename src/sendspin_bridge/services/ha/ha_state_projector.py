@@ -169,6 +169,12 @@ def _project_one_device(
         attrs: dict[str, Any] = {}
         if spec.unit:
             attrs["unit_of_measurement"] = spec.unit
+        if spec.object_id == "bt_release_status" and spec.expose_attrs:
+            release_result = device_dict.get("bt_release_result")
+            if isinstance(release_result, dict):
+                for attr_key in spec.expose_attrs:
+                    if attr_key in release_result:
+                        attrs[attr_key] = release_result[attr_key]
         out[spec.object_id] = EntityState(value=value, attrs=attrs)
     return out
 
@@ -257,7 +263,9 @@ def _project_disabled_device(
     """
     synthetic: dict[str, Any] = {
         "enabled": False,
-        "bluetooth_connected": False,
+        "bluetooth_connected": bool(disabled_dict["bluetooth_connected"])
+        if "bluetooth_connected" in disabled_dict
+        else False,
         "audio_streaming": False,
         "bt_standby": False,
         "bt_power_save": False,
@@ -265,6 +273,8 @@ def _project_disabled_device(
         "reconnecting": False,
         # Diagnostic keys deliberately absent so extractors return None.
     }
+    if isinstance(disabled_dict.get("bt_release_result"), dict):
+        synthetic["bt_release_result"] = dict(disabled_dict["bt_release_result"])
     if "bt_management_enabled" in disabled_dict:
         synthetic["bt_management_enabled"] = bool(disabled_dict["bt_management_enabled"])
     else:

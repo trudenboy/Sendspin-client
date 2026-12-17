@@ -748,3 +748,24 @@ async def test_command_loop_does_not_deadlock_when_handler_needs_the_loop(cfg, p
 
     # The scheduled coroutine actually ran → the loop was free → no deadlock.
     assert ran == [("player-aaa", "set_idle_mode", "power_save")]
+
+
+def test_bt_release_status_discovery_and_state_attributes(cfg, projection):
+    projection.devices["player-aaa"]["bt_release_status"] = EntityState(
+        value="still_connected",
+        attrs={
+            "operation_id": "op-630",
+            "command_ok": False,
+            "command_error": "Disconnected (0x0e)",
+            "verified_link_state": "connected",
+        },
+    )
+    discovery = build_discovery_payloads(cfg, projection)
+    disc_payload = next(p for t, p in discovery if "_bt_release_status/config" in t)
+    assert disc_payload["json_attributes_topic"] == "sendspin/player-aaa/state"
+    assert disc_payload["json_attributes_template"] == "{{ value_json.bt_release_status_attrs | tojson }}"
+
+    state_payload = build_device_state_payload(projection, "player-aaa")
+    assert state_payload["bt_release_status"] == "still_connected"
+    assert state_payload["bt_release_status_attrs"]["operation_id"] == "op-630"
+    assert state_payload["bt_release_status_attrs"]["verified_link_state"] == "connected"

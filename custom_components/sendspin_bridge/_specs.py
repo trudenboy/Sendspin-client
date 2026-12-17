@@ -226,6 +226,14 @@ DEVICE_ENTITIES: tuple[EntitySpec, ...] = (
         icon="mdi:heart-pulse",
         availability_class="cumulative",
     ),
+    EntitySpec(
+        "bt_release_status",
+        "sensor",
+        "BT release status",
+        entity_category="diagnostic",
+        icon="mdi:bluetooth-off",
+        availability_class="cumulative",
+    ),
     # Config — always reachable while in fleet
     EntitySpec(
         "enabled",
