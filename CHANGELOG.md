@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.0-rc.3] - 2026-12-17
+
 ### Added
 
 - Added Arabic (RTL) translation for the web interface.
@@ -7262,10 +7264,19 @@ Stable rollup of the rc.1 → rc.5 series. Headline theme: **multi-adapter corre
 - mDNS auto-discovery for Music Assistant server (`SENDSPIN_SERVER=auto`)
 - Config persistence via `/config/config.json`
 
-[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.4.0-rc.2...HEAD
+[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.2...HEAD
 [3.4.0-rc.2]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.4.0-rc.1...v3.4.0-rc.2
 [3.4.0-rc.1]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.7...v3.4.0-rc.1
 [3.3.1-beta.7]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.6...v3.3.1-beta.7
+[3.3.1-beta.6]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.5...v3.3.1-beta.6
+[3.3.1-beta.5]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.4...v3.3.1-beta.5
+[3.3.1-beta.4]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.3...v3.3.1-beta.4
+[3.3.1-beta.3]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.2...v3.3.1-beta.3
+[3.3.1-beta.2]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.1...v3.3.1-beta.2
+[3.3.1-beta.1]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.0-beta.1...v3.3.1-beta.1
+[3.3.0-beta.1]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.2.0-beta.29...v3.3.0-beta.1
+[3.2.0-beta.29]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.2.0-beta.28...v3.2.0-beta.29
+[3.2.0-beta.28]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.2.0-beta.27...v3.2.0-beta.28
 [3.2.0-beta.27]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.2.0-beta.26...v3.2.0-beta.27
 [3.2.0-beta.26]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.2.0-beta.25...v3.2.0-beta.26
 [3.2.0-beta.25]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.2.0-beta.24...v3.2.0-beta.25
