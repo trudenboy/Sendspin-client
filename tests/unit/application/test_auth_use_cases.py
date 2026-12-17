@@ -146,3 +146,44 @@ def test_the_local_password_cannot_dodge_the_lockout_by_varying_the_username(tmp
         for name in ("alice", "bob", "mallory", "")
     }
     assert buckets == {"proxy:10.0.0.10"}
+
+
+def test_sign_in_ha_resolves_supervisor_port_and_refreshes_on_refused(monkeypatch):
+    import io
+    import json as _json
+    from unittest.mock import patch
+    from urllib.error import URLError
+
+    from sendspin_bridge.application.auth import sign_in
+
+    monkeypatch.setenv("SUPERVISOR_TOKEN", "sup-tok")
+    monkeypatch.delenv("HA_CORE_URL", raising=False)
+    urls_called: list[str] = []
+
+    def _fake_urlopen(req, **kwargs):
+        urls_called.append(req.full_url)
+        if req.full_url.startswith("http://homeassistant:8123"):
+            raise URLError("connection refused")
+        assert kwargs.get("context") is not None
+        if req.full_url == "https://homeassistant/auth/login_flow":
+            return io.BytesIO(_json.dumps({"flow_id": "123e4567-e89b-12d3-a456-426614174000"}).encode())
+        return io.BytesIO(_json.dumps({"type": "create_entry"}).encode())
+
+    with (
+        patch(
+            "sendspin_bridge.services.ha.ha_core_url.resolve_ha_core_url",
+            side_effect=lambda *, force_refresh=False: (
+                "https://homeassistant" if force_refresh else "http://homeassistant:8123"
+            ),
+        ),
+        patch("sendspin_bridge.application.auth._ur.urlopen", side_effect=_fake_urlopen),
+    ):
+        outcome = sign_in("ha", username="alice", password="secret")
+
+    assert outcome.kind == "success"
+    assert outcome.user == "alice"
+    assert urls_called == [
+        "http://homeassistant:8123/auth/login_flow",
+        "https://homeassistant/auth/login_flow",
+        "https://homeassistant/auth/login_flow/123e4567-e89b-12d3-a456-426614174000",
+    ]

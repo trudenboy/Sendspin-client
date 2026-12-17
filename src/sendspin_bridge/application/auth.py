@@ -134,10 +134,16 @@ def _redact_flow_result(result: object) -> dict:
 
 
 def _post_json(url: str, payload: dict, timeout: float = 10) -> dict:
+    from sendspin_bridge.services.ha.ha_core_url import ssl_context_for_ha_url
+
     req = _ur.Request(
         url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"}, method="POST"
     )
-    with _ur.urlopen(req, timeout=timeout) as resp:
+    ctx = ssl_context_for_ha_url(url)
+    urlopen_ctx = (
+        _ur.urlopen(req, timeout=timeout, context=ctx) if ctx is not None else _ur.urlopen(req, timeout=timeout)
+    )
+    with urlopen_ctx as resp:
         return json.loads(resp.read())
 
 
@@ -233,6 +239,13 @@ def _flow_result_outcome(result: dict | None, *, flow_id: str, user: str) -> Log
 def ha_credentials(ha_url: str, username: str, password: str, *, allow_supervisor_fallback: bool) -> LoginOutcome:
     """Step 1 of an HA sign-in: username and password."""
     flow = flow_start(ha_url)
+    if flow is None and allow_supervisor_fallback and _HA_CORE_URL == "http://homeassistant:8123":
+        from sendspin_bridge.services.ha.ha_core_url import resolve_ha_core_url
+
+        refreshed = resolve_ha_core_url(force_refresh=True)
+        if refreshed != ha_url:
+            ha_url = refreshed
+            flow = flow_start(ha_url)
     if flow is None:
         if allow_supervisor_fallback and os.environ.get("ALLOW_SUPERVISOR_FALLBACK") == "1":
             logger.warning(
@@ -316,9 +329,12 @@ def sign_in(
     if is_ha_addon() and method != "ha":
         method = "ha"
     if method == "ha":
+        from sendspin_bridge.services.ha.ha_core_url import resolve_ha_core_url
+
+        ha_core_url = resolve_ha_core_url() if _HA_CORE_URL == "http://homeassistant:8123" else _HA_CORE_URL
         if flow_id:
-            return ha_mfa(_HA_CORE_URL, flow_id, code, user=pending_user)
-        return ha_credentials(_HA_CORE_URL, username.strip(), password, allow_supervisor_fallback=True)
+            return ha_mfa(ha_core_url, flow_id, code, user=pending_user)
+        return ha_credentials(ha_core_url, username.strip(), password, allow_supervisor_fallback=True)
     if method == "ha_via_ma":
         ha_url = ha_url_from_ma()
         if not ha_url:

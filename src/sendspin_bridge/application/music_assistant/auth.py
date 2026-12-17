@@ -106,6 +106,12 @@ def _ws_connect(url: str, **kwargs):
     """
     from websockets.sync.client import connect as ws_connect
 
+    from sendspin_bridge.services.ha.ha_core_url import ssl_context_for_ha_url
+
+    if "ssl" not in kwargs:
+        ctx = ssl_context_for_ha_url(url)
+        if ctx is not None:
+            kwargs["ssl"] = ctx
     try:
         return ws_connect(url, proxy=None, **kwargs)
     except TypeError:
@@ -697,14 +703,9 @@ def _get_ha_user_via_ws(ha_token: str, ha_url: str | None = None):
         logger.warning("websockets.sync.client not available")
         return None
 
-    if ha_url:
-        parsed = _up.urlparse(ha_url.rstrip("/"))
-        if parsed.scheme == "https":
-            ha_ws_url = f"wss://{parsed.netloc}/api/websocket"
-        else:
-            ha_ws_url = f"ws://{parsed.netloc}/api/websocket"
-    else:
-        ha_ws_url = "ws://homeassistant:8123/api/websocket"
+    from sendspin_bridge.services.ha.ha_core_url import ha_ws_url_for
+
+    ha_ws_url = ha_ws_url_for(ha_url)
     try:
         with _ws_connect(ha_ws_url, close_timeout=5) as ws:
             hello = json.loads(ws.recv(timeout=5))
@@ -736,12 +737,9 @@ def _get_ha_user_via_ws(ha_token: str, ha_url: str | None = None):
 
 
 def _ha_ws_url(ha_url: str | None) -> str:
-    if ha_url:
-        parsed = _up.urlparse(ha_url.rstrip("/"))
-        if parsed.scheme == "https":
-            return f"wss://{parsed.netloc}/api/websocket"
-        return f"ws://{parsed.netloc}/api/websocket"
-    return "ws://homeassistant:8123/api/websocket"
+    from sendspin_bridge.services.ha.ha_core_url import ha_ws_url_for
+
+    return ha_ws_url_for(ha_url)
 
 
 def _ha_ws_supervisor_get(ha_token: str, endpoint: str, ha_url: str | None = None) -> object | None:
@@ -1113,8 +1111,15 @@ def _create_ma_token_via_ha_proxy(ha_url: str, ha_token: str, ma_url: str = "") 
         },
         method="POST",
     )
+    from sendspin_bridge.services.ha.ha_core_url import ssl_context_for_ha_url
+
+    ctx = ssl_context_for_ha_url(req.full_url)
     try:
-        with safe_urlopen(req, timeout=15) as resp:
+        if ctx is not None:
+            resp_ctx = safe_urlopen(req, timeout=15, context=ctx)
+        else:
+            resp_ctx = safe_urlopen(req, timeout=15)
+        with resp_ctx as resp:
             raw = resp.read().decode()
             data = json.loads(raw)
     except Exception as exc:
@@ -1545,7 +1550,10 @@ def ha_silent_auth(ha_token: str, ma_url: str) -> dict:
         # from the Supervisor, so the direct call above is refused there. Home
         # Assistant's ingress proxy makes the same request as this user, from
         # the Supervisor.
-        ma_token = _create_ma_token_via_ha_proxy(_HA_CORE_URL, ha_token, ma_url)
+        from sendspin_bridge.services.ha.ha_core_url import resolve_ha_core_url
+
+        ha_core_url = resolve_ha_core_url() if _HA_CORE_URL == "http://homeassistant:8123" else _HA_CORE_URL
+        ma_token = _create_ma_token_via_ha_proxy(ha_core_url, ha_token, ma_url)
     if not ma_token:
         reason = _ha_proxy_failure.get() or "Could not create MA token via Ingress — is Music Assistant running?"
         raise UseCaseError(502, "ma_ingress_failed", reason)
