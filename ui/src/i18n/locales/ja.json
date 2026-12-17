@@ -1073,11 +1073,13 @@
     "fields": {
       "BRIDGE_NAME": {
         "label": "ブリッジ名",
-        "help": "Music Assistant で各プレーヤーの横に表示されます。空欄にするとホスト名を使用します。"
+        "help": "Music Assistant で各プレーヤーの横に表示されます。空欄にするとホスト名を使用します。",
+        "addonHelp": "Home Assistant アドオンでは、アドオン自身の bridge_name オプション（設定タブ）が再起動のたびにこの値を設定します。保持するにはそちらで変更してください。"
       },
       "TZ": {
         "label": "タイムゾーン",
-        "help": "IANA 名（例: Europe/Berlin）。ログとイベントの時刻に使用されます。"
+        "help": "IANA 名（例: Europe/Berlin）。ログとイベントの時刻に使用されます。",
+        "addonHelp": "Home Assistant アドオンでは、アドオン自身の tz オプション（設定タブ）が再起動のたびにこの値を設定します。保持するにはそちらで変更してください。"
       },
       "WEB_HOST": {
         "label": "Web バインドアドレス",
@@ -1094,15 +1096,18 @@
       },
       "SENDSPIN_SERVER": {
         "label": "Music Assistant サーバー",
-        "help": "Music Assistant のホスト名または IP アドレス、またはネットワーク上で自動検出する場合は auto。"
+        "help": "Music Assistant のホスト名または IP アドレス、またはネットワーク上で自動検出する場合は auto。",
+        "addonHelp": "Home Assistant アドオンでは、アドオン自身の sendspin_server オプション（設定タブ）が再起動のたびにこの値を設定します。保持するにはそちらで変更してください。"
       },
       "SENDSPIN_PORT": {
         "label": "Sendspin ポート",
-        "help": "Music Assistant の Sendspin ポート。通常は 8927 です。"
+        "help": "Music Assistant の Sendspin ポート。通常は 8927 です。",
+        "addonHelp": "Home Assistant アドオンでは、アドオン自身の sendspin_port オプション（設定タブ）が再起動のたびにこの値を設定します。保持するにはそちらで変更してください。"
       },
       "BASE_LISTEN_PORT": {
         "label": "最初のプレーヤーポート",
-        "help": "スピーカーはここから連続したポートで待ち受けます。空欄にすると空きポートを自動的に選択します。"
+        "help": "スピーカーはここから連続したポートで待ち受けます。空欄にすると空きポートを自動的に選択します。",
+        "addonHelp": "Home Assistant アドオンでは、アドオン自身の base_listen_port オプション（設定タブ）が再起動のたびにこの値を設定します。保持するにはそちらで変更してください。"
       },
       "SENDSPIN_PAIRING": {
         "label": "ペアリングを必須にする",
@@ -1131,10 +1136,6 @@
       "PREFER_SBC_CODEC": {
         "label": "SBC コーデックを優先",
         "help": "AAC や aptX の代わりに SBC を使用します。他のコーデックで音が途切れるスピーカーに有効です。"
-      },
-      "SMOOTH_RESTART": {
-        "label": "スムーズな再起動",
-        "help": "スピーカーのプレーヤーを一から再起動するのではなく、再接続します。"
       },
       "DISABLE_PA_RESCUE_STREAMS": {
         "label": "PulseAudio によるストリーム移動を停止",
@@ -1318,6 +1319,34 @@
       "RECOVERY_BANNER_GRACE_SECONDS": {
         "label": "復旧の猶予期間",
         "help": "切断されたスピーカーの修正を提案するまでこの時間待ちます。"
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "PipeWire キャプチャノード",
+        "help": "Sendspin ソース録音用の PipeWire ソースノード名を固定します（空で自動選択）。環境変数 SENDSPIN_SOURCE_NODE が優先されます。"
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "高頻度プレイアウト要約ログ",
+        "help": "プレイアウトエンジンの要約ログを1分ごとではなく5秒ごとに出力します。スピーカー再起動後に有効になり、SENDSPIN_PLAYOUT_DEBUG が優先されます。"
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "エアセンサーウィンドウログ",
+        "help": "診断用に SBC エアセンサーの各計測ウィンドウを記録します。スピーカー再起動後に有効になり、SENDSPIN_AIR_DEBUG が優先されます。"
+      },
+      "PLAYOUT_RATE": {
+        "label": "動的シンクレート制御",
+        "help": "プレイアウトエンジンがバッファ位置だけでなくリサンプリングレートも動的に調整できるようにします。スピーカー再起動後に有効になり、PLAYOUT_RATE が優先されます。"
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "音声シンク検出リトライ回数",
+        "help": "Bluetooth 接続後に PulseAudio/PipeWire で音声シンクを待機する確認回数（既定 5）。環境変数 SINK_RETRY_COUNT が優先されます。"
+      },
+      "HA_CORE_URL": {
+        "label": "Home Assistant Core URL 上書き",
+        "help": "認証用の Home Assistant Core の明示的な URL（空で Supervisor または http://homeassistant:8123 を自動解決）。環境変数 HA_CORE_URL が優先されます。"
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "厳格な SSRF 保護",
+        "help": "HA Supervisor プロキシを除くループバックおよびプライベート LAN (RFC1918) へのサーバー送信リクエストをブロックします。信頼できないネットワークに公開する場合のみ推奨；SENDSPIN_STRICT_SSRF が優先されます。"
       }
     },
     "sectionsNav": "セクション",

@@ -1398,6 +1398,20 @@
             "title": "Ha Area Name Assist Enabled",
             "x-reconfig-scope": "broadcast"
           },
+          "HA_CORE_URL": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "",
+            "description": "Override Home Assistant Core URL for HA authentication (empty = resolve via Supervisor or default). The HA_CORE_URL environment variable overrides it.",
+            "title": "Ha Core Url",
+            "x-reconfig-scope": "broadcast"
+          },
           "HA_INTEGRATION": {
             "anyOf": [
               {
@@ -1596,6 +1610,20 @@
             "title": "Playout Diag",
             "x-reconfig-scope": "global_restart"
           },
+          "PLAYOUT_RATE": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": false,
+            "description": "Enable dynamic resampling rate control inside the playout engine. The PLAYOUT_RATE environment variable overrides it.",
+            "title": "Playout Rate",
+            "x-reconfig-scope": "global_restart"
+          },
           "PLAYOUT_SYNC": {
             "anyOf": [
               {
@@ -1702,6 +1730,20 @@
             "title": "Secret Key",
             "x-reconfig-scope": "restart_required"
           },
+          "SENDSPIN_AIR_DEBUG": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": false,
+            "description": "Log detailed window-by-window SBC air-sensor telemetry during measurement. The SENDSPIN_AIR_DEBUG environment variable overrides it.",
+            "title": "Sendspin Air Debug",
+            "x-reconfig-scope": "global_restart"
+          },
           "SENDSPIN_OWN_SERVER_ONLY": {
             "anyOf": [
               {
@@ -1728,6 +1770,20 @@
             "default": false,
             "description": "Require Music Assistant to pair with a PIN before playback. Off by default so speakers play as soon as Music Assistant finds them. Transport encryption still runs; this only gates pairing.",
             "title": "Sendspin Pairing",
+            "x-reconfig-scope": "global_restart"
+          },
+          "SENDSPIN_PLAYOUT_DEBUG": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": false,
+            "description": "Emit frequent 5-second playout engine summary logs instead of once per minute. The SENDSPIN_PLAYOUT_DEBUG environment variable overrides it.",
+            "title": "Sendspin Playout Debug",
             "x-reconfig-scope": "global_restart"
           },
           "SENDSPIN_PORT": {
@@ -1803,6 +1859,20 @@
             "title": "Sendspin Source Active",
             "x-reconfig-scope": "ignored"
           },
+          "SENDSPIN_SOURCE_NODE": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "",
+            "description": "Pin a specific PipeWire capture node name for Sendspin source mode (empty = automatic). The SENDSPIN_SOURCE_NODE environment variable overrides it.",
+            "title": "Sendspin Source Node",
+            "x-reconfig-scope": "restart_required"
+          },
           "SENDSPIN_SOURCE_TARGET": {
             "anyOf": [
               {
@@ -1815,6 +1885,20 @@
             "description": "Music Assistant player or group that should play the Bluetooth source automatically. Empty leaves the target choice to Music Assistant.",
             "title": "Sendspin Source Target",
             "x-reconfig-scope": "ignored"
+          },
+          "SENDSPIN_STRICT_SSRF": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": false,
+            "description": "Strict SSRF protection: also block loopback and private RFC1918 addresses on outbound server fetches. The SENDSPIN_STRICT_SSRF environment variable overrides it.",
+            "title": "Sendspin Strict Ssrf",
+            "x-reconfig-scope": "broadcast"
           },
           "SESSION_TIMEOUT_HOURS": {
             "anyOf": [
@@ -1845,19 +1929,21 @@
             "title": "Show Technical Details",
             "x-reconfig-scope": "ignored"
           },
-          "SMOOTH_RESTART": {
+          "SINK_RETRY_COUNT": {
             "anyOf": [
               {
-                "type": "boolean"
+                "maximum": 30.0,
+                "minimum": 1.0,
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "default": true,
-            "description": "Enable smooth daemon restart (reconnect IPC instead of full restart).",
-            "title": "Smooth Restart",
-            "x-reconfig-scope": "ignored"
+            "default": 5,
+            "description": "Maximum attempts while waiting for PulseAudio/PipeWire to expose the Bluetooth audio sink. The SINK_RETRY_COUNT environment variable overrides it.",
+            "title": "Sink Retry Count",
+            "x-reconfig-scope": "broadcast"
           },
           "STARTUP_BANNER_GRACE_SECONDS": {
             "anyOf": [
@@ -1899,7 +1985,7 @@
                 "type": "null"
               }
             ],
-            "default": "Australia/Melbourne",
+            "default": "UTC",
             "description": "Timezone (IANA format).",
             "title": "Tz",
             "x-reconfig-scope": "restart_required"

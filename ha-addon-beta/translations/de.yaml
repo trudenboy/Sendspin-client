@@ -1,56 +1,25 @@
 ---
 configuration:
   sendspin_server:
-    name: "Music Assistant-Server"
-    description: >-
-      Hostname oder IP ohne Protokoll, Port oder Pfad, z. B. 192.168.1.11 oder ma.local. Mit
-      „auto“ findet die Bridge den Server per mDNS.
+    name: Music Assistant-Server
+    description: Hostname oder IP ohne Protokoll, Port oder Pfad, z. B. 192.168.1.11 oder
+      ma.local. Mit „auto“ findet die Bridge den Server per mDNS.
   sendspin_port:
-    name: "Sendspin-Port"
-    description: >-
-      WebSocket-Port von Sendspin in Music Assistant. Ändere 8927 nur bei abweichender
+    name: Sendspin-Port
+    description: WebSocket-Port von Sendspin in Music Assistant. Ändere 8927 nur bei abweichender
       Konfiguration. Beim alten Wert 9000 erkennt die Bridge beim Start den offenen Port.
   base_listen_port:
-    name: "Erster Empfangsport für Player"
-    description: >-
-      Ab hier werden Sendspin-Ports automatisch vergeben. Leer lassen für den Standardbereich.
+    name: Erster Empfangsport für Player
+    description: Ab hier werden Sendspin-Ports automatisch vergeben. Leer lassen für den Standardbereich.
       Pro Gerät kannst du listen_port festlegen.
   bridge_name:
-    name: "Name der Bridge"
-    description: >-
-      Unterscheidet mehrere Bridges im Netzwerk. Leer lassen für den Standardnamen.
+    name: Name der Bridge
+    description: Unterscheidet mehrere Bridges im Netzwerk. Leer lassen für den Standardnamen.
   tz:
-    name: "Zeitzone"
-    description: >-
-      IANA-Zeitzone wie Europe/Berlin. Leer lassen für die Systemzeitzone von Home Assistant.
-  bt_max_reconnect_fails:
-    name: "Maximale Fehlversuche"
-    description: >-
-      Nach so vielen Fehlschlägen in Folge enden die Verbindungsversuche. 0 bedeutet unbegrenzt
-      und ist voreingestellt.
-  auth_enabled:
-    name: "Authentifizierung aktivieren"
-    description: >-
-      Schützt das Dashboard per Anmeldung. Lege danach in der Weboberfläche ein Passwort fest.
+    name: Zeitzone
+    description: IANA-Zeitzone wie Europe/Berlin. Leer lassen für die Systemzeitzone von Home
+      Assistant.
   log_level:
-    name: "Protokollstufe"
-    description: >-
-      „info“ für den Normalbetrieb oder „debug“ für die Fehlersuche mit deutlich mehr Einträgen.
-  bluetooth_adapters:
-    name: "Bluetooth-Adapter"
-    description: >-
-      Gib je Adapter die ID (hci0, hci1 …) und optional die MAC-Adresse an. Leer lassen für die
-      automatische Erkennung.
-    fields:
-      id:
-        name: "Adapter-ID"
-        description: >-
-          Kennung wie hci0 oder hci1 für das Gerätefeld adapter und die Auswahllisten in Ingress.
-      mac:
-        name: "MAC-Adresse des Adapters"
-        description: >-
-          Optionale MAC-Adresse, nur zur Anzeige.
-      name:
-        name: "Adaptername"
-        description: >-
-          Anzeigename in der Weboberfläche. Ohne Eingabe erscheint die Adapter-ID.
+    name: Protokollstufe
+    description: „info“ für den Normalbetrieb oder „debug“ für die Fehlersuche mit deutlich
+      mehr Einträgen.

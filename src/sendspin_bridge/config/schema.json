@@ -95,7 +95,7 @@
       "type": "object"
     },
     "TZ": {
-      "default": "Australia/Melbourne",
+      "default": "UTC",
       "description": "Timezone (IANA format).",
       "title": "Tz",
       "type": "string"
@@ -125,11 +125,37 @@
       "title": "Experimental Air Sensor",
       "type": "boolean"
     },
+    "SENDSPIN_PLAYOUT_DEBUG": {
+      "default": false,
+      "description": "Emit frequent 5-second playout engine summary logs instead of once per minute. The SENDSPIN_PLAYOUT_DEBUG environment variable overrides it.",
+      "title": "Sendspin Playout Debug",
+      "type": "boolean"
+    },
+    "SENDSPIN_AIR_DEBUG": {
+      "default": false,
+      "description": "Log detailed window-by-window SBC air-sensor telemetry during measurement. The SENDSPIN_AIR_DEBUG environment variable overrides it.",
+      "title": "Sendspin Air Debug",
+      "type": "boolean"
+    },
+    "PLAYOUT_RATE": {
+      "default": false,
+      "description": "Enable dynamic resampling rate control inside the playout engine. The PLAYOUT_RATE environment variable overrides it.",
+      "title": "Playout Rate",
+      "type": "boolean"
+    },
     "PREFER_SBC_CODEC": {
       "default": false,
       "description": "Prefer SBC codec over AAC/aptX for Bluetooth audio.",
       "title": "Prefer Sbc Codec",
       "type": "boolean"
+    },
+    "SINK_RETRY_COUNT": {
+      "default": 5,
+      "description": "Maximum attempts while waiting for PulseAudio/PipeWire to expose the Bluetooth audio sink. The SINK_RETRY_COUNT environment variable overrides it.",
+      "title": "Sink Retry Count",
+      "maximum": 30,
+      "minimum": 1,
+      "type": "integer"
     },
     "BT_CHECK_INTERVAL": {
       "default": 10,
@@ -298,11 +324,11 @@
       "title": "Ma Addon Slug",
       "type": "string"
     },
-    "SMOOTH_RESTART": {
-      "default": true,
-      "description": "Enable smooth daemon restart (reconnect IPC instead of full restart).",
-      "title": "Smooth Restart",
-      "type": "boolean"
+    "HA_CORE_URL": {
+      "default": "",
+      "description": "Override Home Assistant Core URL for HA authentication (empty = resolve via Supervisor or default). The HA_CORE_URL environment variable overrides it.",
+      "title": "Ha Core Url",
+      "type": "string"
     },
     "UPDATE_CHANNEL": {
       "anyOf": [
@@ -366,6 +392,12 @@
       },
       "type": "array"
     },
+    "SENDSPIN_STRICT_SSRF": {
+      "default": false,
+      "description": "Strict SSRF protection: also block loopback and private RFC1918 addresses on outbound server fetches. The SENDSPIN_STRICT_SSRF environment variable overrides it.",
+      "title": "Sendspin Strict Ssrf",
+      "type": "boolean"
+    },
     "SENDSPIN_SOURCE": {
       "default": false,
       "description": "Offer audio a phone streams into the bridge over Bluetooth as a Sendspin source in Music Assistant (#563). Uses the host's audio server to capture the phone. Off by default.",
@@ -376,6 +408,12 @@
       "default": null,
       "description": "Music Assistant player or group that should play the Bluetooth source automatically. Empty leaves the target choice to Music Assistant.",
       "title": "Sendspin Source Target",
+      "type": "string"
+    },
+    "SENDSPIN_SOURCE_NODE": {
+      "default": "",
+      "description": "Pin a specific PipeWire capture node name for Sendspin source mode (empty = automatic). The SENDSPIN_SOURCE_NODE environment variable overrides it.",
+      "title": "Sendspin Source Node",
       "type": "string"
     },
     "SENDSPIN_SOURCES": {

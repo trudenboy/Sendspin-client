@@ -741,13 +741,9 @@ def test_translation_drops_legacy_global_pairing_flags(tmp_path):
 
 
 def test_translation_preserves_other_config_only_settings(tmp_path):
-    """Same gap affects every other web-UI-managed field that the
-    addon schema doesn't expose: AUTH_ENABLED, BRUTE_FORCE_PROTECTION,
-    AUTO_UPDATE, CHECK_UPDATES, SMOOTH_RESTART,
-    TRUSTED_PROXIES.  All reach config.json via POST /api/config from
-    the bridge UI.  Pin them here so addon restarts can't silently
-    clobber operator choices, and surface the regression now so we
-    don't have to re-discover it per flag."""
+    """Any Web UI setting outside the minimal HA add-on bootstrap options
+    survives every add-on restart untouched, while retired legacy keys like
+    SMOOTH_RESTART are cleaned up."""
     _write_json(
         tmp_path / "config.json",
         {
@@ -757,6 +753,31 @@ def test_translation_preserves_other_config_only_settings(tmp_path):
             "CHECK_UPDATES": False,
             "SMOOTH_RESTART": False,
             "TRUSTED_PROXIES": ["10.0.0.1", "10.0.0.2"],
+            "BT_CHURN_THRESHOLD": 4,
+            "BT_CHURN_WINDOW": 120.0,
+            "MA_AUTH_PROVIDER": "ha",
+            "MA_USERNAME": "renso",
+            "MA_TOKEN_INSTANCE_HOSTNAME": "ma.local",
+            "MA_TOKEN_LABEL": "bridge",
+            "SINK_RETRY_COUNT": 8,
+            "SENDSPIN_STRICT_SSRF": True,
+            "SENDSPIN_PLAYOUT_DEBUG": True,
+            "SENDSPIN_AIR_DEBUG": True,
+            "PLAYOUT_RATE": True,
+            "HA_CORE_URL": "https://ha.local:8443",
+            "SENDSPIN_SOURCE_NODE": "alsa_input.usb",
+            "HA_INTEGRATION": {
+                "enabled": True,
+                "mode": "rest",
+                "mqtt": {"broker": "auto", "port": 1883, "client_id": "custom-id"},
+                "rest": {
+                    "advertise_mdns": True,
+                    "supervisor_pair": True,
+                    "advertise_host": "10.0.0.5",
+                    "advertise_port": 8081,
+                },
+            },
+            "CUSTOM_FUTURE_WEB_UI_KEY": {"enabled": True},
             "BLUETOOTH_DEVICES": [],
         },
     )
@@ -769,12 +790,44 @@ def test_translation_preserves_other_config_only_settings(tmp_path):
         main()
 
     cfg = _read_json(tmp_path / "config.json")
+    assert "SMOOTH_RESTART" not in cfg
     assert cfg["AUTH_ENABLED"] is True
     assert cfg["BRUTE_FORCE_PROTECTION"] is False
     assert cfg["AUTO_UPDATE"] is True
     assert cfg["CHECK_UPDATES"] is False
-    assert cfg["SMOOTH_RESTART"] is False
     assert cfg["TRUSTED_PROXIES"] == ["10.0.0.1", "10.0.0.2"]
+    assert cfg["BT_CHURN_THRESHOLD"] == 4
+    assert cfg["BT_CHURN_WINDOW"] == 120.0
+    assert cfg["MA_AUTH_PROVIDER"] == "ha"
+    assert cfg["MA_USERNAME"] == "renso"
+    assert cfg["MA_TOKEN_INSTANCE_HOSTNAME"] == "ma.local"
+    assert cfg["MA_TOKEN_LABEL"] == "bridge"
+    assert cfg["SINK_RETRY_COUNT"] == 8
+    assert cfg["SENDSPIN_STRICT_SSRF"] is True
+    assert cfg["SENDSPIN_PLAYOUT_DEBUG"] is True
+    assert cfg["SENDSPIN_AIR_DEBUG"] is True
+    assert cfg["PLAYOUT_RATE"] is True
+    assert cfg["HA_CORE_URL"] == "https://ha.local:8443"
+    assert cfg["SENDSPIN_SOURCE_NODE"] == "alsa_input.usb"
+    assert cfg["HA_INTEGRATION"]["mqtt"]["client_id"] == "custom-id"
+    assert cfg["HA_INTEGRATION"]["rest"]["advertise_host"] == "10.0.0.5"
+    assert cfg["HA_INTEGRATION"]["rest"]["advertise_port"] == 8081
+    assert cfg["CUSTOM_FUTURE_WEB_UI_KEY"] == {"enabled": True}
+
+
+def test_default_sendspin_port_is_8927_when_option_omitted(tmp_path):
+    opts = _minimal_options()
+    del opts["sendspin_port"]
+    _write_json(tmp_path / "options.json", opts)
+
+    with (
+        patch("scripts.translate_ha_config._detect_adapters", return_value=[]),
+        patch("scripts.translate_ha_config.get_self_delivery_channel", return_value="stable"),
+    ):
+        main()
+
+    cfg = _read_json(tmp_path / "config.json")
+    assert cfg["SENDSPIN_PORT"] == 8927
 
 
 def test_translation_preserves_existing_startup_banner_grace_when_option_omitted(tmp_path):

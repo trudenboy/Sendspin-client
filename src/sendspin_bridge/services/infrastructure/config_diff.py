@@ -31,7 +31,9 @@ _RESTART_REQUIRED_FIELDS: frozenset[str] = bridge_fields_by_scope("restart_requi
 
 # Retired keys removed in earlier versions remain ignored so old config files do
 # not emit spurious reconfig actions on save.
-_RETIRED_IGNORED_FIELDS: frozenset[str] = frozenset({"VOLUME_VIA_MA", "MUTE_VIA_MA", "MA_WEBSOCKET_MONITOR"})
+_RETIRED_IGNORED_FIELDS: frozenset[str] = frozenset(
+    {"VOLUME_VIA_MA", "MUTE_VIA_MA", "MA_WEBSOCKET_MONITOR", "SMOOTH_RESTART"}
+)
 _IGNORED_FIELDS: frozenset[str] = bridge_fields_by_scope("ignored") | _RETIRED_IGNORED_FIELDS
 
 _HA_INTEGRATION_LIFECYCLE_PATHS: frozenset[str] = frozenset(

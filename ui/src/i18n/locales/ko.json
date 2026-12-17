@@ -1073,11 +1073,13 @@
     "fields": {
       "BRIDGE_NAME": {
         "label": "브리지 이름",
-        "help": "Music Assistant에서 각 플레이어 옆에 표시됩니다. 비워 두면 호스트 이름을 사용합니다."
+        "help": "Music Assistant에서 각 플레이어 옆에 표시됩니다. 비워 두면 호스트 이름을 사용합니다.",
+        "addonHelp": "Home Assistant 애드온에서는 애드온 자체의 bridge_name 옵션(구성 탭)이 다시 시작할 때마다 이 값을 설정합니다. 유지하려면 그곳에서 변경하세요."
       },
       "TZ": {
         "label": "시간대",
-        "help": "IANA 이름입니다(예: Europe/Berlin). 로그와 이벤트 시각에 사용됩니다."
+        "help": "IANA 이름입니다(예: Europe/Berlin). 로그와 이벤트 시각에 사용됩니다.",
+        "addonHelp": "Home Assistant 애드온에서는 애드온 자체의 tz 옵션(구성 탭)이 다시 시작할 때마다 이 값을 설정합니다. 유지하려면 그곳에서 변경하세요."
       },
       "WEB_HOST": {
         "label": "웹 바인드 주소",
@@ -1094,15 +1096,18 @@
       },
       "SENDSPIN_SERVER": {
         "label": "Music Assistant 서버",
-        "help": "Music Assistant의 호스트 이름 또는 IP 주소입니다. auto로 두면 네트워크에서 찾습니다."
+        "help": "Music Assistant의 호스트 이름 또는 IP 주소입니다. auto로 두면 네트워크에서 찾습니다.",
+        "addonHelp": "Home Assistant 애드온에서는 애드온 자체의 sendspin_server 옵션(구성 탭)이 다시 시작할 때마다 이 값을 설정합니다. 유지하려면 그곳에서 변경하세요."
       },
       "SENDSPIN_PORT": {
         "label": "Sendspin 포트",
-        "help": "Music Assistant의 Sendspin 포트이며 보통 8927입니다."
+        "help": "Music Assistant의 Sendspin 포트이며 보통 8927입니다.",
+        "addonHelp": "Home Assistant 애드온에서는 애드온 자체의 sendspin_port 옵션(구성 탭)이 다시 시작할 때마다 이 값을 설정합니다. 유지하려면 그곳에서 변경하세요."
       },
       "BASE_LISTEN_PORT": {
         "label": "첫 플레이어 포트",
-        "help": "스피커가 이 포트부터 연속된 포트에서 수신합니다. 비워 두면 사용 가능한 포트를 자동으로 선택합니다."
+        "help": "스피커가 이 포트부터 연속된 포트에서 수신합니다. 비워 두면 사용 가능한 포트를 자동으로 선택합니다.",
+        "addonHelp": "Home Assistant 애드온에서는 애드온 자체의 base_listen_port 옵션(구성 탭)이 다시 시작할 때마다 이 값을 설정합니다. 유지하려면 그곳에서 변경하세요."
       },
       "SENDSPIN_PAIRING": {
         "label": "페어링 필수",
@@ -1131,10 +1136,6 @@
       "PREFER_SBC_CODEC": {
         "label": "SBC 코덱 우선",
         "help": "AAC나 aptX 대신 SBC를 사용합니다. 다른 코덱에서 끊기는 스피커에 도움이 됩니다."
-      },
-      "SMOOTH_RESTART": {
-        "label": "부드러운 다시 시작",
-        "help": "스피커의 플레이어를 처음부터 다시 시작하지 않고 다시 연결합니다."
       },
       "DISABLE_PA_RESCUE_STREAMS": {
         "label": "PulseAudio의 스트림 이동 중지",
@@ -1318,6 +1319,34 @@
       "RECOVERY_BANNER_GRACE_SECONDS": {
         "label": "복구 유예 시간",
         "help": "연결이 끊긴 스피커에 대한 해결 방법을 제안하기 전에 이 시간만큼 기다립니다."
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "PipeWire 캡처 노드",
+        "help": "Sendspin 소스 캡처에 사용할 특정 PipeWire 소스 노드 이름을 고정합니다(비어 있으면 자동 선택). SENDSPIN_SOURCE_NODE 환경 변수가 우선합니다."
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "빈번한 플레이아웃 요약 로그",
+        "help": "플레이아웃 엔진 요약 로그를 1분마다가 아니라 5초마다 기록합니다. 스피커 재시작 시 적용되며 SENDSPIN_PLAYOUT_DEBUG가 우선합니다."
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "무선 센서 윈도우 로그",
+        "help": "진단을 위해 SBC 무선 센서의 각 측정 윈도우를 기록합니다. 스피커 재시작 시 적용되며 SENDSPIN_AIR_DEBUG가 우선합니다."
+      },
+      "PLAYOUT_RATE": {
+        "label": "동적 싱크 속도 제어",
+        "help": "플레이아웃 엔진이 버퍼 위치 이동뿐 아니라 리샘플링 속도를 동적으로 조정하도록 허용합니다. 스피커 재시작 시 적용되며 PLAYOUT_RATE가 우선합니다."
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "오디오 싱크 탐색 재시도 횟수",
+        "help": "연결 후 PulseAudio/PipeWire에서 Bluetooth 싱크를 확인하는 횟수입니다(기본 5). SINK_RETRY_COUNT 환경 변수가 우선합니다."
+      },
+      "HA_CORE_URL": {
+        "label": "Home Assistant Core URL 재정의",
+        "help": "인증에 사용할 Home Assistant Core의 명시적 URL(비어 있으면 Supervisor 또는 http://homeassistant:8123으로 자동 확인). HA_CORE_URL 환경 변수가 우선합니다."
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "엄격한 SSRF 보호",
+        "help": "HA Supervisor 프록시 경로를 제외한 루프백 및 사설 LAN(RFC1918) 주소로의 아웃바운드 서버 요청을 차단합니다. 신뢰할 수 없는 네트워크에 노출된 경우에만 권장하며 SENDSPIN_STRICT_SSRF가 우선합니다."
       }
     },
     "sectionsNav": "섹션",

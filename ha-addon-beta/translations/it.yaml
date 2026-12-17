@@ -1,59 +1,26 @@
 ---
 configuration:
   sendspin_server:
-    name: "Server Music Assistant"
-    description: >-
-      Nome host o IP senza protocollo, porta o percorso, ad esempio 192.168.1.11 o ma.local. Usa
-      “auto” per il rilevamento tramite mDNS.
+    name: Server Music Assistant
+    description: Nome host o IP senza protocollo, porta o percorso, ad esempio 192.168.1.11
+      o ma.local. Usa “auto” per il rilevamento tramite mDNS.
   sendspin_port:
-    name: "Porta Sendspin"
-    description: >-
-      Porta WebSocket di Sendspin in Music Assistant. Cambia 8927 solo se MA usa una porta
-      diversa. Se è indicata la vecchia porta 9000, il bridge rileva quella aperta all’avvio.
+    name: Porta Sendspin
+    description: Porta WebSocket di Sendspin in Music Assistant. Cambia 8927 solo se MA usa
+      una porta diversa. Se è indicata la vecchia porta 9000, il bridge rileva quella aperta
+      all’avvio.
   base_listen_port:
-    name: "Prima porta di ascolto dei lettori"
-    description: >-
-      Prima porta assegnata automaticamente da Sendspin. Lascia vuoto per l’intervallo
+    name: Prima porta di ascolto dei lettori
+    description: Prima porta assegnata automaticamente da Sendspin. Lascia vuoto per l’intervallo
       predefinito. Puoi specificare listen_port per ogni dispositivo.
   bridge_name:
-    name: "Nome del bridge"
-    description: >-
-      Distingue più bridge nella rete. Lascia vuoto per il nome predefinito.
+    name: Nome del bridge
+    description: Distingue più bridge nella rete. Lascia vuoto per il nome predefinito.
   tz:
-    name: "Fuso orario"
-    description: >-
-      Nome IANA come Europe/Rome. Lascia vuoto per usare il fuso orario di Home Assistant.
-  bt_max_reconnect_fails:
-    name: "Limite di riconnessioni fallite"
-    description: >-
-      Dopo questo numero di errori consecutivi il bridge smette di riprovare. Il valore
-      predefinito 0 consente tentativi illimitati.
-  auth_enabled:
-    name: "Abilita autenticazione"
-    description: >-
-      Richiede l’accesso per visualizzare il pannello. Dopo l’attivazione imposta la password
-      nell’interfaccia web.
+    name: Fuso orario
+    description: Nome IANA come Europe/Rome. Lascia vuoto per usare il fuso orario di Home
+      Assistant.
   log_level:
-    name: "Livello di registrazione"
-    description: >-
-      Usa “info” normalmente o “debug” per la diagnostica dettagliata. Quest’ultima genera molti
-      più dati.
-  bluetooth_adapters:
-    name: "Adattatori Bluetooth"
-    description: >-
-      Per ogni adattatore indica l’ID (hci0, hci1…) e, se vuoi, l’indirizzo MAC. Lascia vuoto
-      per il rilevamento automatico.
-    fields:
-      id:
-        name: "ID adattatore"
-        description: >-
-          Identificatore come hci0 o hci1 per il campo adapter del dispositivo e gli elenchi a
-          discesa di Ingress.
-      mac:
-        name: "MAC adattatore"
-        description: >-
-          Indirizzo MAC facoltativo, solo per la visualizzazione.
-      name:
-        name: "Nome adattatore"
-        description: >-
-          Nome nell’interfaccia web. Se il campo è vuoto viene mostrato l’ID.
+    name: Livello di registrazione
+    description: Usa “info” normalmente o “debug” per la diagnostica dettagliata. Quest’ultima
+      genera molti più dati.

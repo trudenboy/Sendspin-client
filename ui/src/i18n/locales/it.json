@@ -1073,11 +1073,13 @@
     "fields": {
       "BRIDGE_NAME": {
         "label": "Nome del bridge",
-        "help": "Mostrato in Music Assistant accanto a ogni lettore. Lascia vuoto per usare il nome host."
+        "help": "Mostrato in Music Assistant accanto a ogni lettore. Lascia vuoto per usare il nome host.",
+        "addonHelp": "Nel componente aggiuntivo di Home Assistant, l’opzione bridge_name del componente (scheda Configurazione) lo imposta a ogni riavvio. Modificala lì per mantenerlo."
       },
       "TZ": {
         "label": "Fuso orario",
-        "help": "Nome IANA, ad esempio Europe/Berlin. Usato per gli orari di log ed eventi."
+        "help": "Nome IANA, ad esempio Europe/Berlin. Usato per gli orari di log ed eventi.",
+        "addonHelp": "Nel componente aggiuntivo di Home Assistant, l’opzione tz del componente (scheda Configurazione) lo imposta a ogni riavvio. Modificala lì per mantenerlo."
       },
       "WEB_HOST": {
         "label": "Indirizzo di ascolto web",
@@ -1094,15 +1096,18 @@
       },
       "SENDSPIN_SERVER": {
         "label": "Server Music Assistant",
-        "help": "Nome host o indirizzo IP di Music Assistant, oppure auto per trovarlo sulla rete."
+        "help": "Nome host o indirizzo IP di Music Assistant, oppure auto per trovarlo sulla rete.",
+        "addonHelp": "Nel componente aggiuntivo di Home Assistant, l’opzione sendspin_server del componente (scheda Configurazione) lo imposta a ogni riavvio. Modificala lì per mantenerlo."
       },
       "SENDSPIN_PORT": {
         "label": "Porta Sendspin",
-        "help": "Porta Sendspin di Music Assistant, normalmente 8927."
+        "help": "Porta Sendspin di Music Assistant, normalmente 8927.",
+        "addonHelp": "Nel componente aggiuntivo di Home Assistant, l’opzione sendspin_port del componente (scheda Configurazione) lo imposta a ogni riavvio. Modificala lì per mantenerlo."
       },
       "BASE_LISTEN_PORT": {
         "label": "Porta del primo lettore",
-        "help": "Gli altoparlanti ascoltano su porte consecutive a partire da questa. Se vuota, sceglie automaticamente porte libere."
+        "help": "Gli altoparlanti ascoltano su porte consecutive a partire da questa. Se vuota, sceglie automaticamente porte libere.",
+        "addonHelp": "Nel componente aggiuntivo di Home Assistant, l’opzione base_listen_port del componente (scheda Configurazione) lo imposta a ogni riavvio. Modificala lì per mantenerlo."
       },
       "SENDSPIN_PAIRING": {
         "label": "Richiedi associazione",
@@ -1131,10 +1136,6 @@
       "PREFER_SBC_CODEC": {
         "label": "Preferisci il codec SBC",
         "help": "Usa SBC invece di AAC o aptX. Aiuta gli altoparlanti che singhiozzano con altri codec."
-      },
-      "SMOOTH_RESTART": {
-        "label": "Riavvii graduali",
-        "help": "Riconnette il lettore di un altoparlante invece di riavviarlo da zero."
       },
       "DISABLE_PA_RESCUE_STREAMS": {
         "label": "Impedisci a PulseAudio di spostare i flussi",
@@ -1318,6 +1319,34 @@
       "RECOVERY_BANNER_GRACE_SECONDS": {
         "label": "Periodo di grazia per il recupero",
         "help": "Attendi questo tempo prima di suggerire correzioni per un altoparlante caduto."
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "Nodo di acquisizione PipeWire",
+        "help": "Fissa un nome nodo sorgente PipeWire per l’acquisizione (vuoto = automatico). La variabile d’ambiente SENDSPIN_SOURCE_NODE ha la precedenza."
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "Log frequenti di riepilogo playout",
+        "help": "Registra il riepilogo del motore playout ogni 5 secondi invece che una volta al minuto. Ha effetto al riavvio degli altoparlanti; SENDSPIN_PLAYOUT_DEBUG ha la precedenza."
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "Log finestre sensore via etere",
+        "help": "Registra ogni finestra di misurazione del sensore via etere SBC per la diagnostica. Ha effetto al riavvio degli altoparlanti; SENDSPIN_AIR_DEBUG ha la precedenza."
+      },
+      "PLAYOUT_RATE": {
+        "label": "Controllo dinamico frequenza sink",
+        "help": "Consente al motore playout di regolare dinamicamente la frequenza di ricampionamento anziché spostare solo il buffer. Ha effetto al riavvio degli altoparlanti; PLAYOUT_RATE ha la precedenza."
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "Tentativi di rilevamento uscita audio",
+        "help": "Quante volte interrogare PulseAudio/PipeWire per trovare l’uscita Bluetooth dopo la connessione (predefinito 5). La variabile SINK_RETRY_COUNT ha la precedenza."
+      },
+      "HA_CORE_URL": {
+        "label": "Sostituzione URL Home Assistant Core",
+        "help": "URL esplicito di Home Assistant Core per l’autenticazione (vuoto = rilevamento automatico via Supervisor o http://homeassistant:8123). HA_CORE_URL ha la precedenza."
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "Protezione SSRF rigorosa",
+        "help": "Blocca le richieste in uscita del server verso loopback e reti private (RFC1918), eccetto il proxy HA Supervisor. Consigliata solo su reti non attendibili; SENDSPIN_STRICT_SSRF ha la precedenza."
       }
     },
     "sectionsNav": "Sezioni",

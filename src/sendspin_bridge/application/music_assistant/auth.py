@@ -1430,7 +1430,9 @@ def sign_in_with_password(ma_url: str, username: str, password: str) -> dict:
     # direct HTTP, which also covers MA beta and pins the peer address.
     token = None
     lib_exc: Exception | None = None
-    if os.environ.get("SENDSPIN_STRICT_SSRF", "").strip() != "1":
+    from sendspin_bridge.services.infrastructure.url_safety import strict_ssrf_enabled
+
+    if not strict_ssrf_enabled():
         try:
             from music_assistant_client import login_with_token
 

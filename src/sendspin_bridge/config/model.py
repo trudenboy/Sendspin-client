@@ -218,7 +218,7 @@ class BridgeConfig(BaseModel):
         default_factory=dict, json_schema_extra={"x-reconfig-scope": "broadcast"}
     )
     """Manual mapping of adapter MAC → Home Assistant area."""
-    TZ: str | None = Field("Australia/Melbourne", json_schema_extra={"x-reconfig-scope": "restart_required"})
+    TZ: str | None = Field("UTC", json_schema_extra={"x-reconfig-scope": "restart_required"})
     """Timezone (IANA format)."""
     PULSE_LATENCY_MSEC: int | None = Field(600, ge=1, le=5000, json_schema_extra={"x-reconfig-scope": "global_restart"})
     """PulseAudio latency in milliseconds."""
@@ -230,8 +230,16 @@ class BridgeConfig(BaseModel):
         False, json_schema_extra={"x-reconfig-scope": "restart_required"}
     )
     """Experimental: measure when audio leaves over the air (SBC, needs PLAYOUT_SYNC=measure or loop and CAP_NET_RAW). Measures in measure mode; corrects placement in loop mode."""
+    SENDSPIN_PLAYOUT_DEBUG: bool | None = Field(False, json_schema_extra={"x-reconfig-scope": "global_restart"})
+    """Emit frequent 5-second playout engine summary logs instead of once per minute. The SENDSPIN_PLAYOUT_DEBUG environment variable overrides it."""
+    SENDSPIN_AIR_DEBUG: bool | None = Field(False, json_schema_extra={"x-reconfig-scope": "global_restart"})
+    """Log detailed window-by-window SBC air-sensor telemetry during measurement. The SENDSPIN_AIR_DEBUG environment variable overrides it."""
+    PLAYOUT_RATE: bool | None = Field(False, json_schema_extra={"x-reconfig-scope": "global_restart"})
+    """Enable dynamic resampling rate control inside the playout engine. The PLAYOUT_RATE environment variable overrides it."""
     PREFER_SBC_CODEC: bool | None = Field(False, json_schema_extra={"x-reconfig-scope": "global_restart"})
     """Prefer SBC codec over AAC/aptX for Bluetooth audio."""
+    SINK_RETRY_COUNT: int | None = Field(5, ge=1, le=30, json_schema_extra={"x-reconfig-scope": "broadcast"})
+    """Maximum attempts while waiting for PulseAudio/PipeWire to expose the Bluetooth audio sink. The SINK_RETRY_COUNT environment variable overrides it."""
     BT_CHECK_INTERVAL: int | None = Field(10, ge=1, le=300, json_schema_extra={"x-reconfig-scope": "global_restart"})
     """Bluetooth connection check interval in seconds."""
     BT_MAX_RECONNECT_FAILS: int | None = Field(5, ge=0, json_schema_extra={"x-reconfig-scope": "global_restart"})
@@ -282,8 +290,8 @@ class BridgeConfig(BaseModel):
     """Automatically attempt silent MA re-authentication."""
     MA_ADDON_SLUG: str | None = Field("", json_schema_extra={"x-reconfig-scope": "ignored"})
     """HA add-on mode: slug of a Music Assistant add-on from a custom repository the bridge may sign in through (official and local add-ons need no entry)."""
-    SMOOTH_RESTART: bool | None = Field(True, json_schema_extra={"x-reconfig-scope": "ignored"})
-    """Enable smooth daemon restart (reconnect IPC instead of full restart)."""
+    HA_CORE_URL: str | None = Field("", json_schema_extra={"x-reconfig-scope": "broadcast"})
+    """Override Home Assistant Core URL for HA authentication (empty = resolve via Supervisor or default). The HA_CORE_URL environment variable overrides it."""
     UPDATE_CHANNEL: UPDATECHANNEL | None = Field(
         UPDATECHANNEL.stable, json_schema_extra={"x-reconfig-scope": "ignored"}
     )
@@ -306,10 +314,14 @@ class BridgeConfig(BaseModel):
         default_factory=list, json_schema_extra={"x-reconfig-scope": "restart_required"}
     )
     """Additional trusted proxy IP addresses for X-Forwarded-For."""
+    SENDSPIN_STRICT_SSRF: bool | None = Field(False, json_schema_extra={"x-reconfig-scope": "broadcast"})
+    """Strict SSRF protection: also block loopback and private RFC1918 addresses on outbound server fetches. The SENDSPIN_STRICT_SSRF environment variable overrides it."""
     SENDSPIN_SOURCE: bool | None = Field(False, json_schema_extra={"x-reconfig-scope": "ignored"})
     """Offer audio a phone streams into the bridge over Bluetooth as a Sendspin source in Music Assistant (#563). Uses the host's audio server to capture the phone. Off by default."""
     SENDSPIN_SOURCE_TARGET: str | None = Field(None, json_schema_extra={"x-reconfig-scope": "ignored"})
     """Music Assistant player or group that should play the Bluetooth source automatically. Empty leaves the target choice to Music Assistant."""
+    SENDSPIN_SOURCE_NODE: str | None = Field("", json_schema_extra={"x-reconfig-scope": "restart_required"})
+    """Pin a specific PipeWire capture node name for Sendspin source mode (empty = automatic). The SENDSPIN_SOURCE_NODE environment variable overrides it."""
     SENDSPIN_SOURCES: list[SourceConfigEntry] | None = Field(
         default_factory=list, json_schema_extra={"x-reconfig-scope": "ignored"}
     )

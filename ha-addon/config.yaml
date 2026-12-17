@@ -45,45 +45,13 @@ options:
   sendspin_server: "auto"
   sendspin_port: 8927
   bridge_name: ""
-  ha_area_name_assist_enabled: true
   tz: ""
-  bt_max_reconnect_fails: 0
   log_level: "info"
-  bluetooth_adapters: []
-  ha_integration:
-    enabled: false
-    mode: "off"
-    mqtt_broker: "auto"
-    mqtt_port: 1883
-    mqtt_username: ""
-    mqtt_password: ""
-    mqtt_discovery_prefix: "homeassistant"
-    mqtt_tls: false
-    advertise_mdns: true
-    supervisor_pair: true
 
 schema:
   sendspin_server: str
   sendspin_port: port
   base_listen_port: port?
   bridge_name: str?
-  ha_area_name_assist_enabled: bool?
   tz: str?
-  bt_max_reconnect_fails: int?
   log_level: "list(info|debug)?"
-  bluetooth_adapters:
-    - id: str
-      mac: str?
-      name: str?
-      device_class: str?
-  ha_integration:
-    enabled: bool?
-    mode: "list(off|mqtt|rest)?"
-    mqtt_broker: str?
-    mqtt_port: port?
-    mqtt_username: str?
-    mqtt_password: password?
-    mqtt_discovery_prefix: str?
-    mqtt_tls: bool?
-    advertise_mdns: bool?
-    supervisor_pair: bool?

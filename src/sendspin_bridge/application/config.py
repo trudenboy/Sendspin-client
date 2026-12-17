@@ -545,7 +545,7 @@ def _detect_runtime() -> str:
 
 
 def _sync_ha_options(config: dict) -> None:
-    """Push current config to HA Supervisor options (no-op outside HA addon)."""
+    """Push the minimal HA add-on bootstrap options back to Supervisor."""
     if _detect_runtime() != "ha_addon":
         return
     try:
@@ -554,51 +554,17 @@ def _sync_ha_options(config: dict) -> None:
         token = os.environ.get("SUPERVISOR_TOKEN", "")
         if not token:
             return
-        sup_adapters = [
-            dict(
-                {"id": a["id"], "mac": a.get("mac", "")},
-                **({"name": a["name"]} if a.get("name") else {}),
-            )
-            for a in config.get("BLUETOOTH_ADAPTERS", [])
-            if a.get("id")
-        ]
-        options = {
+        options: dict[str, object] = {
             "sendspin_server": config.get("SENDSPIN_SERVER", "auto"),
             "sendspin_port": int(config.get("SENDSPIN_PORT") or 8927),
             "bridge_name": config.get("BRIDGE_NAME", ""),
             "tz": config.get("TZ", ""),
-            "ha_area_name_assist_enabled": bool(config.get("HA_AREA_NAME_ASSIST_ENABLED", True)),
-            "bt_max_reconnect_fails": int(config.get("BT_MAX_RECONNECT_FAILS") or 0),
-            "auth_enabled": bool(config.get("AUTH_ENABLED", False)),
-            "bluetooth_adapters": sup_adapters,
         }
         if config.get("BASE_LISTEN_PORT") is not None:
             options["base_listen_port"] = int(config["BASE_LISTEN_PORT"])
-
-        # Mirror the HA_INTEGRATION block back to Supervisor in the flat
-        # shape the addon options schema expects (translate_ha_config does
-        # the inverse on addon startup).  Without this the HAOS
-        # Configuration tab keeps showing stale values after operators
-        # change them in the bridge web UI, and the next addon restart
-        # writes those stale values back over the live config.
-        ha_integration = config.get("HA_INTEGRATION") or {}
-        if isinstance(ha_integration, dict):
-            raw_mqtt = ha_integration.get("mqtt")
-            mqtt_block: dict = raw_mqtt if isinstance(raw_mqtt, dict) else {}
-            raw_rest = ha_integration.get("rest")
-            rest_block: dict = raw_rest if isinstance(raw_rest, dict) else {}
-            options["ha_integration"] = {
-                "enabled": bool(ha_integration.get("enabled", False)),
-                "mode": str(ha_integration.get("mode") or "off"),
-                "mqtt_broker": str(mqtt_block.get("broker") or "auto"),
-                "mqtt_port": int(mqtt_block.get("port") or 1883),
-                "mqtt_username": str(mqtt_block.get("username") or ""),
-                "mqtt_password": str(mqtt_block.get("password") or ""),
-                "mqtt_discovery_prefix": str(mqtt_block.get("discovery_prefix") or "homeassistant"),
-                "mqtt_tls": bool(mqtt_block.get("tls", False)),
-                "advertise_mdns": bool(rest_block.get("advertise_mdns", True)),
-                "supervisor_pair": bool(rest_block.get("supervisor_pair", True)),
-            }
+        raw_log = str(config.get("LOG_LEVEL") or "").strip().lower()
+        if raw_log in ("info", "debug"):
+            options["log_level"] = raw_log
 
         sup_opts = {"options": options}
         body = json.dumps(sup_opts).encode()

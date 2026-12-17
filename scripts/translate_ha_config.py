@@ -11,6 +11,7 @@ can trust the types it receives from config.json.
 
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import os
@@ -158,6 +159,18 @@ def _translate_ha_integration(block: dict) -> dict:
     }
 
 
+_DROPPED_LEGACY_KEYS = frozenset(
+    {
+        "EXPERIMENTAL_PAIR_JUST_WORKS",
+        "ALLOW_HFP_PROFILE",
+        "MA_WEBSOCKET_MONITOR",
+        "VOLUME_VIA_MA",
+        "MUTE_VIA_MA",
+        "SMOOTH_RESTART",
+    }
+)
+
+
 def main() -> None:
     if not os.path.exists(OPTIONS_FILE):
         print(f"[translate_ha_config] {OPTIONS_FILE} not found — nothing to do")
@@ -168,34 +181,9 @@ def main() -> None:
 
     tz: str = (opts.get("tz") or "").strip() or os.environ.get("TZ", "") or "UTC"
 
-    raw_adapters: list[dict] = opts.get("bluetooth_adapters", []) or []
-    detected = _detect_adapters()
-    adapters = _merge_adapters(detected, raw_adapters)
-
-    config: dict = {
-        "CONFIG_SCHEMA_VERSION": CONFIG_SCHEMA_VERSION,
-        "SENDSPIN_SERVER": str(opts.get("sendspin_server") or "auto"),
-        "SENDSPIN_PORT": _int_opt(opts, "sendspin_port", 9000),
-        "SENDSPIN_PAIRING": False,
-        "SENDSPIN_OWN_SERVER_ONLY": True,
-        "WEB_PORT": None,
-        "BASE_LISTEN_PORT": _optional_int_opt(opts, "base_listen_port"),
-        "BRIDGE_NAME": str(opts.get("bridge_name") or ""),
-        "HA_AREA_NAME_ASSIST_ENABLED": bool(opts.get("ha_area_name_assist_enabled", True)),
-        "BLUETOOTH_ADAPTERS": adapters,
-        "TZ": tz,
-        "COMPENSATE_OUTPUT_LATENCY": True,
-        "PLAYOUT_DIAG": False,
-        "BT_MAX_RECONNECT_FAILS": _int_opt(opts, "bt_max_reconnect_fails", 0),
-        "LOG_LEVEL": (opts.get("log_level") or "info").upper(),
-        "UPDATE_CHANNEL": get_self_delivery_channel(),
-        # v2.65.0 — HA integration namespace.  The addon flattens the
-        # nested ``mqtt.*`` and ``rest.*`` blocks because Supervisor's
-        # schema validator dislikes deeply nested dicts; we re-nest here.
-        "HA_INTEGRATION": _translate_ha_integration(opts.get("ha_integration") or {}),
-    }
-
     # Previous config.json (best effort: a missing / malformed file is fine).
+    # Start from a deep copy of *existing* so any Web UI setting outside the
+    # minimal HA add-on bootstrap options survives every restart untouched.
     existing: dict = {}
     try:
         with open(CONFIG_FILE) as f:
@@ -205,35 +193,58 @@ def main() -> None:
     except Exception as exc:
         logger.warning("Skipping preservation of existing config settings: %s", exc)
 
-    # Tuning and Music Assistant credentials are owned by the web UI now, not
-    # by add-on options: a restart must carry the operator's values forward
-    # instead of reverting them to a default.
-    for key in (
-        "PULSE_LATENCY_MSEC",
-        "PREFER_SBC_CODEC",
-        "DISABLE_PA_RESCUE_STREAMS",
-        "BT_CHECK_INTERVAL",
-        "MA_AUTO_SILENT_AUTH",
-        "MA_ADDON_SLUG",
-        "DUPLICATE_DEVICE_CHECK",
-    ):
-        if key in existing:
-            config[key] = existing[key]
+    config: dict = copy.deepcopy(existing)
+    for dropped_key in _DROPPED_LEGACY_KEYS:
+        config.pop(dropped_key, None)
 
-    # The phone source is switched from the Hardware page, and add-on options do
-    # not carry that choice: a restart must not quietly switch it back off.
+    detected = _detect_adapters()
+    existing_adapters = [dict(a) for a in (existing.get("BLUETOOTH_ADAPTERS") or []) if isinstance(a, dict)]
+    adapters = _merge_adapters(detected, existing_adapters)
+    raw_adapters: list[dict] = opts.get("bluetooth_adapters", []) or []
+    if raw_adapters:
+        adapters = _merge_adapters(adapters, raw_adapters)
+
+    # Minimal HA add-on bootstrap options owned by ha-addon/config.yaml:
+    config["CONFIG_SCHEMA_VERSION"] = CONFIG_SCHEMA_VERSION
+    config["SENDSPIN_SERVER"] = str(opts.get("sendspin_server") or "auto")
+    config["SENDSPIN_PORT"] = _int_opt(opts, "sendspin_port", 8927)
+    config["BRIDGE_NAME"] = str(opts.get("bridge_name") or "")
+    config["TZ"] = tz
+    config["LOG_LEVEL"] = (opts.get("log_level") or "info").upper()
+    config["WEB_PORT"] = None
+    config["UPDATE_CHANNEL"] = get_self_delivery_channel()
+    config["BLUETOOTH_ADAPTERS"] = adapters
+
+    base_listen = _optional_int_opt(opts, "base_listen_port")
+    if base_listen is not None:
+        config["BASE_LISTEN_PORT"] = base_listen
+    elif "BASE_LISTEN_PORT" in existing and existing["BASE_LISTEN_PORT"] not in (None, ""):
+        try:
+            config["BASE_LISTEN_PORT"] = int(existing["BASE_LISTEN_PORT"])
+        except (TypeError, ValueError):
+            config["BASE_LISTEN_PORT"] = None
+    else:
+        config["BASE_LISTEN_PORT"] = None
+
+    # Bootstrap defaults for settings that have moved to the Web UI (only set
+    # when absent from existing config.json so operator edits always survive).
+    config.setdefault("SENDSPIN_PAIRING", False)
+    config.setdefault("SENDSPIN_OWN_SERVER_ONLY", True)
+    config.setdefault("COMPENSATE_OUTPUT_LATENCY", True)
+    config.setdefault("PLAYOUT_DIAG", False)
+    if "HA_AREA_NAME_ASSIST_ENABLED" not in config:
+        config["HA_AREA_NAME_ASSIST_ENABLED"] = bool(opts.get("ha_area_name_assist_enabled", True))
+    if "BT_MAX_RECONNECT_FAILS" not in config:
+        config["BT_MAX_RECONNECT_FAILS"] = _int_opt(opts, "bt_max_reconnect_fails", 0)
+    if "HA_INTEGRATION" not in config:
+        config["HA_INTEGRATION"] = _translate_ha_integration(opts.get("ha_integration") or {})
+
+    # Optional legacy override if an un-upgraded options.json still passes it.
     if "sendspin_source" in opts:
         config["SENDSPIN_SOURCE"] = bool(opts["sendspin_source"])
-    elif isinstance(existing.get("SENDSPIN_SOURCE"), bool):
-        config["SENDSPIN_SOURCE"] = existing["SENDSPIN_SOURCE"]
-    if "SENDSPIN_SOURCE_TARGET" in existing:
-        config["SENDSPIN_SOURCE_TARGET"] = existing["SENDSPIN_SOURCE_TARGET"]
-    for key in ("SENDSPIN_SOURCES", "SENDSPIN_SOURCE_ACTIVE", "SENDSPIN_SOURCE_INPUT_STATE"):
-        if key in existing:
-            config[key] = existing[key]
 
     # Speakers: once config.json holds v6 ``players`` it is the only source of
-    # truth and the add-on's ``bluetooth_devices`` option is ignored.  Otherwise
+    # truth and any legacy ``bluetooth_devices`` option is ignored.  Otherwise
     # (first start after upgrade / fresh install) hand the legacy list to the
     # bridge, whose load_config() migrates it into ``players``.
     existing_players = existing.get("players") if isinstance(existing.get("players"), list) else None
@@ -241,6 +252,7 @@ def main() -> None:
     if existing_players is not None:
         config["players"] = existing_players
         config["PLAYER_STATE"] = existing.get("PLAYER_STATE") or {}
+        config.pop("BLUETOOTH_DEVICES", None)
         if options_devices:
             print(
                 "[translate_ha_config] bluetooth_devices in the add-on options is ignored: "
@@ -253,7 +265,7 @@ def main() -> None:
             # Supervisor strips unknown options, so on the first start after the
             # upgrade options.json carries no list.  Keep the v5 speakers; the
             # bridge's load_config() migrates them into ``players``.
-            options_devices = legacy_devices
+            options_devices = copy.deepcopy(legacy_devices)
         config["BLUETOOTH_DEVICES"] = options_devices
 
     # Normalize: devices without explicit 'enabled' field default to True
@@ -268,105 +280,9 @@ def main() -> None:
                     normalized_delay = 0
                 dev["static_delay_ms"] = max(0, min(5000, normalized_delay))
 
-    # Preserve runtime state from previous config
+    # Preserve v5 per-device web UI settings when merging a legacy
+    # options.json device list over an existing v5 config.json.
     try:
-        if "BLUETOOTH_DEVICES" in config:
-            if "LAST_VOLUMES" in existing:
-                config["LAST_VOLUMES"] = existing["LAST_VOLUMES"]
-            if "LAST_SINKS" in existing:
-                config["LAST_SINKS"] = existing["LAST_SINKS"]
-        if "HA_AREA_NAME_ASSIST_ENABLED" in existing and "ha_area_name_assist_enabled" not in opts:
-            config["HA_AREA_NAME_ASSIST_ENABLED"] = bool(existing["HA_AREA_NAME_ASSIST_ENABLED"])
-        if "HA_ADAPTER_AREA_MAP" in existing:
-            config["HA_ADAPTER_AREA_MAP"] = existing["HA_ADAPTER_AREA_MAP"]
-        for key in ("AUTH_PASSWORD_HASH", "SECRET_KEY"):
-            if key in existing:
-                config[key] = existing[key]
-        # UI-only settings that POST /api/config writes to config.json
-        # but the addon options.json schema doesn't expose.  Without
-        # explicit preservation a restart silently rewrites them to
-        # defaults, which looked to operators like the toggles "don't
-        # save".  Includes every EXPERIMENTAL_* flag plus the broader
-        # auth / update / sync / proxy family.
-        web_ui_only_keys = (
-            "SENDSPIN_PAIRING",
-            "SENDSPIN_OWN_SERVER_ONLY",
-            "COMPENSATE_OUTPUT_LATENCY",
-            "PLAYOUT_DIAG",
-            "PLAYOUT_SYNC",
-            "EXPERIMENTAL_AIR_SENSOR",
-            "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE",
-            "EXPERIMENTAL_PA_MODULE_RELOAD",
-            "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY",
-            "RSSI_BADGE",
-            "SHOW_TECHNICAL_DETAILS",
-            "AUTH_ENABLED",
-            "BRUTE_FORCE_PROTECTION",
-            "MA_WEBSOCKET_MONITOR",
-            "AUTO_UPDATE",
-            "CHECK_UPDATES",
-            "SMOOTH_RESTART",
-            "PULSE_SINK_RESET_ON_START",
-            "TRUSTED_PROXIES",
-        )
-        for key in web_ui_only_keys:
-            if key in existing:
-                config[key] = existing[key]
-        for key in ("MA_ACCESS_TOKEN", "MA_REFRESH_TOKEN"):
-            if existing.get(key):
-                config[key] = existing[key]
-        # v2.65.0 — bearer tokens issued via /api/auth/tokens; treat as
-        # runtime state, never overwrite from addon options.
-        if "AUTH_TOKENS" in existing:
-            config["AUTH_TOKENS"] = existing["AUTH_TOKENS"]
-        # When the operator has no ha_integration block in their addon
-        # options yet (first run after upgrade), keep whatever the web UI
-        # may have written to config.json so a re-translation doesn't
-        # silently flip MQTT off.
-        if "ha_integration" not in opts and "HA_INTEGRATION" in existing:
-            config["HA_INTEGRATION"] = existing["HA_INTEGRATION"]
-        # Preserve MA API credentials if not overridden via HA addon options
-        for key in ("MA_API_URL", "MA_API_TOKEN"):
-            if not config.get(key) and existing.get(key):
-                config[key] = existing[key]
-        preserved_optional_int_fields = {
-            "BASE_LISTEN_PORT": "base_listen_port",
-            "STARTUP_BANNER_GRACE_SECONDS": "startup_banner_grace_seconds",
-            "RECOVERY_BANNER_GRACE_SECONDS": "recovery_banner_grace_seconds",
-        }
-        for key, option_name in preserved_optional_int_fields.items():
-            if opts.get(option_name) in (None, "") and existing.get(key) not in (None, ""):
-                config[key] = int(existing[key])
-        # Preserve per-adapter web UI settings (currently only ``device_class``)
-        # not exposed by the options.json schema. Without this, a bridge-UI
-        # save of the Samsung Q-series CoD workaround would be wiped on every
-        # addon restart because ``_merge_adapters`` rebuilds the list from
-        # options.json + bluetoothctl. Indexed by ``mac`` first (stable across
-        # USB hotplug), falling back to ``id`` for adapter entries that
-        # predate MAC capture. Operator-explicit values from options.json
-        # already won inside ``_merge_adapters`` — only fill blanks here.
-        existing_adapters_by_mac = {
-            a["mac"].upper(): a for a in existing.get("BLUETOOTH_ADAPTERS", []) if isinstance(a, dict) and a.get("mac")
-        }
-        existing_adapters_by_id = {
-            a["id"]: a for a in existing.get("BLUETOOTH_ADAPTERS", []) if isinstance(a, dict) and a.get("id")
-        }
-        for adapter in config["BLUETOOTH_ADAPTERS"]:
-            if not isinstance(adapter, dict) or adapter.get("device_class"):
-                continue
-            mac = (adapter.get("mac") or "").upper()
-            prior = existing_adapters_by_mac.get(mac) or existing_adapters_by_id.get(adapter.get("id") or "")
-            if prior and prior.get("device_class"):
-                adapter["device_class"] = prior["device_class"]
-
-        # Preserve per-device web UI settings (e.g. keepalive) not present in options.json.
-        # MAC keys are normalized to upper-case on both sides because:
-        #   - save_device_volume / save_device_static_delay write upper-case
-        #     into config.json, but
-        #   - the Supervisor's options.json reflects the case the user typed
-        #     in the HA addon UI (often lowercase).
-        # Without normalization, a case mismatch silently drops ALL preserved
-        # fields for that device, not just static_delay_ms.
         existing_devs = {
             d["mac"].strip().upper(): d
             for d in existing.get("BLUETOOTH_DEVICES", [])
@@ -385,32 +301,14 @@ def main() -> None:
                     "idle_mode",
                     "warm_hold_seconds",
                     "power_save_delay_minutes",
-                    # Per-speaker opt-out of playout sync: a web UI setting
-                    # that is not part of the add-on options schema.
                     "playout_sync_enabled",
-                    # Preserve MA-pushed static_delay_ms across addon restarts.
-                    # The Supervisor options.json is the source of truth for
-                    # fields the user touched in the HA addon UI; everything
-                    # else (including delay set via MA) lives only in
-                    # config.json and would otherwise be reset on every
-                    # addon restart that triggers a config rebuild.
                     "static_delay_ms",
-                    # Preserve "Release Bluetooth" toggle across addon restarts
-                    # (issue #276). The flag is set via the bridge's web UI
-                    # and isn't part of the addon options schema, so the
-                    # Supervisor strips it from options.json on the next
-                    # save — without preservation the bridge would silently
-                    # re-grab the released BT device on every HA restart.
                     "released",
                 ):
                     if field not in dev and field in existing_devs[mac]:
                         dev[field] = existing_devs[mac][field]
     except Exception as exc:
-        # Best-effort preservation: a malformed / partially-typed existing
-        # config.json (non-int numeric, non-string MAC, …) must NOT crash the
-        # translator — that would brick addon startup.  Proceed with the freshly
-        # translated config instead.
-        logger.warning("Skipping preservation of existing config settings: %s", exc)
+        logger.warning("Skipping preservation of existing v5 device settings: %s", exc)
 
     # Write atomically so an interrupted run (power loss / OOM kill) can't leave
     # a truncated config.json that fails to parse on the next startup.
