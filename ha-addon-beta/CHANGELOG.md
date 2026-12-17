@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.11] - 2026-12-18
+
+### Added
+
+- Added direct OpenAI-compatible provider support for the contextual AI Assistant with live token streaming, automatic read-only local diagnostic tool calls, and a provider connection test action in Settings.
+- Added configuration fields for selecting the AI provider backend, base URL, API key (with redaction on read), model name, and optional network address redaction in AI context payloads.
+
+### Fixed
+
+- Fixed UI glossary wording for source audio pause and Music Assistant stream terminology, and stabilized the source audio line-sense protocol integration test.
+
+## [3.5.0-beta.10] - 2026-12-18
+
+### Added
+
+- Added an embedded contextual AI Assistant drawer accessible from the header, speaker drawers, Bluetooth and audio hardware drawers, sync groups, diagnostics, and settings sections or complex fields, with live entity context preview, multi-turn Home Assistant conversation support, quick status/capability/issue prompts, and one-click redacted prompt copy when no AI agent is configured.
+- Added three read-only built-in MCP tools for inspecting Bluetooth/audio hardware entities, Music Assistant sync groups, and redacted bridge setting metadata (bringing profile sizes to 10, 16, and 17 tools).
+
+## [3.5.0-beta.9] - 2026-12-17
+
+### Added
+
+- Enriched the Guided Troubleshooter AI prompt with live Bluetooth adapter states, audio sinks, anonymized multi-speaker overview, per-speaker issue attribution, deduplicated recent warning/error logs, and read-only MCP tool guidance for Home Assistant conversation agents.
+- Exposed live Bluetooth adapter states and audio hardware summaries in the built-in MCP server status and diagnostics tools.
+- Added active MCP token management (profile switching and revocation) directly inside the MCP settings section so it remains accessible inside Home Assistant Ingress.
+
+### Changed
+
+- Moved all MCP settings, connection controls, and active MCP token management into a dedicated "MCP & AI agents" settings section instead of Home Assistant and Security settings.
+- Simplified the MCP connection wizard to use universal, standards-based Streamable HTTP output formats (Universal prompt, standard `mcpServers` JSON, and raw Streamable HTTP parameters) without vendor-specific client presets.
+
 ## [3.5.0-beta.8] - 2026-12-17
 
 ### Added
