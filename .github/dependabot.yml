@@ -1,7 +1,7 @@
 version: 2
 
 updates:
-  - package-ecosystem: pip
+  - package-ecosystem: uv
     directory: /
     target-branch: "bugfix"
     schedule:
@@ -11,22 +11,14 @@ updates:
       - dependencies
     commit-message:
       prefix: "chore(deps):"
+    allow:
+      - dependency-type: "direct"
     ignore:
       # piwheels armv7 cp313 wheel availability — bumping past yarl's
       # cap either fails the supplementary armv7 release outright or forces a
       # multi-minute sdist compile. Lift once piwheels publishes the cp313 armv7l wheel.
       - dependency-name: "yarl"
         versions: [">=1.23.0"]
-      # Transitive deps that dependabot only sees because they appear
-      # in the auto-generated `requirements.txt` (kept around for the
-      # LXC pip3 path). Their actual pin is enforced upstream by the
-      # parent package, so dependabot's bump PRs for them resolve to
-      # an unsatisfiable lockfile and never merge cleanly.
-      # When the parent package releases a new version that pins the
-      # newer transitive, dependabot will pick it up via the parent.
-      - dependency-name: "music-assistant-models"  # pinned by music-assistant-client
-      - dependency-name: "pulsectl"                # pinned by pulsectl-asyncio
-      - dependency-name: "certifi"                 # transitive via requests; update through uv.lock
 
   - package-ecosystem: docker
     directory: /
