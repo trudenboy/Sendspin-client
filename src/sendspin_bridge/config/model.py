@@ -55,6 +55,15 @@ class MCPHAPROFILE(StrEnum):
     troubleshoot = "troubleshoot"
 
 
+class AIPROVIDER(StrEnum):
+    """AI backend selection for the contextual assistant."""
+
+    auto = "auto"
+    ha = "ha"
+    openai_compatible = "openai_compatible"
+    prompt_only = "prompt_only"
+
+
 class Mode(StrEnum):
     """Transport selector — pick exactly one.
 
@@ -378,6 +387,16 @@ class BridgeConfig(BaseModel):
         MCPHAPROFILE.control, json_schema_extra={"x-reconfig-scope": "ignored"}
     )
     """Capability profile granted to Home Assistant when MCP is announced via Supervisor discovery."""
+    AI_PROVIDER: AIPROVIDER | None = Field(AIPROVIDER.auto, json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Provider mode for the contextual AI assistant (auto prefers configured external endpoint, then Home Assistant AI, then prompt export)."""
+    AI_BASE_URL: str | None = Field("", json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Base URL of an OpenAI-compatible HTTP chat completions API (for example http://localhost:11434/v1)."""
+    AI_API_KEY: str | None = Field("", json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Optional Bearer API key for the external OpenAI-compatible endpoint (stored privately and redacted on read)."""
+    AI_MODEL: str | None = Field("", json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Model identifier requested from the OpenAI-compatible API."""
+    AI_REDACT_NETWORK: bool | None = Field(True, json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Mask MAC addresses, IPs, and URLs before sending entity context to an AI provider."""
 
 
 class ConfigFile(BridgeConfig):

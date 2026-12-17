@@ -1,6 +1,17 @@
 {
   "components": {
     "schemas": {
+      "AIPROVIDER": {
+        "description": "AI backend selection for the contextual assistant.",
+        "enum": [
+          "auto",
+          "ha",
+          "openai_compatible",
+          "prompt_only"
+        ],
+        "title": "AIPROVIDER",
+        "type": "string"
+      },
       "AUTHTOKEN": {
         "additionalProperties": true,
         "properties": {
@@ -273,6 +284,48 @@
           "bare"
         ],
         "title": "AddressForms",
+        "type": "object"
+      },
+      "AiProviderTestIn": {
+        "properties": {
+          "api_key": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key"
+          },
+          "base_url": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Url"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "title": "AiProviderTestIn",
         "type": "object"
       },
       "AiTroubleshootIn": {
@@ -1173,6 +1226,75 @@
         "additionalProperties": true,
         "description": "Machine-readable schema for /config/config.json used by the Sendspin BT Bridge.",
         "properties": {
+          "AI_API_KEY": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "",
+            "description": "Optional Bearer API key for the external OpenAI-compatible endpoint (stored privately and redacted on read).",
+            "title": "Ai Api Key",
+            "x-reconfig-scope": "ignored"
+          },
+          "AI_BASE_URL": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "",
+            "description": "Base URL of an OpenAI-compatible HTTP chat completions API (for example http://localhost:11434/v1).",
+            "title": "Ai Base Url",
+            "x-reconfig-scope": "ignored"
+          },
+          "AI_MODEL": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "",
+            "description": "Model identifier requested from the OpenAI-compatible API.",
+            "title": "Ai Model",
+            "x-reconfig-scope": "ignored"
+          },
+          "AI_PROVIDER": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AIPROVIDER"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "auto",
+            "description": "Provider mode for the contextual AI assistant (auto prefers configured external endpoint, then Home Assistant AI, then prompt export).",
+            "x-reconfig-scope": "ignored"
+          },
+          "AI_REDACT_NETWORK": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": true,
+            "description": "Mask MAC addresses, IPs, and URLs before sending entity context to an AI provider.",
+            "title": "Ai Redact Network",
+            "x-reconfig-scope": "ignored"
+          },
           "AUTH_ENABLED": {
             "anyOf": [
               {
@@ -10767,6 +10889,68 @@
           }
         },
         "summary": "AI assistant availability",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/test": {
+      "post": {
+        "operationId": "assistant_test_api_v1_assistant_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/AiProviderTestIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Assistant Test Api V1 Assistant Test Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Server error"
+          }
+        },
+        "summary": "Test OpenAI-compatible endpoint",
         "tags": [
           "assistant"
         ]

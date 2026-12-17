@@ -185,3 +185,87 @@ def test_assistant_stream_handles_ha_error_and_unavailable(monkeypatch, tmp_path
         events = _parse_sse(resp.text)
         assert [e[0] for e in events] == ["context", "error", "done"]
         assert events[1][1]["code"] == "ha_ai_rate_limited"
+
+
+def test_assistant_openai_compatible_stream_test_and_secret_preservation(monkeypatch, tmp_path):
+    import sendspin_bridge.application.config as config_uc
+    import sendspin_bridge.config as config_mod
+    from sendspin_bridge.api.app import create_app
+
+    cfg_path = tmp_path / "config.json"
+    cfg = {
+        "BRIDGE_NAME": "Standalone Bridge",
+        "AUTH_ENABLED": False,
+        "AI_PROVIDER": "openai_compatible",
+        "AI_BASE_URL": "http://127.0.0.1:11434/v1",
+        "AI_MODEL": "qwen2.5",
+        "AI_API_KEY": "sk-secret-value-1234",
+        "players": [],
+    }
+    cfg_path.write_text(json.dumps(cfg))
+    monkeypatch.setattr(config_mod, "CONFIG_FILE", cfg_path)
+    monkeypatch.setattr(config_uc, "CONFIG_FILE", cfg_path)
+    monkeypatch.setattr(config_uc, "_sync_ha_options", lambda *_: None)
+
+    async def _fake_probe(oai_cfg):
+        assert oai_cfg.base_url == "http://127.0.0.1:11434/v1"
+        assert oai_cfg.api_key == "sk-secret-value-1234"
+        assert oai_cfg.model == "qwen2.5"
+        return {"ok": True, "models": ["qwen2.5"], "configured_model_found": True}
+
+    async def _fake_stream(*, cfg, messages, tools, execute_tool, max_tool_rounds=4):
+        assert cfg.api_key == "sk-secret-value-1234"
+        assert len(tools) == 9
+        yield {"type": "tool_call", "name": "bridge_status", "status": "running"}
+        res = await execute_tool("bridge_status", {})
+        assert "name" in res
+        yield {"type": "tool_call", "name": "bridge_status", "status": "ok"}
+        yield {"type": "delta", "text": "Hello "}
+        yield {"type": "delta", "text": "world."}
+        yield {
+            "type": "final",
+            "text": "Hello world.",
+            "tool_calls": [{"name": "bridge_status", "status": "ok"}],
+        }
+
+    monkeypatch.setattr("sendspin_bridge.application.assistant.test_openai_compatible", _fake_probe)
+    monkeypatch.setattr("sendspin_bridge.application.assistant.stream_openai_compatible_chat", _fake_stream)
+
+    app = create_app(config=cfg, serve_spa=False)
+    with TestClient(app) as client:
+        st = client.get("/api/v1/assistant/status")
+        assert st.status_code == 200
+        assert st.json()["provider"] == "openai_compatible"
+        assert st.json()["openai_compatible"] == {
+            "configured": True,
+            "base_url_configured": True,
+            "model": "qwen2.5",
+        }
+
+        # Config GET redacts AI_API_KEY and PUT with sentinel preserves stored secret
+        got_cfg = client.get("/api/v1/config").json()
+        assert got_cfg["AI_API_KEY"] == "***REDACTED***"
+        save_resp = client.put(
+            "/api/v1/config", json={**got_cfg, "AI_API_KEY": "***REDACTED***", "AI_MODEL": "qwen2.5"}
+        )
+        assert save_resp.status_code == 200
+        assert json.loads(cfg_path.read_text())["AI_API_KEY"] == "sk-secret-value-1234"
+
+        # Probe uses stored secret when draft sends redacted sentinel for matching base_url
+        probe = client.post(
+            "/api/v1/assistant/test",
+            json={"base_url": "http://127.0.0.1:11434/v1", "api_key": "***REDACTED***", "model": "qwen2.5"},
+        )
+        assert probe.status_code == 200
+        assert probe.json() == {"ok": True, "models": ["qwen2.5"], "configured_model_found": True}
+
+        # OpenAI-compatible SSE stream
+        s = client.post(
+            "/api/v1/assistant/messages/stream",
+            json={"entities": [{"kind": "bridge", "id": "self"}], "question": "", "mode": "inspect"},
+        )
+        assert s.status_code == 200
+        events = _parse_sse(s.text)
+        assert [e[0] for e in events] == ["context", "tool_call", "tool_call", "delta", "delta", "message", "done"]
+        assert events[5][1]["text"] == "Hello world."
+        assert events[5][1]["tool_calls"] == [{"name": "bridge_status", "status": "ok"}]

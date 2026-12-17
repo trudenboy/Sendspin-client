@@ -58,6 +58,7 @@ _ALLOWED_POST_CONFIG_KEYS = (
     CONFIG_ALLOWED_KEYS - SENSITIVE_CONFIG_KEYS - RUNTIME_STATE_CONFIG_KEYS - {"MA_AUTH_PROVIDER"}
 ) | {
     "MA_API_TOKEN",
+    "AI_API_KEY",
     # ``HA_INTEGRATION`` round-trips through the Settings → Home Assistant
     # tab; it's in SENSITIVE_CONFIG_KEYS only because it nests an MQTT
     # password.  POSTing the block back is fine because the password
@@ -368,6 +369,7 @@ def get_config() -> dict:
     config.pop("MA_TOKEN_INSTANCE_HOSTNAME", None)
     config.pop("MA_TOKEN_LABEL", None)
     config["MA_API_TOKEN"] = "***REDACTED***" if config.get("MA_API_TOKEN") else ""
+    config["AI_API_KEY"] = "***REDACTED***" if config.get("AI_API_KEY") else ""
     # HA_INTEGRATION carries an MQTT password — surface its presence
     # without leaking the value.  Mirrors the MA_API_TOKEN pattern.
     ha_integration = config.get("HA_INTEGRATION")
@@ -895,6 +897,8 @@ def save_config(config: dict, *, expected_revision: str | None = None) -> dict:
             # stored token when the sentinel is sent back, allow empty string to clear.
             if config.get("MA_API_TOKEN") == "***REDACTED***":
                 config["MA_API_TOKEN"] = existing.get("MA_API_TOKEN", "")
+            if config.get("AI_API_KEY") == "***REDACTED***":
+                config["AI_API_KEY"] = existing.get("AI_API_KEY", "")
             # Preserve MA_USERNAME if not submitted
             if not config.get("MA_USERNAME") and existing.get("MA_USERNAME"):
                 config["MA_USERNAME"] = existing["MA_USERNAME"]

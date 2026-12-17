@@ -35,6 +35,7 @@ _SECRET_KEYS: Final[frozenset[str]] = frozenset(
         "MA_API_TOKEN",
         "MA_ACCESS_TOKEN",
         "MA_REFRESH_TOKEN",
+        "AI_API_KEY",
         "AUTH_TOKENS",
         "HA_INTEGRATION.mqtt.password",
     }
@@ -80,7 +81,15 @@ _SECTION_KEYS: Final[dict[str, tuple[str, ...]]] = {
         "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY",
     ),
     "homeAssistant": ("HA_INTEGRATION", "HA_AREA_NAME_ASSIST_ENABLED", "HA_CORE_URL"),
-    "mcp": ("MCP_ENABLED", "MCP_HA_DISCOVERY_PROFILE"),
+    "mcp": (
+        "AI_PROVIDER",
+        "AI_BASE_URL",
+        "AI_MODEL",
+        "AI_API_KEY",
+        "AI_REDACT_NETWORK",
+        "MCP_ENABLED",
+        "MCP_HA_DISCOVERY_PROFILE",
+    ),
     "security": (
         "AUTH_ENABLED",
         "SESSION_TIMEOUT_HOURS",
@@ -169,7 +178,14 @@ class EntityContextBundle:
 def extract_secret_values(config: dict[str, Any]) -> list[str]:
     """Return sensitive credential strings present in *config* for scrubbing."""
     secrets: list[str] = []
-    for key in ("AUTH_PASSWORD_HASH", "SECRET_KEY", "MA_API_TOKEN", "MA_ACCESS_TOKEN", "MA_REFRESH_TOKEN"):
+    for key in (
+        "AUTH_PASSWORD_HASH",
+        "SECRET_KEY",
+        "MA_API_TOKEN",
+        "MA_ACCESS_TOKEN",
+        "MA_REFRESH_TOKEN",
+        "AI_API_KEY",
+    ):
         val = str(config.get(key) or "").strip()
         if val and len(val) >= 4:
             secrets.append(val)
@@ -968,11 +984,13 @@ def build_entity_context(
     )
 
 
-def _scrub_secrets(text: str, secrets: list[str] | None) -> str:
+def _scrub_secrets(text: str, secrets: list[str] | None, *, redact_network: bool = True) -> str:
     cleaned = text
     if secrets:
         for secret in sorted({s for s in secrets if s}, key=len, reverse=True):
             cleaned = cleaned.replace(secret, "<secret>")
+    if not redact_network:
+        return cleaned
     redacted, _ = redact_text(cleaned, {})
     return redacted
 
@@ -992,6 +1010,7 @@ def render_context_markdown(
     *,
     secrets: list[str] | None = None,
     max_bytes: int = MAX_CONTEXT_BYTES,
+    redact_network: bool = True,
 ) -> str:
     """Serialize *bundle* as bounded, redacted Markdown for display and prompting."""
     sections = [
@@ -1002,7 +1021,7 @@ def render_context_markdown(
         f"- **signals**: {json.dumps(bundle.signals, ensure_ascii=False)}",
     ]
     raw = "\n".join(sections)
-    sanitized = _scrub_secrets(raw, secrets)
+    sanitized = _scrub_secrets(raw, secrets, redact_network=redact_network)
     return _truncate_utf8(sanitized, max_bytes)
 
 
@@ -1016,6 +1035,7 @@ def build_assistant_prompt(
     prior_turns: list[dict[str, str]] | None = None,
     is_followup_same_thread: bool = False,
     secrets: list[str] | None = None,
+    redact_network: bool = True,
 ) -> str:
     """Assemble the system-guarded prompt sent to Home Assistant LLM or exported."""
     lang_hint = f"Reply in language code '{language}'." if language else "Reply in the user's language."
@@ -1040,7 +1060,13 @@ def build_assistant_prompt(
     if contexts and not is_followup_same_thread:
         per_bundle_budget = max(1500, MAX_CONTEXT_BYTES // max(1, len(contexts)))
         rendered = "\n\n".join(
-            render_context_markdown(bundle, secrets=secrets, max_bytes=per_bundle_budget) for bundle in contexts
+            render_context_markdown(
+                bundle,
+                secrets=secrets,
+                max_bytes=per_bundle_budget,
+                redact_network=redact_network,
+            )
+            for bundle in contexts
         )
         parts.append(f"<entity_context>\n{rendered}\n</entity_context>")
 
@@ -1049,6 +1075,6 @@ def build_assistant_prompt(
         if history_lines:
             parts.append("Recent conversation:\n" + "\n".join(history_lines))
 
-    clean_q = _scrub_secrets(question.strip(), secrets)
+    clean_q = _scrub_secrets(question.strip(), secrets, redact_network=redact_network)
     parts.append(f"User question:\n{clean_q}")
     return "\n\n".join(parts)

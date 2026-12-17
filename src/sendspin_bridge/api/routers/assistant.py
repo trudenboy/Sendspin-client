@@ -40,6 +40,12 @@ class AssistantStreamIn(BaseModel):
     language: str | None = Field(default=None, max_length=32)
 
 
+class AiProviderTestIn(BaseModel):
+    base_url: str | None = Field(default=None, max_length=512)
+    api_key: str | None = Field(default=None, max_length=512)
+    model: str | None = Field(default=None, max_length=200)
+
+
 def _sse_frame(event: str, payload: dict[str, Any]) -> str:
     return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
@@ -60,6 +66,17 @@ async def assistant_context(body: AssistantContextIn, request: Request) -> dict[
         mode=body.mode,
         language=body.language,
         auth_enabled=auth_enabled,
+    )
+
+
+@router.post(
+    "/assistant/test", response_model=dict[str, Any], tags=["assistant"], summary="Test OpenAI-compatible endpoint"
+)
+async def assistant_test(body: AiProviderTestIn | None = None) -> dict[str, Any]:
+    return await assistant_uc.test_ai_provider(
+        base_url=body.base_url if body else None,
+        api_key=body.api_key if body else None,
+        model=body.model if body else None,
     )
 
 
@@ -89,24 +106,30 @@ async def assistant_stream_message(body: AssistantStreamIn, request: Request) ->
                 "prompt": prepared.export_prompt,
             },
         )
-        task = asyncio.create_task(
-            asyncio.to_thread(assistant_uc.execute_message_turn, prepared, language=body.language)
-        )
         try:
-            while not task.done():
-                done, _ = await asyncio.wait({task}, timeout=10.0)
-                if not done:
-                    yield ": keepalive\n\n"
-            result = await task
+            if prepared.provider == "openai_compatible":
+                async for item in assistant_uc.stream_openai_turn(prepared):
+                    yield _sse_frame(item["event"], item["data"])
+            else:
+                task = asyncio.create_task(
+                    asyncio.to_thread(assistant_uc.execute_message_turn, prepared, language=body.language)
+                )
+                try:
+                    while not task.done():
+                        done, _ = await asyncio.wait({task}, timeout=10.0)
+                        if not done:
+                            yield ": keepalive\n\n"
+                    result = await task
+                except asyncio.CancelledError:
+                    task.cancel()
+                    raise
+                yield _sse_frame("message", result)
         except UseCaseError as exc:
             yield _sse_frame("error", {"code": exc.code, "detail": exc.detail})
         except asyncio.CancelledError:
-            task.cancel()
             raise
         except Exception:
             yield _sse_frame("error", {"code": "assistant_failed", "detail": "Assistant request failed"})
-        else:
-            yield _sse_frame("message", result)
         yield _sse_frame("done", {})
 
     return StreamingResponse(

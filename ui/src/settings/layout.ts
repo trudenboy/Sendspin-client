@@ -66,6 +66,7 @@ export type SectionComponent =
   | 'latencyAssistant'
   | 'adapters'
   | 'haStatus'
+  | 'aiProviderTest'
   | 'mcpConnect'
   | 'areaMap'
   | 'password'
@@ -120,6 +121,8 @@ export function setPath(config: ConfigDoc, key: string, value: unknown): void {
 
 const haMode = (c: ConfigDoc) => getPath(c, 'HA_INTEGRATION.mode')
 const bruteForceOn = (c: ConfigDoc) => getPath(c, 'BRUTE_FORCE_PROTECTION') !== false
+const aiExternalVisible = (c: ConfigDoc) =>
+  ['auto', 'openai_compatible'].includes(String(getPath(c, 'AI_PROVIDER') ?? 'auto'))
 
 const RAW_SECTIONS: readonly SectionDef[] = [
   {
@@ -252,6 +255,11 @@ const RAW_SECTIONS: readonly SectionDef[] = [
     id: 'mcp',
     icon: 'mcp',
     fields: [
+      { key: 'AI_PROVIDER', kind: 'select', complex: true },
+      { key: 'AI_BASE_URL', kind: 'text', placeholder: 'http://localhost:11434/v1', visible: aiExternalVisible },
+      { key: 'AI_MODEL', kind: 'text', placeholder: 'llama3.2', visible: aiExternalVisible },
+      { key: 'AI_API_KEY', kind: 'password', visible: aiExternalVisible },
+      { key: 'AI_REDACT_NETWORK', kind: 'toggle', advanced: true },
       { key: 'MCP_ENABLED', kind: 'toggle' },
       {
         key: 'MCP_HA_DISCOVERY_PROFILE',
@@ -260,7 +268,7 @@ const RAW_SECTIONS: readonly SectionDef[] = [
         visible: (c) => getPath(c, 'MCP_ENABLED') === true,
       },
     ],
-    after: ['mcpConnect'],
+    after: ['aiProviderTest', 'mcpConnect'],
   },
   {
     id: 'security',
@@ -332,6 +340,7 @@ export const COMPONENT_SEARCH_TERMS: Readonly<Record<SectionComponent, readonly 
   latencyAssistant: ['sync', 'latency', 'calibration', 'delay', 'music assistant'],
   adapters: ['adapter', 'bluetooth', 'hci', 'mac', 'dongle', 'controller'],
   haStatus: ['home assistant', 'mqtt', 'mosquitto', 'rest', 'mdns', 'hacs', 'broker', 'integration'],
+  aiProviderTest: ['ai', 'llm', 'openai', 'endpoint', 'model', 'base url', 'api key', 'test'],
   mcpConnect: ['mcp', 'model context protocol', 'ai', 'agent', 'llm', 'streamable http', 'json-rpc', 'assist', 'token', 'connect'],
   areaMap: ['area', 'room', 'zone', 'home assistant', 'lookup', 'map'],
   password: ['password', 'pass', 'login', 'authentication', 'security'],

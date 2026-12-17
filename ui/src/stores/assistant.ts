@@ -8,6 +8,7 @@ import {
   type AssistantEntitySummary,
   type AssistantMessage,
   type AssistantStatus,
+  type AssistantToolCall,
   type EntityRef,
 } from '@/api/assistant'
 import { ApiError } from '@/api/client'
@@ -33,12 +34,18 @@ export const useAssistantStore = defineStore('assistant', () => {
   const loadingContext = ref(false)
   const streaming = ref(false)
   const streamingPhase = ref<'idle' | 'context' | 'thinking'>('idle')
+  const streamingText = ref('')
+  const activeTools = ref<AssistantToolCall[]>([])
   const error = ref<string | null>(null)
 
   let activeController: AbortController | null = null
 
   const primarySummary = computed(() => entitySummaries.value[0] ?? null)
-  const canQueryLive = computed(() => status.value?.provider === 'ha' && (status.value.ha.ha_entities.length ?? 0) > 0)
+  const canQueryLive = computed(() => {
+    if (!status.value) return false
+    if (status.value.provider === 'openai_compatible') return Boolean(status.value.openai_compatible?.configured)
+    return status.value.provider === 'ha' && (status.value.ha.ha_entities.length ?? 0) > 0
+  })
 
   async function loadStatus(): Promise<AssistantStatus | null> {
     try {
@@ -117,6 +124,17 @@ export const useAssistantStore = defineStore('assistant', () => {
     }
     streaming.value = false
     streamingPhase.value = 'idle'
+    streamingText.value = ''
+    activeTools.value = []
+  }
+
+  function upsertToolCall(call: AssistantToolCall) {
+    const idx = activeTools.value.findIndex((t) => t.name === call.name && t.status === 'running')
+    if (idx !== -1) {
+      activeTools.value = activeTools.value.map((t, i) => (i === idx ? call : t))
+    } else {
+      activeTools.value = [...activeTools.value, call]
+    }
   }
 
   async function send(text: string, mode: 'inspect' | 'chat' = 'chat') {
@@ -161,6 +179,14 @@ export const useAssistantStore = defineStore('assistant', () => {
             exportPrompt.value = ctx.prompt
             streamingPhase.value = 'thinking'
           },
+          onDelta(delta) {
+            streamingPhase.value = 'thinking'
+            streamingText.value += delta.text
+          },
+          onToolCall(tc) {
+            streamingPhase.value = 'thinking'
+            upsertToolCall(tc)
+          },
           onMessage(msg) {
             receivedReply = true
             sessionId.value = msg.session_id
@@ -173,8 +199,11 @@ export const useAssistantStore = defineStore('assistant', () => {
                 at: new Date().toISOString(),
                 agentId: msg.agent_id,
                 conversationId: msg.conversation_id,
+                toolCalls: msg.tool_calls?.length ? msg.tool_calls : activeTools.value.length ? [...activeTools.value] : undefined,
               },
             ]
+            streamingText.value = ''
+            activeTools.value = []
           },
           onError(err) {
             error.value = err.detail || err.code
@@ -211,6 +240,8 @@ export const useAssistantStore = defineStore('assistant', () => {
     loadingContext,
     streaming,
     streamingPhase,
+    streamingText,
+    activeTools,
     error,
     primarySummary,
     canQueryLive,

@@ -175,4 +175,65 @@ describe('AiAssistantDrawer', () => {
     )
     expect(w.text()).toContain('Follow-up answer.')
   })
+
+  it('streams incremental deltas and tool_call badges for openai_compatible providers', async () => {
+    assistantApi.getAssistantStatus.mockResolvedValue({
+      provider: 'openai_compatible',
+      configured_provider: 'openai_compatible',
+      ha: { ha_available: false, ha_entities: [], reason: 'not_ha_runtime' },
+      openai_compatible: { configured: true, base_url_configured: true, model: 'llama3.2' },
+      mcp_enabled: false,
+      supported_entity_kinds: ['bridge', 'player'],
+    })
+    assistantApi.fetchAssistantContext.mockResolvedValue({
+      entities: [
+        {
+          kind: 'bridge',
+          id: 'self',
+          label: 'Home Bridge',
+          title: 'Home Bridge',
+          status_badge: 'ok',
+          state: {},
+          relations: {},
+          capabilities: ['inspect_speakers'],
+          signals: {},
+          quick_prompt_ids: ['inspect'],
+        },
+      ],
+      markdown: '### Home Bridge',
+      prompt: 'PROMPT',
+    })
+    assistantApi.streamAssistantMessage.mockImplementation(async (_payload, handlers) => {
+      handlers.onContext?.({
+        session_id: 'sess-oai',
+        agent_id: 'llama3.2',
+        entities: [],
+        markdown: '### Home Bridge',
+        prompt: 'PROMPT',
+      })
+      handlers.onToolCall?.({ name: 'bridge_status', status: 'running' })
+      handlers.onToolCall?.({ name: 'bridge_status', status: 'ok' })
+      handlers.onDelta?.({ text: 'Streaming ' })
+      handlers.onDelta?.({ text: 'reply.' })
+      handlers.onMessage?.({
+        session_id: 'sess-oai',
+        agent_id: 'llama3.2',
+        text: 'Streaming reply.',
+        tool_calls: [{ name: 'bridge_status', status: 'ok' }],
+      })
+      handlers.onDone?.()
+    })
+
+    const w = mountDrawer()
+    const store = useAssistantStore()
+    await store.openForEntity({ kind: 'bridge', id: 'self', label: 'Home Bridge' })
+    await flushPromises()
+
+    expect(w.get('[data-testid="assistant-model-badge"]').text()).toBe('llama3.2')
+    await w.findAll('[data-testid="assistant-quick-chip"]')[0]!.trigger('click')
+    await flushPromises()
+
+    expect(w.get('[data-testid="assistant-msg-tools"]').text()).toContain('bridge_status')
+    expect(w.text()).toContain('Streaming reply.')
+  })
 })

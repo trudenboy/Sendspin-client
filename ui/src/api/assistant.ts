@@ -25,14 +25,26 @@ export interface HaAiEntity {
 }
 
 export interface AssistantStatus {
-  provider: 'ha' | 'prompt_only'
+  provider: 'ha' | 'openai_compatible' | 'prompt_only'
+  configured_provider?: 'auto' | 'ha' | 'openai_compatible' | 'prompt_only'
   ha: {
     ha_available: boolean
     ha_entities: HaAiEntity[]
     reason: string
   }
+  openai_compatible?: {
+    configured: boolean
+    base_url_configured: boolean
+    model: string
+  }
   mcp_enabled: boolean
   supported_entity_kinds: EntityKind[]
+}
+
+export interface AiProviderTestResult {
+  ok: boolean
+  models: string[]
+  configured_model_found: boolean
 }
 
 export interface AssistantEntitySummary {
@@ -54,6 +66,11 @@ export interface AssistantContextResponse {
   prompt: string
 }
 
+export interface AssistantToolCall {
+  name: string
+  status: 'running' | 'ok' | 'error'
+}
+
 export interface AssistantMessage {
   id: string
   role: 'user' | 'assistant'
@@ -61,6 +78,7 @@ export interface AssistantMessage {
   at: string
   agentId?: string | null
   conversationId?: string | null
+  toolCalls?: AssistantToolCall[]
 }
 
 export interface AssistantStreamHandlers {
@@ -71,11 +89,14 @@ export interface AssistantStreamHandlers {
     markdown: string
     prompt: string
   }) => void
+  onDelta?: (payload: { text: string }) => void
+  onToolCall?: (payload: AssistantToolCall) => void
   onMessage?: (payload: {
     session_id: string
     agent_id: string
     conversation_id?: string | null
     text: string
+    tool_calls?: AssistantToolCall[]
   }) => void
   onError?: (payload: { code: string; detail: string }) => void
   onDone?: () => void
@@ -122,6 +143,14 @@ export function getAssistantStatus(): Promise<AssistantStatus> {
   return requestJson<AssistantStatus>('/api/v1/assistant/status', 'GET')
 }
 
+export function testAiProvider(payload: {
+  base_url?: string
+  api_key?: string
+  model?: string
+} = {}): Promise<AiProviderTestResult> {
+  return requestJson<AiProviderTestResult>('/api/v1/assistant/test', 'POST', payload)
+}
+
 export function fetchAssistantContext(
   entities: EntityRef[],
   opts: { question?: string; mode?: 'inspect' | 'chat'; language?: string } = {},
@@ -153,6 +182,10 @@ function dispatchSseFrame(rawFrame: string, handlers: AssistantStreamHandlers) {
   const payload = JSON.parse(dataLines.join('\n')) as Record<string, unknown>
   if (eventName === 'context') {
     handlers.onContext?.(payload as Parameters<NonNullable<AssistantStreamHandlers['onContext']>>[0])
+  } else if (eventName === 'delta') {
+    handlers.onDelta?.(payload as { text: string })
+  } else if (eventName === 'tool_call') {
+    handlers.onToolCall?.(payload as unknown as AssistantToolCall)
   } else if (eventName === 'message') {
     handlers.onMessage?.(payload as Parameters<NonNullable<AssistantStreamHandlers['onMessage']>>[0])
   } else if (eventName === 'error') {

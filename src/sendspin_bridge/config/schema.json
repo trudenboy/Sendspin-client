@@ -516,6 +516,42 @@
       "default": "control",
       "description": "Capability profile granted to Home Assistant when MCP is announced via Supervisor discovery."
     },
+    "AI_PROVIDER": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AIPROVIDER"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "auto",
+      "description": "Provider mode for the contextual AI assistant (auto prefers configured external endpoint, then Home Assistant AI, then prompt export)."
+    },
+    "AI_BASE_URL": {
+      "default": "",
+      "description": "Base URL of an OpenAI-compatible HTTP chat completions API (for example http://localhost:11434/v1).",
+      "title": "Ai Base Url",
+      "type": "string"
+    },
+    "AI_API_KEY": {
+      "default": "",
+      "description": "Optional Bearer API key for the external OpenAI-compatible endpoint (stored privately and redacted on read).",
+      "title": "Ai Api Key",
+      "type": "string"
+    },
+    "AI_MODEL": {
+      "default": "",
+      "description": "Model identifier requested from the OpenAI-compatible API.",
+      "title": "Ai Model",
+      "type": "string"
+    },
+    "AI_REDACT_NETWORK": {
+      "default": true,
+      "description": "Mask MAC addresses, IPs, and URLs before sending entity context to an AI provider.",
+      "title": "Ai Redact Network",
+      "type": "boolean"
+    },
     "PLAYER_STATE": {
       "additionalProperties": {
         "type": "object",
@@ -555,6 +591,17 @@
   },
   "additionalProperties": true,
   "$defs": {
+    "AIPROVIDER": {
+      "description": "AI backend selection for the contextual assistant.",
+      "enum": [
+        "auto",
+        "ha",
+        "openai_compatible",
+        "prompt_only"
+      ],
+      "title": "AIPROVIDER",
+      "type": "string"
+    },
     "AUTHTOKEN": {
       "additionalProperties": true,
       "properties": {

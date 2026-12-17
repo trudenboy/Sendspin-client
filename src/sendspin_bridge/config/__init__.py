@@ -124,6 +124,7 @@ SENSITIVE_CONFIG_KEYS = frozenset(
         "MA_API_TOKEN",
         "MA_ACCESS_TOKEN",
         "MA_REFRESH_TOKEN",
+        "AI_API_KEY",
         # AUTH_TOKENS persists hashes only, but the list as a whole is
         # security-sensitive — bug-report dumps must mask it.
         "AUTH_TOKENS",

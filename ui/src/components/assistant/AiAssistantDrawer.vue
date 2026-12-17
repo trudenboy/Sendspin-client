@@ -32,7 +32,10 @@ const quickPromptIds = computed<string[]>(() => {
   return ids?.length ? ids : ['inspect']
 })
 
-const haEntities = computed(() => assistant.status?.ha.ha_entities ?? [])
+const haEntities = computed(() => (assistant.status?.provider === 'ha' ? assistant.status.ha.ha_entities : []))
+const openaiModel = computed(() =>
+  assistant.status?.provider === 'openai_compatible' ? assistant.status.openai_compatible?.model || '' : '',
+)
 const promptOnly = computed(() => assistant.status?.provider === 'prompt_only')
 
 function chipLabel(id: string): string {
@@ -87,7 +90,7 @@ function retryLast() {
 }
 
 watch(
-  () => assistant.messages.length,
+  () => [assistant.messages.length, assistant.streamingText],
   async () => {
     await nextTick()
     if (messagesPane.value) {
@@ -123,6 +126,9 @@ watch(
             {{ ent.name }}
           </option>
         </select>
+        <SbBadge v-else-if="openaiModel" variant="neutral" size="sm" data-testid="assistant-model-badge">
+          {{ openaiModel }}
+        </SbBadge>
         <SbButton
           variant="ghost"
           size="sm"
@@ -245,11 +251,41 @@ watch(
               : 'mr-4 border border-border bg-surface-secondary/35 text-text-primary'
           "
         >
+          <div v-if="msg.toolCalls?.length" class="mb-2 flex flex-wrap items-center gap-1.5" data-testid="assistant-msg-tools">
+            <span class="text-[11px] font-medium text-text-secondary">{{ t('assistant.toolCalls') }}:</span>
+            <SbBadge
+              v-for="(tc, idx) in msg.toolCalls"
+              :key="`${tc.name}-${idx}`"
+              :variant="tc.status === 'error' ? 'warning' : 'neutral'"
+              size="sm"
+            >
+              {{ tc.name }}
+            </SbBadge>
+          </div>
           {{ msg.content }}
         </div>
 
         <div
-          v-if="assistant.streaming"
+          v-if="assistant.streaming && (assistant.streamingText || assistant.activeTools.length)"
+          data-testid="assistant-streaming-live"
+          class="mr-4 space-y-2 rounded-(--radius-card) border border-border bg-surface-secondary/35 px-3.5 py-2.5 text-sm whitespace-pre-wrap break-words text-text-primary"
+        >
+          <div v-if="assistant.activeTools.length" class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-medium text-text-secondary">{{ t('assistant.toolCalls') }}:</span>
+            <SbBadge
+              v-for="(tc, idx) in assistant.activeTools"
+              :key="`${tc.name}-${idx}`"
+              :variant="tc.status === 'running' ? 'info' : tc.status === 'error' ? 'warning' : 'neutral'"
+              size="sm"
+            >
+              {{ tc.name }}
+            </SbBadge>
+          </div>
+          <p v-if="assistant.streamingText">{{ assistant.streamingText }}</p>
+        </div>
+
+        <div
+          v-if="assistant.streaming && !assistant.streamingText"
           data-testid="assistant-streaming"
           class="mr-4 flex items-center gap-2 rounded-(--radius-card) border border-border bg-surface-secondary/35 px-3.5 py-2.5 text-xs text-text-secondary"
         >

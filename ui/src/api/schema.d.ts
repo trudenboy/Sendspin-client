@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test OpenAI-compatible endpoint */
+        post: operations["assistant_test_api_v1_assistant_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audio/cards/{name}/profile": {
         parameters: {
             query?: never;
@@ -2394,6 +2411,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AIPROVIDER
+         * @description AI backend selection for the contextual assistant.
+         * @enum {string}
+         */
+        AIPROVIDER: "auto" | "ha" | "openai_compatible" | "prompt_only";
         /** AUTHTOKEN */
         AUTHTOKEN: {
             /** Created */
@@ -2493,6 +2516,15 @@ export interface components {
              * @description AA_BB_CC_DD_EE_FF — audio sink names and D-Bus paths.
              */
             underscores: string;
+        };
+        /** AiProviderTestIn */
+        AiProviderTestIn: {
+            /** Api Key */
+            api_key?: string | null;
+            /** Base Url */
+            base_url?: string | null;
+            /** Model */
+            model?: string | null;
         };
         /** AiTroubleshootIn */
         AiTroubleshootIn: {
@@ -2879,6 +2911,35 @@ export interface components {
          * @description Machine-readable schema for /config/config.json used by the Sendspin BT Bridge.
          */
         BridgeConfig: {
+            /**
+             * Ai Api Key
+             * @description Optional Bearer API key for the external OpenAI-compatible endpoint (stored privately and redacted on read).
+             * @default
+             */
+            AI_API_KEY?: string | null;
+            /**
+             * Ai Base Url
+             * @description Base URL of an OpenAI-compatible HTTP chat completions API (for example http://localhost:11434/v1).
+             * @default
+             */
+            AI_BASE_URL?: string | null;
+            /**
+             * Ai Model
+             * @description Model identifier requested from the OpenAI-compatible API.
+             * @default
+             */
+            AI_MODEL?: string | null;
+            /**
+             * @description Provider mode for the contextual AI assistant (auto prefers configured external endpoint, then Home Assistant AI, then prompt export).
+             * @default auto
+             */
+            AI_PROVIDER?: components["schemas"]["AIPROVIDER"] | null;
+            /**
+             * Ai Redact Network
+             * @description Mask MAC addresses, IPs, and URLs before sending entity context to an AI provider.
+             * @default true
+             */
+            AI_REDACT_NETWORK?: boolean | null;
             /**
              * Auth Enabled
              * @description Enable web UI password authentication.
@@ -6860,6 +6921,52 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    assistant_test_api_v1_assistant_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AiProviderTestIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

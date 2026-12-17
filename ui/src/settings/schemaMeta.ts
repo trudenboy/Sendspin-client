@@ -34,6 +34,11 @@ export const RESTART_REQUIRED_FIELDS: ReadonlySet<string> = new Set([
 ])
 
 export const BRIDGE_FIELD_META: Readonly<Record<string, FieldSchemaMeta>> = {
+  "AI_API_KEY": {"reconfigScope":"ignored","default":""},
+  "AI_BASE_URL": {"reconfigScope":"ignored","default":""},
+  "AI_MODEL": {"reconfigScope":"ignored","default":""},
+  "AI_PROVIDER": {"reconfigScope":"ignored","options":["auto","ha","openai_compatible","prompt_only"],"default":"auto"},
+  "AI_REDACT_NETWORK": {"reconfigScope":"ignored","default":true},
   "AUTH_ENABLED": {"reconfigScope":"restart_required","default":false},
   "AUTH_PASSWORD_HASH": {"reconfigScope":"restart_required","default":""},
   "AUTH_TOKENS": {"reconfigScope":"ignored"},

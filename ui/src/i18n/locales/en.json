@@ -1461,6 +1461,32 @@
           "troubleshoot": "Troubleshoot (+ whitelisted diagnostic fixes)"
         }
       },
+      "AI_PROVIDER": {
+        "label": "AI assistant provider",
+        "help": "Which backend powers the built-in AI assistant drawer.",
+        "options": {
+          "auto": "Automatic (OpenAI-compatible endpoint if configured, else Home Assistant AI, else prompt export)",
+          "ha": "Home Assistant AI (conversation / AI Task)",
+          "openai_compatible": "OpenAI-compatible HTTP endpoint",
+          "prompt_only": "Prompt export only (no LLM calls)"
+        }
+      },
+      "AI_BASE_URL": {
+        "label": "OpenAI-compatible endpoint URL",
+        "help": "Base URL ending in /v1 for any standard OpenAI-compatible HTTP API."
+      },
+      "AI_MODEL": {
+        "label": "Model ID",
+        "help": "Model identifier passed in chat completions requests."
+      },
+      "AI_API_KEY": {
+        "label": "API key",
+        "help": "Optional Bearer token sent to the OpenAI-compatible endpoint (leave empty for local unauthenticated endpoints)."
+      },
+      "AI_REDACT_NETWORK": {
+        "label": "Mask MACs, IPs, and URLs in AI context",
+        "help": "Replace hardware addresses, IP addresses, and host URLs with placeholders before sending telemetry to an AI model (API secrets are always stripped)."
+      },
       "SENDSPIN_STRICT_SSRF": {
         "label": "Strict SSRF protection",
         "help": "Block outbound server fetches to loopback and private LAN (RFC1918) addresses, except HA Supervisor proxy paths. Recommended only if exposed to untrusted networks; overridden by SENDSPIN_STRICT_SSRF."
@@ -1480,6 +1506,16 @@
         "run": "Test",
         "ok": "OK",
         "failed": "Failed"
+      },
+      "aiProviderTest": {
+        "label": "AI endpoint connection",
+        "help": "Check that the bridge reaches the OpenAI-compatible endpoint and model configured above.",
+        "run": "Test AI endpoint",
+        "ok": "OK",
+        "failed": "Failed",
+        "okConnected": "Endpoint answered.",
+        "okModels": "Endpoint answered ({count} models listed).",
+        "okModelFound": "Endpoint answered and configured model was found ({count} models listed)."
       },
       "adapters": {
         "label": "Adapters",
@@ -2906,8 +2942,9 @@
     "copyPrompt": "Copy prompt",
     "copiedBtn": "Copied",
     "promptCopied": "Contextual prompt copied",
-    "promptOnlyTitle": "No Home Assistant AI agent configured",
-    "promptOnlyHint": "Live in-app chat requires a Home Assistant conversation or AI Task agent. You can still copy the complete redacted context prompt above and paste it into any external AI.",
+    "promptOnlyTitle": "No live AI provider configured",
+    "promptOnlyHint": "Configure an OpenAI-compatible endpoint or Home Assistant AI agent under Settings → MCP & AI agents. You can also copy the complete redacted context prompt above and paste it into any external AI.",
+    "toolCalls": "Checked read-only tools",
     "quickStart": "Quick questions",
     "collectingContext": "Collecting live entity telemetry…",
     "thinking": "Waiting for AI response…",
@@ -2952,7 +2989,7 @@
       "promote_to_player": "What is needed to use this Bluetooth device as a bridge speaker?",
       "card_profiles": "Inspect this audio card's active profile and available alternatives.",
       "ports_check": "Check the card's ports and whether any unplugged or unavailable port blocks sound.",
-      "sink_silence": "Check if mute, suspend state, or routing explains silence on this sink.",
+      "sink_silence": "Check if mute, paused state, or routing explains silence on this sink.",
       "format_and_latency": "Review this sink's sample specification and latency behavior.",
       "capture_state": "Is capture active on this audio source and what is blocking it if not?",
       "stream_to_ma": "How does this audio source reach Music Assistant?",
