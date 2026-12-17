@@ -24,6 +24,12 @@ def _ws_connect(url: str, **kwargs):
     """Connect to a WebSocket, tolerating older websockets versions."""
     from websockets.sync.client import connect as ws_connect
 
+    from sendspin_bridge.services.ha.ha_core_url import ssl_context_for_ha_url
+
+    if "ssl" not in kwargs:
+        ctx = ssl_context_for_ha_url(url)
+        if ctx is not None:
+            kwargs["ssl"] = ctx
     try:
         return ws_connect(url, proxy=None, **kwargs)
     except TypeError:
@@ -158,8 +164,14 @@ def _fetch_registry_payloads(
         if _parsed.scheme not in {"http", "https"} or not (_parsed.hostname or "").strip():
             raise HaCoreApiError("ha_url must be an http:// or https:// URL with a valid host")
 
-    target_ha_url = (ha_url or _DEFAULT_HA_URL).rstrip("/")
-    ws_url = target_ha_url.replace("http://", "ws://").replace("https://", "wss://") + "/api/websocket"
+    from sendspin_bridge.services.ha.ha_core_url import ha_ws_url_for
+
+    if ha_url is not None:
+        ws_url = ha_ws_url_for(ha_url)
+    elif _DEFAULT_HA_URL != "http://homeassistant:8123":
+        ws_url = ha_ws_url_for(_DEFAULT_HA_URL)
+    else:
+        ws_url = ha_ws_url_for()
     request_frames: list[tuple[int, str]] = [(1, "config/area_registry/list")]
     if include_devices:
         request_frames.append((2, "config/device_registry/list"))

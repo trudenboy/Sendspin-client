@@ -43,6 +43,10 @@ import os
 import socket
 import urllib.parse as _up
 import urllib.request as _ur
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import ssl
 
 _HA_ADDON_PROXY_NET = ipaddress.ip_network("172.30.32.0/23")
 _HA_ADDON_INTERNAL_HOSTS = frozenset({"supervisor", "hassio", "homeassistant"})
@@ -236,7 +240,7 @@ def is_safe_host(host: str, *, strict: bool | None = None) -> bool:
     return _is_ip_safe(ip, is_ha_addon=is_ha_addon, strict=strict_mode)
 
 
-def _make_safe_handlers(strict: bool | None):
+def _make_safe_handlers(strict: bool | None, *, context: ssl.SSLContext | None = None):
     """Build HTTP/HTTPS/Redirect handler classes bound to a strict-mode setting."""
 
     class _SafeHTTPHandler(_ur.HTTPHandler):
@@ -245,6 +249,8 @@ def _make_safe_handlers(strict: bool | None):
 
     class _SafeHTTPSHandler(_ur.HTTPSHandler):
         def https_open(self, req):  # type: ignore[override]
+            if context is not None:
+                return self.do_open(SafeHTTPSConnection, req, ssrf_strict=strict, context=context)
             return self.do_open(SafeHTTPSConnection, req, ssrf_strict=strict)
 
     class _SafeHTTPRedirectHandler(_ur.HTTPRedirectHandler):
@@ -259,6 +265,7 @@ def _make_safe_handlers(strict: bool | None):
 def safe_build_opener(
     *extra_handlers: _ur.BaseHandler | type[_ur.BaseHandler],
     strict: bool | None = None,
+    context: ssl.SSLContext | None = None,
 ) -> _ur.OpenerDirector:
     """Return an ``OpenerDirector`` restricted to HTTP/HTTPS that verifies
     every redirect target and connected peer IP against the SSRF allowlist.
@@ -266,7 +273,7 @@ def safe_build_opener(
     Intentionally excludes ``FTPHandler``, ``FileHandler``, and ``DataHandler``
     so HTTP redirects cannot pivot to non-HTTP schemes.
     """
-    http_handler, https_handler, redirect_handler = _make_safe_handlers(strict)
+    http_handler, https_handler, redirect_handler = _make_safe_handlers(strict, context=context)
     opener = _ur.OpenerDirector()
     has_custom_redirect = any(
         isinstance(h, _ur.HTTPRedirectHandler) or (isinstance(h, type) and issubclass(h, _ur.HTTPRedirectHandler))
@@ -288,7 +295,14 @@ def safe_build_opener(
     return opener
 
 
-def safe_urlopen(url_or_req, *, data=None, timeout: float | None = None, strict: bool | None = None):
+def safe_urlopen(
+    url_or_req,
+    *,
+    data=None,
+    timeout: float | None = None,
+    strict: bool | None = None,
+    context: ssl.SSLContext | None = None,
+):
     """SSRF-safe replacement for ``urllib.request.urlopen``.
 
     Performs a pre-flight ``is_safe_external_url`` check, then opens the
@@ -302,7 +316,7 @@ def safe_urlopen(url_or_req, *, data=None, timeout: float | None = None, strict:
         url = str(url_or_req)
     if not is_safe_external_url(url, strict=strict):
         raise UnsafePeerError(f"URL is not safe for server-side fetch: {url!r}")
-    opener = safe_build_opener(strict=strict)
+    opener = safe_build_opener(strict=strict, context=context)
     if timeout is None:
         return opener.open(url_or_req, data=data)
     return opener.open(url_or_req, data=data, timeout=timeout)

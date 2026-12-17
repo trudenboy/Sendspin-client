@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Resolved Home Assistant Core's configured port and TLS scheme from Supervisor so Web UI login and Music Assistant authentication keep working when Home Assistant uses a custom port or HTTPS ([#624](https://github.com/trudenboy/sendspin-bt-bridge/issues/624)).
+
 ## [2.77.1] - 2026-12-17
 
 ### Fixed

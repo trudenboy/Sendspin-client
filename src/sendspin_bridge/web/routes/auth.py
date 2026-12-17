@@ -411,6 +411,23 @@ def _ma_validate_credentials(username: str, password: str) -> tuple[bool, str]:
         return False, "Authentication service error"
 
 
+def _urlopen_ha(req: _ur.Request, *, timeout: float = 10):
+    from sendspin_bridge.services.ha.ha_core_url import ssl_context_for_ha_url
+
+    ctx = ssl_context_for_ha_url(req.full_url)
+    if ctx is not None:
+        return _ur.urlopen(req, timeout=timeout, context=ctx)
+    return _ur.urlopen(req, timeout=timeout)
+
+
+def _active_ha_core_url() -> str:
+    if _HA_CORE_URL != "http://homeassistant:8123":
+        return _HA_CORE_URL
+    from sendspin_bridge.services.ha.ha_core_url import resolve_ha_core_url
+
+    return resolve_ha_core_url()
+
+
 def _ha_flow_start() -> dict | None:
     """Start an HA Core auth login_flow.
 
@@ -421,34 +438,45 @@ def _ha_flow_start() -> dict | None:
         None  — network-level failure (connection refused, DNS, timeout);
             HA Core is unreachable, falling back to Supervisor /auth is safe.
     """
-    try:
-        body = json.dumps(
-            {
-                "client_id": _FLOW_CLIENT_ID,
-                "handler": ["homeassistant", None],
-                "redirect_uri": _FLOW_CLIENT_ID,
-            }
-        ).encode()
-        req = _ur.Request(
-            f"{_HA_CORE_URL}/auth/login_flow",
-            data=body,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with _ur.urlopen(req, timeout=10) as resp:
-            result = json.loads(resp.read())
-            logger.debug("HA login_flow started: flow_id=%s", result.get("flow_id"))
-            return result
-    except HTTPError as exc:
-        # HA Core is reachable but returned an error (e.g. 404/500).
-        # Do NOT fall back to Supervisor /auth — that would bypass MFA.
-        logger.warning("HA login_flow HTTP %s — service error, MFA bypass prevented", exc.code)
-        return {"_ha_error": True}
-    except (URLError, OSError, ValueError) as exc:
-        # Network-level failure (DNS, connection refused, timeout).
-        # HA Core is genuinely unreachable — Supervisor fallback is safe.
-        logger.warning("HA login flow unreachable: %s", exc)
-        return None
+    from sendspin_bridge.services.ha.ha_core_url import resolve_ha_core_url
+
+    ha_url = _active_ha_core_url()
+    for attempt in range(2):
+        client_id = f"{ha_url}/"
+        try:
+            body = json.dumps(
+                {
+                    "client_id": client_id,
+                    "handler": ["homeassistant", None],
+                    "redirect_uri": client_id,
+                }
+            ).encode()
+            req = _ur.Request(
+                f"{ha_url}/auth/login_flow",
+                data=body,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with _urlopen_ha(req, timeout=10) as resp:
+                result = json.loads(resp.read())
+                logger.debug("HA login_flow started: flow_id=%s", result.get("flow_id"))
+                return result
+        except HTTPError as exc:
+            # HA Core is reachable but returned an error (e.g. 404/500).
+            # Do NOT fall back to Supervisor /auth — that would bypass MFA.
+            logger.warning("HA login_flow HTTP %s — service error, MFA bypass prevented", exc.code)
+            return {"_ha_error": True}
+        except (URLError, OSError, ValueError) as exc:
+            if attempt == 0 and _HA_CORE_URL == "http://homeassistant:8123":
+                refreshed = resolve_ha_core_url(force_refresh=True)
+                if refreshed != ha_url:
+                    ha_url = refreshed
+                    continue
+            # Network-level failure (DNS, connection refused, timeout).
+            # HA Core is genuinely unreachable — Supervisor fallback is safe.
+            logger.warning("HA login flow unreachable: %s", exc)
+            return None
+    return None
 
 
 def _ha_flow_step(flow_id: str, data: dict) -> dict | None:
@@ -456,16 +484,18 @@ def _ha_flow_step(flow_id: str, data: dict) -> dict | None:
     if not _FLOW_ID_RE.fullmatch(flow_id or ""):
         logger.warning("Invalid flow_id rejected: %s", flow_id)
         return None
+    ha_url = _active_ha_core_url()
+    client_id = f"{ha_url}/"
     try:
-        payload = {"client_id": _FLOW_CLIENT_ID, **data}
+        payload = {"client_id": client_id, **data}
         body = json.dumps(payload).encode()
         req = _ur.Request(
-            f"{_HA_CORE_URL}/auth/login_flow/{flow_id}",
+            f"{ha_url}/auth/login_flow/{flow_id}",
             data=body,
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with _ur.urlopen(req, timeout=10) as resp:
+        with _urlopen_ha(req, timeout=10) as resp:
             result = json.loads(resp.read())
             logger.debug("HA flow step result: %s", _redact_flow_result(result))
             return result

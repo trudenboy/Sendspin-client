@@ -543,3 +543,39 @@ def test_redact_flow_result_keeps_error_keys_only():
 def test_redact_flow_result_handles_non_dict():
     assert _redact_flow_result("a-bare-token-string")["type"] == "str"
     assert "a-bare-token-string" not in repr(_redact_flow_result("a-bare-token-string"))
+
+
+def test_ha_flow_start_uses_supervisor_port_and_refreshes_on_refused(monkeypatch):
+    import io
+    import json as _json
+    from urllib.error import URLError
+
+    from sendspin_bridge.web.routes.auth import _ha_flow_start
+
+    monkeypatch.setenv("SUPERVISOR_TOKEN", "sup-tok")
+    monkeypatch.delenv("HA_CORE_URL", raising=False)
+    urls_called: list[str] = []
+
+    def _fake_urlopen(req, **kwargs):
+        urls_called.append(req.full_url)
+        if req.full_url.startswith("http://homeassistant:8123"):
+            raise URLError("connection refused")
+        assert kwargs.get("context") is not None
+        return io.BytesIO(_json.dumps({"flow_id": "flow-443"}).encode())
+
+    with (
+        patch(
+            "sendspin_bridge.services.ha.ha_core_url.resolve_ha_core_url",
+            side_effect=lambda *, force_refresh=False: (
+                "https://homeassistant" if force_refresh else "http://homeassistant:8123"
+            ),
+        ),
+        patch("sendspin_bridge.web.routes.auth._ur.urlopen", side_effect=_fake_urlopen),
+    ):
+        res = _ha_flow_start()
+
+    assert res == {"flow_id": "flow-443"}
+    assert urls_called == [
+        "http://homeassistant:8123/auth/login_flow",
+        "https://homeassistant/auth/login_flow",
+    ]
