@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.77.1] - 2026-12-17
+
+### Fixed
+
+- Recovery checklist now recognizes active Sendspin transports for connected speakers instead of reporting them as inactive ([#620](https://github.com/trudenboy/sendspin-bt-bridge/issues/620)).
+- Short audio clips and TTS announcements now flush trailing decoder frames and finish draining buffered audio on natural stream end instead of cutting off the final word, while mid-track pause and stop remain immediate ([#616](https://github.com/trudenboy/sendspin-bt-bridge/issues/616)).
+- Cached the Home Assistant Supervisor ingress port after startup so Web UI requests no longer repeatedly query Supervisor or stall worker threads.
+- Deferred Music Assistant startup and reconnect unmute synchronization until the speaker connects and its Music Assistant player ID is accepted, preventing rejected commands on newly paired speakers in Music Assistant 2.11.
+
 ## [2.77.0] - 2026-12-17
 
 ### Added
@@ -5511,7 +5520,8 @@ Stable rollup of the rc.1 → rc.5 series. Headline theme: **multi-adapter corre
 - mDNS auto-discovery for Music Assistant server (`SENDSPIN_SERVER=auto`)
 - Config persistence via `/config/config.json`
 
-[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.1...HEAD
+[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.1...HEAD
+[2.77.1]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.77.0...v2.77.1
 [2.77.0]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.76.6...v2.77.0
 [2.76.6]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.76.5...v2.76.6
 [2.76.5]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v2.76.4...v2.76.5
