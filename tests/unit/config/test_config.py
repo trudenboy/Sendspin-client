@@ -611,3 +611,77 @@ def test_load_backs_up_a_file_that_is_not_a_json_object(tmp_path):
     backups = sorted(tmp_path.glob("config.json.corrupt-*"))
     assert len(backups) == 1
     assert backups[0].read_text() == "[1, 2, 3]"
+
+
+def test_resolve_web_port_caches_supervisor_ingress_port(monkeypatch, caplog):
+    import logging
+    from unittest.mock import patch
+
+    from sendspin_bridge.config import resolve_web_port
+    from sendspin_bridge.config.network import reset_ingress_port_cache
+
+    monkeypatch.setenv("SUPERVISOR_TOKEN", "token")
+    monkeypatch.setenv("HOSTNAME", "85b1ecde-sendspin-bt-bridge")
+    reset_ingress_port_cache()
+    try:
+        with (
+            caplog.at_level(logging.INFO, logger="sendspin_bridge.config.network"),
+            patch(
+                "sendspin_bridge.services.ha.ha_addon.get_self_addon_info",
+                return_value={"ingress_port": 62144},
+            ) as mock_info,
+        ):
+            assert resolve_web_port() == 62144
+            assert resolve_web_port() == 62144
+            assert resolve_web_port() == 62144
+        assert mock_info.call_count == 1
+        assert [r.message for r in caplog.records if "ingress port" in r.message] == [
+            "Using Supervisor-assigned ingress port 62144"
+        ]
+    finally:
+        reset_ingress_port_cache()
+
+
+def test_resolve_web_port_does_not_cache_transient_supervisor_failure(monkeypatch):
+    from unittest.mock import patch
+
+    from sendspin_bridge.config import resolve_web_port
+    from sendspin_bridge.config.network import reset_ingress_port_cache
+
+    monkeypatch.setenv("SUPERVISOR_TOKEN", "token")
+    monkeypatch.setenv("HOSTNAME", "85b1ecde-sendspin-bt-bridge")
+    reset_ingress_port_cache()
+    try:
+        with patch(
+            "sendspin_bridge.services.ha.ha_addon.get_self_addon_info",
+            side_effect=[None, {"ingress_port": 62144}],
+        ) as mock_info:
+            assert resolve_web_port() == 8080
+            assert resolve_web_port() == 62144
+            assert resolve_web_port() == 62144
+        assert mock_info.call_count == 2
+    finally:
+        reset_ingress_port_cache()
+
+
+def test_resolve_web_port_non_ha_does_not_query_supervisor(monkeypatch):
+    from pathlib import Path
+    from unittest.mock import patch
+
+    from sendspin_bridge.config import DEFAULT_WEB_PORT, resolve_web_port
+
+    monkeypatch.delenv("SUPERVISOR_TOKEN", raising=False)
+    monkeypatch.delenv("WEB_PORT", raising=False)
+    orig_exists = Path.exists
+
+    def _fake_exists(self: Path) -> bool:
+        if str(self) == "/data/options.json":
+            return False
+        return orig_exists(self)
+
+    with (
+        patch.object(Path, "exists", _fake_exists),
+        patch("sendspin_bridge.services.ha.ha_addon.get_self_addon_info") as mock_info,
+    ):
+        assert resolve_web_port() == DEFAULT_WEB_PORT
+    mock_info.assert_not_called()

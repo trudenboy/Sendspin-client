@@ -703,6 +703,7 @@ class SendspinClient:
         )
         self._command_service = SubprocessCommandService(logger_=logger)
         self._pending_reconnect_unmute_sync = False
+        self._unmute_sync_in_flight = False
         self._sink_mute_watchdog_task: asyncio.Task | concurrent.futures.Future | None = None
         self._stderr_service = SubprocessStderrService(
             player_name=player_name,
@@ -1952,16 +1953,34 @@ class SendspinClient:
         # startup to hide format-probe noise; MA polls
         # volume_controller.get_state() in that window and
         # records volume_muted=True even though the bridge
-        # never *intended* to be muted).  ``force=True``
-        # bypasses the "local status says unmuted" early-exit
-        # because that local flag doesn't reflect MA's view
-        # at this point.  Only fires once per (re)spawn so
-        # explicit user mute commands aren't overridden (#155).
-        if updates.get("sink_muted") is False and self._pending_reconnect_unmute_sync:
-            self._pending_reconnect_unmute_sync = False
-            await self._sync_unmute_to_ma(force=True)
+        # never *intended* to be muted).  Wait until the daemon
+        # reports ``server_connected=True`` (and MA has resolved
+        # our player ID) before clearing ``_pending_reconnect_unmute_sync``,
+        # so an early startup frame doesn't fire against an
+        # unresolvable UUID in MA 2.11+.  Only succeeds once per
+        # (re)spawn so explicit user mute commands aren't
+        # overridden (#155).
+        if self._pending_reconnect_unmute_sync and (
+            updates.get("sink_muted") is False or updates.get("server_connected") is True
+        ):
+            await self.maybe_sync_pending_unmute()
 
-    async def _sync_unmute_to_ma(self, *, force: bool = False) -> None:
+    async def maybe_sync_pending_unmute(self) -> bool:
+        """Sync unmute to MA once the daemon is connected and its PA sink is unmuted."""
+        if not self._pending_reconnect_unmute_sync or self._unmute_sync_in_flight:
+            return False
+        if not self.status.get("server_connected") or self.status.get("sink_muted"):
+            return False
+        self._unmute_sync_in_flight = True
+        try:
+            ok = await self._sync_unmute_to_ma(force=True)
+            if ok:
+                self._pending_reconnect_unmute_sync = False
+            return ok
+        finally:
+            self._unmute_sync_in_flight = False
+
+    async def _sync_unmute_to_ma(self, *, force: bool = False) -> bool:
         """Sync PA sink unmute to MA after the daemon's startup-mute window.
 
         Two related cases:
@@ -1992,12 +2011,12 @@ class SendspinClient:
         from sendspin_bridge.services.music_assistant.ma_runtime_state import is_ma_connected
 
         if not is_ma_connected():
-            return
+            return False
         if not force and not self.status.get("muted"):
-            return  # already in sync
+            return False  # already in sync
         pid = self.ma_player_id
         if not pid:
-            return
+            return False
         try:
             from sendspin_bridge.services.music_assistant.ma_monitor import send_player_cmd
 
@@ -2005,8 +2024,10 @@ class SendspinClient:
             if ok:
                 logger.info("[%s] Synced unmute to MA after startup/reconnect", self.player_name)
                 self._update_status({"muted": False})
+                return True
         except Exception:
             logger.debug("[%s] Failed to sync unmute to MA", self.player_name, exc_info=True)
+        return False
 
     async def _read_subprocess_stderr(self) -> None:
         """Forward daemon subprocess stderr lines with severity matching their content."""

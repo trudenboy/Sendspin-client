@@ -717,3 +717,72 @@ async def test_the_monitor_does_not_send_an_unknown_subscribe_command(monkeypatc
 
     assert "subscribe_events" not in sent
     assert listened == [True]
+
+
+@pytest.mark.asyncio
+async def test_send_player_cmd_returns_false_on_ma_error_code(monkeypatch):
+    """MA WebSocket error_code responses must return False without fallback."""
+    calls: list[tuple[str, dict]] = []
+
+    class _Mon:
+        _ws = object()
+
+        async def execute_cmd(self, command, args):
+            calls.append((command, args))
+            return {"message_id": 1, "error_code": 999, "details": "Player not found"}
+
+    monkeypatch.setattr(ma_monitor, "_monitor_instance", _Mon())
+    monkeypatch.setattr(state, "get_ma_api_credentials", lambda: ("", ""))
+
+    ok = await ma_monitor.send_player_cmd(
+        "players/cmd/volume_mute",
+        {"player_id": "unknown-id", "muted": False},
+    )
+
+    assert ok is False
+    assert calls == [("players/cmd/volume_mute", {"player_id": "unknown-id", "muted": False})]
+
+
+@pytest.mark.asyncio
+async def test_refresh_groups_schedules_pending_unmute_sync(monkeypatch):
+    """When players/all resolves a player's MA id, pending unmute sync runs."""
+    monitor = MaMonitor("http://ma:8095", "token")
+    synced: list[bool] = []
+
+    class _Client:
+        player_id = "bridge-p1"
+        player_name = "Speaker 1"
+        sendspin_client_id = "client-1"
+        _pending_reconnect_unmute_sync = True
+
+        async def maybe_sync_pending_unmute(self):
+            synced.append(True)
+            return True
+
+    async def _fake_req(_ws, command, _args, **_kw):
+        assert command == "players/all"
+        return {
+            "result": [
+                {
+                    "player_id": "plac197cb70692",
+                    "provider": "sendspin",
+                    "type": "player",
+                    "name": "Speaker 1",
+                    "display_name": "Speaker 1",
+                    "protocols": [{"protocol_id": "client-1", "domain": "sendspin"}],
+                    "device_info": {"identifiers": {"uuid": "client-1"}},
+                }
+            ]
+        }
+
+    monkeypatch.setattr(monitor, "_request_command", _fake_req)
+    monkeypatch.setattr(ma_monitor, "_active_bridge_clients", lambda: [_Client()])
+
+    try:
+        await monitor._refresh_groups_via_ws(object())
+        await asyncio.sleep(0)
+        assert state.get_ma_player_id("bridge-p1") == "plac197cb70692"
+        assert synced == [True]
+    finally:
+        state.set_ma_player_ids({})
+        state.set_ma_groups({}, [])

@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import socket
+import threading
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -20,6 +21,16 @@ HA_ADDON_CHANNEL_DEFAULTS: dict[str, dict[str, int]] = {
     "rc": {"web_port": 8081, "base_listen_port": 9028},
     "beta": {"web_port": 8082, "base_listen_port": 9128},
 }
+
+_ingress_port_lock = threading.Lock()
+_cached_ingress_port: int | None = None
+
+
+def reset_ingress_port_cache() -> None:
+    """Clear the cached Supervisor-assigned ingress port (intended for tests)."""
+    global _cached_ingress_port
+    with _ingress_port_lock:
+        _cached_ingress_port = None
 
 
 def _coerce_port(raw_value: object, default: int) -> int:
@@ -69,6 +80,7 @@ def detect_ha_addon_channel(*, env: Mapping[str, str] | None = None, hostname: s
 
 
 def resolve_web_port(*, env: Mapping[str, str] | None = None, hostname: str | None = None) -> int:
+    global _cached_ingress_port
     environ = os.environ if env is None else env
     if not is_ha_addon_runtime(env=environ):
         explicit_port = environ.get("WEB_PORT")
@@ -79,7 +91,15 @@ def resolve_web_port(*, env: Mapping[str, str] | None = None, hostname: str | No
         configured_port = _configured_port_override(load_config(), "WEB_PORT", DEFAULT_WEB_PORT)
         if configured_port is not None:
             return configured_port
-    # HA addon: query Supervisor API for dynamically assigned ingress port
+        return DEFAULT_WEB_PORT
+    # HA addon: query Supervisor API once for dynamically assigned ingress port
+    use_cache = env is None and hostname is None
+    if use_cache:
+        with _ingress_port_lock:
+            if _cached_ingress_port is not None:
+                return _cached_ingress_port
+    channel = detect_ha_addon_channel(env=environ, hostname=hostname)
+    fallback = HA_ADDON_CHANNEL_DEFAULTS[channel]["web_port"]
     try:
         from sendspin_bridge.services.ha.ha_addon import get_self_addon_info
 
@@ -87,16 +107,20 @@ def resolve_web_port(*, env: Mapping[str, str] | None = None, hostname: str | No
         if addon_info:
             raw_ingress = addon_info.get("ingress_port")
             if raw_ingress is not None:
-                channel = detect_ha_addon_channel(env=environ, hostname=hostname)
-                fallback = HA_ADDON_CHANNEL_DEFAULTS[channel]["web_port"]
                 coerced = _coerce_port(raw_ingress, fallback)
                 if coerced != fallback:
-                    logger.info("Using Supervisor-assigned ingress port %d", coerced)
+                    if use_cache:
+                        with _ingress_port_lock:
+                            first_cache = _cached_ingress_port is None
+                            _cached_ingress_port = coerced
+                        if first_cache:
+                            logger.info("Using Supervisor-assigned ingress port %d", coerced)
+                    else:
+                        logger.info("Using Supervisor-assigned ingress port %d", coerced)
                     return coerced
     except Exception:
         pass
-    channel = detect_ha_addon_channel(env=environ, hostname=hostname)
-    return HA_ADDON_CHANNEL_DEFAULTS[channel]["web_port"]
+    return fallback
 
 
 def resolve_additional_web_port(*, env: Mapping[str, str] | None = None, hostname: str | None = None) -> int | None:
