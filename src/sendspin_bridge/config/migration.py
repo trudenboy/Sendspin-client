@@ -420,7 +420,12 @@ def _clamp_warm_hold_seconds(device: dict) -> None:
 def _normalize_players(config: dict) -> None:
     from pydantic import ValidationError
 
-    from sendspin_bridge.config.players import Player, PlayerState, valid_air_host_offset_map
+    from sendspin_bridge.config.players import (
+        Player,
+        PlayerState,
+        valid_air_host_offset_map,
+        valid_delay_profile_map,
+    )
 
     _strip_removed_calibration_keys(config)
     raw_players = config.get("players")
@@ -473,6 +478,12 @@ def _normalize_players(config: dict) -> None:
                     clean["air_host_offset"] = valid_offsets
                 else:
                     clean.pop("air_host_offset", None)
+            if "delay_profiles" in clean:
+                valid_profiles = valid_delay_profile_map(clean["delay_profiles"])
+                if valid_profiles:
+                    clean["delay_profiles"] = valid_profiles
+                else:
+                    clean.pop("delay_profiles", None)
             if clean:
                 pruned[pid] = clean
     config["PLAYER_STATE"] = pruned

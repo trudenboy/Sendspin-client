@@ -360,6 +360,8 @@ def build_recovery_issue_actions(
         primary_action = _recovery_action(
             "open_latency_settings", "Prefer SBC codec", device_names=names, value="PREFER_SBC_CODEC"
         )
+    elif issue_key == "delay_profile_mismatch":
+        primary_action = _recovery_action("open_latency_settings", "Review latency settings", device_names=names)
     elif issue_key == "setup_step":
         primary_action = None
     else:
@@ -465,6 +467,47 @@ def _playout(device: Any) -> dict[str, Any] | None:
     audio = _device_state_model(device).get("audio")
     nested = audio.get("playout") if isinstance(audio, dict) else None
     return nested if isinstance(nested, dict) else None
+
+
+def _delay_profile_mismatch(device: Any) -> dict[str, Any] | None:
+    """The device's ``delay_profile_mismatch`` snapshot, from status or state model."""
+    direct = getattr(device, "delay_profile_mismatch", None)
+    if isinstance(direct, dict):
+        return direct
+    audio = _device_state_model(device).get("audio")
+    nested = audio.get("delay_profile_mismatch") if isinstance(audio, dict) else None
+    return nested if isinstance(nested, dict) else None
+
+
+def _build_delay_profile_mismatch_issues(devices: list[Any]) -> list[RecoveryIssue]:
+    issues: list[RecoveryIssue] = []
+    for device in devices:
+        mismatch = _delay_profile_mismatch(device)
+        if not mismatch:
+            continue
+        connected, managed = _device_connected_and_managed(device)
+        if not managed or not connected:
+            continue
+        name = str(getattr(device, "player_name", None) or "Unknown")
+        reasons = [str(r) for r in (mismatch.get("reasons") or []) if r]
+        if not reasons:
+            continue
+        detail = str(mismatch.get("detail") or ", ".join(reasons))
+        primary_action, secondary_actions = build_recovery_issue_actions("delay_profile_mismatch", [name])
+        issues.append(
+            RecoveryIssue(
+                key="delay_profile_mismatch",
+                severity="warning",
+                title=f"{name}: Bluetooth delay calibration may be stale",
+                summary=f"The active Bluetooth path changed since calibration ({detail}). Re-calibrate or verify speaker timing.",
+                primary_action=primary_action,
+                secondary_actions=secondary_actions,
+                device_name=name,
+                reason_codes=reasons,
+                params={"detail": detail},
+            )
+        )
+    return issues
 
 
 def _air_unavailable_code(state: str, reason: Any) -> str:
@@ -637,6 +680,7 @@ def _build_device_issues(devices: list[Any]) -> list[RecoveryIssue]:
     issues.extend(_build_sink_suspend_issues(devices))
     issues.extend(_build_air_sensor_issues(devices))
     issues.extend(_build_air_correction_issues(devices))
+    issues.extend(_build_delay_profile_mismatch_issues(devices))
     return issues
 
 

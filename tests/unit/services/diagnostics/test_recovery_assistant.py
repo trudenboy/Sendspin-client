@@ -833,3 +833,52 @@ def test_known_good_test_path_reads_normalized_server_connected():
 
     res_disconnected = _build_known_good_test_path([disconnected, empty], onboarding)
     assert res_disconnected["steps"][2]["reached"] is False
+
+
+def test_delay_profile_mismatch_emits_warning_recovery_card_when_connected():
+    connected_drift = SimpleNamespace(
+        player_name="Living Room",
+        bt_management_enabled=True,
+        bluetooth_connected=True,
+        has_sink=True,
+        server_connected=True,
+        static_delay_ms=140.0,
+        recent_events=[],
+        health_summary={"state": "connected", "severity": "info", "summary": ""},
+        delay_profile_mismatch={
+            "reasons": ["codec_changed", "avdtp_delay_shifted"],
+            "detail": "codec SBC -> AAC, AVDTP 120 -> 160 ms",
+            "matching_profile_delay_ms": 175,
+        },
+    )
+    disconnected_drift = SimpleNamespace(
+        player_name="Bedroom",
+        bt_management_enabled=True,
+        bluetooth_connected=False,
+        has_sink=False,
+        server_connected=False,
+        static_delay_ms=140.0,
+        recent_events=[],
+        health_summary={"state": "disconnected", "severity": "warning", "summary": ""},
+        delay_profile_mismatch={
+            "reasons": ["codec_changed"],
+            "detail": "codec SBC -> AAC",
+        },
+    )
+
+    snapshot = build_recovery_assistant_snapshot(
+        config={**v6_players([{"mac": "AA"}, {"mac": "BB"}]), "PULSE_LATENCY_MSEC": 250},
+        devices=[connected_drift, disconnected_drift],
+        onboarding_assistant={"checklist": {"overall_status": "ok", "checkpoints": []}},
+        startup_progress={"status": "complete", "message": "Startup complete."},
+    )
+
+    cards = [issue for issue in snapshot.to_dict()["issues"] if issue["key"] == "delay_profile_mismatch"]
+    assert len(cards) == 1
+    card = cards[0]
+    assert card["device_name"] == "Living Room"
+    assert card["severity"] == "warning"
+    assert card["reason_codes"] == ["codec_changed", "avdtp_delay_shifted"]
+    assert card["params"]["detail"] == "codec SBC -> AAC, AVDTP 120 -> 160 ms"
+    assert card["params"]["device"] == "Living Room"
+    assert card["primary_action"]["key"] == "open_latency_settings"

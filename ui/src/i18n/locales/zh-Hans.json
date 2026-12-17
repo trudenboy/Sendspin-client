@@ -2335,6 +2335,10 @@
         "summary": "桥接器启动时没有音箱。config.json 未被改动，仍是旧文件。错误：{error}。请提交问题报告。",
         "title": "配置无法更新到此版本"
       },
+      "delay_profile_mismatch": {
+        "summary": "自校准以来，当前活动的蓝牙路径已发生变化（{detail}）。请重新校准或检查音箱延迟。",
+        "title": "{device}：蓝牙延迟校准可能已过期"
+      },
       "disconnected": {
         "summary": "请开启音箱或重新连接。 | 请开启或重新连接 {devices}。",
         "summary_error": "{error}",

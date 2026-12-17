@@ -2335,6 +2335,10 @@
         "summary": "Köprü hoparlörler olmadan başladı. config.json olduğu gibi bırakıldı ve hâlâ eski dosya. Hata: {error}. Lütfen bir hata bildirimi gönder.",
         "title": "Yapılandırma bu sürüme güncellenemedi"
       },
+      "delay_profile_mismatch": {
+        "summary": "Kalibrasyondan bu yana etkin Bluetooth yolu değişti ({detail}). Yeniden kalibre edin veya hoparlör gecikmesini doğrulayın.",
+        "title": "{device}: Bluetooth gecikme kalibrasyonu güncel olmayabilir"
+      },
       "disconnected": {
         "summary": "Hoparlörü aç veya yeniden bağla. | {devices} aç veya yeniden bağla.",
         "summary_error": "{error}",

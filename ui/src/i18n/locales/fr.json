@@ -2335,6 +2335,10 @@
         "summary": "Le pont a démarré sans enceintes. config.json n’a pas été touché et reste l’ancien fichier. Erreur : {error}. Merci d’envoyer un rapport de bug.",
         "title": "La configuration n’a pas pu être mise à jour vers cette version"
       },
+      "delay_profile_mismatch": {
+        "summary": "Le chemin Bluetooth actif a changé depuis le calibrage ({detail}). Recalibrez ou vérifiez le délai de l’enceinte.",
+        "title": "{device} : le calibrage du délai Bluetooth est peut-être obsolète"
+      },
       "disconnected": {
         "summary": "Allumez l’enceinte ou reconnectez-la. | Allumez ou reconnectez {devices}.",
         "summary_error": "{error}",

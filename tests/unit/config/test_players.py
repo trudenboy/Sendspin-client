@@ -170,3 +170,74 @@ def test_keepalive_interval_rejects_values_outside_the_range(value):
 def test_get_players_keeps_a_player_with_keepalive_off():
     config = {"players": [legacy_device_to_player({"mac": MAC, "keepalive_interval": 0})]}
     assert [p.id for p in get_players(config)] == [player_id_for_mac(MAC)]
+
+
+def test_delay_profiles_record_resolve_prune_and_migrate():
+    from sendspin_bridge.config.migration import _normalize_players
+    from sendspin_bridge.config.players import (
+        DELAY_PROFILE_MAX_ENTRIES,
+        DELAY_PROFILE_MAX_SAMPLES,
+        record_delay_profile,
+        resolve_delay_profile,
+        valid_delay_profile_map,
+    )
+
+    profiles: dict = {}
+    for idx in range(DELAY_PROFILE_MAX_SAMPLES + 2):
+        profiles = record_delay_profile(
+            profiles,
+            codec="SBC",
+            rate=44100,
+            adapter="c0:fb:f9:62:d7:d6",
+            static_delay_ms=110 + idx,
+            source="music_assistant",
+            avdtp_reported_ms=125.0,
+            air_sensor_active=True,
+            air_host_offset_ms=14.25,
+            updated_at=f"2026-12-17T10:0{idx}:00+00:00",
+        )
+
+    assert len(profiles) == 1
+    entry = profiles["sbc:44100:C0:FB:F9:62:D7:D6"]
+    assert entry["static_delay_ms"] == 116.0
+    assert len(entry["samples"]) == DELAY_PROFILE_MAX_SAMPLES
+    assert entry["avdtp_reported_ms"] == 125.0
+    assert entry["air_sensor_active"] is True
+    assert entry["air_host_offset_ms"] == 14.25
+
+    # Exact lookup hits; rate=None falls back to matching codec+adapter profile.
+    assert resolve_delay_profile({"delay_profiles": profiles}, "sbc", 44100, "C0:FB:F9:62:D7:D6") == entry
+    assert resolve_delay_profile({"delay_profiles": profiles}, "sbc", None, "C0:FB:F9:62:D7:D6") == entry
+    assert resolve_delay_profile({"delay_profiles": profiles}, "aac", None, "C0:FB:F9:62:D7:D6") is None
+
+    # Adding > DELAY_PROFILE_MAX_ENTRIES prunes the oldest keys.
+    for i in range(DELAY_PROFILE_MAX_ENTRIES + 3):
+        profiles = record_delay_profile(
+            profiles,
+            codec="aac",
+            rate=48000,
+            adapter=f"AA:BB:CC:DD:EE:{i:02X}",
+            static_delay_ms=90 + i,
+            source="manual",
+            updated_at=f"2026-12-17T11:{i:02d}:00+00:00",
+        )
+    assert len(valid_delay_profile_map(profiles)) == DELAY_PROFILE_MAX_ENTRIES
+
+    pid = player_id_for_mac(MAC)
+    cfg = {
+        "players": [legacy_device_to_player({"mac": MAC})],
+        "PLAYER_STATE": {
+            pid: {
+                "delay_profiles": {
+                    **profiles,
+                    "bad_key": {"static_delay_ms": 100},
+                    "sbc:44100:AA:BB:CC:DD:EE:FF": {"static_delay_ms": 99999},
+                }
+            }
+        },
+    }
+    _normalize_players(cfg)
+    migrated = cfg["PLAYER_STATE"][pid]["delay_profiles"]
+    assert "bad_key" not in migrated
+    assert "sbc:44100:AA:BB:CC:DD:EE:FF" not in migrated
+    assert len(migrated) == DELAY_PROFILE_MAX_ENTRIES

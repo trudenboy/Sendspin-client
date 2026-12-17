@@ -2335,6 +2335,10 @@
         "summary": "Il bridge è partito senza altoparlanti. config.json è rimasto intatto ed è ancora il vecchio file. Errore: {error}. Invia una segnalazione di bug.",
         "title": "Impossibile aggiornare la configurazione a questa versione"
       },
+      "delay_profile_mismatch": {
+        "summary": "Il percorso Bluetooth attivo è cambiato dopo la calibrazione ({detail}). Ricalibra o verifica il ritardo dell’altoparlante.",
+        "title": "{device}: la calibrazione del ritardo Bluetooth potrebbe essere obsoleta"
+      },
       "disconnected": {
         "summary": "Accendi l’altoparlante o riconnettilo. | Accendi o riconnetti {devices}.",
         "summary_error": "{error}",

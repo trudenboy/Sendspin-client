@@ -480,6 +480,9 @@
           },
           "air_host_offset": {
             "type": "object"
+          },
+          "delay_profiles": {
+            "type": "object"
           }
         }
       },

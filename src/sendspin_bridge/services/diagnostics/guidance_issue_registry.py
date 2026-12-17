@@ -74,6 +74,18 @@ ISSUE_REGISTRY: dict[str, GuidanceIssueDefinition] = {
         severity="info",
         default_reason_codes=("air_not_effective", "air_unavailable", "air_not_locked"),
     ),
+    "delay_profile_mismatch": GuidanceIssueDefinition(
+        key="delay_profile_mismatch",
+        layer="audio",
+        priority=93,
+        severity="warning",
+        default_reason_codes=(
+            "codec_changed",
+            "adapter_changed",
+            "avdtp_delay_shifted",
+            "air_sensor_mode_changed",
+        ),
+    ),
     "bluetooth_unavailable": GuidanceIssueDefinition(
         key="bluetooth_unavailable",
         layer="bluetooth",

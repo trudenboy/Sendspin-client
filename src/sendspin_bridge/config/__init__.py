@@ -87,6 +87,7 @@ __all__ = [
     "normalize_update_channel",
     "resolve_additional_web_port",
     "resolve_base_listen_port",
+    "resolve_delay_profile",
     "resolve_device_room_context",
     "resolve_web_host",
     "resolve_web_port",
@@ -94,6 +95,7 @@ __all__ = [
     "save_device_sink",
     "save_device_static_delay",
     "save_device_volume",
+    "save_player_delay_profile",
     "save_player_static_delay",
     "save_player_volume",
     "save_source_input_state",
@@ -611,6 +613,67 @@ def save_air_host_offset_sample(player_id: str | None, key: tuple[str, int, str]
         update_config(_record)
     except (OSError, json.JSONDecodeError, ValueError) as e:
         logger.warning("Could not save air host offset sample for %s: %s", player_id, e)
+
+
+def resolve_delay_profile(
+    state_entry: Mapping[str, Any] | None, codec: str | None, rate: int | None, adapter: str | None
+) -> dict[str, Any] | None:
+    """Cached per-path Bluetooth delay profile for ``(codec, rate, adapter)``."""
+    from sendspin_bridge.config.players import resolve_delay_profile as _resolve
+
+    return _resolve(state_entry, codec, rate, adapter)
+
+
+def save_player_delay_profile(
+    player_id: str | None,
+    *,
+    codec: str | None,
+    rate: int | None,
+    adapter: str | None,
+    static_delay_ms: float,
+    source: str,
+    avdtp_reported_ms: float | None = None,
+    air_sensor_active: bool = False,
+    air_host_offset_ms: float | None = None,
+) -> dict[str, dict[str, Any]] | None:
+    """Persist one calibrated path delay profile in ``PLAYER_STATE[player_id].delay_profiles``."""
+    if not player_id or not CONFIG_FILE.exists():
+        return None
+    saved: dict[str, dict[str, Any]] | None = None
+
+    def _record(cfg: dict) -> None:
+        nonlocal saved
+        from datetime import UTC, datetime
+
+        from sendspin_bridge.config.players import find_player_by_id, player_state, record_delay_profile
+
+        player = find_player_by_id(cfg, player_id)
+        if player is None:
+            logger.warning("Skipping delay profile for unknown player %s", player_id)
+            return
+        state = player_state(cfg, player_id)
+        updated = record_delay_profile(
+            state.get("delay_profiles"),
+            codec=codec,
+            rate=rate,
+            adapter=adapter,
+            static_delay_ms=static_delay_ms,
+            source=source,
+            avdtp_reported_ms=avdtp_reported_ms,
+            air_sensor_active=air_sensor_active,
+            air_host_offset_ms=air_host_offset_ms,
+            updated_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        )
+        if updated:
+            state["delay_profiles"] = updated
+        saved = updated
+
+    try:
+        update_config(_record)
+    except (OSError, json.JSONDecodeError, ValueError) as e:
+        logger.warning("Could not save delay profile for %s: %s", player_id, e)
+        return None
+    return saved
 
 
 def effective_playout_mode(player_cfg: Mapping[str, Any], cfg: Mapping[str, Any]) -> str:

@@ -196,6 +196,8 @@
   "server.issue.config_dir_not_writable.title",
   "server.issue.config_migration_failed.summary",
   "server.issue.config_migration_failed.title",
+  "server.issue.delay_profile_mismatch.summary",
+  "server.issue.delay_profile_mismatch.title",
   "server.issue.disconnected.summary",
   "server.issue.disconnected.summary_error",
   "server.issue.disconnected.title",

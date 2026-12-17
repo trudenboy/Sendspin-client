@@ -65,12 +65,18 @@ from sendspin_bridge.config.players import (
     normalize_mac,
     player_state,
     record_air_host_offset,
+    resolve_delay_profile,
     valid_air_host_offset_map,
+    valid_delay_profile_map,
 )
 from sendspin_bridge.services.audio.latency_calibration import (
     build_calibration_pcm,
 )
-from sendspin_bridge.services.audio.latency_recommendation import LatencyRecommendation, build_latency_recommendation
+from sendspin_bridge.services.audio.latency_recommendation import (
+    LatencyRecommendation,
+    build_latency_recommendation,
+    detect_delay_profile_mismatch,
+)
 from sendspin_bridge.services.audio.playback_health import PlaybackHealthMonitor
 from sendspin_bridge.services.audio.player.settings import output_latency_compensated
 from sendspin_bridge.services.audio.sink_suspend_policy import (
@@ -480,6 +486,7 @@ class DeviceStatus:
     latency_suggestion_explanation: str = ""
     latency_suggestion_revision: str | None = None
     latency_double_count_risk: bool = False
+    delay_profile_mismatch: dict | None = None
     warm_hold_seconds: int = 30
     reanchor_count: int = 0
     reanchor_count_session: int = 0
@@ -692,6 +699,8 @@ class SendspinClient:
     # volatile ``PLAYER_STATE``, resent to every daemon that advertises ``accepts``. Class
     # defaults so a client built without ``__init__`` behaves as "never subscribed".
     air_host_offset_map: dict[str, dict[str, Any]] | None = None
+    delay_profiles_map: dict[str, dict[str, Any]] | None = None
+    _last_calibrated_profile: dict[str, Any] | None = None
     _air_host_offset_seen: tuple[object, int] | None = None  # (daemon process, seq) last handled
     _air_host_offset_writes: int = 0
     _air_subscribed_to: Any | None = None
@@ -1100,6 +1109,34 @@ class SendspinClient:
             rate if isinstance(rate, int) and not isinstance(rate, bool) else None,
             adapter or None,
         )
+
+    def _calibrated_profile_snapshot(self) -> dict[str, Any] | None:
+        if isinstance(self._last_calibrated_profile, dict):
+            return self._last_calibrated_profile
+        if not self.delay_profiles_map:
+            return None
+        current_delay = self.status.get("static_delay_ms")
+        current_codec = self.status.get("static_delay_codec")
+        norm_codec = current_codec.strip().lower() if isinstance(current_codec, str) and current_codec.strip() else None
+        candidates = list(self.delay_profiles_map.values())
+        if isinstance(current_delay, (int, float)) and not isinstance(current_delay, bool):
+            by_delay = [
+                p for p in candidates if round(float(p.get("static_delay_ms", -1))) == round(float(current_delay))
+            ]
+            if norm_codec:
+                by_codec = [p for p in by_delay if p.get("codec") == norm_codec]
+                if by_codec:
+                    by_delay = by_codec
+            if by_delay:
+                candidates = by_delay
+        elif norm_codec:
+            by_codec = [p for p in candidates if p.get("codec") == norm_codec]
+            if by_codec:
+                candidates = by_codec
+        if not candidates:
+            return None
+        candidates.sort(key=lambda entry: str(entry.get("updated_at") or ""), reverse=True)
+        return candidates[0]
 
     def _resolve_air_host_target(self) -> tuple[float | None, str | None, int | None, str | None]:
         """Cached host-side A2DP offset ``P`` (ms) and key for the active codec/rate/adapter."""
@@ -2526,6 +2563,7 @@ class SendspinClient:
                 state_owner_id = str((player_cfg or {}).get("id") or self.config_id or self.player_id or "")
                 state_entry = player_state(spawn_config, state_owner_id) if state_owner_id else {}
                 self.air_host_offset_map = valid_air_host_offset_map(state_entry.get("air_host_offset"))
+                self.delay_profiles_map = valid_delay_profile_map(state_entry.get("delay_profiles"))
                 if air_reason != "switch_off":
                     # Switch on: a speaker the sensor is not effective for reports why (its daemon
                     # never builds the sensor); an effective one leaves the value to its daemon.
@@ -3289,17 +3327,42 @@ class SendspinClient:
                     or ("sbc" if getattr(self.bt_manager, "prefer_sbc", False) else None)
                     or self.status.get("bt_codec_name")
                 )
+                rec_ctx = self._timing_recommendation_context()
+                active_codec, active_rate, active_adapter = self._air_calibration_key()
+                if not active_codec and codec_name:
+                    active_codec = str(codec_name).strip().lower()
+                live_cfg = load_config()
+                if self.delay_profiles_map is None and self.config_id:
+                    raw_ps = live_cfg.get("PLAYER_STATE")
+                    entry = raw_ps.get(str(self.config_id)) if isinstance(raw_ps, dict) else None
+                    if isinstance(entry, dict):
+                        self.delay_profiles_map = valid_delay_profile_map(entry.get("delay_profiles"))
+                cached_profile = (
+                    resolve_delay_profile(
+                        {"delay_profiles": self.delay_profiles_map},
+                        active_codec,
+                        active_rate,
+                        active_adapter,
+                    )
+                    if self.delay_profiles_map
+                    else None
+                )
+                profile_kwargs: dict[str, Any] = {}
+                if cached_profile is not None:
+                    profile_kwargs["calibrated_delay_ms"] = cached_profile["static_delay_ms"]
+                    profile_kwargs["calibration_source"] = "delay_profile"
                 recommendation = build_latency_recommendation(
                     reported_bt_delay_ms=snapshot.delay_ms,
                     codec_name=codec_name,
-                    **self._timing_recommendation_context(),
+                    **profile_kwargs,
+                    **rec_ctx,
                 )
                 revision = f"{snapshot.path}:{snapshot.delay_tenths_ms}:{snapshot.codec_id}"
                 backend_latency = self.status.get("backend_output_latency_ms")
                 # A compensated pipeline latency is taken out of the schedule,
                 # so it can no longer count twice with the speaker's Delay.
                 double_count_risk = bool(
-                    not output_latency_compensated(load_config())
+                    not output_latency_compensated(live_cfg)
                     and snapshot.delay_ms is not None
                     and isinstance(backend_latency, (int, float))
                     and backend_latency >= snapshot.delay_ms * 0.75
@@ -3309,6 +3372,33 @@ class SendspinClient:
                     explanation += (
                         " The audio backend reports a similar latency; verify by ear to avoid double compensation."
                     )
+                playout_info = self.status.get("playout") if isinstance(self.status.get("playout"), dict) else {}
+                air_info = self.status.get("air_sensor") if isinstance(self.status.get("air_sensor"), dict) else {}
+                act_air_active = bool(
+                    playout_info.get("air_bias_state") in ("seeded", "active") or air_info.get("state") == "locked"
+                )
+                air_host_entry = playout_info.get("air_host_offset")
+                act_air_offset = (
+                    air_host_entry.get("offset_ms")
+                    if isinstance(air_host_entry, dict)
+                    and isinstance(air_host_entry.get("offset_ms"), (int, float))
+                    and not isinstance(air_host_entry.get("offset_ms"), bool)
+                    else None
+                )
+                mismatch = detect_delay_profile_mismatch(
+                    calibrated_delay_ms=self.status.get("static_delay_ms"),
+                    calibrated_source=self.status.get("static_delay_source"),
+                    calibrated_profile=self._calibrated_profile_snapshot(),
+                    calibrated_codec=self.status.get("static_delay_codec"),
+                    active_codec=active_codec,
+                    active_rate=active_rate,
+                    active_adapter=active_adapter,
+                    active_avdtp_ms=snapshot.delay_ms,
+                    active_air_sensor_active=act_air_active,
+                    active_air_host_offset_ms=act_air_offset,
+                    delay_profiles=self.delay_profiles_map,
+                    is_grouped=bool(rec_ctx.get("grouped")),
+                )
                 self._update_status(
                     {
                         "bt_transport_path": snapshot.path,
@@ -3324,6 +3414,7 @@ class SendspinClient:
                         "latency_suggestion_explanation": explanation,
                         "latency_suggestion_revision": revision,
                         "latency_double_count_risk": double_count_risk,
+                        "delay_profile_mismatch": mismatch,
                     }
                 )
                 await self._apply_initial_latency_recommendation(recommendation, codec_name)

@@ -236,6 +236,11 @@ class DeviceFacts:
         """The playout engine snapshot (``DeviceStatus.playout``)."""
         return self._dict_fact("playout")
 
+    @property
+    def delay_profile_mismatch(self) -> dict[str, Any] | None:
+        """Drift summary when live Bluetooth path differs from the calibrated path."""
+        return self._dict_fact("delay_profile_mismatch")
+
     # -- runtime --------------------------------------------------------
 
     @property

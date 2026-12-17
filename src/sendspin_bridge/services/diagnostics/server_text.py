@@ -104,6 +104,7 @@ _area(
         "air_sensor_codec": _TS,
         "air_sensor_codec_unsupported": _TS,
         "air_correction_inactive": _TS,
+        "delay_profile_mismatch": _TS,
         # Music Assistant and latency (guidance groups)
         "ma_auth": (
             "title",
