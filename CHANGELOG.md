@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.6] - 2026-12-17
+
+### Fixed
+
+- Recognized Home Assistant AI Task entities (`ai_task.*`) whose state is `unknown` before their first run or after a Home Assistant restart, so configured providers like OpenAI AI Task appear in the Guided Troubleshooter immediately.
+
 ## [3.5.0-beta.5] - 2026-12-17
 
 ### Added
@@ -7302,7 +7308,8 @@ Stable rollup of the rc.1 → rc.5 series. Headline theme: **multi-adapter corre
 - mDNS auto-discovery for Music Assistant server (`SENDSPIN_SERVER=auto`)
 - Config persistence via `/config/config.json`
 
-[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.5...HEAD
+[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.6...HEAD
+[3.5.0-beta.6]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.5...v3.5.0-beta.6
 [3.5.0-beta.5]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.4...v3.5.0-beta.5
 [3.5.0-beta.4]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.3...v3.5.0-beta.4
 [3.5.0-beta.3]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.2...v3.5.0-beta.3
