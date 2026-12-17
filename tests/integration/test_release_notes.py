@@ -4,7 +4,12 @@ import textwrap
 
 import pytest
 
-from scripts.release_notes import build_release_notes, extract_changelog_range, extract_changelog_section
+from scripts.release_notes import (
+    build_release_notes,
+    extract_changelog_range,
+    extract_changelog_section,
+    resolve_previous_tag,
+)
 
 
 def test_extract_changelog_section_returns_requested_version_only():
@@ -130,3 +135,63 @@ def test_extract_changelog_range_aggregates_entries_since_previous_stable():
 def test_build_release_notes_rejects_empty_result():
     with pytest.raises(ValueError, match="Could not build release notes"):
         build_release_notes("2.40.6", "## [Unreleased]", "")
+
+
+def test_resolve_previous_tag_handles_rc_beta_and_cross_channel_tags():
+    tags = [
+        "vue-dist-v3.5.0-beta.1",
+        "v3.3.1-beta.7",
+        "v3.4.0-rc.1",
+        "v3.4.0-rc.2",
+        "v3.5.0-beta.1",
+        "v3.5.0-beta.2",
+        "v2.77.1",
+    ]
+    assert resolve_previous_tag("3.4.0-rc.2", tags) == "v3.4.0-rc.1"
+    assert resolve_previous_tag("3.4.0-rc.1", tags) == "v3.3.1-beta.7"
+    assert resolve_previous_tag("3.5.0-beta.1", tags) == "v3.4.0-rc.2"
+    assert resolve_previous_tag("3.5.0-beta.2", tags) == "v3.5.0-beta.1"
+    assert resolve_previous_tag("3.4.0-rc.2", tags, stable_only=True) == "v2.77.1"
+    assert resolve_previous_tag("2.0.0", tags) == ""
+
+
+def test_build_release_notes_composes_rc_and_beta_changelog_entries():
+    changelog = textwrap.dedent(
+        """
+        ## [3.5.0-beta.1] - 2026-12-17
+
+        ### Changed
+        - Opened the beta channel for Music Assistant 2.12 features.
+
+        ## [3.4.0-rc.2] - 2026-12-17
+
+        ### Fixed
+        - Recovery checklist recognizes active Sendspin transports.
+
+        ## [3.4.0-rc.1] - 2026-12-17
+
+        ### Added
+        - Added 11-language support.
+        """
+    ).strip()
+
+    rc_body = build_release_notes(
+        "3.4.0-rc.2",
+        changelog,
+        previous_tag="v3.4.0-rc.1",
+        compare_url="https://github.com/example/repo/compare/v3.4.0-rc.1...v3.4.0-rc.2",
+    )
+    assert "## Cumulative changes since `v3.4.0-rc.1`" in rc_body
+    assert "Recovery checklist recognizes active Sendspin transports." in rc_body
+    assert "Added 11-language support." not in rc_body
+    assert "**Full Changelog**: https://github.com/example/repo/compare/v3.4.0-rc.1...v3.4.0-rc.2" in rc_body
+
+    beta_body = build_release_notes(
+        "3.5.0-beta.1",
+        changelog,
+        previous_tag="v3.4.0-rc.1",
+        compare_url="https://github.com/example/repo/compare/v3.4.0-rc.1...v3.5.0-beta.1",
+    )
+    assert "## Cumulative changes since `v3.4.0-rc.1`" in beta_body
+    assert "Opened the beta channel for Music Assistant 2.12 features." in beta_body
+    assert "Added 11-language support." not in beta_body
