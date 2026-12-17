@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.8] - 2026-12-17
+
+### Added
+
+- Added support for Home Assistant LLM conversation agents (`conversation.*`, excluding the built-in non-LLM `conversation.home_assistant`) in the Guided Troubleshooter alongside `ai_task.generate_data` entities, enabling providers such as LiteLLM and llama.cpp (DeepSeek) out of the box.
+
 ## [3.5.0-beta.7] - 2026-12-17
 
 ### Added
