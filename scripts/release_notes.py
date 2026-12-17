@@ -6,7 +6,12 @@ from __future__ import annotations
 import argparse
 import re
 import string
+import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 _CHANGELOG_HEADER_RE = re.compile(r"^## \[(?P<version>[^\]]+)\](?:\s+-\s+.+)?$", flags=re.MULTILINE)
 
@@ -26,6 +31,30 @@ def _parse_release_version(version: str) -> tuple[int, int, int, int, int] | Non
         prerelease_rank,
         prerelease_number,
     )
+
+
+def resolve_previous_tag(version: str, candidate_tags: Iterable[str], *, stable_only: bool = False) -> str:
+    """Return the highest release tag strictly preceding *version*."""
+    target_key = _parse_release_version(version)
+    if target_key is None:
+        return ""
+    best_key: tuple[int, int, int, int, int] | None = None
+    best_tag = ""
+    for raw_tag in candidate_tags:
+        tag = str(raw_tag or "").strip()
+        if not tag.startswith("v"):
+            continue
+        parsed = _parse_release_version(tag[1:])
+        if parsed is None:
+            continue
+        if stable_only and parsed[3] != 2:
+            continue
+        if parsed >= target_key:
+            continue
+        if best_key is None or parsed > best_key:
+            best_key = parsed
+            best_tag = tag
+    return best_tag
 
 
 def _iter_changelog_sections(changelog_text: str) -> list[tuple[str, str]]:
@@ -216,12 +245,21 @@ def build_release_notes(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True)
-    parser.add_argument("--changelog", type=Path, required=True)
+    parser.add_argument("--changelog", type=Path, default=None)
     parser.add_argument("--generated-notes-file", type=Path)
     parser.add_argument("--previous-tag", default="")
     parser.add_argument("--compare-url", default="")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--resolve-previous-tag", action="store_true")
+    parser.add_argument("--stable-only", action="store_true")
     args = parser.parse_args()
+
+    if args.resolve_previous_tag:
+        print(resolve_previous_tag(args.version, sys.stdin.read().splitlines(), stable_only=args.stable_only))
+        return
+
+    if args.changelog is None:
+        parser.error("--changelog is required unless --resolve-previous-tag is specified")
 
     changelog_text = args.changelog.read_text()
     generated_notes = args.generated_notes_file.read_text() if args.generated_notes_file else ""

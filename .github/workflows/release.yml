@@ -32,7 +32,8 @@ concurrency:
 #                 └── docker-build  (amd64 + arm64 matrix)
 #                       └── docker-merge  (create manifest)
 #                             ├── addon-sync  (update ha-addon*/ dirs)
-#                             │     └── gh-release  (stable only)
+#                             │     ├── gh-release  (stable only)
+#                             │     └── prerelease-tarball  (rc / beta notes + tarball)
 #                             └── armv7-build  (stable only)
 # ---------------------------------------------------------------------
 
@@ -602,10 +603,10 @@ jobs:
             gh release upload "${TAG}" "${TARBALL}" --clobber
           fi
 
-  # ── 8b. Pre-release source tarball (rc / beta) ──────────────────
-  # LXC installs of a pre-release download the tagged tarball (with the
-  # compiled web UI) from a GitHub pre-release that carries only that
-  # asset; the release notes stay with the stable releases.
+  # ── 8b. Pre-release notes and source tarball (rc / beta) ────────
+  # Pre-releases publish cumulative curated changelog release notes
+  # matching stable releases, plus the LXC source tarball with the
+  # compiled web UI.
   prerelease-tarball:
     needs: [prepare, addon-sync]
     if: needs.prepare.outputs.is_stable != 'true'
@@ -617,12 +618,91 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
+          ref: ${{ needs.prepare.outputs.source_branch }}
           fetch-depth: 0
           # npm install scripts run in this job; keep the token out of .git/config.
           persist-credentials: false
 
       - name: Fetch all tags
         run: git fetch --force --tags
+
+      - name: Resolve previous release tag
+        id: previous
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          PREV_TAG=$(git tag --list --merged "${TAG}" 'v[0-9]*.[0-9]*.[0-9]*' \
+            | python3 scripts/release_notes.py --version "${VERSION}" --resolve-previous-tag || true)
+          echo "Previous tag: ${PREV_TAG:-<none>}"
+          echo "tag=${PREV_TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Generate release notes
+        id: notes
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const tag = '${{ needs.prepare.outputs.tag }}';
+            const previousTag = '${{ steps.previous.outputs.tag }}';
+            const params = { owner, repo, tag_name: tag };
+            if (previousTag) params.previous_tag_name = previousTag;
+            const response = await github.rest.repos.generateReleaseNotes(params);
+            core.setOutput('body', response.data.body);
+
+      - name: Compose pre-release body
+        id: body
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          PREVIOUS_TAG: ${{ steps.previous.outputs.tag }}
+          REPOSITORY: ${{ github.repository }}
+          GENERATED_NOTES: ${{ steps.notes.outputs.body }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GENERATED_NOTES" > /tmp/generated-notes.md
+          COMPARE_URL=""
+          if [ -n "${PREVIOUS_TAG}" ]; then
+            COMPARE_URL="https://github.com/${REPOSITORY}/compare/${PREVIOUS_TAG}...${TAG}"
+          fi
+          python3 scripts/release_notes.py \
+            --version "${VERSION}" \
+            --changelog CHANGELOG.md \
+            --generated-notes-file /tmp/generated-notes.md \
+            --previous-tag "${PREVIOUS_TAG}" \
+            --compare-url "${COMPARE_URL}" \
+            --output /tmp/release-body.md
+          mkdir -p "$RUNNER_TEMP/release-meta"
+          cp /tmp/release-body.md "$RUNNER_TEMP/release-meta/body.md"
+          BYTES=$(wc -c < "$RUNNER_TEMP/release-meta/body.md")
+          echo "Composed pre-release body: ${BYTES} bytes -> $RUNNER_TEMP/release-meta/body.md"
+          echo "path=$RUNNER_TEMP/release-meta/body.md" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update GitHub pre-release
+        uses: actions/github-script@v9
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          RELEASE_BODY_PATH: ${{ steps.body.outputs.path }}
+        with:
+          script: |
+            const fs = require('fs');
+            const {owner, repo} = context.repo;
+            const tag = process.env.RELEASE_TAG;
+            const body = fs.readFileSync(process.env.RELEASE_BODY_PATH, 'utf8');
+            const payload = {
+              owner, repo, tag_name: tag, name: tag, body,
+              draft: false, prerelease: true, make_latest: 'false',
+            };
+            let existing = null;
+            try {
+              existing = (await github.rest.repos.getReleaseByTag({ owner, repo, tag })).data;
+            } catch (e) { if (e.status !== 404) throw e; }
+            if (existing) {
+              await github.rest.repos.updateRelease({ ...payload, release_id: existing.id });
+            } else {
+              await github.rest.repos.createRelease({ ...payload, generate_release_notes: false });
+            }
 
       - name: Set up Node
         uses: actions/setup-node@v7
@@ -641,7 +721,7 @@ jobs:
           fi
           scripts/build_release_tarball.sh "${TAG}" "${VERSION}"
 
-      - name: Create the pre-release and upload the tarball
+      - name: Upload source tarball
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
@@ -649,11 +729,6 @@ jobs:
         run: |
           set -euo pipefail
           TARBALL="sendspin-bt-bridge-${VERSION}.tar.gz"
-          if ! gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release create "${TAG}" --prerelease --latest=false --verify-tag \
-              --title "${TAG}" \
-              --notes "Pre-release ${VERSION}. Installs and updates use the image or this tarball; see CHANGELOG.md for what changed."
-          fi
           if [ -f "${TARBALL}" ]; then
             gh release upload "${TAG}" "${TARBALL}" --clobber
           fi
