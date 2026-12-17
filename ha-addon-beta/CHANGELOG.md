@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.4] - 2026-12-17
+
+### Added
+
+- Added Portuguese, Hebrew (RTL), Hindi, Sinhala, and Tamil translations for the web interface, Home Assistant integration, and add-on options.
+- Added advanced Web UI settings for diagnostics and deployment overrides previously configurable only through environment variables (audio sink retry count, strict SSRF protection, Home Assistant Core URL override, PipeWire capture node override, playout debug logs, air-sensor debug logs, and dynamic sink rate control).
+- Added a saved Bluetooth path delay profiles view with one-click reset inside each speaker's timing details, plus advanced per-speaker overrides for forcing SBC, preferred Sendspin audio format, and bind IP address.
+
+### Changed
+
+- Moved experimental bridge-level playback sync settings (playout sync, SBC air sensor, and playback clock diagnostics) into a dedicated Experimental "Bridge sync" section, off by default, and hid per-speaker playout sync overrides when bridge playout sync is disabled.
+- Trimmed Home Assistant add-on options to the minimal startup set (`sendspin_server`, `sendspin_port`, `base_listen_port`, `bridge_name`, `tz`, `log_level`) and switched add-on startup translation to non-destructive merging so all Web UI settings survive add-on restarts.
+- Added clear add-on hints in the Web UI on all startup fields controlled by the Home Assistant add-on options tab.
+
+### Removed
+
+- Removed the obsolete smooth-restart toggle from the Web UI and configuration schema.
+
+### Fixed
+
+- Aligned the per-speaker headset profile (call mode) switch default in the Web UI with the backend behavior so the switch accurately shows enabled when unset.
+- Resolved Home Assistant Core's configured port and TLS scheme from Supervisor so Web UI login and Music Assistant authentication keep working when Home Assistant uses a custom port or HTTPS ([#624](https://github.com/trudenboy/sendspin-bt-bridge/issues/624)).
+
 ## [3.5.0-beta.3] - 2026-12-17
 
 ### Added
