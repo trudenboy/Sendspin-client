@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.8] - 2026-12-17
+
+### Added
+
+- Added support for Home Assistant LLM conversation agents (`conversation.*`, excluding the built-in non-LLM `conversation.home_assistant`) in the Guided Troubleshooter alongside `ai_task.generate_data` entities, enabling providers such as LiteLLM and llama.cpp (DeepSeek) out of the box.
+
 ## [3.5.0-beta.7] - 2026-12-17
 
 ### Added
@@ -7319,7 +7325,8 @@ Stable rollup of the rc.1 → rc.5 series. Headline theme: **multi-adapter corre
 - mDNS auto-discovery for Music Assistant server (`SENDSPIN_SERVER=auto`)
 - Config persistence via `/config/config.json`
 
-[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.7...HEAD
+[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.8...HEAD
+[3.5.0-beta.8]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.7...v3.5.0-beta.8
 [3.5.0-beta.7]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.6...v3.5.0-beta.7
 [3.5.0-beta.6]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.5...v3.5.0-beta.6
 [3.5.0-beta.5]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.4...v3.5.0-beta.5
