@@ -9,8 +9,8 @@ describe('locale files', () => {
     expect(report.locales).toEqual(expect.arrayContaining(['en', 'ru']))
   })
 
-  it('ships the eight new languages', () => {
-    expect(report.locales).toEqual(expect.arrayContaining(['de', 'es', 'fr', 'it', 'ja', 'ko', 'tr', 'zh-Hans']))
+  it('ships the translated languages', () => {
+    expect(report.locales).toEqual(expect.arrayContaining(['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'tr', 'zh-Hans']))
   })
 
   it('has every English key in Russian (ru must be complete)', () => {

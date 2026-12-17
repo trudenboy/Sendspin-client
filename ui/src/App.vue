@@ -20,6 +20,7 @@ import { setTechnicalDetailsDefault } from '@/composables/useTechnicalDetails'
 import { useTheme } from '@/composables/useTheme'
 import { useKeyboardShortcuts } from '@/composables/useKeyboardShortcuts'
 import { useMaAutoConnect } from '@/composables/useMaAutoConnect'
+import { isRtlLocale } from '@/i18n'
 
 useTheme()
 useKeyboardShortcuts()
@@ -34,6 +35,7 @@ provide(KIT_LABELS_KEY, computed(() => kitLabelsFrom(t)))
 // Screen readers pick the voice from <html lang>; the tab title names the page and bridge.
 watchEffect(() => {
   document.documentElement.lang = locale.value
+  document.documentElement.dir = isRtlLocale(locale.value) ? 'rtl' : 'ltr'
   const page = route.meta.title ? t(route.meta.title) : ''
   const name = bridge.bridge?.name || t('app.title')
   document.title = page ? `${page} — ${name}` : name

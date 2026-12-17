@@ -10,6 +10,7 @@ tool on top of the files.
 |---|---|---|---|
 | `en` | English | `en.json` | source, always bundled |
 | `ru` | Русский | `ru.json` | maintained reference, must be complete |
+| `ar` | العربية | `ar.json` | community translation, reviewed on Weblate (`dir="rtl"`) |
 | `de` | Deutsch | `de.json` | community translation, reviewed on Weblate |
 | `es` | Español | `es.json` | community translation, reviewed on Weblate |
 | `fr` | Français | `fr.json` | community translation, reviewed on Weblate |
@@ -65,13 +66,14 @@ English fallback. Missing keys are reported for every language and fail only for
 | Language | Rule |
 |---|---|
 | en, de, es, it | one / other; 0 uses the plural |
+| ar | one / plural (`dir="rtl"`, two pipe parts; aggregate variants keep `{devices}`/`{count}`) |
 | fr | 0 and 1 are singular (`0 correction`), 2+ plural |
 | ru | one / few / many |
 | tr | after a numeral the noun stays singular (`3 cihaz`), so real count plurals repeat the singular; aggregate variants differ |
 | ja, ko, zh-Hans | no grammatical plural: real count plurals repeat the same wording in both parts; aggregate variants differ |
 | all | the aggregate part keeps `{devices}`/`{count}`; never merge the two parts |
 
-Tone (matching Music Assistant): de `du`, es `tú`, fr `vous`, it `tu`, tr neutral,
+Tone (matching Music Assistant): ar formal neutral (RTL), de `du`, es `tú`, fr `vous`, it `tu`, tr neutral,
 ja `です・ます`, ko `-습니다`, zh-Hans neutral, ru `вы`.
 
 Product and protocol names stay in Latin script: Music Assistant, Sendspin,

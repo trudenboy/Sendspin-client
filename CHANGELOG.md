@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added Arabic (RTL) translation for the web interface.
+
 ### Fixed
 
 - Kept the air-offset bias frozen across lock losses and intermediate adjustments during an active Music Assistant Sendspin calibration session, and synced calibration mode when players are newly added.

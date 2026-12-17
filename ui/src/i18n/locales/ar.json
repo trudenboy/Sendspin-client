@@ -1,0 +1,2665 @@
+{
+  "app": {
+    "title": "Sendspin Bridge",
+    "ma": "Music Assistant"
+  },
+  "header": {
+    "bugReport": "الإبلاغ عن خطأ",
+    "docs": "الوثائق",
+    "github": "مستودع GitHub",
+    "help": "المساعدة",
+    "preferences": "التفضيلات",
+    "display": "العرض",
+    "language": "اللغة",
+    "theme": "المظهر",
+    "themes": {
+      "auto": "تلقائي",
+      "light": "فاتح",
+      "dark": "داكن"
+    },
+    "openDiagnostics": "فتح التشخيص",
+    "sponsor": "رعاية",
+    "sponsorHint": "دعم المشروع",
+    "bridgeName": "هذا الجسر",
+    "runtimeRow": "بيئة تشغيل الجسر",
+    "hostname": "اسم المضيف",
+    "ipAddress": "عنوان IP",
+    "upFor": "يعمل منذ {uptime}",
+    "speakersConnected": "{n}/{total} متصل عبر Bluetooth",
+    "runtime": {
+      "ha_addon": "إضافة Home Assistant",
+      "docker": "Docker",
+      "lxc": "LXC",
+      "systemd": "systemd",
+      "standalone": "مستقل"
+    },
+    "resetTechnicalDetails": "استخدام الإعداد الافتراضي للجسر للتفاصيل التقنية"
+  },
+  "status": {
+    "kind": {
+      "audio_link": "رابط الصوت",
+      "ma_account": "حساب Music Assistant",
+      "bluetooth": "اتصال Bluetooth"
+    },
+    "hint": {
+      "audio_link": "رابط الصوت هو البث بين هذا المشغّل وMusic Assistant",
+      "ma_account": "حساب Music Assistant هو تسجيل دخول الجسر إلى واجهة API الخاصة بـ Music Assistant",
+      "bluetooth": "اتصال Bluetooth هو الرابط بين الجسر والسماعة"
+    },
+    "audio_link": {
+      "connected": "متصل",
+      "streaming": "قيد التشغيل",
+      "foreign": "خادم آخر",
+      "disconnected": "منقطع",
+      "unavailable": "غير متاح"
+    },
+    "ma_account": {
+      "signed_in": "تم تسجيل الدخول",
+      "signed_out": "تم تسجيل الخروج",
+      "not_configured": "غير مُعدّ"
+    },
+    "bluetooth": {
+      "connected": "متصل",
+      "connecting": "جارٍ الاتصال",
+      "disconnected": "غير متصل",
+      "standby": "وضع الاستعداد",
+      "released": "محرَّر",
+      "disabled": "معطَّل",
+      "not_paired": "غير مقترن"
+    },
+    "reason": {
+      "reconnecting": "يعيد الجسر الاتصال",
+      "user": "تم تحريرها بواسطتك",
+      "auto": "تم تحريرها تلقائيًا بعد مشاكل متكررة في الاتصال",
+      "foreign_server": "المشغّل على Music Assistant غير تابع لهذا الجسر",
+      "bluetooth_down": "بانتظار اتصال Bluetooth",
+      "standby": "السماعة في وضع الاستعداد",
+      "released": "السماعة محرَّرة",
+      "disabled": "المشغّل معطَّل",
+      "unreachable_or_rejected": "لا يمكن الوصول إلى Music Assistant أو لم يقبل تسجيل الدخول"
+    },
+    "bluetoothSummary": "{n}/{total} متصل عبر Bluetooth",
+    "sectionTitle": "حالات الاتصال",
+    "accountRow": "حساب Music Assistant",
+    "speakersTitle": "السماعات"
+  },
+  "device": {
+    "role": {
+      "output": "مخرج",
+      "input": "مدخل",
+      "bluetooth": "Bluetooth",
+      "disabled": "معطَّل"
+    },
+    "context": {
+      "playing": "قيد التشغيل",
+      "nothingPlaying": "لا يوجد تشغيل حاليًا",
+      "disabled": "هذا المشغّل معطَّل"
+    },
+    "microphone": "ميكروفون",
+    "microphoneMode": "وضع الميكروفون — تم إيقاف تشغيل A2DP مؤقتًا",
+    "a2dpUnavailable": "صوت A2DP غير متاح",
+    "a2dpUnavailableHint": "سجّل المضيف ملف تعريف HFP/المكالمات فقط لهذا الجهاز. لا يمكن تشغيل الموسيقى حتى يعود A2DP.",
+    "retryA2dp": "إعادة محاولة A2DP",
+    "status": {
+      "connected": "متصل",
+      "streaming": "قيد التشغيل",
+      "ready": "جاهز",
+      "connecting": "جارٍ الاتصال",
+      "error": "خطأ",
+      "offline": "غير متصل",
+      "standby": "وضع الاستعداد",
+      "idle": "خامل",
+      "degraded": "مشكلة",
+      "recovering": "جارٍ إعادة الاتصال…",
+      "transitioning": "جارٍ الاتصال…",
+      "disabled": "معطَّل",
+      "released": "محرَّر",
+      "output_missing": "المخرج مفقود",
+      "buffering": "جارٍ التخزين المؤقت",
+      "sink_muted": "مكتوم الصوت من النظام",
+      "stopping": "جارٍ الإيقاف",
+      "reconnecting": "جارٍ إعادة الاتصال",
+      "autoReleased": "تم التحرير تلقائيًا",
+      "autoReleasedTitle": "حرّر الجسر هذه السماعة بعد مشاكل متكررة في الاتصال. استعدها لإعادة المحاولة.",
+      "standbyFor": "{state} · {elapsed}",
+      "standbySince": "في وضع الاستعداد منذ {time}"
+    },
+    "actions": {
+      "reconnect": "إعادة الاتصال",
+      "disconnect": "قطع الاتصال",
+      "remove": "إزالة",
+      "wake": "إيقاظ",
+      "standby": "وضع الاستعداد",
+      "enable": "تفعيل",
+      "disable": "تعطيل",
+      "details": "التفاصيل",
+      "enableFailed": "تعذّر تفعيل المشغّل أو تعطيله",
+      "volumeFailed": "تعذّر تغيير مستوى الصوت لـ {name}",
+      "muteFailed": "تعذّر كتم الصوت أو إلغاء كتمه لـ {name}",
+      "releaseFailed": "تعذّر تحرير {name}",
+      "claimFailed": "تعذّر استعادة {name}",
+      "forget": "نسيان ربط Bluetooth",
+      "forgetConfirm": "هل تريد نسيان ربط Bluetooth؟ سيلزم إقران السماعة مجددًا.",
+      "repair": "الإقران مجددًا",
+      "claim": "استخدام هذا الجسر كمصدر",
+      "reconnectFailed": "فشلت إعادة الاتصال",
+      "forgetTitle": "نسيان {name}؟",
+      "more": "المزيد من الإجراءات لـ {name}"
+    },
+    "battery": "البطارية {level}%",
+    "backend": {
+      "bluetooth_a2dp": "Bluetooth A2DP",
+      "local_sink": "صوت محلي",
+      "usb_audio": "صوت USB",
+      "virtual_sink": "مخرج صوت افتراضي",
+      "snapcast_client": "Snapcast",
+      "vban": "VBAN",
+      "le_audio": "LE Audio"
+    },
+    "select": "تحديد {name}",
+    "chips": {
+      "sync": {
+        "label": "المزامنة",
+        "reanchoring": "جارٍ إعادة المزامنة",
+        "errorMs": "{ms} مللي ثانية",
+        "title": "التشغيل متزامن مع المجموعة",
+        "reanchoringTitle": "جارٍ إعادة مزامنة توقيت البث",
+        "count": "×{count}",
+        "countTitle": "مرات إعادة المزامنة: {count} في هذه الجلسة · {m5} خلال 5 دقائق · {m30} خلال 30 دقيقة",
+        "playout": "الإخراج",
+        "playoutTitle": "خطأ الإخراج المقاس عند مخرج السماعة",
+        "settling": "قيد الاستقرار",
+        "settlingTitle": "المزامنة قيد الاستقرار؛ يظهر الخطأ كما تم قياسه ويُعدّ مستقرًا خلال {s} ث على الأكثر",
+        "jumpsTitle": "قفزات الإخراج: {count} في هذه الجلسة"
+      },
+      "signal": {
+        "value": "{value} Δ dB",
+        "title": "الإشارة {value} Δ dB عن نطاق الاستقبال المثالي للمحوّل",
+        "tier": {
+          "excellent": "إشارة ممتازة",
+          "strong": "إشارة قوية",
+          "fair": "إشارة مقبولة",
+          "poor": "إشارة ضعيفة",
+          "bad": "إشارة سيئة",
+          "stale": "قراءة الإشارة قديمة"
+        },
+        "staleTitle": "آخر قراءة للإشارة ({value} Δ dB) مضى عليها أكثر من 30 ثانية"
+      },
+      "group": {
+        "title": "مجموعة Music Assistant {name}",
+        "external": "{n} إضافية على جسور أخرى",
+        "openAction": "فتح في Music Assistant",
+        "leave": "مغادرة المجموعة"
+      },
+      "adapter": {
+        "title": "المحوّل {name} ({hci}) · {state}",
+        "open": "فتح المحوّل {name} في التهيئة",
+        "state": {
+          "connected": "Bluetooth متصل",
+          "disconnected": "Bluetooth غير متصل",
+          "reconnecting": "Bluetooth يعيد الاتصال",
+          "released": "Bluetooth محرَّر",
+          "autoReleased": "تم تحرير Bluetooth تلقائيًا بعد مشاكل في الاتصال",
+          "disabled": "السماعة معطَّلة"
+        }
+      },
+      "output": {
+        "title": "مخرج الصوت {name}"
+      },
+      "transfer": {
+        "ready": "تبديل الغرفة",
+        "notReady": "غير جاهز",
+        "readyTitle": "جاهز لتبديل الغرفة",
+        "notReadyTitle": "غير جاهز لتبديل الغرفة: {reason}",
+        "reasons": {
+          "ready": "جاهز",
+          "disabled": "السماعة معطَّلة",
+          "bt_management_disabled": "Bluetooth محرَّر",
+          "stopping": "جارٍ الإيقاف",
+          "reconnecting": "جارٍ إعادة الاتصال",
+          "music_assistant_reconnecting": "Music Assistant يعيد الاتصال",
+          "reanchoring": "جارٍ إعادة المزامنة",
+          "output_missing": "المخرج مفقود",
+          "daemon_unavailable": "المشغّل لا يعمل",
+          "bluetooth_disconnected": "Bluetooth غير متصل",
+          "music_assistant_disconnected": "Music Assistant غير متصل",
+          "sink_missing": "لا يوجد مخرج صوت"
+        }
+      },
+      "blocked": {
+        "why": "لماذا؟",
+        "needs": "يتطلب: {list}",
+        "openDiagnostics": "فتح التشخيص",
+        "sinkMutedReason": "مخرج الصوت مكتوم على مستوى النظام، لذا لن يصدر أي صوت. قم بإلغاء كتم الصوت من عنصر التحكم بمستوى الصوت.",
+        "title": {
+          "sink_muted": "مكتوم الصوت من النظام",
+          "reconnect": "إعادة الاتصال غير متاحة",
+          "toggle_bt_management": "التحرير غير متاح",
+          "play_pause": "التشغيل غير متاح",
+          "volume": "مستوى الصوت غير متاح",
+          "queue_control": "عناصر التحكم بقائمة الانتظار غير متاحة"
+        },
+        "deps": {
+          "bt_management_enabled": "إدارة Bluetooth من قِبل هذا الجسر",
+          "bluetooth_paired": "اقتران Bluetooth",
+          "reconnect_idle": "اكتمال إعادة الاتصال",
+          "device_not_stopping": "اكتمال إيقاف المشغّل",
+          "sendspin_connected": "رابط Sendspin",
+          "audio_sink": "مخرج صوت",
+          "ma_connected": "رابط Music Assistant",
+          "ma_player_registered": "تسجيل المشغّل في Music Assistant"
+        },
+        "summary": "بعض عناصر التحكم غير متاحة"
+      },
+      "backend": {
+        "bluetooth": "سماعة Bluetooth",
+        "output": "مخرج الصوت"
+      },
+      "server": {
+        "title": "رابط الصوت إلى Music Assistant {where}",
+        "foreign": "رابط الصوت يتجه إلى {where} — وليس إلى Music Assistant الخاص بهذا الجسر"
+      }
+    },
+    "elapsed": {
+      "underMinute": "<1 د",
+      "minutes": "{n} د",
+      "hours": "{h} س {m} د"
+    },
+    "pairingPin": {
+      "title": "رمز الاقتران",
+      "waiting": "نافذة الاقتران مفتوحة — أدخل الرمز على الخادم",
+      "copy": "نسخ رمز الاقتران",
+      "copied": "تم النسخ",
+      "trustHint": "لا تثق إلا بالرمز الذي ظهر بعد فتحك للاقتران لهذه السماعة.",
+      "close": "إغلاق نافذة الاقتران",
+      "aborted": "توقف الاقتران: {reason}"
+    },
+    "multichannel": "متعدد القنوات: {value}",
+    "detail": {
+      "nowPlaying": "قيد التشغيل الآن",
+      "album": "الألبوم",
+      "albumArtist": "فنان الألبوم",
+      "year": "السنة",
+      "trackNumber": "رقم المسار",
+      "playbackSpeed": "سرعة التشغيل",
+      "seekRange": "نطاق التقديم والترجيع",
+      "multichannel": "مجموعة متعددة القنوات",
+      "serverClientName": "اسم الخادم"
+    }
+  },
+  "config": {
+    "ma": "Music Assistant",
+    "save": "حفظ",
+    "adapterPowered": "قيد التشغيل",
+    "adapterOff": "متوقف",
+    "noAdapters": "لم يتم اكتشاف أي محوّلات",
+    "passwordMismatch": "كلمتا المرور غير متطابقتين",
+    "invalidJson": "صيغة JSON غير صالحة"
+  },
+  "diagnostics": {
+    "tabs": {
+      "logs": "السجلات",
+      "system": "النظام",
+      "overview": "نظرة عامة"
+    },
+    "health": {
+      "title": "سلامة الجسر",
+      "healthy": "سليم",
+      "degraded": "متدهور",
+      "error": "خطأ",
+      "unknown": "غير معروف",
+      "audio": "النظام الخلفي للصوت",
+      "bluetooth": "وحدة تحكم Bluetooth",
+      "dbus": "D-Bus",
+      "memory": "الذاكرة",
+      "check": {
+        "ok": "جيد",
+        "warning": "تنبيه",
+        "error": "مشكلة",
+        "unknown": "غير معروف"
+      }
+    },
+    "events": {
+      "loadMore": "تحميل المزيد",
+      "empty": "لا توجد أحداث",
+      "emptyDesc": "لم يتم تسجيل أي أحداث بعد."
+    },
+    "recovery": {
+      "title": "إرشادات الاسترداد",
+      "runChecks": "تشغيل الفحوصات",
+      "noIssues": "لا توجد مشاكل",
+      "noIssuesDesc": "لم يتم اكتشاف أي مشاكل. تعمل جميع الأنظمة بشكل طبيعي."
+    },
+    "copy": "نسخ",
+    "copied": "تم النسخ!",
+    "copyFailed": "فشل النسخ",
+    "downloadCsv": "تنزيل CSV",
+    "audioSink": "مصب الصوت",
+    "codec": "برنامج الترميز",
+    "sampleRate": "معدل أخذ العينات",
+    "reanchorCount": "عمليات إعادة المزامنة",
+    "logs": {
+      "title": "سجلات التطبيق",
+      "logLevel": "مستوى السجل",
+      "autoScroll": "تمرير تلقائي",
+      "refresh": "تحديث",
+      "download": "تنزيل",
+      "apply": "تطبيق",
+      "search": "البحث في السجلات…",
+      "showingLines": "عرض {shown} من أصل {total} سطر",
+      "noLogs": "لا توجد إدخالات سجل",
+      "loadFailed": "تعذر تحميل السجلات.",
+      "levelApplied": "يتم التسجيل الآن بمستوى {level}",
+      "levelFailed": "تعذر تغيير مستوى السجل",
+      "copyLine": "نسخ السطر",
+      "live": "مباشر",
+      "lines": "الأسطر"
+    },
+    "timeline": {
+      "title": "الأحداث الأخيرة"
+    }
+  },
+  "ma": {
+    "login": {
+      "title": "الاتصال بـ Music Assistant",
+      "step1": "الخطوة 1: عنوان الخادم",
+      "step2": "الخطوة 2: تسجيل الدخول باستخدام حساب Music Assistant الخاص بك",
+      "serverUrl": "عنوان URL للخادم",
+      "serverUrlPlaceholder": "http://192.168.1.100:8095",
+      "discover": "اكتشاف تلقائي",
+      "token": "الرمز",
+      "submit": "اتصال",
+      "failed": "فشل الاتصال. تحقّق من بيانات الاعتماد الخاصة بك.",
+      "username": "اسم المستخدم",
+      "password": "كلمة المرور",
+      "withHa": "تسجيل الدخول باستخدام Home Assistant",
+      "connected": "تم تسجيل الدخول إلى Music Assistant على {url}",
+      "useToken": "استخدام الرمز بدلاً من ذلك",
+      "maToken": "رمز Music Assistant",
+      "maTokenHint": "أنشئ رمزًا طويل الأمد في Music Assistant → الإعدادات → الملف الشخصي، ثم الصقه هنا.",
+      "tokenSubmit": "الاتصال باستخدام الرمز",
+      "tokenFailed": "لم يقبل Music Assistant الرمز.",
+      "noServers": "لم يتم العثور على أي خادم Music Assistant على الشبكة. أدخل عنوانه أعلاه."
+    },
+    "groups": {
+      "members": "أعضاء",
+      "empty": "لا توجد مجموعات مزامنة",
+      "emptyDesc": "لم يتم العثور على أي مجموعات مزامنة في Music Assistant. اكتشف المجموعات للبدء.",
+      "discover": "اكتشاف المجموعات",
+      "create": "إنشاء مجموعة في Music Assistant"
+    },
+    "nowPlaying": {
+      "artwork": "صورة الألبوم",
+      "artworkPreview": "معاينة الصورة",
+      "artworkClose": "إغلاق",
+      "noTrack": "لا يوجد شيء قيد التشغيل",
+      "prev": "المقطع السابق",
+      "playPause": "تشغيل / إيقاف مؤقت",
+      "next": "المقطع التالي",
+      "notPlaying": "لا يوجد تشغيل حاليًا — آخر ما تم تشغيله"
+    },
+    "autoConnecting": "جارٍ الاتصال بـ Music Assistant...",
+    "openInMA": "فتح في Music Assistant",
+    "silentAuthFailed": "فشل الاتصال التلقائي، يُرجى تسجيل الدخول يدويًا"
+  },
+  "login": {
+    "title": "تسجيل الدخول",
+    "password": "كلمة المرور",
+    "passwordPlaceholder": "أدخل كلمة المرور",
+    "submit": "تسجيل الدخول",
+    "failed": "كلمة المرور غير صحيحة. يُرجى المحاولة مرة أخرى.",
+    "username": "اسم المستخدم",
+    "code": "رمز المصادقة",
+    "codePrompt": "أدخل الرمز من {module}",
+    "codeSubmit": "تحقّق",
+    "method": {
+      "password": "كلمة مرور الجسر",
+      "ma": "حساب Music Assistant",
+      "ha_via_ma": "حساب Home Assistant",
+      "ha": "حساب Home Assistant"
+    }
+  },
+  "devices": {
+    "addDevice": "إضافة جهاز",
+    "empty": {
+      "title": "لا توجد مشغّلات بعد",
+      "description": "ابحث عن سماعات Bluetooth أو أضف مشغّلاً يدويًا."
+    },
+    "viewGrid": "عرض شبكي",
+    "viewList": "عرض قائمة",
+    "allAdapters": "جميع المحوّلات",
+    "allGroups": "جميع المجموعات",
+    "selected": "تم تحديد {count} من أصل {total}",
+    "noneSelected": "0 محدد",
+    "selectAll": "تحديد الكل",
+    "groupVolume": "مستوى صوت المجموعة",
+    "muteAll": "كتم صوت الكل",
+    "pauseAll": "إيقاف الكل مؤقتًا",
+    "reconnectAll": "إعادة اتصال الكل",
+    "list": {
+      "name": "الاسم",
+      "status": "الحالة",
+      "volume": "مستوى الصوت",
+      "transport": "التحكم بالتشغيل",
+      "adapter": "المحوّل",
+      "actions": "الإجراءات",
+      "expand": "إظهار تفاصيل {name}",
+      "collapse": "إخفاء تفاصيل {name}",
+      "quickActions": "إجراءات سريعة"
+    },
+    "bulk": {
+      "power_save": {
+        "label": "توفير الطاقة",
+        "title": "تشغيل توفير الطاقة لـ {count} من أصل {total} محددًا (يبقى اتصال Bluetooth متصلاً)"
+      },
+      "standby": {
+        "label": "وضع الاستعداد",
+        "title": "قطع اتصال Bluetooth عن {count} من أصل {total} محددًا لتوفير بطارية السماعات",
+        "confirmTitle": "وضع {count} سماعة (سماعات) في وضع الاستعداد؟",
+        "confirmMessage": "ينقطع اتصال Bluetooth ويتوقف التشغيل على: {names}. أيقظها من قائمتها."
+      },
+      "release": {
+        "label": "تحرير",
+        "title": "تحرير {count} من أصل {total} محددًا لتتمكن الأجهزة الأخرى من استخدامها",
+        "confirmTitle": "تحرير {count} سماعة (سماعات)؟",
+        "confirmMessage": "يتوقف الجسر عن إدارة: {names}. لن تعيد الاتصال حتى تقوم باستعادتها."
+      },
+      "failed": "فشل إجراء {action} لـ: {names}",
+      "enable": {
+        "label": "تمكين",
+        "title": "تمكين {count} من أصل {total} محددًا (المشغّلات المعطّلة)"
+      },
+      "remove": {
+        "label": "إزالة",
+        "title": "إزالة {count} من أصل {total} محددًا (المشغّلات المعطّلة)",
+        "confirmTitle": "إزالة {count} مشغّل (مشغّلات)؟",
+        "confirmMessage": "ستختفي مشغّلاتها من Music Assistant وتُزال عمليات الاقتران عبر Bluetooth: {names}."
+      }
+    },
+    "sort": {
+      "label": "ترتيب حسب",
+      "activity": "النشاط",
+      "name": "الاسم",
+      "status": "الحالة"
+    },
+    "backendFilter": {
+      "label": "نوع المشغّل",
+      "all": "جميع المشغّلات",
+      "bluetooth": "سماعات Bluetooth",
+      "output": "مخارج الصوت"
+    },
+    "sources": {
+      "title": "المصادر",
+      "add": "إضافة مصدر",
+      "empty": "لم يتم إعداد أي مصدر صوت بعد. أضف مصدر Bluetooth أو مدخل صوت محليًا.",
+      "bluetooth": "Bluetooth",
+      "local": "مدخل محلي",
+      "headsetMicrophone": "ميكروفون سماعة الرأس",
+      "available": "متاح",
+      "streaming": "قيد البث",
+      "error": "خطأ",
+      "active": "نشط",
+      "connected": "متصل",
+      "monitor": "صوت النظام",
+      "unavailable": "غير متاح",
+      "paired": "مقترن",
+      "playsOn": "يتم التشغيل على: {target}",
+      "rename": "إعادة تسمية",
+      "use": "استخدام",
+      "remove": "إزالة المدخل",
+      "forget": "نسيان الجهاز",
+      "removeTitle": "إزالة {name}؟",
+      "removeConsequence": "سيتوقف المصدر عن التوفّر هنا. يُنسى جهاز Bluetooth من الجسر؛ بينما يُحتفظ باقتران Music Assistant.",
+      "removed": "تمت إزالة المصدر",
+      "removeFailed": "تعذرت إزالة المصدر.",
+      "useFailed": "تعذر تبديل المصدر.",
+      "renameFailed": "تعذرت إعادة تسمية المصدر.",
+      "enterSourceMode": "المصدر",
+      "backToPlayback": "العودة إلى التشغيل",
+      "switchingToSource": "جارٍ التبديل إلى المصدر…",
+      "switchingToPlayback": "جارٍ العودة إلى التشغيل…",
+      "sourceMode": "وضع المصدر",
+      "waitingForStream": "في انتظار البث",
+      "capturing": "جارٍ التقاط صوت ميكروفون هذا الجهاز",
+      "gain": "الكسب",
+      "mute": "كتم صوت المدخل",
+      "unmute": "إلغاء كتم صوت المدخل",
+      "level": "مستوى المدخل",
+      "noSignal": "لا توجد إشارة — تحقّق من كتم الصوت على الجهاز.",
+      "toggleFailed": "تعذر تبديل الجهاز بين وضع التشغيل ووضع المصدر.",
+      "commandFailed": "رفض الجسر أمر الإدخال هذا.",
+      "unavailableDisconnected": "وصّل الجهاز لتبديل الأوضاع.",
+      "unavailableStandby": "أيقظ الجهاز من وضع الاستعداد لتبديل الأوضاع.",
+      "unavailableDisabled": "مكّن الجهاز لتبديل الأوضاع.",
+      "pressPlay": "تم تبديل المصدر. اضغط على تشغيل في Music Assistant لبدئه على المدخل الجديد."
+    },
+    "outputs": "المخارج",
+    "density": {
+      "label": "كثافة العرض",
+      "comfortable": "عرض مريح",
+      "compact": "عرض مضغوط"
+    }
+  },
+  "drawer": {
+    "tabs": {
+      "overview": "نظرة عامة",
+      "config": "الإعدادات",
+      "timing": "التوقيت",
+      "history": "السجل"
+    },
+    "status": {
+      "playerState": "الحالة",
+      "audioSink": "مصب الصوت",
+      "codec": "برنامج الترميز",
+      "reportedDelay": "التأخير المُبلّغ عنه",
+      "reportedDelayHint": "التأخير الذي تُبلّغ عنه السماعة عبر Bluetooth (إبلاغ تأخير A2DP). استرشادي: مُبلّغ عنه من السماعة، وليس مُقاسًا.",
+      "sampleRate": "معدل أخذ العينات"
+    },
+    "config": {
+      "name": "الاسم",
+      "mac": "عنوان MAC",
+      "adapter": "المحوّل",
+      "port": "منفذ الاستماع",
+      "delay": "تعويض تأخير السماعة",
+      "enabled": "مُمكّن",
+      "save": "حفظ",
+      "saveFailed": "فشل حفظ الإعدادات",
+      "enabledHelp": "تحتفظ السماعة المعطّلة بإعداداتها ولكن لا تحصل على مشغّل.",
+      "playoutSync": "مزامنة التشغيل",
+      "playoutSyncHelp": "أوقف تشغيله لتشغيل هذه السماعة بالطريقة التي كانت تعمل بها قبل مزامنة التشغيل: مخرج الصوت العادي، دون قياس التشغيل.",
+      "notConfigured": "هذه السماعة غير مدرجة في التكوين."
+    },
+    "events": {
+      "empty": "لا توجد أحداث مسجّلة"
+    },
+    "signal": {
+      "port": "المنفذ {port}",
+      "corrections": "{n} تصحيح | {n} تصحيحات",
+      "subprocess": "عملية المشغّل"
+    },
+    "actions": {
+      "more": "مزيد من الإجراءات",
+      "reconnect": "إعادة الاتصال",
+      "reconnectDone": "جارٍ إعادة الاتصال",
+      "repair": "إعادة الاقتران",
+      "repairDone": "جارٍ إعادة الاقتران",
+      "pairing": "السماح لـ Music Assistant بالاقتران",
+      "pairingDone": "يمكن لـ Music Assistant الاقتران لفترة وجيزة",
+      "unmute": "إلغاء كتم مخرج الصوت",
+      "unmuteDone": "تم إلغاء كتم مخرج الصوت",
+      "release": "تشغيل توفير الطاقة",
+      "releaseDone": "توفير الطاقة قيد التشغيل",
+      "resume": "إيقاف توفير الطاقة",
+      "resumeDone": "توفير الطاقة متوقف"
+    },
+    "server": {
+      "title": "خادم Music Assistant",
+      "name": "الاسم",
+      "host": "العنوان",
+      "id": "معرّف الخادم",
+      "url": "عنوان URL",
+      "foreign": "يتصل رابط الصوت بـ Music Assistant على {where}، وليس بـ Music Assistant الخاص بهذا الجسر. استحوذ خادم آخر على هذا المشغّل أولاً؛ أعد توصيل المشغّل ليتمكن Music Assistant الخاص بهذا الجسر من استخدامه.",
+      "refusedTitle": "تم الرفض",
+      "refusedCount": "{n} محاولات"
+    },
+    "troubleshoot": {
+      "label": "استكشاف الأخطاء وإصلاحها"
+    },
+    "overview": {
+      "audioPath": "مسار الصوت",
+      "events": "أحدث الأحداث",
+      "allEvents": "كل الأحداث ←"
+    }
+  },
+  "volume": {
+    "mute": "كتم الصوت",
+    "unmute": "إلغاء كتم الصوت",
+    "label": "مستوى صوت {name}"
+  },
+  "bluetooth": {
+    "scan": {
+      "scanning": "جارٍ البحث…",
+      "pair": "اقتران",
+      "unknown": "جهاز غير معروف",
+      "noDevices": "لم يتم العثور على أجهزة",
+      "adapter": "المحوّل",
+      "add": "إضافة",
+      "added": "على هذا الجسر",
+      "pairFailed": "فشل الاقتران: {reason}",
+      "quiesce": "فصل السماعات الأخرى مؤقتاً على هذا المحوّل أثناء الاقتران",
+      "noIo": "الاقتران دون مطالبة برمز PIN (Just Works) — للسماعات التي تلغي الاقتران",
+      "hfp": "السماح أيضاً بملف تعريف التحدث الحر (المكالمات)"
+    },
+    "audioOnly": "صوت فقط",
+    "release": "تحرير السماعة",
+    "reclaim": "استعادة السماعة",
+    "released": "تم تحريرها"
+  },
+  "common": {
+    "experimental": "تجريبي",
+    "loading": "جارٍ التحميل...",
+    "error": "خطأ",
+    "retry": "إعادة المحاولة",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "close": "إغلاق",
+    "search": "بحث",
+    "noResults": "لا توجد نتائج",
+    "no": "لا"
+  },
+  "update": {
+    "title": "تحديث البرنامج",
+    "available": "يتوفر تحديث",
+    "badge": "التحديث v{version}",
+    "checkNow": "التحقق من وجود تحديثات",
+    "upToDate": "أنت تستخدم أحدث إصدار",
+    "versionCompare": "تحديث الإصدار",
+    "instructions": "تعليمات التحديث",
+    "releaseNotes": "ملاحظات الإصدار",
+    "recheck": "إعادة التحقق",
+    "viewRelease": "ملاحظات الإصدار",
+    "applyNow": "التحديث الآن",
+    "confirmTitle": "هل تريد التحديث إلى v{version}؟",
+    "applyStarted": "بدأ التحديث — سيعاد تشغيل الجسر قريباً",
+    "openHa": "التحديث في HA",
+    "copyCommand": "نسخ الأمر",
+    "checking": "جارٍ التحقق من التحديثات…",
+    "channel": "القناة",
+    "checkChannel": "تحقق"
+  },
+  "transport": {
+    "play": "تشغيل",
+    "pause": "إيقاف مؤقت",
+    "next": "المقطع التالي",
+    "previous": "المقطع السابق",
+    "failed": "فشل أمر التحكم بالتشغيل",
+    "position": "موضع المقطع",
+    "shuffleOn": "التشغيل العشوائي قيد التشغيل — إيقاف",
+    "shuffleOff": "التشغيل العشوائي متوقف — تشغيل",
+    "repeat": {
+      "off": "التكرار متوقف — تكرار الكل",
+      "all": "تكرار الكل — تكرار مقطع واحد",
+      "one": "تكرار مقطع واحد — إيقاف"
+    },
+    "queue": "عناصر تحكم قائمة الانتظار",
+    "live": "مباشر",
+    "stop": "إيقاف",
+    "seekBackward10s": "الترجيع 10 ثوانٍ",
+    "seekForward10s": "التقديم 10 ثوانٍ",
+    "switchGroup": "تبديل المجموعة",
+    "groupVolume": "مستوى صوت المجموعة",
+    "groupMute": "كتم صوت المجموعة",
+    "groupUnmute": "إلغاء كتم صوت المجموعة",
+    "playbackSpeed": "سرعة التشغيل {speed}"
+  },
+  "adapter": {
+    "turnOff": "إيقاف التشغيل",
+    "turnOn": "تشغيل",
+    "confirmOffTitle": "هل تريد إيقاف تشغيل المحوّل {adapter}؟",
+    "confirmRebootTitle": "هل تريد إعادة تشغيل المحوّل {adapter}؟",
+    "reboot": "إعادة التشغيل",
+    "powerToggled": "تم تبديل طاقة المحوّل",
+    "powerFailed": "فشل تبديل طاقة المحوّل",
+    "rebooted": "تمت إعادة تشغيل المحوّل",
+    "rebootFailed": "فشل إعادة تشغيل المحوّل",
+    "confirmNone": "لا تستخدمه أي سماعات في الوقت الحالي.",
+    "openInHardware": "الفتح في العتاد"
+  },
+  "hardware": {
+    "notConnected": "غير متصل",
+    "openDetailsShort": "التفاصيل",
+    "context": {
+      "sourceOnly": "جهاز Bluetooth كمصدر فقط",
+      "bond": "ربط Bluetooth"
+    },
+    "subtitle": "محوّلات Bluetooth، والأجهزة المرتبطة بها، وصوت هذا المضيف.",
+    "refresh": "تحديث",
+    "stale": "قد تكون البيانات قديمة",
+    "controllers": "وحدات تحكم Bluetooth",
+    "devices": "أجهزة Bluetooth",
+    "noControllers": "لم يتم العثور على وحدات تحكم Bluetooth",
+    "noDevices": "لا توجد أجهزة Bluetooth مقترنة",
+    "deviceCount": "الأجهزة: {n}",
+    "powered": "قيد التشغيل",
+    "poweredOff": "متوقف",
+    "connected": "متصل",
+    "paired": "مقترن",
+    "trusted": "موثوق",
+    "roleOutput": "يشغّل الصوت",
+    "roleInput": "يستقبل الصوت",
+    "battery": "البطارية: {pct}%",
+    "rssi": "{db} dB",
+    "signal": "الإشارة: {db} dB",
+    "addAsSpeaker": "إضافة كسماعة",
+    "addSpeakerFailed": "تعذّرت إضافة {name} كسماعة.",
+    "forgotBond": "تم نسيان ربط Bluetooth لـ {name}.",
+    "forgetFailed": "تعذّر نسيان الربط: {reason}",
+    "forgetPlayer": "يدعم هذا الربط المشغّل {player}.",
+    "connect": "اتصال",
+    "disconnect": "قطع الاتصال",
+    "pairDevice": "إقران جهاز",
+    "connectFailed": "تعذّر توصيل {name}: {reason}",
+    "disconnectFailed": "تعذّر قطع اتصال {name}: {reason}",
+    "bondInUseTitle": "هذا الربط يدعم مشغّلاً",
+    "bondInUse": "يدعم هذا الربط مشغّلاً؛ أزل ذلك المشغّل قبل نسيان الربط.",
+    "openPlayer": "فتح {player} في الصفحة الرئيسية",
+    "btRefused": "رفض BlueZ الطلب ({code})",
+    "btUnavailable": "لم تستجب حزمة Bluetooth ({code})",
+    "player": "المشغّل",
+    "controllerId": "وحدة التحكم",
+    "classOfDevice": "فئة الجهاز",
+    "area": "المنطقة",
+    "openDetails": "إظهار تفاصيل {name}",
+    "yes": "نعم",
+    "no": "لا",
+    "unknown": "غير معروف",
+    "unavailable": {
+      "dbusTitle": "لا يتوفر D-Bus على هذا المضيف",
+      "dbusBody": "لم يستجب D-Bus، لذا لا يمكن للجسر الاستعلام من BlueZ عن محوّلاته.",
+      "bluetoothTitle": "لا يتوفر Bluetooth قابل للقراءة على هذا المضيف",
+      "bluetoothBody": "لا يستطيع الجسر رؤية أي محوّل Bluetooth على هذا المضيف.",
+      "hardwareTitle": "تعذّرت قراءة عتاد هذا المضيف",
+      "hardwareBody": "لم يستجب لا D-Bus ولا bluetoothctl.",
+      "nextStep": "تحقق من قدرة الجسر على الوصول إلى حزمة Bluetooth الخاصة بالمضيف، ثم أعد تحميل هذه الصفحة.",
+      "reason": "رمز السبب: {reason}"
+    },
+    "unsupported": {
+      "title": "لا يمكن لهذا الجسر الإبلاغ عن العتاد",
+      "body": "لا تحتوي واجهة API الخاصة به على المسار /hardware. حدّث الجسر، أو استخدم صفحتَي الإعدادات والتشخيص."
+    },
+    "drawer": {
+      "overview": "نظرة عامة",
+      "technical": "التفاصيل التقنية",
+      "power": "الطاقة",
+      "present": "موجود",
+      "area": "المنطقة",
+      "classOfDevice": "فئة الجهاز",
+      "deviceCount": "الأجهزة على وحدة التحكم هذه",
+      "roles": "أدوار الرابط",
+      "player": "المشغّل",
+      "battery": "البطارية",
+      "rssi": "الإشارة",
+      "bonded": "مربوط",
+      "controllers": "وحدات التحكم التي تحتفظ بالربط",
+      "synthetic": "معرّف اصطناعي (دون إدخال sysfs)",
+      "observedAt": "تمت الملاحظة في",
+      "id": "المعرّف",
+      "mac": "MAC"
+    },
+    "audio": {
+      "title": "الصوت",
+      "cards": "بطاقات الصوت",
+      "outputs": "مخارج الصوت",
+      "inputs": "مداخل الصوت",
+      "noDevices": "لا توجد أجهزة صوت",
+      "noDevicesBody": "استجاب خادم الصوت وأفاد بعدم وجود بطاقات أو مخارج صوت أو مداخل صوت.",
+      "noCards": "لا توجد بطاقات صوت",
+      "noOutputs": "لا توجد مخارج صوت",
+      "noInputs": "لا توجد مداخل صوت",
+      "notReportedTitle": "لا يبلّغ هذا الجسر عن الصوت",
+      "notReportedBody": "تسبق واجهة API الخاصة بالعتاد لديه دعم الصوت. حدّث الجسر لعرض البطاقات ومخارج الصوت ومداخل الصوت.",
+      "unavailableTitle": "تعذّرت قراءة صوت هذا المضيف",
+      "unavailableBody": "لم يستجب أي خادم متوافق مع PulseAudio، لذا فإن البطاقات ومخارج الصوت ومداخل الصوت غير معروفة.",
+      "captureUnavailableTitle": "مدخل الهاتف غير متاح",
+      "captureUnavailableBody": "لا يمكن التقاط صوت الهاتف عبر Bluetooth على هذا المضيف، لذا لا تملك تغذية المصدر شيئاً لتشغيله.",
+      "noDriver": "لا يوجد برنامج تشغيل",
+      "driver": "برنامج التشغيل",
+      "activeProfile": "ملف التعريف النشط",
+      "profileCount": "ملفات التعريف",
+      "portCount": "المنافذ",
+      "profiles": "ملفات التعريف",
+      "profileActive": "قيد الاستخدام",
+      "profileAvailable": "متاح",
+      "profileUnavailable": "غير متاح",
+      "profileUnknown": "التوفر غير معروف",
+      "profileSwitch": "تبديل ملف التعريف",
+      "profileSelectLabel": "ملف التعريف",
+      "profileConfirmTitle": "هل تريد تبديل {card} إلى ملف التعريف {profile}؟",
+      "profileConsequence": "قد ينقطع الصوت عن كل مخرج على {card} أثناء بدء ملف التعريف الجديد.",
+      "profileConsequenceInUse": "قد ينقطع الصوت عن كل مخرج على {card} أثناء بدء ملف التعريف الجديد، وكذلك {players}.",
+      "profileConfirm": "تبديل ملف التعريف",
+      "profileSwitched": "يستخدم {card} الآن ملف التعريف {profile}.",
+      "detailStale": "تعذّر على خادم الصوت تحديث هذه القراءة؛ قد لا تعرض أحدث حالة.",
+      "profileManagedByConnection": "يختار اتصال Bluetooth ملف تعريف هذه البطاقة.",
+      "profileNone": "لا يوجد ملف تعريف",
+      "ports": "المنافذ",
+      "portActive": "نشط",
+      "portAvailable": "متاح",
+      "portUnavailable": "غير متاح",
+      "portUnknown": "التوفر غير معروف",
+      "portSwitch": "تبديل المنفذ",
+      "portSelectLabel": "المنفذ",
+      "portConfirmTitle": "هل تريد تبديل {name} إلى {port}؟",
+      "portConsequence": "قد ينقطع الصوت عن {name} أثناء انتقال التشغيل إلى المنفذ الجديد، وكذلك عن أي صوت يتم تشغيله عبره.",
+      "portConsequenceInUse": "قد ينقطع الصوت عن {name} أثناء انتقال التشغيل إلى المنفذ الجديد، وكذلك عن المشغّل {player} الذي يعمل عبره.",
+      "portConfirm": "تبديل المنفذ",
+      "portSwitched": "يستخدم {name} الآن المنفذ {port}.",
+      "endpoints": "نقاط النهاية",
+      "output": "مخرج الصوت",
+      "input": "مدخل الصوت",
+      "direction": "الاتجاه",
+      "state": "الحالة",
+      "stateRunning": "قيد التشغيل",
+      "stateIdle": "خامل",
+      "stateSuspended": "متوقف مؤقتًا",
+      "stateUnavailable": "غير متاح",
+      "stateUnknown": "غير معروف",
+      "activePort": "المنفذ النشط",
+      "portUnavailableReason": "المنفذ النشط الخاص به غير متاح، لذا لا يلتقط مدخل الصوت هذا أي صوت.",
+      "inputUnavailable": "مدخل الصوت هذا غير متاح؛ لم يوضح خادم الصوت السبب.",
+      "outputPortUnavailableReason": "المنفذ النشط الخاص به غير متاح، لذا لا يمكن لمخرج الصوت هذا التشغيل.",
+      "outputUnavailable": "مخرج الصوت هذا غير متاح؛ لم يوضح خادم الصوت السبب.",
+      "volume": "مستوى الصوت",
+      "muted": "مكتوم الصوت",
+      "inUse": "مستخدم بواسطة",
+      "default": "الافتراضي",
+      "setDefault": "تعيين كافتراضي",
+      "defaultConfirmTitle": "هل تريد تعيين {name} كمخرج الصوت الافتراضي؟",
+      "defaultConsequence": "سيتم تشغيل كل صوت لم يُحدد له مخرج صوت على {name}.",
+      "makeDefault": "تعيين كافتراضي",
+      "defaultSet": "أصبح {name} الآن مخرج الصوت الافتراضي.",
+      "suspend": "إيقاف مؤقت",
+      "resume": "استئناف",
+      "suspendConfirmTitle": "هل تريد إيقاف {name} مؤقتًا؟",
+      "suspendConsequence": "سيتوقف {name} وحده عن إصدار الصوت: سيبقى في القائمة ولن يشغّل شيئًا حتى يتم استئنافه.",
+      "suspended": "تم إيقاف {name} مؤقتًا.",
+      "commandFailed": "تعذّر تغيير {name}: {reason}",
+      "kindMicrophone": "ميكروفون",
+      "kindLineIn": "مدخل خطي",
+      "kindMonitor": "قناة مراقبة",
+      "kindPhone": "الهاتف عبر Bluetooth",
+      "monitorOf": "يراقب",
+      "owner": "ينتمي إلى",
+      "ownerUnknown": "غير مصنّف",
+      "ownerCard": "البطاقة {card}",
+      "ownerBluetooth": "جهاز Bluetooth‏ {mac}",
+      "ownerInternal": "الجسر نفسه",
+      "sampleSpec": "تنسيق العيّنة",
+      "identifierSerial": "الرقم التسلسلي",
+      "identifierBusPath": "مسار الناقل",
+      "identifierVendorId": "معرّف الشركة المصنّعة",
+      "identifierProductId": "معرّف المنتج",
+      "identifierAlsaLongCardName": "الاسم الطويل لبطاقة ALSA"
+    },
+    "source": {
+      "errorCapture": "لا يمكن التقاط صوت الهاتف على هذا المضيف.",
+      "errorCaptureNext": "يحتاج الجسر إلى عقد التقاط PipeWire للهاتف؛ تحقق من الواجهة الخلفية للصوت على المضيف.",
+      "errorHeadsetA2dp": "تم تحرير ميكروفون سماعة الرأس، ولكن لم يعد مخرج الصوت عبر Bluetooth للعمل.",
+      "errorHeadsetA2dpNext": "أعد توصيل سماعة الرأس، ثم أعد محاولة تشغيل مخرج A2DP من بطاقة الجهاز. سيبقى المشغّل متوقفًا حتى ينجح ذلك.",
+      "errorNoAdapter": "لم يقبل أي محوّل Bluetooth وضع قابلية الاكتشاف.",
+      "errorNoAgent": "تعذّر على الجسر تسجيل وكيل اقتران Bluetooth.",
+      "errorBluetoothNext": "تحقق من وحدات تحكم Bluetooth أعلاه، ثم حاول الاقتران مرة أخرى.",
+      "errorNextStep": "تحقق من إعدادات المصدر في الإعدادات ← Music Assistant، ثم ابدأ تشغيل المصدر مرة أخرى.",
+      "maOff": "المصدر متوقف. فعّله لإتاحة الهاتف لـ Music Assistant.",
+      "maError": "فشل الاتصال بـ Music Assistant.",
+      "maConnected": "متصل. تتم إدارة التشغيل والتوجيه في Music Assistant.",
+      "maReconnecting": "مقترن. جارٍ إعادة الاتصال بـ Music Assistant…",
+      "maConnectedShort": "متصل",
+      "maPairedShort": "مقترن",
+      "maUnpairedShort": "غير مقترن",
+      "maCodeLabel": "رمز الاقتران",
+      "maCodeHint": "أدخل هذا الرمز في Music Assistant. يبقى صالحًا لمدة {time}.",
+      "maPair": "الاقتران مع Music Assistant",
+      "maForget": "نسيان الاقتران",
+      "maForgetConfirmTitle": "هل تريد نسيان الاقتران مع Music Assistant؟",
+      "maForgetConfirmBody": "سيحتاج الجسر إلى رمز جديد قبل أن يتمكن Music Assistant من تشغيل الهاتف مرة أخرى.",
+      "maForgetDone": "تم نسيان اقتران Music Assistant",
+      "maUnreachable": "يتعذر الوصول إلى Music Assistant.",
+      "maUnreachableNext": "تحقق من أن Music Assistant قيد التشغيل وأن SENDSPIN_SERVER يشير إليه؛ يواصل الجسر إعادة المحاولة.",
+      "maPairingRequired": "مطلوب رمز الاقتران.",
+      "maRejected": "رفض Music Assistant رمز الاقتران.",
+      "maUnsupported": "لا يوفّر خادم Music Assistant هذا مصدر Sendspin.",
+      "maUnsupportedNext": "حدّث Music Assistant إلى الإصدار 2.10 أو أحدث وفعّل موفّر مصدر Sendspin الخاص به.",
+      "maPairingNext": "افتح نافذة الاقتران وأدخل الرمز في Music Assistant."
+    },
+    "sourceDevice": "جهاز المصدر",
+    "tabs": {
+      "bluetooth": "Bluetooth",
+      "audio": "الصوت"
+    },
+    "search": "تصفية وحدات التحكم أو الأجهزة أو الصوت…",
+    "noMatches": "لا يوجد ما يطابق «{query}»."
+  },
+  "kit": {
+    "closeDialog": "إغلاق مربع الحوار",
+    "closeDrawer": "إغلاق اللوحة الجانبية",
+    "dismissNotification": "تجاهل الإشعار",
+    "removeBadge": "إزالة",
+    "signalPath": "مسار الإشارة",
+    "selectAllRows": "تحديد جميع الصفوف",
+    "clearSearch": "مسح البحث",
+    "loading": "جارٍ التحميل"
+  },
+  "sidebar": {
+    "collapse": "طي الشريط الجانبي",
+    "expand": "توسيع الشريط الجانبي"
+  },
+  "undo": {
+    "label": "تراجع",
+    "handedOver": "تم تحرير {name}. لن يعيد الاتصال حتى تقوم باستعادته.",
+    "disabled": "تم تعطيل {name}.",
+    "standby": "{name} في وضع الاستعداد: تم فصل Bluetooth وتوقف التشغيل.",
+    "woke": "تم إيقاظ {name}.",
+    "enabled": "تم تفعيل {name}.",
+    "muted": "تم كتم الصوت: {name}.",
+    "powerSave": "توفير الطاقة مفعّل: {name}.",
+    "btConnected": "تم اتصال {name}.",
+    "btDisconnected": "تم فصل {name}.",
+    "audioMuted": "تم كتم صوت {name}.",
+    "audioUnmuted": "تم إلغاء كتم صوت {name}.",
+    "audioVolume": "تم ضبط مستوى الصوت: {name}.",
+    "audioResumed": "تم الاستئناف: {name}."
+  },
+  "restart": {
+    "stopping": "جارٍ إيقاف الجسر…",
+    "restarting": "جارٍ إعادة تشغيل الجسر…",
+    "ready": "تمت إعادة تشغيل الجسر بنجاح",
+    "error": "فشلت إعادة التشغيل",
+    "openLogs": "فتح السجلات",
+    "dismiss": "تجاهل",
+    "updating": "جارٍ التحديث… ستتم إعادة تشغيل الجسر",
+    "updated": "تم التحديث، وعاد الجسر للعمل",
+    "updateFailed": "فشل التحديث",
+    "errorNext": "افتح السجلات لمعرفة السبب، ثم حاول مرة أخرى.",
+    "updateTimedOut": "لم يكتمل التحديث — افتح السجلات",
+    "updateTimedOutNext": "لم يعد الجسر للعمل بعد 3 دقائق. افتح السجلات لمعرفة موضع توقف التحديث؛ وإذا كان الجسر لا يزال على الإصدار القديم، فأعد محاولة التحديث."
+  },
+  "bugreport": {
+    "title": "إرسال تقرير خطأ",
+    "hints": {
+      "min": "على الأقل {n} أحرف."
+    },
+    "submitBy": {
+      "github": "فتح مشكلة على GitHub",
+      "proxy": "إرسال التقرير",
+      "copy": "نسخ التقرير"
+    },
+    "fileReport": "إرسال تقرير خطأ",
+    "fields": {
+      "title": "عنوان المشكلة",
+      "titlePlaceholder": "وصف موجز للمشكلة",
+      "description": "الوصف",
+      "descPlaceholder": "ماذا حدث؟ وما الذي كنت تتوقعه بدلاً من ذلك؟",
+      "email": "بريدك الإلكتروني (للمتابعة)"
+    },
+    "errors": {
+      "titleShort": "يجب أن يكون العنوان 5 أحرف على الأقل",
+      "descShort": "يجب أن يكون الوصف 10 أحرف على الأقل",
+      "emailInvalid": "يرجى إدخال عنوان بريد إلكتروني صالح"
+    },
+    "method": {
+      "github": "GitHub",
+      "proxy": "إرسال",
+      "copy": "نسخ"
+    },
+    "diagnosticsPreview": "بيانات التشخيص",
+    "autoAttached": "مرفقة تلقائيًا",
+    "loadingDiagnostics": "جارٍ تحميل بيانات التشخيص...",
+    "loadFailed": "فشل تحميل بيانات التشخيص",
+    "submit": "إرسال التقرير",
+    "download": "تنزيل",
+    "submitted": "تم إرسال تقرير الخطأ بنجاح",
+    "submitFailed": "فشل إرسال تقرير الخطأ",
+    "copied": "تم نسخ التقرير إلى الحافظة",
+    "copyFailed": "فشل النسخ إلى الحافظة"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "showAdvanced": "إظهار التفاصيل التقنية",
+    "unsaved": "تغييرات غير محفوظة",
+    "save": "حفظ",
+    "discard": "تجاهل",
+    "saved": "تم حفظ الإعدادات",
+    "restartNeeded": "أعد تشغيل الجسر لتطبيق بعض التغييرات",
+    "restartNow": "إعادة التشغيل الآن",
+    "restartConfirmTitle": "هل تريد إعادة تشغيل الجسر الآن؟",
+    "units": {
+      "ms": "مللي ثانية",
+      "s": "ث",
+      "min": "د",
+      "h": "س"
+    },
+    "auto": "تلقائي",
+    "embedded": {
+      "security": "تم تسجيل الدخول عبر Home Assistant. تتم إدارة تسجيل الدخول والوصول من هناك.",
+      "updates": "تأتي التحديثات من متجر إضافات Home Assistant."
+    },
+    "sections": {
+      "general": {
+        "title": "عام",
+        "description": "الاسم والمنطقة الزمنية وتسجيل السجلات."
+      },
+      "musicAssistant": {
+        "title": "Music Assistant",
+        "description": "الاتصال بخادم Music Assistant وكيفية التحكم في المشغّلات."
+      },
+      "audio": {
+        "title": "الصوت",
+        "description": "خيارات التخزين المؤقت وبرامج الترميز لتشغيل Bluetooth."
+      },
+      "bluetooth": {
+        "title": "Bluetooth",
+        "description": "المحوّلات وإعادة الاتصال والاسترداد."
+      },
+      "homeAssistant": {
+        "title": "Home Assistant",
+        "description": "الكيانات في Home Assistant وأسماء الغرف من مناطقه."
+      },
+      "security": {
+        "title": "الأمان",
+        "description": "تسجيل الدخول والجلسات ورموز API."
+      },
+      "updates": {
+        "title": "التحديثات",
+        "description": "كيفية عثور الجسر على الإصدارات الجديدة وتثبيتها."
+      },
+      "guidance": {
+        "title": "الإرشادات",
+        "description": "متى تبدأ لوحة التحكم في عرض تلميحات الإعداد والاسترداد."
+      },
+      "backup": {
+        "title": "النسخ الاحتياطي",
+        "description": "تصدير ملف التكوين أو استيراده أو تعديله."
+      },
+      "source": {
+        "title": "مصدر الصوت",
+        "description": "قبول صوت Bluetooth اختياريًا من هاتف أو جهاز لوحي أو حاسوب محمول وإتاحته لـ Music Assistant كمصدر."
+      }
+    },
+    "fields": {
+      "BRIDGE_NAME": {
+        "label": "اسم الجسر",
+        "help": "يظهر في Music Assistant بجانب كل مشغّل. اتركه فارغًا لاستخدام اسم المضيف."
+      },
+      "TZ": {
+        "label": "المنطقة الزمنية",
+        "help": "اسم IANA، مثل Europe/Berlin. يُستخدم لأوقات السجلات والأحداث."
+      },
+      "WEB_HOST": {
+        "label": "عنوان ربط الويب",
+        "help": "عنوان IP أو localhost لواجهة الويب هذه. عند تركه فارغًا يُستخدم متغير البيئة WEB_HOST أو 0.0.0.0. يسري المفعول بعد إعادة التشغيل."
+      },
+      "WEB_PORT": {
+        "label": "منفذ الويب",
+        "help": "منفذ واجهة الويب هذه. عند تركه فارغًا يُستخدم متغير البيئة WEB_PORT أو 8080. يسري المفعول بعد إعادة التشغيل."
+      },
+      "LOG_LEVEL": {
+        "label": "مستوى السجل",
+        "help": "يكتب المستوى DEBUG تفاصيل أكثر بكثير؛ استخدمه أثناء التحقق من مشكلة.",
+        "addonHelp": "في إضافة Home Assistant، يضبط خيار log_level الخاص بالإضافة (علامة تبويب التكوين) هذه القيمة عند كل إعادة تشغيل. غيّره هناك للاحتفاظ به."
+      },
+      "SENDSPIN_SERVER": {
+        "label": "خادم Music Assistant",
+        "help": "اسم المضيف أو عنوان IP لخادم Music Assistant، أو auto للعثور عليه على الشبكة."
+      },
+      "SENDSPIN_PORT": {
+        "label": "منفذ Sendspin",
+        "help": "منفذ Sendspin الخاص بـ Music Assistant، وهو 8927 عادةً."
+      },
+      "BASE_LISTEN_PORT": {
+        "label": "منفذ المشغّل الأول",
+        "help": "تستمع السماعات على منافذ متتالية بدءًا من هنا. عند تركه فارغًا يتم اختيار منافذ متاحة تلقائيًا."
+      },
+      "SENDSPIN_PAIRING": {
+        "label": "طلب الاقتران",
+        "help": "يجب على Music Assistant إدخال رمز PIN قبل أن يتمكن من التشغيل على هذه السماعات."
+      },
+      "SENDSPIN_OWN_SERVER_ONLY": {
+        "label": "Music Assistant الخاص بهذا الجسر فقط",
+        "help": "رفض أي خادم Music Assistant آخر يحاول الاستحواذ على سماعة. يُطبّق بمجرد أن يعرف الجسر خادم Music Assistant الخاص به (عنوان الخادم أو عنوان URL لواجهة API الخاصة بـ Music Assistant)."
+      },
+      "MA_AUTO_SILENT_AUTH": {
+        "label": "تجديد تسجيل الدخول تلقائيًا",
+        "help": "تحديث تسجيل الدخول إلى Music Assistant في الخلفية عند انتهاء صلاحيته."
+      },
+      "MA_ADDON_SLUG": {
+        "label": "إضافة Music Assistant من مستودع آخر",
+        "help": "لإضافة Home Assistant فقط. اتركه فارغًا لإضافة Music Assistant الرسمية أو الموجودة في مجلد الإضافات المحلي. لإضافة من مستودع آخر، أدخل المعرّف النصي (slug) الخاص بها ليتمكن الجسر من تسجيل الدخول عبرها."
+      },
+      "DUPLICATE_DEVICE_CHECK": {
+        "label": "التنبيه بشأن السماعات على جسور أخرى",
+        "help": "اسأل Music Assistant عمّا إذا كان جسر آخر يخدم السماعة نفسها بالفعل."
+      },
+      "PULSE_LATENCY_MSEC": {
+        "label": "مخزن الصوت المؤقت",
+        "help": "القيم الأعلى تتحمل الأجهزة المضيفة المزدحمة والأجهزة الافتراضية بشكل أفضل؛ والقيم الأقل تستجيب بشكل أسرع."
+      },
+      "PREFER_SBC_CODEC": {
+        "label": "تفضيل برنامج الترميز SBC",
+        "help": "استخدام SBC بدلًا من AAC أو aptX. يساعد السماعات التي تعاني من تقطّع الصوت مع برامج الترميز الأخرى."
+      },
+      "SMOOTH_RESTART": {
+        "label": "إعادة التشغيل السلسة",
+        "help": "إعادة توصيل مشغّل السماعة بدلًا من إعادة تشغيله من البداية."
+      },
+      "DISABLE_PA_RESCUE_STREAMS": {
+        "label": "منع PulseAudio من نقل البث",
+        "help": "إلغاء تحميل الوحدة module-rescue-streams حتى لا تستعير السماعة المعاد توصيلها صوت سماعة أخرى أبدًا."
+      },
+      "COMPENSATE_OUTPUT_LATENCY": {
+        "label": "تعويض تأخير مخزن الصوت المؤقت",
+        "help": "التشغيل في الموعد المحدد مهما كان تأخير PulseAudio. يؤدي إيقاف التشغيل إلى استعادة التوقيت الأقدم المتأخر بمقدار ذلك التأخير."
+      },
+      "PLAYOUT_SYNC": {
+        "label": "مزامنة التشغيل",
+        "help": "يُبقي وضع الإيقاف مخرج الصوت العادي. وضع القياس تجريبي: يقيس خطأ التشغيل عند مخرج السماعة ويُبلّغ عنه من دون تصحيحه. وضع القياس والتصحيح يصحح موضع كل بدء تشغيل باستخدام مستشعر الهواء؛ وهو يتطلب مستشعر الهواء التجريبي وبدونه يعمل مثل وضع القياس. يسري المفعول بعد إعادة تشغيل السماعات.",
+        "options": {
+          "off": "متوقف",
+          "measure": "القياس فقط",
+          "loop": "القياس والتصحيح"
+        }
+      },
+      "PLAYOUT_DIAG": {
+        "label": "تشخيص ساعة التشغيل",
+        "help": "تسجيل معدل الساعة الخاص بمصب صوت السماعة أيضًا في سطر Clock diag الذي يُسجّل كل دقيقة. لا يتغير التشغيل."
+      },
+      "PULSE_SINK_RESET_ON_START": {
+        "label": "إعادة ضبط مخارج الصوت عند البدء",
+        "help": "إيقاف كل مخرج صوت محلي مؤقتًا واستئنافه مرة واحدة قبل بدء مشغّله لأول مرة. يساعد المخرج الذي يبدأ صامتًا."
+      },
+      "BT_CHECK_INTERVAL": {
+        "label": "الفاصل الزمني لفحص الاتصال",
+        "help": "معدل تكرار فحص الجسر للتأكد من أن كل سماعة لا تزال متصلة."
+      },
+      "BT_MAX_RECONNECT_FAILS": {
+        "label": "محاولات إعادة الاتصال",
+        "help": "عدد محاولات إعادة الاتصال الفاشلة المتتالية قبل أن يتوقف الجسر عن المحاولة. القيمة 0 تعني الاستمرار في المحاولة."
+      },
+      "SHOW_TECHNICAL_DETAILS": {
+        "label": "التفاصيل التقنية افتراضيًا",
+        "help": "إظهار مستويات الإشارة وعدادات المزامنة ومعرّفات الخادم والإعدادات المتقدمة في المتصفحات التي لم تحدد خيارًا. يمكن لكل متصفح تغيير هذا من قائمة التفضيلات الخاصة به."
+      },
+      "RSSI_BADGE": {
+        "label": "قوة الإشارة",
+        "help": "إظهار قوة الإشارة الحية على كل سماعة متصلة."
+      },
+      "BT_CHURN_THRESHOLD": {
+        "label": "حد حلقة إعادة الاتصال",
+        "help": "عدد دورات الاتصال/الانفصال ضمن النافذة الزمنية التي تجعل الجسر يحرر السماعة. القيمة 0 توقف هذا الإعداد."
+      },
+      "BT_CHURN_WINDOW": {
+        "label": "نافذة حلقة إعادة الاتصال",
+        "help": "النافذة الزمنية لحساب تلك الدورات."
+      },
+      "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE": {
+        "label": "استعادة مصب صوت مفقود",
+        "help": "مفعّل افتراضيًا. يطلب من السماعة التي تعمل أيضًا كمصدر صوت (مثل Amazon Echo) قبول الصوت فور اتصالها، ويعيد بطاقة الصوت المتبقية على ملف تعريف المصدر إلى ملف تعريف المصب (مع إعادة المحاولة لفترة وجيزة، لأن الاتصال الجديد يرد بـ \"Input/output error\" إلى أن يجهّز BlueZ المصب)، وإذا ظل مخرج الصوت لا يظهر، يعيد توصيل السماعة حتى مرتين خلال عشر دقائق."
+      },
+      "EXPERIMENTAL_PA_MODULE_RELOAD": {
+        "label": "إعادة تحميل وحدة Bluetooth في PulseAudio",
+        "help": "تجريبي. الملاذ الأخير عندما يتوقف PulseAudio عن إنشاء مخارج Bluetooth."
+      },
+      "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY": {
+        "label": "إعادة ضبط المحوّل العالق",
+        "help": "تجريبي. بعد نفاد محاولات إعادة الاتصال، يتم إيقاف تشغيل محوّل Bluetooth وإعادة تشغيله أو إعادة ضبطه."
+      },
+      "EXPERIMENTAL_AIR_SENSOR": {
+        "label": "مستشعر الهواء (سماعات SBC)",
+        "help": "تجريبي واختياري؛ يتطلب إعادة تشغيل الجسر. يقيس وقت خروج الصوت فعليًا عبر الأثير. يتطلب تفعيل مزامنة التشغيل في وضع القياس أو وضع القياس والتصحيح، وسماعة Bluetooth بتقنية SBC، وصلاحية CAP_NET_RAW. يقيس في وضع القياس؛ ويصحح الموضع في وضع القياس والتصحيح.",
+        "disabledReason": "شغّل مزامنة التشغيل (وضع القياس أو وضع القياس والتصحيح) أولًا."
+      },
+      "HA_INTEGRATION": {
+        "mode": {
+          "label": "الاتصال بـ Home Assistant",
+          "help": "ينشر MQTT الكيانات عبر الوسيط الخاص بك؛ ويستخدم التكامل التكامل المخصص لـ Sendspin Bridge.",
+          "options": {
+            "off": "متوقف",
+            "mqtt": "MQTT",
+            "rest": "التكامل"
+          }
+        },
+        "mqtt": {
+          "broker": {
+            "label": "وسيط MQTT",
+            "help": "اسم المضيف أو عنوان IP، أو auto لاستخدام إضافة Mosquitto."
+          },
+          "port": {
+            "label": "منفذ MQTT",
+            "help": "عادةً 1883، أو 8883 مع TLS."
+          },
+          "tls": {
+            "label": "استخدام TLS",
+            "help": "تشفير الاتصال بالوسيط."
+          },
+          "username": {
+            "label": "مستخدم MQTT",
+            "help": "اتركه فارغًا عندما يسمح الوسيط بالعملاء المجهولين."
+          },
+          "password": {
+            "label": "كلمة مرور MQTT",
+            "help": "تُحفظ على الجسر ولا تُعرض مرة أخرى أبدًا."
+          },
+          "discovery_prefix": {
+            "label": "بادئة الاكتشاف",
+            "help": "يجب أن تتطابق مع بادئة اكتشاف MQTT في Home Assistant."
+          },
+          "client_id": {
+            "label": "معرّف العميل",
+            "help": "تركه فارغًا يشتق معرّفًا من الجسر."
+          }
+        },
+        "rest": {
+          "advertise_mdns": {
+            "label": "الإعلان على الشبكة",
+            "help": "السماح لـ Home Assistant باكتشاف الجسر وعرض التكامل."
+          },
+          "supervisor_pair": {
+            "label": "الاقتران عبر Supervisor",
+            "help": "على نظام Home Assistant OS يحصل التكامل على الرمز الخاص به من دون نسخه يدويًا."
+          },
+          "advertise_host": {
+            "label": "العنوان المُعلن",
+            "help": "العنوان الذي يستخدمه Home Assistant للوصول إلى الجسر. اضبطه عندما يكون الجسر خلف وكيل عكسي أو NAT؛ وتركه فارغًا يكتشفه تلقائيًا."
+          },
+          "advertise_port": {
+            "label": "المنفذ المُعلن",
+            "help": "القيمة 0 تعلن منفذ الويب."
+          }
+        }
+      },
+      "HA_AREA_NAME_ASSIST_ENABLED": {
+        "label": "أسماء الغرف من المناطق",
+        "help": "اقتراح أسماء الغرف للسماعات من مناطق Home Assistant."
+      },
+      "AUTH_ENABLED": {
+        "label": "طلب تسجيل الدخول",
+        "help": "طلب كلمة مرور أو حساب قبل عرض هذه الواجهة.",
+        "disabledReason": "عيّن كلمة مرور أولًا."
+      },
+      "SESSION_TIMEOUT_HOURS": {
+        "label": "مدة الجلسة",
+        "help": "مدة استمرار تسجيل الدخول."
+      },
+      "BRUTE_FORCE_PROTECTION": {
+        "label": "الحظر عند تكرار الإخفاقات",
+        "help": "حظر تسجيل الدخول لفترة بعد إدخال عدد كبير من كلمات المرور الخاطئة."
+      },
+      "BRUTE_FORCE_MAX_ATTEMPTS": {
+        "label": "المحاولات الفاشلة المسموح بها",
+        "help": "عدد كلمات المرور الخاطئة ضمن النافذة الزمنية قبل بدء الحظر."
+      },
+      "BRUTE_FORCE_WINDOW_MINUTES": {
+        "label": "نافذة الاحتساب",
+        "help": "المدة التي تُحتسب خلالها المحاولات الفاشلة."
+      },
+      "BRUTE_FORCE_LOCKOUT_MINUTES": {
+        "label": "مدة الحظر",
+        "help": "المدة التي يبقى فيها تسجيل الدخول محظورًا."
+      },
+      "TRUSTED_PROXIES": {
+        "label": "الوكلاء الموثوقون",
+        "help": "عنوان IP واحد في كل سطر. هذه العناوين فقط يُسمح لها بإبلاغ الجسر بعنوان العميل الحقيقي."
+      },
+      "CHECK_UPDATES": {
+        "label": "التحقق من التحديثات",
+        "help": "البحث عن إصدارات جديدة في الخلفية."
+      },
+      "UPDATE_CHANNEL": {
+        "label": "قناة التحديث",
+        "help": "المستقرة للاستخدام اليومي؛ أما الإصدارات المرشحة والتجريبية فتصل مبكرًا وقد تتعطل.",
+        "options": {
+          "stable": "مستقرة",
+          "rc": "إصدار مرشح",
+          "beta": "تجريبية"
+        }
+      },
+      "AUTO_UPDATE": {
+        "label": "تثبيت التحديثات تلقائيًا",
+        "help": "تثبيت أي إصدار جديد على القناة المختارة فور العثور عليه."
+      },
+      "STARTUP_BANNER_GRACE_SECONDS": {
+        "label": "فترة السماح عند بدء التشغيل",
+        "help": "الانتظار لهذه المدة بعد بدء التشغيل قبل عرض تلميحات الإعداد."
+      },
+      "RECOVERY_BANNER_GRACE_SECONDS": {
+        "label": "فترة السماح للاسترداد",
+        "help": "الانتظار لهذه المدة قبل اقتراح إصلاحات لسماعة انقطع اتصالها."
+      }
+    },
+    "sectionsNav": "الأقسام",
+    "parts": {
+      "maConnection": {
+        "label": "حساب Music Assistant",
+        "help": "سجّل الدخول ليتمكن الجسر من عرض المجموعات وما يُشغَّل الآن والتحكم في قائمة الانتظار.",
+        "change": "إعادة تسجيل الدخول",
+        "signIn": "تسجيل الدخول"
+      },
+      "sendspinTest": {
+        "label": "اتصال Sendspin",
+        "help": "تحقق من أن الجسر يصل إلى Music Assistant باستخدام الخادم والمنفذ أعلاه.",
+        "run": "اختبار",
+        "ok": "ناجح",
+        "failed": "فشل"
+      },
+      "adapters": {
+        "label": "المحوّلات",
+        "help": "امنح المحوّلات اسمًا يسهل عليك تمييزه. فئة الجهاز حل بديل للسماعات التي ترفض الحواسيب غير المعروفة؛ اتركه فارغًا ما لم تحتج إليه.",
+        "name": "الاسم",
+        "deviceClass": "فئة الجهاز",
+        "deviceClassHelp": "قيمة ست عشرية من ست خانات، مثل 0x00010c (حاسوب محمول). تركه فارغًا يُبقي الإعداد الافتراضي للنظام."
+      },
+      "ha": {
+        "publisher": "ناشر MQTT",
+        "publisherHelp": "ينشر الجسر وسماعاته ككيانات في Home Assistant.",
+        "publisherBroker": "متصل بـ {broker}.",
+        "mosquitto": "إضافة Mosquitto",
+        "mosquittoMissing": "لا يملك Home Assistant وسيط MQTT بعد. ثبّت إضافة Mosquitto، ثم اضبط الوسيط على auto.",
+        "install": "تثبيت",
+        "broker": "الوسيط",
+        "brokerHelp": "ابحث عن الوسيط تلقائيًا، أو اختبر العنوان وبيانات الاعتماد أدناه قبل الحفظ.",
+        "detect": "اكتشاف",
+        "test": "اختبار",
+        "detected": "تم العثور على الوسيط وتعبئة بياناته.",
+        "notDetected": "لم يُعثر على وسيط؛ أدخله يدويًا.",
+        "testOk": "قبل الوسيط الاتصال ({ms} مللي ثانية).",
+        "testFailed": "رفض الوسيط الاتصال.",
+        "component": "تكامل Sendspin Bridge",
+        "componentSeen": "آخر اتصال {when}.",
+        "componentMissing": "ثبّت التكامل من HACS، ثم أضفه في Home Assistant.",
+        "installHacs": "فتح في HACS",
+        "connected": "متصل",
+        "mdns": "الإعلان على الشبكة",
+        "mdnsHelp": "يعثر Home Assistant على الجسر عبر هذا الإعلان.",
+        "announced": "مُعلن",
+        "notAnnounced": "غير مُعلن"
+      },
+      "areaMap": {
+        "label": "الغرف حسب المحوّل",
+        "help": "تحصل السماعات المتصلة بمحوّل ما على غرفته. معرّف المنطقة هو الجزء الأخير من عنوان المنطقة في Home Assistant (الإعدادات ← المناطق).",
+        "areaId": "معرّف المنطقة",
+        "areaName": "اسم الغرفة",
+        "tokenLabel": "رمز الوصول إلى Home Assistant",
+        "tokenPlaceholder": "الصق رمز وصول مؤقتًا لـ HA…",
+        "fetchAreas": "جلب المناطق",
+        "applySuggestions": "تطبيق المطابقات",
+        "lookupFailed": "تعذر تحميل المناطق من Home Assistant.",
+        "loadedCount": "تم تحميل {count} منطقة من Home Assistant.",
+        "pickArea": "اختر منطقة من Home Assistant",
+        "chooseArea": "اختر منطقة…"
+      },
+      "password": {
+        "label": "كلمة المرور",
+        "set": "تم تعيين كلمة مرور لتسجيل الدخول إلى هذه الواجهة.",
+        "notSet": "لا توجد كلمة مرور بعد. أنشئ واحدة قبل طلب تسجيل الدخول.",
+        "change": "تغيير",
+        "create": "إنشاء",
+        "current": "كلمة المرور الحالية",
+        "new": "كلمة المرور الجديدة",
+        "confirm": "أعد إدخال كلمة المرور الجديدة",
+        "tooShort": "8 أحرف على الأقل.",
+        "save": "حفظ كلمة المرور",
+        "changed": "تم حفظ كلمة المرور"
+      },
+      "tokens": {
+        "label": "رموز API",
+        "help": "لتكامل Home Assistant ونصوصك البرمجية الخاصة: أرسله بصيغة Authorization: Bearer <token>.",
+        "once": "انسخ هذا الرمز الآن. لن يُعرض مرة أخرى.",
+        "copy": "نسخ",
+        "copied": "تم نسخ الرمز",
+        "created": "أُنشئ {when}",
+        "lastUsed": "آخر استخدام {when}",
+        "revoke": "إلغاء",
+        "revokeConfirm": "إلغاء هذا الرمز؟ سيتوقف أي شيء يستخدمه عن العمل.",
+        "newLabel": "اسم الرمز",
+        "create": "إنشاء رمز"
+      },
+      "updates": {
+        "label": "الإصدار {version}",
+        "available": "الإصدار {version} متاح.",
+        "upToDate": "لم يُعثر على إصدار أحدث على هذه القناة.",
+        "check": "التحقق الآن",
+        "install": "التحديث"
+      },
+      "backup": {
+        "export": "تصدير",
+        "exportHelp": "تنزيل الإعدادات بعد إزالة كلمات المرور والرموز.",
+        "download": "تنزيل",
+        "import": "استيراد",
+        "importHelp": "استبدال الإعدادات بملف تم تصديره مسبقًا. يتم الاحتفاظ بالبيانات السرية الموجودة على الجسر.",
+        "choose": "اختيار ملف",
+        "imported": "تم استيراد الإعدادات",
+        "confirmTitle": "هل تريد استبدال الإعدادات؟",
+        "confirmLabel": "استبدال",
+        "raw": "تعديل بصيغة JSON",
+        "rawHelp": "للمفاتيح التي لا تعرضها هذه الشاشة. تُحفظ التغييرات عبر زر الحفظ.",
+        "edit": "تعديل",
+        "apply": "تطبيق"
+      },
+      "latency": {
+        "label": "إعدادات المخزن المؤقت المسبقة",
+        "recommended": "موصى به"
+      },
+      "maPairing": {
+        "label": "الاقتران مع Music Assistant",
+        "help": "يجب أن يثق Music Assistant بهذا الجسر قبل أن يتمكن من تشغيل صوت المصدر.",
+        "whereToEnter": "في Music Assistant: الإعدادات ← المشغّلات ← هذا الجسر ← تهيئة ← رمز الاقتران الثابت.",
+        "routing": "يبقى التشغيل والتوجيه في Music Assistant؛ ويقتصر دور الجسر على التقاط الصوت.",
+        "notPaired": "غير مقترن بعد. افتح نافذة الاقتران، ثم أدخل الرمز في Music Assistant."
+      },
+      "sourceMode": {
+        "label": "مصدر الصوت",
+        "help": "التقاط صوت Bluetooth من جهاز مقترن وتقديمه إلى Music Assistant. متوقف افتراضيًا؛ ويبدأ تفعيله المصدر فورًا.",
+        "off": "المصدر متوقف. فعّله لبدء التقاط مدخل المصدر المحدد.",
+        "failed": "تعذر بدء المصدر. تحقق من Music Assistant وخادم الصوت على الجهاز المضيف، ثم حاول مرة أخرى.",
+        "confirmTitle": "هل تريد إيقاف وضع المصدر؟",
+        "confirmBody": "يتم تحرير المدخل النشط ويتوقف التقاطه. تعود المشغّلات إلى قائمة السماعات.",
+        "confirmDisable": "إيقاف وضع المصدر"
+      },
+      "sourceTarget": {
+        "label": "تشغيل المصدر على",
+        "help": "اختر مشغّلًا أو مجموعة في Music Assistant. يُبقي خيار «الاختيار في Music Assistant» التوجيه داخل MA؛ بينما تبدأ قائمة الانتظار المختارة تشغيل المصدر هناك تلقائيًا.",
+        "default": "الاختيار في Music Assistant",
+        "groups": "المجموعات",
+        "players": "المشغّلات",
+        "unavailable": "غير متاح",
+        "apiUnavailable": "أضف رمز API لـ Music Assistant لاختيار وجهة هنا. وحتى ذلك الحين، اختر المصدر في Music Assistant.",
+        "apiUnavailableAction": "إعدادات Music Assistant",
+        "loading": "جارٍ تحميل مشغّلات Music Assistant…",
+        "loadFailed": "تعذر تحميل مشغّلات Music Assistant.",
+        "saveFailed": "تعذر حفظ الوجهة.",
+        "playFailed": "تعذر بدء المصدر على الوجهة المحددة.",
+        "note": "يبدأ المصدر على هذا المشغّل أو هذه المجموعة عندما يبدأ الجهاز بالبث. اختر «الاختيار في Music Assistant» إذا كنت تفضل توجيهه هناك.",
+        "unsupported": "غير مدعوم",
+        "unsupportedSelected": "لا يقبل هذا المشغّل مصادر الصوت المباشر. اختر مشغّلًا آخر أو مجموعة أخرى."
+      },
+      "guidancePrefs": {
+        "showOnboarding": {
+          "label": "إظهار قائمة خطوات الإعداد",
+          "help": "تُظهر خطوات الإعداد عند التشغيل الأول في صفحة الأجهزة حتى إكمالها أو إخفائها."
+        },
+        "showRecovery": {
+          "label": "إظهار إشعارات التنبيه والاسترداد",
+          "help": "يعرض لافتات إرشاد الجسر عندما يتطلب أمر ما الانتباه."
+        },
+        "reset": {
+          "label": "الإشعارات المخفية",
+          "help": "استعادة الإشعارات وقوائم التحقق التي تم تجاهلها في هذا المتصفح.",
+          "action": "استعادة الإشعارات المخفية",
+          "actionWithCount": "استعادة المخفي ({count})"
+        }
+      }
+    },
+    "leaveConfirm": "لديك إعدادات غير محفوظة. هل تريد المغادرة على أي حال؟",
+    "device": {
+      "name": {
+        "label": "الاسم",
+        "help": "يظهر كاسم المشغّل في Music Assistant."
+      },
+      "backend": {
+        "adapter": {
+          "label": "محوّل Bluetooth",
+          "help": "المحوّل الذي يتصل بهذه السماعة. يستخدم الخيار التلقائي المحوّل الافتراضي."
+        },
+        "sink": {
+          "label": "مخرج الصوت",
+          "help": "مخرج الصوت في هذا الحاسوب الذي يشغّل عبره هذا المشغّل. لا تُعرض المخارج التي يستخدمها مشغّل آخر."
+        }
+      },
+      "room_name": {
+        "label": "الغرفة",
+        "help": "تظهر مع المشغّل وتُقدّم إلى Home Assistant."
+      },
+      "room_id": {
+        "label": "معرّف المنطقة في Home Assistant",
+        "help": "يربط السماعة بمنطقة في Home Assistant."
+      },
+      "volume_controller": {
+        "label": "التحكم في مستوى الصوت",
+        "help": "يغيّر PulseAudio مستوى الصوت في النظام للسماعة؛ بينما يضبط Sendspin مقياس البث الصوتي بدلاً من ذلك.",
+        "options": {
+          "pa": "PulseAudio",
+          "sendspin": "بث Sendspin"
+        }
+      },
+      "listen_port": {
+        "label": "منفذ المشغّل",
+        "help": "المنفذ الذي يتصل به Music Assistant لهذه السماعة. تركه فارغًا يختار منفذًا تلقائيًا."
+      },
+      "idle_mode": {
+        "label": "عند الخمول",
+        "help": "ما يفعله الجسر عندما لا يكون هناك أي تشغيل.",
+        "options": {
+          "default": "البقاء متصلاً",
+          "power_save": "توفير الطاقة",
+          "auto_disconnect": "قطع الاتصال",
+          "keep_alive": "إبقاء السماعة نشطة"
+        }
+      },
+      "power_save_delay_minutes": {
+        "label": "توفير الطاقة بعد",
+        "help": "تشغيل وضع توفير الطاقة بعد انقضاء هذه المدة دون صوت."
+      },
+      "idle_disconnect_minutes": {
+        "label": "قطع الاتصال بعد",
+        "help": "قطع اتصال Bluetooth بعد انقضاء هذه المدة دون صوت. القيمة 0 لا تقطع الاتصال أبدًا."
+      },
+      "start_in_standby": {
+        "label": "البدء في وضع الاستعداد",
+        "help": "إبقاء اتصال Bluetooth مقطوعًا عند بدء تشغيل الجسر، والاتصال فقط عندما يبدأ Music Assistant التشغيل عبر هذه السماعة."
+      },
+      "keep_alive_method": {
+        "label": "إشارة إبقاء النشاط",
+        "help": "تناسب النغمة غير المسموعة بتردد 2 Hz معظم السماعات؛ بينما يساعد الصمت مع السماعات القليلة التي تتأثر بهذه النغمة.",
+        "options": {
+          "infrasound": "نغمة غير مسموعة",
+          "silence": "صمت",
+          "none": "لا شيء"
+        }
+      },
+      "keepalive_interval": {
+        "label": "الفاصل الزمني للإشارة",
+        "help": "الوقت الفاصل بين دفعات إشارة إبقاء النشاط."
+      },
+      "static_delay_ms": {
+        "label": "تعويض تأخير السماعة",
+        "help": "مقدار تأخر هذه السماعة في تشغيل الصوت. يرسل الجسر الصوت مبكرًا بهذا المقدار ليبقى متزامنًا مع المجموعة."
+      },
+      "min_buffer_ms": {
+        "label": "الحد الأدنى للتخزين المؤقت",
+        "help": "مقدار الصوت الذي تحتفظ به السماعة في قائمة الانتظار أثناء التشغيل."
+      },
+      "required_lead_time_ms": {
+        "label": "مهلة البدء المطلوبة",
+        "help": "الوقت الذي تحتاجه السماعة قبل تشغيل الصوت الأول."
+      },
+      "allow_call_mode": {
+        "label": "السماح بملف سماعة الرأس (المكالمات)",
+        "help": "عند الإيقاف، تبقى السماعة على ملف A2DP للموسيقى ويُعاد تبديل البطاقة إذا استعاد المضيف ملف سماعة الرأس. وعند التشغيل، يُسمح لتطبيق آخر باستخدام ميكروفون السماعة للمكالمات؛ وينخفض الصوت إلى 8 kHz أحادي القناة أثناء نشاط هذا الملف."
+      },
+      "warm_hold_seconds": {
+        "label": "مدة الإبقاء جاهزًا بعد الإيقاف",
+        "help": "عدد الثواني لإبقاء مخرج الصوت مفتوحًا بين المقاطع أو المسحات بحيث يبدأ البث التالي بسلاسة."
+      }
+    },
+    "deviceGroups": {
+      "speaker": "السماعة",
+      "idle": "سلوك الخمول",
+      "sync": "التوقيت"
+    },
+    "leave": "المغادرة دون حفظ",
+    "search": "البحث في الإعدادات",
+    "nothingFound": "لا يوجد ما يطابق «{q}».",
+    "changed": "تم التغيير",
+    "loadFailed": "تعذر تحميل الإعدادات.",
+    "retry": "إعادة المحاولة",
+    "autosave": {
+      "saved": "تم الحفظ",
+      "failed": "تعذر الحفظ: {reason}",
+      "hint": "تُحفظ التغييرات تلقائيًا.",
+      "saving": "جارٍ الحفظ…"
+    },
+    "appliesAfterRestart": "تُطبّق بعض الإعدادات هنا بعد إعادة التشغيل؛ ويعرض الحفظ إعادة التشغيل عند الحاجة.",
+    "timezone": {
+      "preview": "الوقت المحلي: {time}",
+      "invalid": "اسم منطقة زمنية غير معروف وفق معيار IANA"
+    }
+  },
+  "timing": {
+    "suggestion": "تعويض التأخير المقترح: {value} ms",
+    "applySuggestion": "تطبيق",
+    "history": {
+      "title": "التوقيت الأخير",
+      "syncError": "خطأ المزامنة {ms} ms",
+      "empty": "لا توجد عينات توقيت بعد؛ ستظهر أثناء تشغيل السماعة.",
+      "buffer": "الصوت المخزن مؤقتًا",
+      "error": "خطأ المزامنة"
+    },
+    "playout": {
+      "title": "بث التشغيل",
+      "yes": "نعم",
+      "no": "لا",
+      "settling": "قيد الاستقرار، {s} s كحد أقصى",
+      "fallback": "تراجعت مزامنة التشغيل إلى المخرج العادي: {reason}",
+      "unknownReason": "سبب غير معروف",
+      "rows": {
+        "error": "الخطأ",
+        "p95": "الخطأ p95",
+        "slope": "انحراف الخطأ",
+        "corrections": "التصحيحات",
+        "jumps": "القفزات",
+        "underruns": "نقص التدفق",
+        "paLatency": "تأخير PulseAudio",
+        "hostLatency": "تأخير المضيف",
+        "sinkRate": "معدل المخرج",
+        "clockSlew": "انحراف الساعة",
+        "warm": "جاهز",
+        "warmHold": "مدة الإبقاء جاهزًا",
+        "measurementMode": "وضع القياس"
+      }
+    },
+    "air": {
+      "title": "مستشعر الهواء",
+      "chip": "الهواء: {state}، H {h} ms",
+      "chipNoH": "الهواء: {state}",
+      "states": {
+        "off": "متوقف",
+        "unavailable": "غير متاح",
+        "unsupported_codec": "برنامج ترميز غير مدعوم",
+        "unsupported_input": "مدخل غير مدعوم",
+        "no_signal": "لا توجد إشارة",
+        "acquiring": "جارٍ الالتقاط",
+        "locked": "مقفل",
+        "holding": "قيد الاحتفاظ",
+        "no_lock": "فُقد القفل"
+      },
+      "rows": {
+        "state": "الحالة",
+        "host": "موضع المضيف",
+        "confidence": "مستوى الثقة",
+        "psr": "نسبة الذروة (PSR)",
+        "lock": "آخر تأكيد"
+      },
+      "agoSeconds": "منذ {s} s",
+      "reasons": {
+        "needs_measure": "يتطلب مزامنة التشغيل في وضع القياس أو الحلقة.",
+        "not_bluetooth": "تُدعم سماعات Bluetooth فقط.",
+        "cpu_budget": "متوقف: استهلك المستشعر وقتًا مفرطًا من المعالج.",
+        "internal_error": "توقف بعد خطأ داخلي؛ وسيُعاد تشغيله مع البث التالي.",
+        "playout_fallback": "تراجعت مزامنة التشغيل إلى المخرج العادي.",
+        "unsupported_input": "تنسيق الصوت غير مدعوم (44.1 و48 kHz، من 16 إلى 32 بت).",
+        "no_cap_net_raw": "مراقب Bluetooth غير متاح (يتطلب CAP_NET_RAW).",
+        "unsupported_platform": "لا يحتوي هذا النظام على مراقب Bluetooth HCI (متاح على Linux فقط).",
+        "monitor_error": "فشل مراقب Bluetooth.",
+        "sbc_params": "معاملات بث SBC غير مدعومة.",
+        "sbc_fragmented": "تقسّم السماعة إطارات SBC على عدة حزم.",
+        "codec": "تستخدم السماعة برنامج الترميز {codec}؛ يُدعم SBC فقط.",
+        "unknown": "السبب: {reason}"
+      },
+      "correction": {
+        "bias": "انحياز الهواء {value} ms",
+        "corrections": "تصحيحات الهواء {n}",
+        "state": "انحياز الهواء: {state}",
+        "states": {
+          "none": "لا يوجد",
+          "seeded": "مُغذّى مسبقًا",
+          "seeding": "قيد التغذية الأولية",
+          "active": "نشط",
+          "held": "محتفظ به"
+        }
+      }
+    },
+    "details": "التفاصيل التقنية",
+    "maSync": {
+      "label": "معايرة مزامنة المجموعة",
+      "help": "تُجرى معايرة التأخير الصوتي للسماعة وتصحيح الغرفة في Music Assistant ضمن الإعدادات -> Sendspin Sync.",
+      "open": "المعايرة في Music Assistant"
+    },
+    "calibrationActive": "معايرة Music Assistant أو تصحيح الغرفة قيد التشغيل حاليًا — تم إيقاف تعديلات المزامنة التلقائية مؤقتًا وقفل تعديلات التأخير اليدوية.",
+    "calibrationSilentHint": "هذه السماعة في وضع كتم الصوت حاليًا أو عند مستوى الصوت 0%. ألغِ كتم الصوت وارفع مستوى الصوت قبل بدء معايرة Music Assistant."
+  },
+  "system": {
+    "bridge": "الجسر",
+    "uptime": "مدة التشغيل",
+    "memory": "الذاكرة",
+    "platform": "المنصة",
+    "python": "Python",
+    "audio": "خادم الصوت",
+    "bluez": "BlueZ",
+    "downloads": "التنزيلات",
+    "downloadAction": "تنزيل",
+    "download": {
+      "report": {
+        "label": "تقرير التشخيص",
+        "help": "كل ما يحتاجه تقرير الأخطاء، مع إزالة البيانات السرية."
+      },
+      "logs": {
+        "label": "سجل الخدمة",
+        "help": "سجل الجسر كنص."
+      },
+      "timeline": {
+        "label": "الجدول الزمني للاسترداد",
+        "help": "أحداث بدء التشغيل والأجهزة بصيغة CSV."
+      },
+      "config": {
+        "label": "التكوين",
+        "help": "بدون كلمات المرور والرموز."
+      }
+    },
+    "players": "عمليات المشغّل",
+    "noPlayers": "لا توجد عمليات مشغّل قيد التشغيل.",
+    "player": "المشغّل",
+    "restarts": "مرات إعادة التشغيل",
+    "state": "الحالة",
+    "running": "قيد التشغيل",
+    "reconnecting": "جارٍ إعادة الاتصال",
+    "stopped": "متوقف",
+    "hooks": {
+      "title": "Webhooks",
+      "help": "يرسل الجسر أحداث الأجهزة والجسر عبر طلبات POST إلى هذه العناوين، وتبقى محفوظة حتى إعادة تشغيل الجسر.",
+      "allEvents": "جميع الأحداث",
+      "counts": "تم تسليم {ok}، وفشل {failed}",
+      "remove": "إزالة",
+      "url": "العنوان",
+      "categories": "الفئات (اختياري)",
+      "add": "إضافة"
+    }
+  },
+  "guidance": {
+    "title": "ما يتطلب الانتباه",
+    "done": "تم: {action}",
+    "dismiss": "تجاهل الإشعار"
+  },
+  "nav": {
+    "home": "الأجهزة",
+    "homeShort": "الأجهزة",
+    "groups": "المجموعات",
+    "groupsShort": "المجموعات",
+    "settings": "الإعدادات",
+    "settingsShort": "الإعدادات",
+    "diagnostics": "التشخيص",
+    "diagnosticsShort": "الحالة",
+    "hardware": "العتاد",
+    "hardwareShort": "العتاد"
+  },
+  "home": {
+    "connected": "{n} من {total} متصل عبر Bluetooth",
+    "playing": "{n} قيد التشغيل",
+    "source": {},
+    "checklist": {
+      "title": "الخطوات الأولى",
+      "progress": "اكتمل {done} من {total}",
+      "speaker": "أضف سماعتك الأولى",
+      "speakerAction": "إضافة سماعة",
+      "ma": "تسجيل الدخول إلى Music Assistant",
+      "maAction": "فتح الإعدادات",
+      "dismiss": "إخفاء الخطوات الأولى"
+    }
+  },
+  "groups": {
+    "via": "Music Assistant على {url}",
+    "connectFirst": "اربط الجسر بخادم Music Assistant لعرض مجموعاته والتحكم فيها.",
+    "refresh": "تحديث"
+  },
+  "addSpeaker": {
+    "title": "إضافة جهاز",
+    "findHelp": "ضع السماعة في وضع الاقتران. ستظهر السماعات القريبة أدناه.",
+    "scan": "بحث",
+    "scanAgain": "البحث مجددًا",
+    "scanHint": "ضع السماعة في وضع الاقتران، ثم اضغط على بحث.",
+    "looking": "جارٍ البحث عن السماعات…",
+    "add": "إضافة",
+    "signal": {
+      "success": "قوية",
+      "warning": "متوسطة",
+      "error": "ضعيفة",
+      "neutral": "—"
+    },
+    "trouble": "ألم يتم العثور على السماعة أو فشل الاقتران؟",
+    "alreadyPaired": "اختر سماعة مقترنة بالفعل",
+    "backToScan": "العودة إلى البحث",
+    "paired": "تم الاقتران. أعطِها اسمًا وحدد لها غرفة.",
+    "roomHint": "اختياري. تظهر مع المشغّل وتُقدّم إلى Home Assistant.",
+    "addToBridge": "إضافة إلى الجسر",
+    "addedTitle": "أصبحت {name} على الجسر.",
+    "testHelp": "شغّل نقرة قصيرة للتحقق من أنك تسمعها.",
+    "waiting": "جارٍ توصيل صوت السماعة — يستغرق ذلك بضع ثوانٍ.",
+    "testSound": "تشغيل صوت الاختبار",
+    "done": "تم",
+    "tabs": {
+      "bluetooth": "السماعة",
+      "audio": "مخرج الصوت",
+      "source": "مصدر الصوت"
+    },
+    "audio": {
+      "intro": "شغّل الصوت عبر مخرج الصوت الخاص بهذا الحاسوب، مثل USB DAC أو بطاقة صوت أو HDMI.",
+      "none": "لم يتم العثور على مخارج صوت.",
+      "refresh": "تحديث",
+      "inUse": "مُستخدم بالفعل بواسطة مشغّل آخر",
+      "named": "اختر اسمًا وغرفة لهذا المخرج.",
+      "looking": "جارٍ البحث عن مخارج الصوت…",
+      "taken": "مشغّل آخر يستخدم هذا المخرج بالفعل."
+    },
+    "pairing": "جارٍ إقران {name}…",
+    "errorNext": "تحقق من أن السماعة في وضع الاقتران وقريبة من المحوّل، ثم حاول مرة أخرى.",
+    "source": {
+      "help": "اختر مدخل صوت محليًا أو أقرن جهاز Bluetooth. يعمل هذا حتى وإن لم يكن Music Assistant مقترنًا بعد.",
+      "bluetooth": "مصدر Bluetooth",
+      "local": "مدخل محلي",
+      "maHint": "لم يتم إقران Music Assistant بعد؛ يمكنك إضافة المصدر الآن وإقران Music Assistant لاحقًا.",
+      "pairing": "نافذة الاقتران مفتوحة: {time}",
+      "pairingHint": "على الهاتف أو الجهاز اللوحي أو الحاسوب المحمول، اختر الجسر في إعدادات Bluetooth واسمح بصوت الوسائط.",
+      "stopPairing": "إيقاف الاقتران",
+      "pair": "إقران جهاز",
+      "pairHint": "يصبح الجسر قابلاً للاكتشاف لمدة دقيقتين.",
+      "noBluetooth": "لم يتم إقران أي مصدر Bluetooth بعد.",
+      "showMonitors": "إظهار مصادر صوت النظام",
+      "refresh": "تحديث",
+      "captureUnavailable": "التقاط الصوت غير متاح على هذا المضيف ({kind})؛ لا يزال الاقتران يعمل، لكن لا يمكن إضافة مداخل محلية.",
+      "choose": "اختيار",
+      "noLocal": "لم يتم العثور على أي مدخل صوت محلي.",
+      "node": "مدخل الصوت",
+      "nodeHint": "اسم مصدر PulseAudio أو PipeWire node.name. اختر مدخلاً مكتشفًا أعلاه أو أدخل واحدًا يدويًا.",
+      "name": "الاسم",
+      "add": "إضافة مدخل",
+      "manualHint": "تم حفظ المدخل ولكن لم يتم تفعيله: استخدم مفتاح المصدر في الإعدادات عندما تريد بدء الالتقاط.",
+      "added": "تمت إضافة {name}.",
+      "localFailed": "تعذّر تحميل مداخل الصوت المحلية.",
+      "pairFailed": "تعذّر فتح نافذة الاقتران.",
+      "addFailed": "تعذّرت إضافة مدخل الصوت هذا."
+    }
+  },
+  "connection": {
+    "lost": "فُقد الاتصال بالجسر — جارٍ إعادة الاتصال. قد تكون البيانات المعروضة غير محدّثة.",
+    "reload": "إعادة التحميل"
+  },
+  "shortcuts": {
+    "title": "اختصارات لوحة المفاتيح",
+    "places": "الانتقال إلى السماعات، المجموعات، الإعدادات، التشخيص، الأجهزة",
+    "add": "إضافة سماعة",
+    "search": "البحث في هذه الصفحة",
+    "help": "إظهار هذه القائمة",
+    "close": "إغلاق مربع حوار أو قائمة"
+  },
+  "speaker": {
+    "retryA2dp": "إعادة محاولة A2DP",
+    "groups": {
+      "connection": "الاتصال",
+      "bridge": "على هذا الجسر"
+    },
+    "reconnect": "إعادة الاتصال",
+    "standby": "التحويل إلى وضع الاستعداد",
+    "wake": "إيقاظ",
+    "claim": "استخدام هذا الجسر كمصدر",
+    "handOver": "تحرير السماعة",
+    "takeBack": "استعادة السماعة",
+    "disable": "تعطيل",
+    "enable": "تفعيل",
+    "remove": "إزالة السماعة",
+    "removeTitle": "إزالة {name}؟",
+    "removeMessage": "يختفي المشغّل الخاص بها من Music Assistant وتُزال عملية اقتران Bluetooth الخاصة بها. لاستخدامها مرة أخرى، أضفها كسماعة جديدة.",
+    "settings": "الإعدادات",
+    "repairTitle": "إقران {name} مرة أخرى؟"
+  },
+  "server": {
+    "action": {
+      "apply_latency_recommended": {
+        "label": "تطبيق تأخير {value} مللي ثانية"
+      },
+      "edit_ma_server": {
+        "label": "تعديل خادم Music Assistant"
+      },
+      "enable_device": {
+        "label": "تفعيل | تفعيل {count} سماعات"
+      },
+      "open_adapter_settings": {
+        "label": "فتح إعدادات المحوّل"
+      },
+      "open_audio_diagnostics": {
+        "label": "فتح التشخيص"
+      },
+      "open_bluetooth_settings": {
+        "label": "فتح إعدادات Bluetooth"
+      },
+      "open_config": {
+        "label": "فتح الإعدادات"
+      },
+      "open_devices_settings": {
+        "label": "فتح إعدادات السماعات"
+      },
+      "open_diagnostics": {
+        "label": "فتح التشخيص"
+      },
+      "open_ma_settings": {
+        "label": "فتح إعدادات Music Assistant"
+      },
+      "open_output_diagnostics": {
+        "label": "فتح التشخيص"
+      },
+      "open_player_settings": {
+        "label": "فتح إعدادات المشغّل"
+      },
+      "open_runtime_diagnostics": {
+        "label": "فتح التشخيص"
+      },
+      "prefer_sbc_codec": {
+        "label": "تفضيل برنامج الترميز SBC"
+      },
+      "recheck_outputs": {
+        "label": "إعادة فحص مخارج الصوت"
+      },
+      "reclaim_bluetooth": {
+        "label": "استعادة السماعة | استعادة {count} سماعات"
+      },
+      "reconnect_device": {
+        "label": "إعادة توصيل السماعة | إعادة توصيل {count} سماعات"
+      },
+      "release_bluetooth": {
+        "label": "تحرير السماعة"
+      },
+      "repair_speaker": {
+        "label": "إقران السماعة مرة أخرى"
+      },
+      "rerun_checks": {
+        "label": "تشغيل الفحوصات مرة أخرى"
+      },
+      "rerun_preflight": {
+        "label": "تشغيل فحص المضيف مرة أخرى"
+      },
+      "retry_ma_discovery": {
+        "label": "البحث عن Music Assistant مرة أخرى"
+      },
+      "revalidate_ma_link": {
+        "label": "التحقق من رابط Music Assistant مرة أخرى"
+      },
+      "review_buffer_settings": {
+        "label": "مراجعة إعدادات المخزن المؤقت"
+      },
+      "review_diagnostics": {
+        "label": "مراجعة التشخيص"
+      },
+      "review_latency_settings": {
+        "label": "مراجعة إعدادات التأخير"
+      },
+      "review_pulse_latency": {
+        "label": "مراجعة تأخير الصوت"
+      },
+      "scan_devices": {
+        "label": "البحث عن السماعات"
+      },
+      "start_pairing": {
+        "label": "بدء الاقتران"
+      },
+      "test_ma_connection": {
+        "label": "اختبار اتصال Music Assistant"
+      },
+      "tune_latency_compensation": {
+        "label": "ضبط تعويض التأخير"
+      },
+      "unmute_speaker": {
+        "label": "إلغاء كتم صوت السماعة"
+      }
+    },
+    "blocked": {
+      "daemon_disconnected": {
+        "message": "رابط الصوت إلى Music Assistant غير متصل."
+      },
+      "ma_disconnected": {
+        "message": "الجسر غير متصل بواجهة Music Assistant API."
+      },
+      "ma_queue_unknown": {
+        "message": "لا توجد لدى Music Assistant قائمة انتظار لهذه السماعة بعد."
+      },
+      "ma_reconnecting": {
+        "message": "يعيد Music Assistant الاتصال."
+      },
+      "no_sink": {
+        "message": "لم يتم إعداد أي مخرج صوت."
+      },
+      "not_paired": {
+        "message": "لم تعد السماعة مقترنة. ضعها في وضع الاقتران وأعد إقرانها."
+      },
+      "reconnecting": {
+        "message": "إعادة الاتصال قيد التقدم بالفعل."
+      },
+      "released": {
+        "message": "تم تحرير Bluetooth من الجسر. استعِد السماعة أولاً."
+      },
+      "stopping": {
+        "message": "المشغّل قيد الإيقاف."
+      }
+    },
+    "cause": {
+      "air_not_effective": {
+        "text": "مستشعر الهواء لا يعمل لهذه السماعة (يحتاج إلى سماعة Bluetooth)."
+      },
+      "air_not_locked": {
+        "text": "لم يثبت مستشعر الهواء على بث هذه السماعة منذ بدئه."
+      },
+      "air_unavailable": {
+        "text": "لا يمكن لمستشعر الهواء العمل لهذه السماعة (راجع حالة مستشعر الهواء الخاصة بها)."
+      },
+      "cpu_budget": {
+        "text": "استهلكت قراءة مراقب Bluetooth من المعالج أكثر من الحد المخصص لها، لذا سيبقى مستشعر الهواء متوقفًا حتى يُعاد تشغيل الجسر."
+      },
+      "internal_error": {
+        "text": "واجه مستشعر الهواء خطأً داخليًا وأوقف نفسه (التفاصيل في السجل)."
+      },
+      "module_suspend_on_idle": {
+        "text": "الوحدة module-suspend-on-idle الخاصة بـ PulseAudio محمّلة وتُوقف المخارج الخاملة مؤقتًا."
+      },
+      "monitor_error": {
+        "text": "فشل مقبس مراقب Bluetooth؛ يواصل الجسر إعادة المحاولة."
+      },
+      "no_cap_net_raw": {
+        "text": "لا يمكن للجسر فتح مقبس مراقب Bluetooth: يحتاج إلى صلاحية NET_RAW (أضف NET_RAW إلى cap_add الخاص بالحاوية)."
+      },
+      "observed_suspend": {
+        "text": "أوقف المضيف مخرج الصوت لهذه السماعة مؤقتًا بينما كانت السماعة متصلة وخاملة."
+      },
+      "playout_fallback": {
+        "text": "تراجع محرك التشغيل إلى المشغّل القديم، لذا لا يوجد جدول للمقارنة معه."
+      },
+      "sink_ambiguous": {
+        "text": "تطابقه عدة مخارج متماثلة ولا يمكن التمييز بينها."
+      },
+      "sink_in_use": {
+        "text": "مشغّل آخر يشغّل الصوت عبره بالفعل."
+      },
+      "sink_unplugged": {
+        "text": "إنه مفصول أو تمت إعادة تسميته."
+      },
+      "unknown_suspend": {
+        "text": "أوقف المضيف مخرج الصوت لهذه السماعة مؤقتًا."
+      },
+      "unsupported_input": {
+        "text": "تنسيق صوت البث غير مدعوم (يحتاج مستشعر الهواء إلى 44.1 أو 48 كيلوهرتز)."
+      },
+      "unsupported_platform": {
+        "text": "لا يحتوي هذا النظام على مقبس مراقب Bluetooth (نظام Linux فقط)."
+      },
+      "wireplumber_suspend_timeout": {
+        "text": "يُوقف WirePlumber عقد Bluetooth الخاملة مؤقتًا (session.suspend-timeout-seconds)."
+      }
+    },
+    "event": {
+      "audio-stream-stalled": {
+        "summary": "التشغيل نشط ولكن لا يصل أي بث صوتي",
+        "title": "توقّف الصوت"
+      },
+      "audio-streaming": {
+        "summary": "أصبح البث الصوتي نشطًا",
+        "title": "بث الصوت جارٍ"
+      },
+      "bluetooth-connected": {
+        "summary": "اتصلت سماعة Bluetooth",
+        "title": "السماعة متصلة"
+      },
+      "bluetooth-disconnected": {
+        "summary": "انقطع اتصال سماعة Bluetooth",
+        "title": "السماعة غير متصلة"
+      },
+      "bluetooth-reconnect-failed": {
+        "summary": "فشلت إعادة توصيل Bluetooth",
+        "title": "فشلت إعادة الاتصال"
+      },
+      "bluetooth-reconnected": {
+        "summary": "نجحت إعادة توصيل Bluetooth",
+        "title": "تمت إعادة توصيل السماعة"
+      },
+      "bluetooth-standby-entered": {
+        "summary": "انتقلت السماعة إلى وضع الاستعداد بعد {idle_minutes} دقيقة بدون صوت",
+        "title": "وضع الاستعداد"
+      },
+      "bluetooth-standby-exited": {
+        "summary": "تستيقظ السماعة من وضع الاستعداد",
+        "title": "جارٍ الإيقاظ"
+      },
+      "bt-management-disabled": {
+        "summary": "حرّر الجسر اتصال Bluetooth الخاص بهذه السماعة",
+        "title": "تم تحرير Bluetooth"
+      },
+      "bt-management-reclaimed": {
+        "summary": "أعادت السماعة الاتصال من تلقاء نفسها، لذا استعاد الجسر اتصال Bluetooth الخاص بها",
+        "title": "تمت استعادة Bluetooth"
+      },
+      "daemon-connected": {
+        "summary": "اتصل المشغّل بـ Music Assistant",
+        "title": "رابط الصوت متصل"
+      },
+      "daemon-disconnected": {
+        "summary": "انقطع اتصال المشغّل بـ Music Assistant",
+        "title": "رابط الصوت مقطوع"
+      },
+      "health-bluetooth_disconnected": {
+        "summary": "سماعة Bluetooth غير متصلة",
+        "title": "غير متصل"
+      },
+      "health-a2dp_unavailable": {
+        "summary": "سجّل المضيف ملف تعريف HFP/المكالمات فقط؛ لا يمكن تشغيل الموسيقى حتى يعود A2DP.",
+        "title": "A2DP غير متاح"
+      },
+      "health-daemon_disconnected": {
+        "summary": "مشغّل Sendspin غير متصل",
+        "title": "رابط الصوت مقطوع"
+      },
+      "health-error": {
+        "summary": "{error}",
+        "title": "خطأ"
+      },
+      "health-foreign_server": {
+        "summary": "متصل بـ Music Assistant على {host} {name}، وليس بـ Music Assistant الخاص بهذا الجسر",
+        "title": "خادم Music Assistant آخر"
+      },
+      "health-idle": {
+        "summary": "خامل",
+        "title": "خامل"
+      },
+      "health-ma_reconnecting": {
+        "summary": "جارٍ تحديث اتصال Music Assistant",
+        "title": "تحديث رابط Music Assistant"
+      },
+      "health-output_missing": {
+        "summary": "مخرج الصوت مفقود",
+        "title": "مخرج الصوت مفقود"
+      },
+      "health-playback_without_audio": {
+        "summary": "التشغيل نشط ولكن لا يصل أي بث صوتي",
+        "title": "توقّف الصوت"
+      },
+      "health-reconnecting": {
+        "summary": "إعادة توصيل Bluetooth قيد التقدم",
+        "title": "جارٍ إعادة الاتصال"
+      },
+      "health-released": {
+        "summary": "تم تحرير Bluetooth من الجسر",
+        "title": "تم التحرير"
+      },
+      "health-resyncing": {
+        "summary": "جارٍ إعادة مزامنة الصوت",
+        "title": "جارٍ إعادة المزامنة"
+      },
+      "health-sink_muted": {
+        "summary": "مخرج الصوت مكتوم في النظام",
+        "title": "مخرج الصوت مكتوم"
+      },
+      "health-stopping": {
+        "summary": "المشغّل قيد الإيقاف",
+        "title": "جارٍ الإيقاف"
+      },
+      "ma-monitor-stale": {
+        "summary": "انقطع اتصال Music Assistant: {error}",
+        "title": "فُقد رابط Music Assistant"
+      },
+      "ma-server-refused": {
+        "summary": "تم رفض Music Assistant على {host}: ينتمي هذا الجسر إلى {owner}",
+        "title": "تم رفض Music Assistant"
+      },
+      "playback-started": {
+        "summary": "بدأ التشغيل",
+        "title": "بدأ التشغيل"
+      },
+      "playback-stopped": {
+        "summary": "توقّف التشغيل",
+        "title": "توقّف التشغيل"
+      },
+      "reanchoring": {
+        "summary": "جارٍ إعادة مزامنة توقيت البث",
+        "title": "جارٍ إعادة المزامنة"
+      },
+      "reconnecting": {
+        "summary": "إعادة توصيل Bluetooth قيد التقدم",
+        "title": "جارٍ إعادة الاتصال"
+      },
+      "runtime-error-cleared": {
+        "summary": "لم يعد الخطأ موجودًا",
+        "title": "تم مسح الخطأ"
+      },
+      "runtime-error": {
+        "summary": "{error}",
+        "title": "خطأ"
+      },
+      "sink-lost": {
+        "summary": "تم فصل مخرج الصوت؛ ينتظر المشغّل على مخرج بديل مؤقت",
+        "title": "فُقد مخرج الصوت"
+      },
+      "sink-muted": {
+        "summary": "مخرج الصوت مكتوم في النظام",
+        "title": "مخرج الصوت مكتوم"
+      },
+      "sink-rematched": {
+        "summary": "تم العثور على مخرج الصوت باسم جديد: {sink}",
+        "title": "تمت إعادة تسمية مخرج الصوت"
+      },
+      "sink-restored": {
+        "summary": "عاد مخرج الصوت: {sink}",
+        "title": "عاد مخرج الصوت"
+      },
+      "sink-unmuted": {
+        "summary": "تم إلغاء كتم صوت مخرج الصوت",
+        "title": "تم إلغاء كتم مخرج الصوت"
+      },
+      "startup-config": {
+        "summary": "جارٍ تحميل التكوين",
+        "title": "التكوين"
+      },
+      "startup-devices": {
+        "summary": "تم تجهيز قائمة السماعات",
+        "title": "السماعات"
+      },
+      "startup-failed": {
+        "summary": "فشل بدء التشغيل: {message}",
+        "title": "فشل بدء التشغيل"
+      },
+      "startup-idle": {
+        "summary": "تم بدء التشغيل",
+        "title": "بدء التشغيل"
+      },
+      "startup-integrations": {
+        "summary": "تمت تهيئة تكامل Music Assistant",
+        "title": "التكاملات"
+      },
+      "startup-ready": {
+        "summary": "اكتمل بدء التشغيل",
+        "title": "جاهز"
+      },
+      "startup-runtime": {
+        "summary": "تم تجهيز تكوين وقت التشغيل",
+        "title": "وقت التشغيل"
+      },
+      "startup-shutdown": {
+        "summary": "الجسر قيد إيقاف التشغيل",
+        "title": "إيقاف التشغيل"
+      },
+      "startup-web": {
+        "summary": "واجهة الويب جاهزة",
+        "title": "واجهة الويب"
+      }
+    },
+    "header": {
+      "add_first_speaker": {
+        "label": "إضافة أول سماعة"
+      },
+      "all_disabled": {
+        "label": "جميع السماعات معطّلة"
+      },
+      "all_released": {
+        "label": "جميع السماعات محرّرة"
+      },
+      "devices_ready": {
+        "label": "{ready}/{total} من السماعات النشطة جاهزة"
+      },
+      "first_run": {
+        "label": "التشغيل الأول"
+      },
+      "issues_attention": {
+        "label": "{count} مشكلات تتطلب الانتباه"
+      },
+      "no_playable_speaker": {
+        "label": "لا توجد سماعة متاحة للتشغيل"
+      },
+      "setup_progress": {
+        "label": "الإعداد {percent}%"
+      },
+      "startup": {
+        "label": "بدء التشغيل {percent}%"
+      },
+      "startup_finalizing": {
+        "label": "بدء التشغيل 90%"
+      },
+      "waiting_for_setup": {
+        "label": "بانتظار الإعداد"
+      }
+    },
+    "issue": {
+      "air_correction_inactive": {
+        "summary": "هذه السماعة في وضع الحلقة لكن التصحيح الهوائي لا يعمل؛ وتعمل كما في وضع القياس. {cause}",
+        "title": "{device}: التصحيح الهوائي لا يعمل"
+      },
+      "air_sensor_codec": {
+        "summary": "تبث السماعة بترميز {codec}، بينما يقرأ مستشعر الهواء ترميز SBC فقط. فعّل PREFER_SBC_CODEC وأعد توصيل السماعة. لن يتأثر التشغيل.",
+        "title": "{device}: يحتاج مستشعر الهواء إلى برنامج الترميز SBC"
+      },
+      "air_sensor_codec_unsupported": {
+        "summary": "تستخدم السماعة إعدادات SBC لا يدعمها مستشعر الهواء ({settings}). لن يتأثر التشغيل.",
+        "title": "{device}: يتعذر على مستشعر الهواء قراءة بث SBC لهذه السماعة"
+      },
+      "air_sensor_unavailable": {
+        "summary": "{causes} لن يتأثر التشغيل. لإخفاء هذا التنبيه، عطّل EXPERIMENTAL_AIR_SENSOR (يتطلب إعادة التشغيل).",
+        "title": "{device}: مستشعر الهواء غير متاح | مستشعر الهواء غير متاح على {count} سماعات"
+      },
+      "audio_unavailable": {
+        "summary": "يتعذر على الجسر الوصول إلى نظام الصوت حاليًا.",
+        "summary_all_disabled": "يتعذر على الجسر الوصول إلى نظام الصوت حاليًا. استعد الوصول إلى الصوت قبل تفعيل أي سماعة، وإلا سيبقى التشغيل غير متاح.",
+        "summary_no_server": "لم يتم العثور على خادم PulseAudio أو PipeWire.",
+        "summary_no_server_env": "لم يتم العثور على خادم PulseAudio أو PipeWire: المتغير PULSE_SERVER غير مضبوط.",
+        "summary_socket_missing": "مقبس الصوت {socket} مهيّأ لكنه غير موجود على المضيف؛ لم يقم أي خادم صوت بإنشائه.",
+        "summary_socket_refused": "مقبس الصوت {socket} موصول، لكن خادم الصوت رفض الاتصال ({error}).",
+        "summary_socket_unreachable": "مقبس الصوت {socket} موصول، لكن يتعذر على الجسر فتحه ({error}).",
+        "title": "نظام الصوت غير متاح"
+      },
+      "auto_disabled_never_paired": {
+        "summary": "تم تعطيل هذه السماعة بعد إخفاقات متكررة في الاقتران. ضعها في وضع الاقتران وانقر على «تفعيل» للمحاولة مجددًا.",
+        "summary_error": "{error}",
+        "title": "تم تعطيل {device} تلقائيًا: لم يقترن مطلقًا"
+      },
+      "auto_released": {
+        "summary": "حرّر الجسر اتصال Bluetooth لهذه السماعة بعد مشكلات اتصال متكررة. | استعد {devices} ليتولى الجسر إدارتها مجددًا.",
+        "summary_error": "{error}",
+        "title": "تم تحرير {device} تلقائيًا | تم تحرير {count} سماعات تلقائيًا"
+      },
+      "bluetooth_unavailable": {
+        "summary": "لم يعثر الجسر على أي محوّل Bluetooth. افتح إعدادات المحوّل وحدّث القائمة.",
+        "summary_all_disabled": "يتعذر على الجسر الوصول إلى محوّل Bluetooth حاليًا. استعد الوصول إلى المحوّل قبل تفعيل أي سماعة، وإلا سيبقى التشغيل غير متاح.",
+        "summary_daemon_down": "خدمة Bluetooth (bluetoothd) لا تعمل على المضيف، لذا لا يرى الجسر أي محوّل حتى تبدأ الخدمة.",
+        "title": "محوّل Bluetooth غير متاح"
+      },
+      "bt_sink_suspend_in_gaps": {
+        "summary": "{cause} بعد مثل هذا التوقف، تعيد السماعة تشغيل البث وقد تنزاح بعشرات المللي ثانية. لا يغيّر الجسر إعدادات الصوت على المضيف أبدًا؛ لإيقاف ذلك، امنع المضيف من تعليق مخارج الصوت الخاملة: {docs}",
+        "title": "{device}: يوقف المضيف مخرج الصوت مؤقتًا بين الأغاني"
+      },
+      "config_dir_not_writable": {
+        "summary": "يتعذر على عملية الجسر (UID {uid}) الكتابة في {config_dir}. سيفشل حفظ رمز Music Assistant وتغييرات كلمة المرور وإعدادات السماعة. الإصلاح: {remediation}",
+        "title": "الدليل {config_dir} غير قابل للكتابة من قِبل الجسر"
+      },
+      "config_migration_failed": {
+        "summary": "بدأ الجسر بدون سماعات. تُرك ملف config.json دون تغيير وما زال هو الملف القديم. الخطأ: {error}. يرجى إرسال بلاغ خطأ.",
+        "title": "تعذّر تحديث التهيئة إلى هذا الإصدار"
+      },
+      "disconnected": {
+        "summary": "شغّل السماعة أو أعد توصيلها. | شغّل {devices} أو أعد توصيلها.",
+        "summary_error": "{error}",
+        "title": "السماعة {device} غير متصلة | {count} سماعات غير متصلة"
+      },
+      "duplicate_device": {
+        "summary": "هذه السماعة مسجّلة أيضًا باسم '{other_bridge}' في Music Assistant. يؤدي تشغيلها على جسرين إلى حلقات إعادة اتصال متكررة. عطّلها على أحد الجسرين أو أوقف الجسر الآخر. | هذه السماعات مسجّلة أيضًا على جسر آخر: {devices}. عطّلها على أحد الجسرين أو أوقف الآخر لتجنّب حلقات إعادة الاتصال.",
+        "title": "قد يتعارض {device} مع جسر آخر | قد تتعارض {count} سماعات مع جسر آخر"
+      },
+      "latency": {
+        "summary": "يمكن تحسين ضبط التأخير.",
+        "summary_high_latency": "تم ضبط تعويض التأخير، لكن التأخير الصوتي العام لا يزال مرتفعًا.",
+        "summary_multi_no_delays": "توجد عدة سماعات ولكن لم يُضبط تعويض التأخير لأي منها بعد.",
+        "summary_repeated_resyncs": "لوحظت عمليات إعادة مزامنة متكررة أثناء التشغيل.",
+        "title": "ضبط التأخير يتطلب الانتباه"
+      },
+      "ma_auth": {
+        "summary": "خادم Music Assistant غير جاهز بعد.",
+        "summary_no_credentials": "بيانات تسجيل الدخول إلى Music Assistant مفقودة.",
+        "summary_no_url": "عنوان Music Assistant غير مضبوط.",
+        "summary_not_connected": "بيانات تسجيل الدخول إلى Music Assistant محفوظة، لكن الجسر غير متصل.",
+        "title": "يتطلب Music Assistant الانتباه"
+      },
+      "missing_sink": {
+        "summary": "السماعة متصلة، لكن مخرج الصوت عبر Bluetooth غير جاهز بعد. | أعد توصيل {devices} أو تحقّق من إعداد الصوت لها.",
+        "summary_error": "{error}",
+        "title": "السماعة {device} متصلة لكن لا يوجد مخرج صوت جاهز لها | {count} سماعات متصلة لكن لا يوجد مخرج صوت جاهز لها"
+      },
+      "needs_attention": {
+        "summary": "راجع الأحداث الأخيرة والتشخيص.",
+        "summary_daemon_disconnected": "مشغّل Sendspin غير متصل.",
+        "summary_error": "{error}",
+        "summary_foreign_server": "متصل بـ Music Assistant على {host} {name}، وليس بـ Music Assistant الخاص بهذا الجسر.",
+        "summary_playback_without_audio": "التشغيل نشط لكن لا يصل أي بث صوتي.",
+        "summary_reconnecting": "إعادة الاتصال عبر Bluetooth قيد التنفيذ.",
+        "summary_resyncing": "جارٍ إعادة مزامنة الصوت.",
+        "summary_sink_muted": "مخرج الصوت مكتوم في النظام.",
+        "summary_stopping": "المشغّل قيد الإيقاف.",
+        "title": "{device} يتطلب الانتباه"
+      },
+      "never_paired": {
+        "summary": "أُضيفت هذه السماعة إلى الجسر لكنها لم تظهر في Bluetooth مطلقًا. ضعها في وضع الاقتران وانقر على «بدء الاقتران». | أُضيفت هذه السماعات لكنها لم تظهر في Bluetooth مطلقًا: {devices}. ضعها في وضع الاقتران وابدأ الاقتران.",
+        "summary_error": "{error}",
+        "title": "لم يقترن {device} مطلقًا | {count} سماعات لم تقترن مطلقًا"
+      },
+      "output_missing": {
+        "summary": "مخرج الصوت {sink} غير متاح. {cause} أعد توصيل الجهاز، أو اختر مخرجًا آخر في إعدادات المشغّل. وحتى ذلك الحين يبقى المشغّل في مجموعاته داخل Music Assistant صامتًا.",
+        "title": "{device}: مخرج الصوت مفقود"
+      },
+      "output_muted": {
+        "summary": "المخرج {sink} مكتوم في مازج النظام، لذا لا يُسمع أي صوت. لا يمكن لمستوى الصوت في Music Assistant إلغاء كتم الصوت: ألغِ كتمه من إعدادات الصوت في النظام. | ينطبق الأمر نفسه على: {others}.",
+        "title": "{device}: مخرج الصوت مكتوم | {count} مخارج صوت تتطلب الانتباه"
+      },
+      "output_port_unavailable": {
+        "summary": "المنفذ النشط {port} للمخرج {sink} لا يُبلغ عن أي اتصال. تحقّق من الكابل أو السماعات. | ينطبق الأمر نفسه على: {others}.",
+        "title": "{device}: لا يوجد شيء موصول بمخرج الصوت | {count} مخارج صوت تتطلب الانتباه"
+      },
+      "output_volume_zero": {
+        "summary": "المخرج {sink} مضبوط على 0 % في مازج النظام. لا يمكن لمستوى الصوت في Music Assistant رفعه: ارفعه من إعدادات الصوت في النظام. | ينطبق الأمر نفسه على: {others}.",
+        "title": "{device}: مستوى الصوت لمخرج الصوت هو 0 % | {count} مخارج صوت تتطلب الانتباه"
+      },
+      "pa_socket_missing": {
+        "summary": "مقبس الصوت {socket} مهيّأ لكنه غير موجود على المضيف بعد؛ ولم يقم أي خادم PipeWire أو PulseAudio بإنشائه. وهذه علامة شائعة على مضيف بدون واجهة رسومية لم يُفعّل فيه بقاء جلسة المستخدم (lingering).",
+        "title": "يتعذر الوصول إلى خادم الصوت: فعّل بقاء جلسة المستخدم"
+      },
+      "pa_socket_refused": {
+        "summary": "مقبس الصوت {socket} موصول، لكن خادم PipeWire أو PulseAudio على المضيف رفض الاتصال. وهذه علامة شائعة على مضيف بدون واجهة رسومية لم يُفعّل فيه بقاء جلسة المستخدم (lingering).",
+        "title": "يتعذر الوصول إلى خادم الصوت: فعّل بقاء جلسة المستخدم"
+      },
+      "repair_required": {
+        "summary": "لم تعد السماعة مقترنة، لذا تستمر محاولات إعادة الاتصال في الفشل. ضعها في وضع الاقتران وأقرنها مجددًا. | لم تعد هذه السماعات مقترنة. أعد إقران {devices} من وضع الاقتران.",
+        "summary_error": "{error}",
+        "title": "يحتاج {device} إلى إعادة الاقتران | تحتاج {count} سماعات إلى إعادة الاقتران"
+      },
+      "runtime_access": {
+        "summary": "يتعذر على الجسر الوصول إلى خدمات D-Bus على المضيف التي يحتاجها للتحكم في Bluetooth. افتح التشخيص وتحقق من نقاط الربط وصلاحيات الحاوية.",
+        "summary_all_disabled": "يتعذر على الجسر الوصول إلى خدمات المضيف التي يحتاجها حاليًا. استعد الوصول إلى المضيف قبل تفعيل أي سماعة، وإلا سيبقى التشغيل غير متاح.",
+        "title": "يتعذر على الجسر الوصول إلى خدمات المضيف التي يحتاجها"
+      },
+      "samsung_cod_filter": {
+        "summary": "أرسل {adapter} محاولة الاتصال ورفضتها السماعة برسالة 'Limited Resources'. تقوم مكبرات الصوت من سلسلة Samsung Q بتصفية عمليات الاقتران الواردة حسب فئة جهاز Bluetooth للبادئ. اضبط device_class على 0x00010c في {adapter} ضمن الإعدادات، Bluetooth، ثم أعد الاقتران.",
+        "summary_no_adapter": "أرسل محوّل Bluetooth محاولة الاتصال ورفضتها السماعة برسالة 'Limited Resources'. تقوم مكبرات الصوت من سلسلة Samsung Q بتصفية عمليات الاقتران الواردة حسب فئة جهاز Bluetooth للبادئ. اضبط device_class على 0x00010c في المحوّل ضمن الإعدادات، Bluetooth، ثم أعد الاقتران.",
+        "title": "{device}: رُفض الاقتران بواسطة مرشّح فئة الجهاز في السماعة"
+      },
+      "sendspin_daemon_loop_timeout": {
+        "summary": "يتصل المشغّل ثم يُقطع اتصاله أو ينقطع تلقائيًا وفق مؤقّت ثابت ({interval} ث). تحقّق من خادم Music Assistant والمنفذ، ثم شغّل «اختبار الاتصال».",
+        "title": "{device}: يخرج مشغّل Sendspin كل {interval} ث | {count} سماعات: يخرج مشغّل Sendspin على فترات ثابتة"
+      },
+      "sendspin_port_unreachable": {
+        "summary": "{error} تحقّق من أن SENDSPIN_PORT في إعدادات الجسر يطابق منفذ Sendspin في Music Assistant.",
+        "summary_error_only": "{error}",
+        "title": "يتعذر على {device} الوصول إلى خادم Sendspin"
+      },
+      "sendspin_url_malformed": {
+        "summary": "عدّل خادم Music Assistant في الإعدادات. يجب أن يكون اسم مضيف أو عنوان IP مجرّدًا، بدون http:// أو منفذ أو مسار.",
+        "title": "{device}: عنوان خادم Music Assistant غير صالح | عنوان خادم Music Assistant غير صالح"
+      },
+      "setup_audio": {
+        "summary_no_server": "لم يتم العثور على خادم PulseAudio أو PipeWire.",
+        "summary_no_server_env": "لم يتم العثور على خادم PulseAudio أو PipeWire: المتغير PULSE_SERVER غير مضبوط.",
+        "summary_no_sinks": "يمكن الوصول إلى خادم الصوت، لكنه لا يحتوي على مخارج صوت بعد.",
+        "summary_socket_missing": "مقبس الصوت {socket} مهيّأ لكنه غير موجود على المضيف؛ لم يقم أي خادم صوت بإنشائه.",
+        "summary_socket_refused": "مقبس الصوت {socket} موصول، لكن خادم الصوت رفض الاتصال ({error}).",
+        "summary_socket_unreachable": "مقبس الصوت {socket} موصول، لكن يتعذر على الجسر فتحه ({error}).",
+        "title": "التحقق من نظام الصوت"
+      },
+      "setup_bluetooth": {
+        "summary_daemon_down": "خدمة Bluetooth (bluetoothd) لا تعمل على المضيف، لذا لا يرى الجسر أي محوّل حتى تبدأ الخدمة.",
+        "summary_no_controller": "لم يعثر الجسر على أي محوّل Bluetooth.",
+        "summary_no_paired": "لا تتوفر أي سماعة Bluetooth مقترنة للجسر.",
+        "summary_no_paired_disabled": "لا تتوفر أي سماعة Bluetooth مقترنة، والسماعة المحفوظة معطّلة.",
+        "title": "التحقق من الوصول إلى Bluetooth"
+      },
+      "setup_bluetooth_pair": {
+        "summary_no_paired": "لا تتوفر أي سماعة Bluetooth مقترنة للجسر.",
+        "summary_no_paired_disabled": "لا تتوفر أي سماعة Bluetooth مقترنة، والسماعة المحفوظة معطّلة.",
+        "title": "إقران سماعة أو العثور عليها"
+      },
+      "setup_bridge_control": {
+        "summary_all_disabled": "جميع السماعات المهيّأة معطّلة حاليًا.",
+        "summary_all_released": "جميع السماعات المهيّأة محرّرة من الجسر حاليًا.",
+        "summary_all_released_auto": "حرّر الجسر جميع السماعات المهيّأة تلقائيًا بعد إخفاقات الاتصال.",
+        "title": "إتاحة سماعة"
+      },
+      "setup_latency": {
+        "summary_high_latency": "تم ضبط تعويض التأخير، لكن التأخير الصوتي العام مرتفع جدًا.",
+        "summary_multi_no_delays": "توجد عدة سماعات ولكن لم يُضبط تعويض التأخير لأي منها بعد.",
+        "title": "مراجعة ضبط التأخير"
+      },
+      "setup_ma_auth": {
+        "summary_no_credentials": "بيانات تسجيل الدخول إلى Music Assistant مفقودة.",
+        "summary_no_url": "عنوان Music Assistant غير مضبوط.",
+        "summary_not_connected": "بيانات تسجيل الدخول إلى Music Assistant محفوظة، لكن الجسر غير متصل.",
+        "title": "توصيل Music Assistant"
+      },
+      "setup_runtime_access": {
+        "summary_no_dbus": "يتعذر على الجسر الوصول إلى خدمات D-Bus على المضيف التي يحتاجها للتحكم في Bluetooth.",
+        "title": "التحقق من الوصول إلى المضيف"
+      },
+      "setup_sink_verification": {
+        "summary_missing_sink": "بعض السماعات المتصلة ليس لديها مخرج صوت Bluetooth جاهز.",
+        "summary_none_configured": "لم يتم تهيئة أي مشغّلات بعد.",
+        "summary_none_connected_bluetooth": "تمت تهيئة المشغّلات، لكن لا توجد سماعة متصلة عبر Bluetooth حاليًا.",
+        "summary_none_connected_mixed": "تمت تهيئة المشغّلات، لكن لا توجد سماعة متصلة عبر Bluetooth ولا يوجد أي مخرج صوت.",
+        "summary_none_connected_outputs": "تمت تهيئة المشغّلات، لكن لا يوجد أي من مخارج الصوت الخاصة بها.",
+        "title": "توصيل أول سماعة"
+      },
+      "setup_step": {
+        "summary": "لا تزال قائمة التحقق من الإعداد تحتوي على خطوة غير مكتملة.",
+        "title": "إنهاء الإعداد"
+      },
+      "sink_system_muted": {
+        "summary": "مخرج الصوت مكتوم. لن يتم تشغيل أي شيء حتى يُلغى كتم الصوت. قد يحدث هذا بعد تعطل أو إعادة تشغيل.",
+        "summary_error": "{error}",
+        "title": "{device}: مخرج الصوت مكتوم في النظام"
+      },
+      "transport_down": {
+        "summary": "السماعة متصلة، لكن مشغّل Sendspin الخاص بها لا يعمل. | أعد توصيل {devices} لاستعادة رابط الصوت.",
+        "summary_error": "{error}",
+        "title": "فقد {device} رابط الصوت الخاص به | فقدت {count} سماعات رابط الصوت الخاص بها"
+      }
+    },
+    "problem": {
+      "timing_changed": {
+        "detail": "تغيّر توقيت السماعة في مكان آخر. حدّث القيم وقِس المجموعة مجددًا قبل تطبيق أي مقترح."
+      },
+      "config_conflict": {
+        "detail": "تغيّرت إعدادات المشغّل أثناء فتح هذه الصفحة. أعد تحميل التهيئة قبل الحفظ؛ تم الاحتفاظ بالتعويض والمعايرات الحالية."
+      },
+      "already_in_standby": {
+        "detail": "السماعة في وضع الاستعداد بالفعل."
+      },
+      "bad_request": {
+        "detail": "الطلب غير صالح."
+      },
+      "bluetooth_busy": {
+        "detail": "اتصال Bluetooth مشغول بعملية أخرى. حاول مجددًا بعد لحظة."
+      },
+      "conflict": {
+        "detail": "يتعارض هذا مع الحالة الحالية."
+      },
+      "forbidden": {
+        "detail": "غير مسموح لك بتنفيذ هذا الإجراء."
+      },
+      "http_error": {
+        "detail": "فشل الطلب."
+      },
+      "internal_error": {
+        "detail": "واجه الجسر خطأً داخليًا."
+      },
+      "invalid_credentials": {
+        "detail": "بيانات تسجيل الدخول غير صحيحة."
+      },
+      "invalid_mac": {
+        "detail": "عنوان Bluetooth غير صالح."
+      },
+      "invalid_request": {
+        "detail": "بعض القيم غير صالحة."
+      },
+      "job_in_progress": {
+        "detail": "العملية نفسها قيد التشغيل بالفعل."
+      },
+      "login_failed": {
+        "detail": "فشل تسجيل الدخول."
+      },
+      "ma_not_configured": {
+        "detail": "لم يتم إعداد Music Assistant بعد."
+      },
+      "ma_unavailable": {
+        "detail": "خادم Music Assistant غير متاح."
+      },
+      "ma_unreachable": {
+        "detail": "يتعذر على الجسر الوصول إلى Music Assistant."
+      },
+      "method_not_allowed": {
+        "detail": "هذا الإجراء غير متاح هنا."
+      },
+      "network_error": {
+        "detail": "يتعذر الوصول إلى الجسر. تحقّق من اتصالك."
+      },
+      "no_bluetooth": {
+        "detail": "لا يتوفر أي محوّل Bluetooth."
+      },
+      "not_connected": {
+        "detail": "السماعة غير متصلة."
+      },
+      "not_found": {
+        "detail": "غير موجود."
+      },
+      "not_in_standby": {
+        "detail": "السماعة ليست في وضع الاستعداد."
+      },
+      "not_ready": {
+        "detail": "غير جاهز بعد. حاول مجددًا بعد لحظة."
+      },
+      "pairing_disabled": {
+        "detail": "الاقتران متوقف."
+      },
+      "pairing_failed": {
+        "detail": "فشل الاقتران."
+      },
+      "payload_too_large": {
+        "detail": "حجم البيانات كبير جدًا."
+      },
+      "scan_in_progress": {
+        "detail": "عملية الفحص قيد التشغيل بالفعل."
+      },
+      "session_expired": {
+        "detail": "انتهت صلاحية جلستك. سجّل الدخول مجددًا."
+      },
+      "timeout": {
+        "detail": "استغرقت العملية وقتًا أطول من اللازم."
+      },
+      "too_many_requests": {
+        "detail": "طلبات كثيرة جدًا. انتظر لحظة وحاول مجددًا."
+      },
+      "unauthorized": {
+        "detail": "سجّل الدخول للمتابعة."
+      },
+      "unavailable": {
+        "detail": "غير متاح حاليًا."
+      },
+      "unknown_check": {
+        "detail": "هذا الفحص غير موجود."
+      },
+      "unknown_device": {
+        "detail": "هذه السماعة غير معروفة لدى الجسر."
+      },
+      "unknown_job": {
+        "detail": "هذه العملية غير معروفة (ربما انتهت صلاحيتها)."
+      },
+      "upstream_error": {
+        "detail": "أعادت خدمة يعتمد عليها الجسر خطأً."
+      }
+    },
+    "shared": {
+      "another_server": {
+        "text": "خادم آخر"
+      },
+      "attempt": {
+        "open": "محاولة إعادة الاتصال {attempt} قيد التنفيذ.",
+        "with_limit": "محاولة إعادة الاتصال {attempt}/{max}. تبقّت {remaining} محاولات قبل أن يحرّر الجسر السماعة."
+      },
+      "list": {
+        "more": "{first} و{second} و{count} أخرى"
+      },
+      "recovered": {
+        "text": "(تمت الاستعادة)"
+      }
+    },
+    "source": {
+      "bridge_startup": {
+        "name": "بدء تشغيل الجسر"
+      }
+    }
+  },
+  "consequence": {
+    "stopsPlayback": "يتوقف التشغيل على: {names}.",
+    "disconnects": "ينقطع اتصال Bluetooth على: {names}.",
+    "leavesMa": "يختفي المشغّل من Music Assistant: {names}.",
+    "unpairs": "تتم إزالة اقتران Bluetooth. لاستخدامها مجددًا، أضفها كسماعة جديدة.",
+    "adapterDisconnects": "ينقطع اتصال كل سماعة عليه ويتوقف التشغيل حتى تعيد الاتصال: {names}.",
+    "restartMinute": "يتوقف التشغيل على كل سماعة لنحو دقيقة أثناء إعادة تشغيل الجسر.",
+    "playingNow": "قيد التشغيل الآن: {names}.",
+    "replacesConfig": "يتم استبدال جميع الإعدادات والسماعات بمحتويات هذا الملف.",
+    "noUndo": "لا يمكن التراجع عن هذا الإجراء.",
+    "rollback": "للرجوع للخلف، ثبّت الإصدار السابق.",
+    "noReconnect": "يتوقف الجسر عن إدارة: {names}. ولن تعيد الاتصال حتى تستعيدها.",
+    "wakeFromMenu": "أيقظها من قائمتها.",
+    "downloadFirst": "تنزيل التهيئة الحالية أولًا",
+    "repairs": "تتم إزالة اقتران Bluetooth وإنشاؤه مجددًا؛ قد تحتاج السماعة إلى أن تكون في وضع الاقتران."
+  },
+  "longOp": {
+    "elapsed": "{seconds} ث",
+    "cancel": "إلغاء",
+    "cancelling": "جارٍ الإلغاء…",
+    "retry": "حاول مجددًا"
+  },
+  "authWarning": {
+    "title": "واجهة الويب غير محمية بكلمة مرور",
+    "description": "المصادقة متوقفة، لذا يمكن لأي شخص على شبكتك تغيير إعدادات الجسر.",
+    "action": "تعيين كلمة مرور",
+    "dismiss": "تجاهل التحذير"
+  },
+  "a11y": {
+    "skipToContent": "تخطٍ إلى المحتوى الرئيسي"
+  }
+}

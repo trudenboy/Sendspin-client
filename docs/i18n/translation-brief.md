@@ -10,6 +10,7 @@ Use one voice per language, matching what Music Assistant already does:
 
 | Language | Address the reader as | Notes |
 |---|---|---|
+| ar | formal neutral (RTL) | Modern Standard Arabic; two `|` parts, keep placeholders & Latin product names. |
 | de | `du` | Verb first in short actions; avoid `Sie`. |
 | es | `tú` / `tu` | Neutral Spanish, not regional. |
 | fr | `vous` | French UI convention; `votre`, `vos`. |

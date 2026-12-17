@@ -27,10 +27,19 @@ const LOCALE_ALIASES: Record<string, string> = {
   'zh-hans': 'zh-Hans',
 }
 
+/** Right-to-left interface scripts. */
+const RTL_LOCALES = new Set(['ar', 'he', 'fa', 'ur'])
+
 /** We ship Simplified Chinese only; never silently show it to a Traditional reader. */
 const TRADITIONAL_CHINESE = /^zh-(hant|tw|hk|mo)(-|$)/
 
 const normalizeTag = (tag: string) => tag.trim().toLowerCase().replace(/_/g, '-')
+
+/** Whether *code* is rendered right-to-left (`dir="rtl"`). */
+export function isRtlLocale(code: string): boolean {
+  const base = normalizeTag(code).split('-')[0] ?? ''
+  return RTL_LOCALES.has(base)
+}
 
 /** Locale codes with a file, English first, the rest by their own names. */
 export function availableLocales(): string[] {
@@ -73,7 +82,13 @@ export async function loadLocale(code: string): Promise<boolean> {
 
 /** Load (if needed) and switch to a locale; unknown or failed loads leave the current one. */
 export async function setLocale(code: string): Promise<void> {
-  if (await loadLocale(code)) i18n.global.locale.value = code as never
+  if (await loadLocale(code)) {
+    i18n.global.locale.value = code as never
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = code
+      document.documentElement.dir = isRtlLocale(code) ? 'rtl' : 'ltr'
+    }
+  }
 }
 
 /** The language to start in: the user's saved choice, else Home Assistant's, else English. */
