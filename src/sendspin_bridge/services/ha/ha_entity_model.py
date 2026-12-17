@@ -232,6 +232,13 @@ def _d_health_state(d: dict[str, Any], _b: dict[str, Any]) -> str | None:
     return None
 
 
+def _d_bt_release_status(d: dict[str, Any], _b: dict[str, Any]) -> str | None:
+    release_result = d.get("bt_release_result")
+    if isinstance(release_result, dict):
+        return _str_or_none(release_result.get("outcome"))
+    return None
+
+
 def _d_idle_mode(d: dict[str, Any], _b: dict[str, Any]) -> str:
     return _str_or_none(d.get("idle_mode")) or "default"
 
@@ -506,6 +513,24 @@ DEVICE_ENTITIES: tuple[EntitySpec, ...] = (
         entity_category="diagnostic",
         icon="mdi:heart-pulse",
         availability_class="cumulative",
+    ),
+    EntitySpec(
+        object_id="bt_release_status",
+        kind=EntityKind.SENSOR,
+        name="BT release status",
+        extractor=_d_bt_release_status,
+        entity_category="diagnostic",
+        icon="mdi:bluetooth-off",
+        availability_class="cumulative",
+        expose_attrs=(
+            "operation_id",
+            "command_ok",
+            "command_error",
+            "verified_link_state",
+            "started_at",
+            "completed_at",
+            "released_by",
+        ),
     ),
     # Config knobs (writable) — always reachable while in fleet ---------------
     EntitySpec(

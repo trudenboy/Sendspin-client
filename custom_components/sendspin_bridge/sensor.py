@@ -63,6 +63,11 @@ class _SendspinDeviceSensor(SendspinDeviceEntity, SensorEntity):
     def native_value(self) -> Any:
         return self._state_value()
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        attrs = {k: v for k, v in self._state_attrs().items() if k != "unit_of_measurement"}
+        return attrs or None
+
 
 class _SendspinBridgeSensor(SendspinBridgeEntity, SensorEntity):
     def __init__(self, coordinator, spec: EntitySpec):
@@ -74,3 +79,8 @@ class _SendspinBridgeSensor(SendspinBridgeEntity, SensorEntity):
     @property
     def native_value(self) -> Any:
         return self._state_value()
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        attrs = {k: v for k, v in self._state_attrs().items() if k != "unit_of_measurement"}
+        return attrs or None

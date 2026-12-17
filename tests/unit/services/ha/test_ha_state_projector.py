@@ -427,3 +427,53 @@ def test_delta_is_empty_property():
         bridge={},
     )
     assert not_empty.is_empty is False
+
+
+def test_bt_release_status_projection_and_operation_id_delta():
+    op1 = {
+        "operation_id": "op-1",
+        "outcome": "disconnected",
+        "command_ok": True,
+        "command_error": None,
+        "verified_link_state": "disconnected",
+        "started_at": "2026-12-18T00:00:00+00:00",
+        "completed_at": "2026-12-18T00:00:01+00:00",
+        "released_by": "user",
+    }
+    op2 = dict(op1, operation_id="op-2")
+
+    p1 = project_snapshot(
+        _make_bridge_snapshot([_make_device(extra_overrides={"bt_release_result": op1})]),
+        bridge_id="haos",
+        bridge_name="HAOS",
+    )
+    p2 = project_snapshot(
+        _make_bridge_snapshot([_make_device(extra_overrides={"bt_release_result": op2})]),
+        bridge_id="haos",
+        bridge_name="HAOS",
+    )
+
+    entity1 = p1.devices["player-aaa"]["bt_release_status"]
+    assert entity1.value == "disconnected"
+    assert entity1.attrs["operation_id"] == "op-1"
+    assert entity1.attrs["verified_link_state"] == "disconnected"
+
+    # Even with identical outcome strings, a new operation_id emits a delta.
+    delta = compute_delta(p1, p2)
+    assert "bt_release_status" in delta.devices["player-aaa"]
+    assert delta.devices["player-aaa"]["bt_release_status"].attrs["operation_id"] == "op-2"
+
+
+def test_disabled_device_preserves_bt_release_result_without_synthesizing_disconnected():
+    snap = _make_bridge_snapshot()
+    snap.disabled_devices = [
+        {
+            "mac": "AA:BB:CC:DD:EE:FF",
+            "player_name": "Disabled Speaker",
+            "enabled": False,
+            "bt_management_enabled": False,
+        }
+    ]
+    proj = project_snapshot(snap, bridge_id="haos", bridge_name="HAOS")
+    pid = next(iter(proj.devices))
+    assert proj.devices[pid]["bt_release_status"].value is None

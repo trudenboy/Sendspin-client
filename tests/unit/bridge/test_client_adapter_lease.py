@@ -152,6 +152,7 @@ def test_release_does_not_raise_while_the_adapter_is_leased(client, monkeypatch)
 
     assert _names(bt) == [], "release drove the controller while a scan held it"
     assert client.status["bt_management_enabled"] is False
+    assert client.status["bt_release_result"]["outcome"] == "adapter_busy"
 
 
 def test_restore_release_does_not_disconnect_on_event_loop(client, monkeypatch):
@@ -194,7 +195,8 @@ def test_manual_release_still_disconnects(client, monkeypatch):
     client.set_bt_management_enabled(False)
 
     assert not client.bt_management_enabled
-    assert _names(bt) == ["disconnect"]
+    assert _names(bt) == ["disconnect", "link_state"]
+    assert client.status["bt_release_result"]["outcome"] == "disconnected"
     assert AdapterHandle.current_holder() is None
 
 

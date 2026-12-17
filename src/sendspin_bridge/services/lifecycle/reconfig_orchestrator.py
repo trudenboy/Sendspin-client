@@ -473,8 +473,11 @@ class ReconfigOrchestrator:
         # and re-spawn the daemon on the next reconnect.  This is synchronous
         # and internally schedules ``stop_sendspin`` on the asyncio loop when
         # one is running, mirroring what the /api/bt/release endpoint does.
+        from sendspin_bridge.bluetooth.release import BtReleaseResult
+
+        release_result: Any = None
         try:
-            client.set_bt_management_enabled(False)
+            release_result = client.set_bt_management_enabled(False)
         except Exception as exc:
             logger.warning(
                 "set_bt_management_enabled(False) failed for %s: %s",
@@ -502,7 +505,10 @@ class ReconfigOrchestrator:
             # same id (the player moved to another MAC) must build a new
             # client, not re-enable this shut-down one.
             clients.discard(client)
-        summary.stopped.append(action.to_summary())
+        entry = action.to_summary()
+        if isinstance(release_result, BtReleaseResult):
+            entry["bt_release_result"] = release_result.to_dict()
+        summary.stopped.append(entry)
 
     def _apply_start_client(
         self,
