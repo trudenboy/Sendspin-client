@@ -281,7 +281,14 @@ def test_mcp_diagnostics_status_token_patch_and_ha_discovery_sync(monkeypatch, t
         # Discovered HA token can query diagnostics/mcp and call control tools
         status_resp = client.get("/api/v1/diagnostics/mcp", headers={"Authorization": f"Bearer {ha_tok}"})
         assert status_resp.status_code == 200
-        assert status_resp.json()["enabled"] is True
+        status_json = status_resp.json()
+        assert status_json["enabled"] is True
+        assert status_json["is_ha_addon"] is True
+        assert status_json["auth_required"] is True
+        assert status_json["port"] > 0
+        assert status_json["direct_url"].endswith("/mcp")
+        assert status_json["tool_counts"] == {"read_only": 7, "control": 13, "troubleshoot": 14}
+        assert status_json["active_tokens_count"] >= 1
 
         ha_tools = _mcp_post(client, "tools/list", token=ha_tok)
         assert ha_tools.status_code == 200

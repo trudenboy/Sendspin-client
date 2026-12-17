@@ -1547,7 +1547,72 @@
         "revoke": "Revoke",
         "revokeConfirm": "Revoke this token? Anything using it stops working.",
         "newLabel": "Token name",
-        "create": "Create token"
+        "create": "Create token",
+        "mcpProfile": "MCP access profile",
+        "profileUpdated": "Token MCP profile updated",
+        "mcpProfiles": {
+          "disabled": "No MCP access",
+          "read_only": "Read only (7 tools)",
+          "control": "Control (13 tools)",
+          "troubleshoot": "Troubleshoot (14 tools)"
+        }
+      },
+      "mcpConnect": {
+        "title": "AI agent connection",
+        "help": "Connect any AI assistant or IDE to this bridge over Streamable HTTP MCP.",
+        "saveFirst": "Save settings to activate the MCP server and generate connection configs for AI agents.",
+        "activeBadge": "Active at /mcp",
+        "haAnnounced": "HA Discovery: announced",
+        "haNotAnnounced": "HA Discovery: pending",
+        "tokensCount": "{count} MCP token | {count} MCP tokens",
+        "connectBtn": "Connect AI agent",
+        "directUrlLabel": "Direct MCP URL",
+        "urlCopied": "MCP URL copied",
+        "haDynamicPortHint": "In Home Assistant add-on mode without a fixed Web UI port, Supervisor assigned port {port} for direct LAN/Docker access (HA Ingress URLs cannot be used directly by external MCP clients).",
+        "haDirectUrlHint": "Use the direct bridge URL from your LAN or Docker network — Home Assistant Ingress panels require browser cookies and cannot authenticate external MCP clients.",
+        "dialog": {
+          "title": "Connect AI agent to Sendspin Bridge MCP",
+          "subtitle": "Pick your client, choose an access level, issue a dedicated token in one click, and copy the ready-to-use setup.",
+          "clientLabel": "Target client",
+          "presets": {
+            "prompt": "Any AI agent (Prompt)",
+            "claude_code": "Claude Code CLI",
+            "json": "Claude Desktop / Cursor",
+            "vscode": "VS Code",
+            "home_assistant": "Home Assistant"
+          },
+          "profileLabel": "Capability profile",
+          "toolsCount": "{count} tools",
+          "profileDesc": {
+            "read_only": "Status, speaker telemetry, logs, recovery timeline, and safe checks.",
+            "control": "Read-only tools plus volume, mute, standby, reconnect, and enable controls.",
+            "troubleshoot": "Full control plus validated troubleshooting setting changes."
+          },
+          "urlLabel": "MCP endpoint URL (editable)",
+          "tokenNameLabel": "Token name",
+          "createToken": "Create token & fill config",
+          "regenerateToken": "Issue new token",
+          "tokenReady": "Token created and inserted below",
+          "tokenHint": "Generates a dedicated bearer token with the selected capability profile.",
+          "haGuideTitle": "Home Assistant integration checklist",
+          "haStep1": "As an HA add-on, Supervisor auto-discovers Sendspin Bluetooth Bridge in Settings → Devices & Services → Model Context Protocol.",
+          "haStep2": "To add manually (or from another HA instance), use the URL and Bearer token shown below in the Model Context Protocol integration.",
+          "haStep3": "Open your LLM agent (e.g. Deepseek Flash or OpenAI Conversation) and enable Sendspin Bluetooth Bridge in its Home Assistant / LLM APIs list.",
+          "outputLabel": {
+            "prompt": "Copy this prompt into any AI agent",
+            "claude_code": "Run this command in your terminal",
+            "json": "Paste into mcpServers config JSON",
+            "vscode": "Paste into .vscode/mcp.json",
+            "home_assistant": "Home Assistant MCP connection details"
+          },
+          "copyBtn": "Copy",
+          "copiedBtn": "Copied",
+          "copied": "MCP connection snippet copied",
+          "copyFallback": "Clipboard is unavailable here; select and copy the text manually.",
+          "testBtn": "Test connection",
+          "testSuccess": "Connected cleanly — {count} tools available.",
+          "testFailed": "Connection test failed: {detail}"
+        }
       },
       "updates": {
         "label": "Version {version}",

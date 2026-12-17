@@ -205,6 +205,31 @@ def discover_ha_ai_tasks(*, force_refresh: bool = False) -> HaAiTaskDiscovery:
     return discovery
 
 
+def _extract_http_error_message(exc: HTTPError) -> str:
+    """Extract a short, safe error summary from a Home Assistant HTTP error body."""
+    try:
+        raw = exc.read(2048)
+    except Exception:
+        return ""
+    text = raw.decode("utf-8", errors="replace").strip() if isinstance(raw, (bytes, bytearray)) else str(raw).strip()
+    if not text or text.startswith("<"):
+        return ""
+    try:
+        parsed = json.loads(text)
+    except ValueError:
+        parsed = None
+    if isinstance(parsed, dict):
+        for key in ("message", "error", "detail"):
+            val = parsed.get(key)
+            if isinstance(val, str) and val.strip():
+                text = val.strip()
+                break
+        else:
+            return ""
+    collapsed = " ".join(text.split())
+    return collapsed[:237] + "..." if len(collapsed) > 240 else collapsed
+
+
 def query_ha_ai_task(
     prompt: str,
     *,
@@ -252,9 +277,15 @@ def query_ha_ai_task(
                 "Home Assistant AI Task provider is rate-limited; try again shortly",
                 status=429,
             ) from exc
+        msg = _extract_http_error_message(exc)
+        detail = (
+            f"Home Assistant AI Task returned HTTP {exc.code}: {msg}"
+            if msg
+            else f"Home Assistant AI Task returned HTTP {exc.code}"
+        )
         raise HaAiTaskError(
             "ha_ai_failed",
-            f"Home Assistant AI Task returned HTTP {exc.code}",
+            detail,
             status=502,
         ) from exc
     except (URLError, TimeoutError, OSError) as exc:

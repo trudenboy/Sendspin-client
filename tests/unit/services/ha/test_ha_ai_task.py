@@ -154,6 +154,17 @@ def test_query_ha_ai_task_success_and_errors(monkeypatch):
         assert exc_info.value.code == expected_err
         assert "very-secret-bearer" not in exc_info.value.detail
 
+    # HTTP 500 JSON message (e.g. OpenAI billing error from HA) is surfaced cleanly
+    def _openai_err(req, *_a, **_k):
+        payload = json.dumps({"message": "Insufficient funds for OpenAI"}).encode("utf-8")
+        raise HTTPError(req.full_url, 500, "Internal Server Error", {}, io.BytesIO(payload))
+
+    monkeypatch.setattr(ha_ai_task._ur, "urlopen", _openai_err)
+    with pytest.raises(ha_ai_task.HaAiTaskError) as err_500:
+        ha_ai_task.query_ha_ai_task("hi", entity_id="ai_task.openai_ai_task")
+    assert err_500.value.code == "ha_ai_failed"
+    assert err_500.value.detail == "Home Assistant AI Task returned HTTP 500: Insufficient funds for OpenAI"
+
     # Network error
     monkeypatch.setattr(ha_ai_task._ur, "urlopen", lambda *_a, **_k: (_ for _ in ()).throw(URLError("down")))
     with pytest.raises(ha_ai_task.HaAiTaskError) as net_err:

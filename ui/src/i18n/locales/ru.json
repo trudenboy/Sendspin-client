@@ -1547,7 +1547,72 @@
         "revoke": "Отозвать",
         "revokeConfirm": "Отозвать токен? Всё, что им пользуется, перестанет работать.",
         "newLabel": "Имя токена",
-        "create": "Создать токен"
+        "create": "Создать токен",
+        "mcpProfile": "Профиль доступа MCP",
+        "profileUpdated": "Профиль MCP токена обновлён",
+        "mcpProfiles": {
+          "disabled": "Без доступа MCP",
+          "read_only": "Только чтение (7 инструментов)",
+          "control": "Управление (13 инструментов)",
+          "troubleshoot": "Диагностика и фиксы (14 инструментов)"
+        }
+      },
+      "mcpConnect": {
+        "title": "Подключение AI-агентов",
+        "help": "Подключайте любых AI-ассистентов и IDE к этому мосту по протоколу Streamable HTTP MCP.",
+        "saveFirst": "Сохраните настройки, чтобы активировать MCP-сервер и получить готовую конфигурацию подключения.",
+        "activeBadge": "Активен на /mcp",
+        "haAnnounced": "HA Discovery: анонсирован",
+        "haNotAnnounced": "HA Discovery: ожидание",
+        "tokensCount": "{count} MCP-токен | {count} MCP-токена | {count} MCP-токенов",
+        "connectBtn": "Подключить AI-агента",
+        "directUrlLabel": "Прямой URL MCP",
+        "urlCopied": "URL MCP скопирован",
+        "haDynamicPortHint": "В режиме аддона Home Assistant без фиксированного Web UI порта Supervisor назначил порт {port} для прямого доступа из LAN/Docker (URL панели HA Ingress внешние MCP-клиенты использовать не могут).",
+        "haDirectUrlHint": "Используйте прямой адрес моста в локальной сети или Docker — панель HA Ingress требует cookie браузера и не подходит внешним MCP-клиентам.",
+        "dialog": {
+          "title": "Подключение AI-агента к MCP-серверу Sendspin Bridge",
+          "subtitle": "Выберите клиент и уровень доступа, выпустите токен в один клик и скопируйте готовую инструкцию или конфиг.",
+          "clientLabel": "Целевой клиент",
+          "presets": {
+            "prompt": "Любой AI-агент (Промпт)",
+            "claude_code": "Claude Code CLI",
+            "json": "Claude Desktop / Cursor",
+            "vscode": "VS Code",
+            "home_assistant": "Home Assistant"
+          },
+          "profileLabel": "Профиль доступа",
+          "toolsCount": "{count} инстр.",
+          "profileDesc": {
+            "read_only": "Статус, телеметрия колонок, логи, таймлайн восстановления и безопасные проверки.",
+            "control": "Чтение + громкость, mute, standby, переподключение и включение колонок.",
+            "troubleshoot": "Полное управление + применение настроек из безопасного белого списка."
+          },
+          "urlLabel": "URL эндпоинта MCP (можно изменить)",
+          "tokenNameLabel": "Имя токена",
+          "createToken": "Создать токен и подставить",
+          "regenerateToken": "Выпустить новый токен",
+          "tokenReady": "Токен создан и подставлен ниже",
+          "tokenHint": "Создаёт отдельный Bearer-токен с выбранным профилем доступа MCP.",
+          "haGuideTitle": "Чек-лист настройки в Home Assistant",
+          "haStep1": "В режиме HA-аддона Supervisor автоматически находит Sendspin Bluetooth Bridge в Настройки → Устройства и службы → Model Context Protocol.",
+          "haStep2": "Для ручного подключения (или с другого инстанса HA) укажите URL и Bearer-токен ниже в интеграции Model Context Protocol.",
+          "haStep3": "Откройте настройки LLM-агента (например, Deepseek Flash или OpenAI Conversation) и отметьте Sendspin Bluetooth Bridge в списке доступных API.",
+          "outputLabel": {
+            "prompt": "Скопируйте этот промпт любому AI-агенту",
+            "claude_code": "Выполните эту команду в терминале",
+            "json": "Вставьте в раздел mcpServers конфига JSON",
+            "vscode": "Вставьте в файл .vscode/mcp.json",
+            "home_assistant": "Параметры подключения для Home Assistant MCP"
+          },
+          "copyBtn": "Копировать",
+          "copiedBtn": "Скопировано",
+          "copied": "Конфигурация MCP скопирована",
+          "copyFallback": "Буфер обмена недоступен; выделите и скопируйте текст вручную.",
+          "testBtn": "Проверить подключение",
+          "testSuccess": "Подключение работает — доступно инструментов: {count}.",
+          "testFailed": "Ошибка проверки: {detail}"
+        }
       },
       "updates": {
         "label": "Версия {version}",

@@ -16,9 +16,11 @@ from sendspin_bridge.application import troubleshoot as ts_uc
 from sendspin_bridge.application.errors import UseCaseError
 from sendspin_bridge.application.jobs import jobs
 from sendspin_bridge.config import load_config, resolve_web_port
+from sendspin_bridge.config.network import get_local_ip
 from sendspin_bridge.services.diagnostics.auth_tokens import (
     extract_bearer,
     find_matching_token,
+    list_tokens,
     normalize_mcp_profile,
     revoke_tokens_by_label,
     rotate_labeled_token,
@@ -35,6 +37,7 @@ from sendspin_bridge.services.ha.ha_mcp_discovery import (
 logger = logging.getLogger(__name__)
 
 MCP_PROFILES: Final[tuple[str, ...]] = ("read_only", "control", "troubleshoot")
+_PROFILE_TOOL_COUNTS: Final[dict[str, int]] = {"read_only": 7, "control": 13, "troubleshoot": 14}
 _HA_DISCOVERY_TOKEN_LABEL: Final[str] = "ha-mcp-discovery"
 _VALID_CHECK_KEYS: Final[frozenset[str]] = frozenset({"bluetooth", "audio", "runtime_access", "sendspin_connection"})
 _VALID_SYMPTOMS: Final[frozenset[str]] = frozenset(
@@ -465,12 +468,27 @@ def sync_ha_mcp_discovery(*, config: dict[str, Any] | None = None, port: int | N
 
 
 def mcp_status() -> dict[str, Any]:
-    """Return runtime status of the built-in MCP server and HA discovery."""
+    """Return runtime status of the built-in MCP server, connection endpoints, and HA discovery."""
     cfg = load_config()
+    is_demo = os.environ.get("DEMO_MODE", "").strip().lower() == "true"
+    is_ha_addon = (not is_demo) and bool(os.environ.get("SUPERVISOR_TOKEN", "").strip())
+    port = 8080 if is_demo else int(resolve_web_port())
+    local_ip = "192.168.1.50" if is_demo else (get_local_ip() or "127.0.0.1")
+    ha_discovery = get_mcp_discovery_state()
+    internal_url = ha_discovery.get("url") if is_ha_addon else None
+    active_tokens_count = sum(1 for tok in list_tokens() if tok.mcp_profile != "disabled")
     return {
         "enabled": is_mcp_enabled(cfg),
         "endpoint": "/mcp",
+        "port": port,
+        "direct_url": f"http://{local_ip}:{port}/mcp",
+        "internal_url": internal_url,
+        "is_ha_addon": is_ha_addon,
+        "ingress_port_dynamic": is_ha_addon and not bool(cfg.get("WEB_PORT")),
+        "auth_required": is_ha_addon or bool(cfg.get("AUTH_ENABLED", False)),
         "ha_discovery_profile": ha_discovery_profile(cfg),
-        "ha_discovery": get_mcp_discovery_state(),
+        "ha_discovery": ha_discovery,
         "profiles": list(MCP_PROFILES),
+        "tool_counts": dict(_PROFILE_TOOL_COUNTS),
+        "active_tokens_count": active_tokens_count,
     }

@@ -207,4 +207,32 @@ export function downloadLogs() {
   window.location.href = apiUrl('/api/v1/diagnostics/logs.txt')
 }
 
+export interface McpDiscoveryState {
+  announced: boolean
+  uuid: string | null
+  url: string | null
+  reason: string
+  last_error: string | null
+}
+
+export interface McpStatus {
+  enabled: boolean
+  endpoint: string
+  port: number
+  direct_url: string
+  internal_url: string | null
+  is_ha_addon: boolean
+  ingress_port_dynamic: boolean
+  auth_required: boolean
+  ha_discovery_profile: 'read_only' | 'control' | 'troubleshoot'
+  ha_discovery: McpDiscoveryState
+  profiles: ('read_only' | 'control' | 'troubleshoot')[]
+  tool_counts: Record<string, number>
+  active_tokens_count: number
+}
+
+export function getMcpStatus(): Promise<McpStatus> {
+  return unwrap(api().GET('/api/v1/diagnostics/mcp')) as unknown as Promise<McpStatus>
+}
+
 export { setLogLevel } from './status'

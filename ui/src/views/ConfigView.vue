@@ -44,6 +44,7 @@ import SourceTargetSection from '@/components/settings/SourceTargetSection.vue'
 import LatencyAssistantSection from '@/components/settings/LatencyAssistantSection.vue'
 import AdaptersSection from '@/components/settings/AdaptersSection.vue'
 import HaStatusSection from '@/components/settings/HaStatusSection.vue'
+import McpConnectSection from '@/components/settings/McpConnectSection.vue'
 import AreaMapSection from '@/components/settings/AreaMapSection.vue'
 import PasswordSection from '@/components/settings/PasswordSection.vue'
 import TokensSection from '@/components/settings/TokensSection.vue'
@@ -79,6 +80,7 @@ const PARTS: Record<SectionComponent, Component> = {
   latencyAssistant: LatencyAssistantSection,
   adapters: AdaptersSection,
   haStatus: HaStatusSection,
+  mcpConnect: McpConnectSection,
   areaMap: AreaMapSection,
   password: PasswordSection,
   tokens: TokensSection,

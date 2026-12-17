@@ -64,6 +64,7 @@ export type SectionComponent =
   | 'latencyAssistant'
   | 'adapters'
   | 'haStatus'
+  | 'mcpConnect'
   | 'areaMap'
   | 'password'
   | 'tokens'
@@ -247,7 +248,7 @@ const RAW_SECTIONS: readonly SectionDef[] = [
         visible: (c) => getPath(c, 'MCP_ENABLED') === true,
       },
     ],
-    after: ['areaMap'],
+    after: ['mcpConnect', 'areaMap'],
   },
   {
     id: 'security',
@@ -319,6 +320,7 @@ export const COMPONENT_SEARCH_TERMS: Readonly<Record<SectionComponent, readonly 
   latencyAssistant: ['sync', 'latency', 'calibration', 'delay', 'music assistant'],
   adapters: ['adapter', 'bluetooth', 'hci', 'mac', 'dongle', 'controller'],
   haStatus: ['home assistant', 'mqtt', 'mosquitto', 'rest', 'mdns', 'hacs', 'broker', 'integration'],
+  mcpConnect: ['mcp', 'ai', 'agent', 'claude', 'cursor', 'vscode', 'antigravity', 'chatgpt', 'deepseek', 'assist', 'token', 'connect'],
   areaMap: ['area', 'room', 'zone', 'home assistant', 'lookup', 'map'],
   password: ['password', 'pass', 'login', 'authentication', 'security'],
   tokens: ['token', 'api', 'bearer', 'access', 'home assistant'],
