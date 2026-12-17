@@ -330,12 +330,14 @@ class AdapterHandle:
 
     # -- reads (no lease: a read cannot corrupt another operation) ------
 
-    def link_state(self, mac: str) -> LinkState:
+    def link_state(self, mac: str, *, require_present: bool = False) -> LinkState:
         """Tri-state ACL link state for *mac* on this controller.
 
         The injected fast probe answers first when it can; a transport that
         times out, is unavailable or cannot be parsed yields ``UNKNOWN``,
-        never ``DISCONNECTED``.
+        never ``DISCONNECTED``. When *require_present* is True, an absent
+        device object also yields ``UNKNOWN`` so callers do not treat a
+        missing controller/device record as verified disconnection.
         """
         if self._link_probe is not None:
             try:
@@ -353,8 +355,9 @@ class AdapterHandle:
         if info.outcome is not Outcome.OK:
             return LinkState.UNKNOWN
         if not info.present:
-            # BlueZ has no device object: it is certainly not connected.
-            return LinkState.DISCONNECTED
+            # BlueZ has no device object: normally disconnected, unless strict
+            # verification requires an explicit current reading.
+            return LinkState.UNKNOWN if require_present else LinkState.DISCONNECTED
         if info.connected is None:
             return LinkState.UNKNOWN
         return LinkState.CONNECTED if info.connected else LinkState.DISCONNECTED
@@ -403,10 +406,10 @@ class AdapterSession:
 
     # -- reads ---------------------------------------------------------
 
-    def link_state(self, mac: str) -> LinkState:
+    def link_state(self, mac: str, *, require_present: bool = False) -> LinkState:
         """Tri-state ACL link state (same read as :meth:`AdapterHandle.link_state`)."""
         self._check()
-        return self._handle.link_state(mac)
+        return self._handle.link_state(mac, require_present=require_present)
 
     def device_info(self, mac: str):
         """Raw ``info <MAC>`` for callers that need more than link state."""
@@ -467,8 +470,8 @@ class AsyncAdapterSession:
         loop = asyncio.get_running_loop()
         return await loop.run_in_executor(_bt_executor, functools.partial(fn, *args, **kwargs))
 
-    async def link_state(self, mac: str) -> LinkState:
-        return await self._call(self._session.link_state, mac)
+    async def link_state(self, mac: str, *, require_present: bool = False) -> LinkState:
+        return await self._call(self._session.link_state, mac, require_present=require_present)
 
     async def device_info(self, mac: str):
         return await self._call(self._session.device_info, mac)

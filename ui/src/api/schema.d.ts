@@ -3531,6 +3531,25 @@ export interface components {
             /** Trusted */
             trusted: boolean | null;
         };
+        /** BtReleaseStatus */
+        BtReleaseStatus: {
+            /** Command Error */
+            command_error: string | null;
+            /** Command Ok */
+            command_ok: boolean | null;
+            /** Completed At */
+            completed_at: string | null;
+            /** Operation Id */
+            operation_id: string;
+            /** Outcome */
+            outcome: string;
+            /** Released By */
+            released_by: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Verified Link State */
+            verified_link_state: string | null;
+        };
         /** BugReportIn */
         BugReportIn: {
             /** Description */
@@ -4111,6 +4130,7 @@ export interface components {
              * @default false
              */
             reconnecting: boolean;
+            release_result: components["schemas"]["BtReleaseStatus"] | null;
             /**
              * Released By
              * @description 'user' or 'auto' when released.

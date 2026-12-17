@@ -2734,6 +2734,96 @@
         "title": "BtDeviceSummary",
         "type": "object"
       },
+      "BtReleaseStatus": {
+        "properties": {
+          "command_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Command Error"
+          },
+          "command_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Command Ok"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "operation_id": {
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "released_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released By"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "verified_link_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified Link State"
+          }
+        },
+        "required": [
+          "operation_id",
+          "outcome",
+          "command_ok",
+          "command_error",
+          "verified_link_state",
+          "started_at",
+          "completed_at",
+          "released_by"
+        ],
+        "title": "BtReleaseStatus",
+        "type": "object"
+      },
       "BugReportIn": {
         "properties": {
           "description": {
@@ -3988,6 +4078,16 @@
             "title": "Reconnecting",
             "type": "boolean"
           },
+          "release_result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BtReleaseStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "released_by": {
             "anyOf": [
               {
@@ -4100,7 +4200,8 @@
           "never_paired",
           "never_paired_since",
           "pair_failure",
-          "adapter_recovery"
+          "adapter_recovery",
+          "release_result"
         ],
         "title": "DeviceBluetooth",
         "type": "object"

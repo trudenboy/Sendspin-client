@@ -193,6 +193,7 @@ class BluetoothManager:
         self.on_rssi_update = on_rssi_update
         self.prefer_sbc = prefer_sbc
         self.connected = False  # GIL-atomic bool; safe for cross-thread reads without lock
+        self.last_disconnect_error: str | None = None
         # Serialises ``_apply_connected_state`` so the ``check ==``
         # current then write+fire sequence is atomic across the asyncio
         # D-Bus monitor thread and the BT executor thread.  Without
@@ -475,7 +476,7 @@ class BluetoothManager:
     def _dbus_link_probe(self, mac: str) -> LinkState | None:
         """The D-Bus fast path for link state; ``None`` when it cannot answer."""
         state = self.device.state_blocking()
-        if state is None or state.object_path is None:
+        if state is None or state.object_path is None or not getattr(state, "connected_known", True):
             return None
         return LinkState.CONNECTED if state.connected else LinkState.DISCONNECTED
 
@@ -612,14 +613,14 @@ class BluetoothManager:
             )
         return None
 
-    def link_state(self) -> LinkState:
+    def link_state(self, *, require_present: bool = False) -> LinkState:
         """Tri-state ACL link state: D-Bus first, then ``bluetoothctl``.
 
         ``UNKNOWN`` means BlueZ could not answer — a timeout, a dead
         transport, a parse gap.  It is not evidence of a disconnect and must
         never be applied as one.
         """
-        return self._adapter_handle.link_state(self.mac_address)
+        return self._adapter_handle.link_state(self.mac_address, require_present=require_present)
 
     def is_device_connected(self) -> bool:
         """Refresh the connected flag from BlueZ and return it.
@@ -1110,15 +1111,25 @@ class BluetoothManager:
             except Exception as exc:
                 logger.debug("[%s] Failed to surface purge status: %s", self.device_name, exc)
 
-    def disconnect_device(self) -> bool:
+    def disconnect_device(self, *, update_connected_state: bool = True) -> bool:
         """Disconnect from the Bluetooth device via D-Bus; falls back to bluetoothctl."""
+        self.last_disconnect_error = None
         if self.device.disconnect_blocking():
-            self._apply_connected_state(False)
+            if update_connected_state:
+                self._apply_connected_state(False)
             return True
+        dbus_err = getattr(self.device, "last_error", None)
         result = self._adapter_handle.verbs.disconnect(self.mac_address, self._bluez_adapter())
         if result.ok:
-            self._apply_connected_state(False)
+            if update_connected_state:
+                self._apply_connected_state(False)
             return True
+        self.last_disconnect_error = (
+            (getattr(result, "detail", "") or "").strip()
+            or (dbus_err or "").strip()
+            or getattr(getattr(result, "outcome", None), "value", None)
+            or "disconnect failed"
+        )
         return False
 
     def _apply_connected_state(self, value: bool) -> None:

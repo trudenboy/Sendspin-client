@@ -205,11 +205,19 @@ def test_apply_hot_filters_summary_fields_by_actually_applied(monkeypatch):
 
 
 def test_apply_stop_releases_bt_management_for_durable_stop(monkeypatch):
+    from sendspin_bridge.bluetooth.release import BtReleaseOutcome, BtReleaseResult
+
     client = MagicMock()
     # set_bt_management_enabled(False) is the durable path — it cancels the
     # bt_monitor reconnect loop AND kills the daemon, so the subprocess cannot
     # be revived by a subsequent BT reconnect.
-    client.set_bt_management_enabled = MagicMock()
+    release_res = BtReleaseResult(
+        operation_id="op-orch-1",
+        outcome=BtReleaseOutcome.DISCONNECTED,
+        command_ok=True,
+        verified_link_state="disconnected",
+    )
+    client.set_bt_management_enabled = MagicMock(return_value=release_res)
 
     snapshot = _FakeSnapshot({"AA:BB:CC:DD:EE:FF": client})
     loop = _fake_loop()
@@ -228,6 +236,8 @@ def test_apply_stop_releases_bt_management_for_durable_stop(monkeypatch):
         client.set_bt_management_enabled.assert_called_once_with(False)
         assert len(summary.stopped) == 1
         assert summary.stopped[0]["label"] == "Test Speaker"
+        assert summary.stopped[0]["bt_release_result"]["operation_id"] == "op-orch-1"
+        assert summary.stopped[0]["bt_release_result"]["outcome"] == "disconnected"
     finally:
         loop.close()
 

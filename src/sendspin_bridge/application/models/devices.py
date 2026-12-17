@@ -60,6 +60,17 @@ class AdapterRecovery(ResponseModel):
     failure_reason: str | None = None
 
 
+class BtReleaseStatus(ResponseModel):
+    operation_id: str
+    outcome: str
+    command_ok: bool | None = None
+    command_error: str | None = None
+    verified_link_state: str | None = None
+    started_at: str | None = None
+    completed_at: str | None = None
+    released_by: str | None = None
+
+
 class DeviceBackend(ResponseModel):
     type: str = Field(description="What the player plays to: 'bluetooth_a2dp' or 'pulse_sink'.")
     mac: str | None = None
@@ -105,6 +116,7 @@ class DeviceBluetooth(ResponseModel):
     never_paired_since: str | None = None
     pair_failure: PairFailure | None = None
     adapter_recovery: AdapterRecovery
+    release_result: BtReleaseStatus | None = None
 
 
 class MultichannelInfo(ResponseModel):
@@ -219,6 +231,15 @@ def _playout_or_none(raw: object) -> PlayoutTiming | None:
         return None
     try:
         return PlayoutTiming.model_validate(raw)
+    except ValidationError:
+        return None
+
+
+def _release_status_or_none(raw: object) -> BtReleaseStatus | None:
+    if not isinstance(raw, dict):
+        return None
+    try:
+        return BtReleaseStatus.model_validate(raw)
     except ValidationError:
         return None
 
@@ -610,6 +631,7 @@ class Device(ResponseModel):
                     result=g("adapter_recovery_result"),
                     failure_reason=g("adapter_recovery_failure_reason"),
                 ),
+                release_result=_release_status_or_none(g("bt_release_result")),
             ),
             audio=DeviceAudio(
                 sink_name=g("sink_name"),
