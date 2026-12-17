@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.6] - 2026-12-17
+
+### Fixed
+
+- Recognized Home Assistant AI Task entities (`ai_task.*`) whose state is `unknown` before their first run or after a Home Assistant restart, so configured providers like OpenAI AI Task appear in the Guided Troubleshooter immediately.
+
 ## [3.5.0-beta.5] - 2026-12-17
 
 ### Added
