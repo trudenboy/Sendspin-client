@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.7] - 2026-12-17
+
+### Added
+
+- Added a one-click MCP Connect Wizard under Home Assistant settings with ready-to-copy presets for any AI agent (self-connecting prompt), Claude Code CLI, Claude Desktop / Cursor, VS Code, and Home Assistant, inline token generation, direct LAN URL display, and a live connection test.
+- Added per-token MCP capability profile selectors (`disabled`, `read_only`, `control`, `troubleshoot`) in the API tokens list and creation form so token permissions can be configured or updated live without restarting.
+
+### Fixed
+
+- Surfaced provider error messages returned by Home Assistant AI Task (such as billing or quota errors) directly in the Guided Troubleshooter instead of showing only a generic HTTP status code.
+
 ## [3.5.0-beta.6] - 2026-12-17
 
 ### Fixed
