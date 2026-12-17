@@ -3,7 +3,7 @@ import { speakerName } from '@/utils/speakerName'
 import { confirmAction } from '@/composables/useActionPolicy'
 import { useReversibleActions } from '@/composables/useReversibleActions'
 import { actionFailure } from '@/utils/actionFailure'
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useBridgeStore } from '@/stores/bridge'
@@ -21,6 +21,10 @@ import { ApiError } from '@/api/client'
 import DeviceSettingsPanel from './DeviceSettingsPanel.vue'
 import DeviceTimingPanel from './DeviceTimingPanel.vue'
 import PairingPinNotice from './PairingPinNotice.vue'
+import type { TroubleshootReportPayload } from '@/components/diagnostics/TroubleshootDialog.vue'
+
+const TroubleshootDialog = defineAsyncComponent(() => import('@/components/diagnostics/TroubleshootDialog.vue'))
+const BugReportDialog = defineAsyncComponent(() => import('@/components/BugReportDialog.vue'))
 import ArtworkThumb from '@/components/playback/ArtworkThumb.vue'
 import { deviceArtworkUrl } from '@/utils/deviceArtwork'
 import { formatTime } from '@/composables/usePlaybackProgress'
@@ -47,7 +51,19 @@ const router = useRouter()
 
 const activeTab = ref('overview')
 const managementLoading = ref(false)
+const guidedTroubleshootOpen = ref(false)
+const bugReportOpen = ref(false)
+const reportPrefill = ref<TroubleshootReportPayload>({})
 const reversible = useReversibleActions()
+
+function handleTroubleshootReport(payload: TroubleshootReportPayload) {
+  reportPrefill.value = payload
+  bugReportOpen.value = true
+}
+
+function handleOpenTiming() {
+  activeTab.value = 'timing'
+}
 
 const device = computed<Device | undefined>(() => (props.deviceId ? bridge.deviceById(props.deviceId) : undefined))
 const pulse = computed(() => (device.value ? isPulseSink(device.value) : false))
@@ -330,6 +346,10 @@ function onPrimary() {
                     <template #icon-right><ChevronDown class="h-3.5 w-3.5" /></template>
                   </SbButton>
                 </template>
+                <SbDropdownItem data-guided-troubleshoot @click="guidedTroubleshootOpen = true">
+                  {{ t('drawer.troubleshoot.guided') }}
+                </SbDropdownItem>
+                <div class="my-1 border-t border-border" />
                 <SbDropdownItem v-if="canDo(device, 'reconnect')" @click="runAction('reconnect')">{{ t('drawer.actions.reconnect') }}</SbDropdownItem>
                 <SbDropdownItem v-if="canDo(device, 'repair')" @click="runAction('repair')">{{ t('drawer.actions.repair') }}</SbDropdownItem>
                 <SbDropdownItem v-if="canDo(device, 'pairing_window')" @click="runAction('pairing')">{{ t('drawer.actions.pairing') }}</SbDropdownItem>
@@ -442,5 +462,19 @@ function onPrimary() {
     <div v-else-if="disabledTarget" class="text-sm">
       <DeviceSettingsPanel :device="disabledTarget" />
     </div>
+    <TroubleshootDialog
+      v-if="device && guidedTroubleshootOpen"
+      v-model="guidedTroubleshootOpen"
+      :device-id="device.id"
+      @report="handleTroubleshootReport"
+      @open-timing="handleOpenTiming"
+    />
+    <BugReportDialog
+      v-if="bugReportOpen"
+      v-model="bugReportOpen"
+      :initial-description="reportPrefill.description"
+      :ai-analysis="reportPrefill.aiAnalysis"
+      :troubleshoot-summary="reportPrefill.troubleshootSummary"
+    />
   </SbDrawer>
 </template>

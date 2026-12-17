@@ -88,6 +88,8 @@ export const BRIDGE_FIELD_META: Readonly<Record<string, FieldSchemaMeta>> = {
   "MA_TOKEN_INSTANCE_HOSTNAME": {"reconfigScope":"ignored","default":""},
   "MA_TOKEN_LABEL": {"reconfigScope":"ignored","default":""},
   "MA_USERNAME": {"reconfigScope":"ignored","default":""},
+  "MCP_ENABLED": {"reconfigScope":"ignored","default":false},
+  "MCP_HA_DISCOVERY_PROFILE": {"reconfigScope":"ignored","options":["read_only","control","troubleshoot"],"default":"control"},
   "PLAYOUT_DIAG": {"reconfigScope":"global_restart","default":false},
   "PLAYOUT_RATE": {"reconfigScope":"global_restart","default":false},
   "PLAYOUT_SYNC": {"reconfigScope":"global_restart","options":["off","measure","loop"],"default":"off"},

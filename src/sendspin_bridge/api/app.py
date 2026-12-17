@@ -14,6 +14,7 @@ from sendspin_bridge.api.auth import AuthSettings
 from sendspin_bridge.api.errors import install_error_handlers
 from sendspin_bridge.api.events import EventHub
 from sendspin_bridge.api.events import router as events_router
+from sendspin_bridge.api.mcp_transport import build_mcp_mount
 from sendspin_bridge.api.middleware import IngressMiddleware, SecurityHeadersMiddleware
 from sendspin_bridge.api.routers import (
     audio,
@@ -58,6 +59,7 @@ def create_app(*, config: dict | None = None, spa_dir: Path | None = None, serve
     )
     app.state.auth_settings = settings
     app.state.event_hub = EventHub(auth_enabled=settings.enabled)
+    app.state.mcp_mount = build_mcp_mount()
 
     install_error_handlers(app)
 
@@ -77,6 +79,7 @@ def create_app(*, config: dict | None = None, spa_dir: Path | None = None, serve
     app.include_router(v1)
     app.include_router(compat_ha.router)
     app.include_router(compat_ha.protected)
+    app.router.routes.append(app.state.mcp_mount.route("/mcp"))
     if serve_spa:
         mount_spa(app, spa_dir)
 
@@ -98,13 +101,26 @@ def create_app(*, config: dict | None = None, spa_dir: Path | None = None, serve
 
 @contextlib.asynccontextmanager
 async def _lifespan(app: FastAPI):
-    """The event hub lives as long as the server, on the server's loop."""
+    """The event hub and MCP session managers live as long as the server."""
+    import asyncio
+    import logging
+
+    from sendspin_bridge.application import mcp as mcp_uc
     from sendspin_bridge.services.source import state as source_state
+
+    async def _sync_mcp_on_startup() -> None:
+        try:
+            await asyncio.to_thread(mcp_uc.sync_ha_mcp_discovery)
+        except Exception:
+            logging.getLogger(__name__).debug("MCP startup discovery sync failed", exc_info=True)
 
     app.state.event_hub.start()
     source_state.attach_event_hub(app.state.event_hub)
+    sync_task = asyncio.create_task(_sync_mcp_on_startup())
     try:
-        yield
+        async with app.state.mcp_mount.lifespan():
+            yield
     finally:
+        sync_task.cancel()
         source_state.attach_event_hub(None)
         await app.state.event_hub.stop()

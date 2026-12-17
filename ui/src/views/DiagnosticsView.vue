@@ -4,13 +4,14 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useDiagnosticsStore } from '@/stores/diagnostics'
 import { SbButton, SbTabs } from '@/kit'
-import { Bug } from 'lucide-vue-next'
+import { Bug, Stethoscope } from 'lucide-vue-next'
 import HealthSummary from '@/components/diagnostics/HealthSummary.vue'
 import EventTimeline from '@/components/diagnostics/EventTimeline.vue'
 import RecoveryPanel from '@/components/diagnostics/RecoveryPanel.vue'
 import LogsViewer from '@/components/diagnostics/LogsViewer.vue'
 import SystemPanel from '@/components/diagnostics/SystemPanel.vue'
 import BugReportDialog from '@/components/BugReportDialog.vue'
+import TroubleshootDialog, { type TroubleshootReportPayload } from '@/components/diagnostics/TroubleshootDialog.vue'
 
 const { t } = useI18n()
 const diagnostics = useDiagnosticsStore()
@@ -18,6 +19,18 @@ const route = useRoute()
 const queryTab = String(route.query.tab ?? '')
 const activeTab = ref(['overview', 'logs', 'system'].includes(queryTab) ? queryTab : 'overview')
 const bugReportOpen = ref(false)
+const troubleshootOpen = ref(false)
+const reportPrefill = ref<TroubleshootReportPayload>({})
+
+function openBugReportFresh() {
+  reportPrefill.value = {}
+  bugReportOpen.value = true
+}
+
+function handleTroubleshootReport(payload: TroubleshootReportPayload) {
+  reportPrefill.value = payload
+  bugReportOpen.value = true
+}
 
 // Overview answers "is everything fine, and if not, what happened"; the
 // log and the machine details are one step further.
@@ -37,10 +50,16 @@ onMounted(async () => {
   <div>
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-2xl font-semibold tracking-tight text-text-primary">{{ t('nav.diagnostics') }}</h1>
-      <SbButton variant="outline" size="sm" @click="bugReportOpen = true">
-        <template #icon-left><Bug class="size-4" aria-hidden="true" /></template>
-        {{ t('bugreport.fileReport') }}
-      </SbButton>
+      <div class="flex flex-wrap items-center gap-2">
+        <SbButton variant="outline" size="sm" data-open-troubleshoot @click="troubleshootOpen = true">
+          <template #icon-left><Stethoscope class="size-4" aria-hidden="true" /></template>
+          {{ t('troubleshoot.openButton') }}
+        </SbButton>
+        <SbButton variant="outline" size="sm" @click="openBugReportFresh">
+          <template #icon-left><Bug class="size-4" aria-hidden="true" /></template>
+          {{ t('bugreport.fileReport') }}
+        </SbButton>
+      </div>
     </div>
 
     <SbTabs v-model="activeTab" :tabs="tabs">
@@ -59,6 +78,12 @@ onMounted(async () => {
       </template>
     </SbTabs>
 
-    <BugReportDialog v-model="bugReportOpen" />
+    <TroubleshootDialog v-model="troubleshootOpen" @report="handleTroubleshootReport" />
+    <BugReportDialog
+      v-model="bugReportOpen"
+      :initial-description="reportPrefill.description"
+      :ai-analysis="reportPrefill.aiAnalysis"
+      :troubleshoot-summary="reportPrefill.troubleshootSummary"
+    />
   </div>
 </template>

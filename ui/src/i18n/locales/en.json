@@ -603,7 +603,8 @@
       "refusedCount": "{n} attempts"
     },
     "troubleshoot": {
-      "label": "Troubleshoot"
+      "label": "Troubleshoot",
+      "guided": "Guided troubleshoot…"
     },
     "overview": {
       "audioPath": "Audio path",
@@ -645,7 +646,10 @@
     "close": "Close",
     "search": "Search",
     "noResults": "No results",
-    "no": "No"
+    "no": "No",
+    "back": "Back",
+    "on": "On",
+    "off": "Off"
   },
   "update": {
     "title": "Software Update",
@@ -1001,7 +1005,103 @@
     "submitted": "Bug report submitted successfully",
     "submitFailed": "Failed to submit bug report",
     "copied": "Report copied to clipboard",
-    "copyFailed": "Failed to copy to clipboard"
+    "copyFailed": "Failed to copy to clipboard",
+    "likelyCausesTitle": "Try this first",
+    "tryThisFirst": "Go to fix",
+    "aiAttached": "Troubleshooting details and AI analysis will be attached to this report."
+  },
+  "troubleshoot": {
+    "openButton": "Troubleshoot",
+    "title": "Guided Troubleshooter",
+    "targetLabel": "What are we checking?",
+    "targetBridge": "Whole bridge",
+    "loadFailed": "Failed to load troubleshooter context",
+    "pickSymptom": "What do you notice?",
+    "fixAvailable": "Suggested fix",
+    "suggestedSettings": "Suggested settings",
+    "restartBadge": "Requires restart",
+    "applySelected": "Apply selected settings",
+    "appliedSuccess": "Settings applied",
+    "stillNotWorking": "Still not working? Report a bug",
+    "describeCard": {
+      "title": "Describe in your own words",
+      "desc": "Generate a privacy-safe prompt for ChatGPT, Claude, or a local LLM."
+    },
+    "privacyNote": "Speaker names, MAC addresses, IPs, URLs, and tokens are automatically stripped before building the prompt.",
+    "describeLabel": "What is happening?",
+    "describePlaceholder": "Example: Audio drops out every 10 seconds on my speaker after resuming playback...",
+    "copyPrompt": "Copy sanitized prompt",
+    "promptCopied": "Sanitized prompt copied to clipboard",
+    "promptCopiedMeta": "Copied {chars} characters ({redacted} personal/sensitive item(s) redacted).",
+    "ai": {
+      "cardTitle": "Troubleshoot with Home Assistant AI",
+      "cardDesc": "Describe the issue in your own words and ask your configured Home Assistant AI Task.",
+      "entityLabel": "AI Task entity",
+      "privacyNote": "Your description, sanitized fixed-value settings, and up to 5 redacted errors will be sent to Home Assistant ({entity}). Names, MACs, IPs, URLs, and tokens are stripped.",
+      "unavailableHint": "Configure an AI Task integration in Home Assistant (2025.8+) to enable direct AI diagnosis here.",
+      "copyInstead": "Copy prompt instead",
+      "askButton": "Ask Home Assistant AI",
+      "thinking": "Asking {entity}…",
+      "errorNextStep": "You can retry, copy the sanitized prompt for another LLM, or file a bug report below.",
+      "skippedNote": "{count} suggested change(s) were omitted because they are unsupported or already active.",
+      "helped": "That helped"
+    },
+    "symptoms": {
+      "dropouts": {
+        "title": "Audio stutters or drops out",
+        "desc": "Crackling, brief pauses, or playback stopping mid-track.",
+        "tip": "Your codec and buffer settings already use conservative values. Try moving the speaker closer or reducing 2.4 GHz Wi-Fi congestion."
+      },
+      "out_of_sync": {
+        "title": "Out of sync with other speakers or TV",
+        "desc": "Audio arrives too early or too late compared to other players.",
+        "tip": "Adjust Static Output Delay on the speaker's Timing tab, or calibrate in Music Assistant Sendspin Sync."
+      },
+      "silent": {
+        "title": "Connected, but no sound",
+        "desc": "The speaker shows connected but produces silence.",
+        "tip": "Check that playback is active in Music Assistant and that the speaker itself is not paused or switched to another input."
+      },
+      "disconnects": {
+        "title": "Keeps disconnecting or won't connect",
+        "desc": "Frequent Bluetooth dropouts or reconnect loops.",
+        "tip": "Ensure the speaker is not actively connected to a phone or tablet, and check Bluetooth interference nearby."
+      },
+      "not_found": {
+        "title": "Speaker not appearing in bridge or MA",
+        "desc": "Missing during scan or invisible in Music Assistant.",
+        "tip": "Put the speaker into pairing mode, verify Bluetooth adapter availability, and check Music Assistant connection status."
+      },
+      "volume": {
+        "title": "Volume jumps or doesn't respond",
+        "desc": "Volume slider resets or has no effect.",
+        "tip": "Compare PulseAudio sink volume vs Sendspin software volume in the speaker's Settings tab."
+      }
+    },
+    "findings": {
+      "weak_rssi": "Weak Bluetooth signal detected ({rssi_dbm} dBm). Moving the speaker or adapter closer can stop dropouts.",
+      "delay_profile_mismatch": "Saved delay profile differs from the current codec or adapter path. Re-check Timing or re-calibrate.",
+      "sendspin_sync_available": "Music Assistant is connected — you can run Sendspin Sync calibration directly inside Music Assistant.",
+      "speaker_muted": "This speaker or its PulseAudio sink is currently muted.",
+      "zero_volume": "Speaker volume is currently at 0%.",
+      "a2dp_unavailable": "Bluetooth connected without the A2DP music profile (HFP/call profile active or refused).",
+      "missing_sink": "Bluetooth link is active, but no PulseAudio/PipeWire audio sink appeared. Reconnect the speaker or restart PipeWire/PulseAudio.",
+      "never_paired": "This speaker has never completed Bluetooth pairing.",
+      "no_bluetooth_adapter": "No Bluetooth adapter is currently detected by the bridge.",
+      "ma_not_connected": "Music Assistant integration is configured but currently disconnected.",
+      "volume_via_ma_state": "Bridge-wide Volume via Music Assistant sync is currently: {enabled}."
+    },
+    "actions": {
+      "open_device_timing": "Open Timing tab",
+      "open_latency_settings": "Open Audio settings",
+      "unmute_sink": "Unmute speaker",
+      "reconnect_device": "Reconnect speaker",
+      "enable_device": "Enable speaker",
+      "pair_device": "Start pairing",
+      "open_bluetooth_adapters": "Check Bluetooth adapters",
+      "open_ma_settings": "Open Music Assistant settings",
+      "rerun_safe_check": "Run Bluetooth check"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -1343,6 +1443,19 @@
       "HA_CORE_URL": {
         "label": "Home Assistant Core URL override",
         "help": "Explicit URL to Home Assistant Core for authentication (empty resolves automatically via Supervisor or default http://homeassistant:8123). Overridden by HA_CORE_URL."
+      },
+      "MCP_ENABLED": {
+        "label": "Built-in MCP server",
+        "help": "Expose a Model Context Protocol (MCP) Streamable HTTP endpoint at /mcp for Home Assistant Assist and AI agents."
+      },
+      "MCP_HA_DISCOVERY_PROFILE": {
+        "label": "Home Assistant MCP access profile",
+        "help": "Capability level granted automatically to Home Assistant when MCP is discovered through Supervisor.",
+        "options": {
+          "read_only": "Read-only (status, logs, diagnostics)",
+          "control": "Control (+ speaker volume, reconnect, standby)",
+          "troubleshoot": "Troubleshoot (+ whitelisted diagnostic fixes)"
+        }
       },
       "SENDSPIN_STRICT_SSRF": {
         "label": "Strict SSRF protection",

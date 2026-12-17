@@ -5,19 +5,31 @@ import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useNotificationStore } from '@/stores/notifications'
 import { SbDialog, SbButton } from '@/kit'
-import { Bug, Github, Send, Copy, Download, ChevronDown, ChevronUp } from 'lucide-vue-next'
+import { useGuidanceActions } from '@/composables/useGuidanceActions'
+import { Bug, Github, Send, Copy, Download, ChevronDown, ChevronUp, Lightbulb } from 'lucide-vue-next'
 import {
   getBugreport,
   submitBugreport,
   checkProxyAvailable,
   downloadBugreport,
   type BugreportData,
+  type LikelyCause,
 } from '@/api/diagnostics'
+
+const GITHUB_NEW_ISSUE_BASE = 'https://github.com/trudenboy/sendspin-bt-bridge/issues/new'
+const MAX_GITHUB_URL_LENGTH = 7500
+
+const props = defineProps<{
+  initialDescription?: string
+  aiAnalysis?: string
+  troubleshootSummary?: string
+}>()
 
 const model = defineModel<boolean>({ default: false })
 
 const { t } = useI18n()
 const notifications = useNotificationStore()
+const { run: runGuidance } = useGuidanceActions()
 
 const title = ref('')
 const description = ref('')
@@ -63,8 +75,12 @@ async function load() {
     ])
     report.value = reportData
     proxyAvailable.value = proxyData.available
-    if (reportData.suggested_description && !description.value) {
-      description.value = reportData.suggested_description
+    if (!description.value) {
+      if (props.initialDescription?.trim()) {
+        description.value = props.initialDescription.trim()
+      } else if (reportData.suggested_description) {
+        description.value = reportData.suggested_description
+      }
     }
   } catch {
     loadError.value = true
@@ -86,7 +102,7 @@ watch(model, async (open) => {
   report.value = null
   method.value = 'github'
   await load()
-})
+}, { immediate: true })
 
 const MIN_TITLE = 5
 const MIN_DESC = 10
@@ -135,19 +151,81 @@ async function onSubmit() {
   }
 }
 
+const likelyCauses = computed<LikelyCause[]>(() => report.value?.likely_causes ?? [])
+
+async function tryLikelyCause(cause: LikelyCause) {
+  await runGuidance({ key: cause.action_key, label: cause.title })
+  model.value = false
+}
+
+function composeExtraSections(): string[] {
+  const sections: string[] = []
+  if (props.troubleshootSummary?.trim()) {
+    sections.push(`### Troubleshooting steps\n\n${props.troubleshootSummary.trim()}`)
+  }
+  if (props.aiAnalysis?.trim()) {
+    sections.push(`### AI analysis\n\n${props.aiAnalysis.trim()}`)
+  }
+  return sections
+}
+
+function composeFullDescription(): string {
+  const parts = [description.value.trim(), ...composeExtraSections()]
+  return parts.filter(Boolean).join('\n\n')
+}
+
+function buildGithubIssueUrl(desc: string, aiSection: string, diagMarkdown: string): string {
+  const buildBody = (ai: string, diag: string) => {
+    const parts = [desc]
+    if (props.troubleshootSummary?.trim()) parts.push(`### Troubleshooting steps\n\n${props.troubleshootSummary.trim()}`)
+    if (ai) parts.push(`### AI analysis\n\n${ai}`)
+    if (diag) parts.push(`---\n\n${diag}`)
+    return parts.filter(Boolean).join('\n\n')
+  }
+
+  let diag = diagMarkdown
+  let ai = aiSection
+  const makeUrl = (body: string) => {
+    const params = new URLSearchParams({
+      title: title.value,
+      body,
+      labels: 'bug',
+    })
+    return `${GITHUB_NEW_ISSUE_BASE}?${params}`
+  }
+
+  let url = makeUrl(buildBody(ai, diag))
+  if (url.length <= MAX_GITHUB_URL_LENGTH) return url
+
+  // Trim diagnostics markdown first so the operator's description survives intact.
+  const suffix = '\n\n_(truncated for URL length — attach full diagnostics file)_'
+  if (diag) {
+    diag = ''
+    url = makeUrl(buildBody(ai, diagMarkdown.slice(0, 600) + suffix))
+    if (url.length <= MAX_GITHUB_URL_LENGTH) return url
+    url = makeUrl(buildBody(ai, ''))
+    if (url.length <= MAX_GITHUB_URL_LENGTH) return url
+  }
+
+  if (ai) {
+    while (ai.length > 200 && url.length > MAX_GITHUB_URL_LENGTH) {
+      ai = ai.slice(0, Math.floor(ai.length * 0.7))
+      url = makeUrl(buildBody(ai + suffix, ''))
+    }
+    if (url.length > MAX_GITHUB_URL_LENGTH) {
+      url = makeUrl(buildBody('', ''))
+    }
+  }
+  return url
+}
+
 function openGitHub() {
-  const body = report.value?.markdown_short
-    ? `${description.value}\n\n---\n\n${report.value.markdown_short}`
-    : description.value
-  const params = new URLSearchParams({
-    title: title.value,
-    body,
-    labels: 'bug',
-  })
-  window.open(
-    `https://github.com/trudenboy/sendspin-bt-bridge/issues/new?${params}`,
-    '_blank',
+  const url = buildGithubIssueUrl(
+    description.value.trim(),
+    props.aiAnalysis?.trim() ?? '',
+    report.value?.markdown_short ?? '',
   )
+  window.open(url, '_blank')
   model.value = false
 }
 
@@ -155,7 +233,7 @@ async function submitViaProxy() {
   try {
     const result = await submitBugreport({
       title: title.value,
-      description: description.value,
+      description: composeFullDescription(),
       email: email.value,
       diagnostics_text: report.value?.text_full,
     })
@@ -168,9 +246,10 @@ async function submitViaProxy() {
 }
 
 async function copyToClipboard() {
+  const fullDesc = composeFullDescription()
   const text = report.value?.text_full
-    ? `# ${title.value}\n\n${description.value}\n\n---\n\n${report.value.text_full}`
-    : `# ${title.value}\n\n${description.value}`
+    ? `# ${title.value}\n\n${fullDesc}\n\n---\n\n${report.value.text_full}`
+    : `# ${title.value}\n\n${fullDesc}`
   try {
     await navigator.clipboard.writeText(text)
     notifications.success(t('bugreport.copied'))
@@ -188,6 +267,40 @@ function onDownload() {
 <template>
   <SbDialog v-model="model" :title="t('bugreport.title')" width="max-w-xl">
     <div class="space-y-4">
+      <!-- Likely causes / Try this first -->
+      <div
+        v-if="likelyCauses.length > 0"
+        data-likely-causes
+        class="space-y-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm"
+      >
+        <div class="flex items-center gap-2 font-medium text-text-primary">
+          <Lightbulb class="size-4 shrink-0 text-warning-text" aria-hidden="true" />
+          <span>{{ t('bugreport.likelyCausesTitle') }}</span>
+        </div>
+        <div
+          v-for="cause in likelyCauses"
+          :key="cause.code"
+          class="flex flex-wrap items-start justify-between gap-2 rounded-md border border-border/60 bg-surface-card p-2.5"
+        >
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <p class="font-medium text-text-primary">{{ cause.title }}</p>
+            <p class="text-xs text-text-secondary">{{ cause.hint }}</p>
+          </div>
+          <SbButton size="sm" variant="outline" @click="tryLikelyCause(cause)">
+            {{ t('bugreport.tryThisFirst') }}
+          </SbButton>
+        </div>
+      </div>
+
+      <!-- Attached AI analysis preview -->
+      <div
+        v-if="aiAnalysis"
+        data-ai-analysis-badge
+        class="rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-xs text-text-secondary"
+      >
+        {{ t('bugreport.aiAttached') }}
+      </div>
+
       <!-- Title -->
       <div>
         <label class="mb-1 block text-sm font-medium text-text-primary">

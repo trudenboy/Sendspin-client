@@ -38,6 +38,23 @@ class UPDATECHANNEL(StrEnum):
     beta = "beta"
 
 
+class MCPPROFILE(StrEnum):
+    """Capability profile bound to a bearer token for MCP requests."""
+
+    disabled = "disabled"
+    read_only = "read_only"
+    control = "control"
+    troubleshoot = "troubleshoot"
+
+
+class MCPHAPROFILE(StrEnum):
+    """Capability profile granted to Home Assistant Supervisor discovery for /mcp."""
+
+    read_only = "read_only"
+    control = "control"
+    troubleshoot = "troubleshoot"
+
+
 class Mode(StrEnum):
     """Transport selector — pick exactly one.
 
@@ -118,6 +135,7 @@ class AUTHTOKEN(BaseModel):
     token_hash: str | None = None
     created: str | None = None
     last_used: str | None = None
+    mcp_profile: str | None = None
 
 
 class BluetoothAdapter(BaseModel):
@@ -354,6 +372,12 @@ class BridgeConfig(BaseModel):
         default_factory=list, validate_default=True, json_schema_extra={"x-reconfig-scope": "ignored"}
     )
     """Long-lived API bearer tokens used by the HA custom_component. Plaintext tokens are returned only at issuance — the persisted form stores PBKDF2-SHA256 hashes."""
+    MCP_ENABLED: bool | None = Field(False, json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents."""
+    MCP_HA_DISCOVERY_PROFILE: MCPHAPROFILE | None = Field(
+        MCPHAPROFILE.control, json_schema_extra={"x-reconfig-scope": "ignored"}
+    )
+    """Capability profile granted to Home Assistant when MCP is announced via Supervisor discovery."""
 
 
 class ConfigFile(BridgeConfig):

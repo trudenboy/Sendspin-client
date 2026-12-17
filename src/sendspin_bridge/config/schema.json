@@ -498,6 +498,24 @@
       },
       "type": "array"
     },
+    "MCP_ENABLED": {
+      "default": false,
+      "description": "Expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents.",
+      "title": "Mcp Enabled",
+      "type": "boolean"
+    },
+    "MCP_HA_DISCOVERY_PROFILE": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MCPHAPROFILE"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "control",
+      "description": "Capability profile granted to Home Assistant when MCP is announced via Supervisor discovery."
+    },
     "PLAYER_STATE": {
       "additionalProperties": {
         "type": "object",
@@ -599,6 +617,18 @@
           ],
           "default": null,
           "title": "Last Used"
+        },
+        "mcp_profile": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mcp Profile"
         }
       },
       "title": "AUTHTOKEN",
@@ -779,6 +809,16 @@
         "ERROR"
       ],
       "title": "LOGLEVEL",
+      "type": "string"
+    },
+    "MCPHAPROFILE": {
+      "description": "Capability profile granted to Home Assistant Supervisor discovery for /mcp.",
+      "enum": [
+        "read_only",
+        "control",
+        "troubleshoot"
+      ],
+      "title": "MCPHAPROFILE",
       "type": "string"
     },
     "Mode": {

@@ -29,6 +29,12 @@ const SETTINGS_SECTION: Record<string, string> = {
   open_config: 'general',
 }
 
+/** Top-level route paths mapped from guidance / classifier action keys. */
+const ROUTE_ACTION: Record<string, string> = {
+  open_bluetooth_devices: '/',
+  open_bluetooth_adapters: '/hardware',
+}
+
 /**
  * Carries out an action the bridge's guidance suggests. Navigation goes to
  * the page or settings section; device actions call the API for every named
@@ -54,9 +60,14 @@ export function useGuidanceActions() {
 
   async function run(action: GuidanceAction) {
     const section = SETTINGS_SECTION[action.key]
+    const routePath = ROUTE_ACTION[action.key]
     try {
       if (section) {
         await router.push({ path: '/config', hash: `#settings-${section}` })
+        return
+      }
+      if (routePath) {
+        await router.push(routePath)
         return
       }
       switch (action.key) {

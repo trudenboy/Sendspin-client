@@ -8,12 +8,14 @@ import en from '@/i18n/locales/en.json'
 const api = vi.hoisted(() => ({
   getBugreport: vi.fn(), checkProxyAvailable: vi.fn(), submitBugreport: vi.fn(), downloadBugreport: vi.fn(),
 }))
+const runGuidance = vi.hoisted(() => vi.fn())
 vi.mock('@/api/diagnostics', () => api)
+vi.mock('@/composables/useGuidanceActions', () => ({ useGuidanceActions: () => ({ run: runGuidance }) }))
 
-async function open() {
+async function open(extraProps: Record<string, unknown> = {}) {
   setActivePinia(createPinia())
   const w = mount(BugReportDialog, {
-    props: { modelValue: false },
+    props: { modelValue: false, ...extraProps },
     global: { plugins: [createI18n({ legacy: false, locale: 'en', messages: { en } })], stubs: { Teleport: true } },
   })
   await w.setProps({ modelValue: true })
@@ -51,5 +53,58 @@ describe('BugReportDialog', () => {
     expect(submit()[0]!.text()).toContain(en.bugreport.submitBy.github)
     await w.findAll('button').find((b) => b.text() === en.bugreport.method.copy)!.trigger('click')
     expect(submit()[0]!.text()).toContain(en.bugreport.submitBy.copy)
+  })
+
+  it('renders likely causes from pre-submit classifier and runs guidance action', async () => {
+    api.getBugreport.mockResolvedValue({
+      markdown_short: 'm',
+      text_full: 't',
+      suggested_description: '',
+      likely_causes: [
+        {
+          code: 'ma_not_connected',
+          title: 'Music Assistant is not connected',
+          hint: 'Reconnect MA in settings.',
+          action_key: 'open_ma_settings',
+          confidence: 'high',
+        },
+      ],
+    })
+    const w = await open()
+    const box = w.get('[data-likely-causes]')
+    expect(box.text()).toContain('Music Assistant is not connected')
+    await box.get('button').trigger('click')
+    await flushPromises()
+    expect(runGuidance).toHaveBeenCalledWith({
+      key: 'open_ma_settings',
+      label: 'Music Assistant is not connected',
+    })
+  })
+
+  it('caps overly long GitHub issue URLs while keeping user description intact', async () => {
+    const hugeDiag = 'x'.repeat(12000)
+    api.getBugreport.mockResolvedValue({
+      markdown_short: hugeDiag,
+      text_full: 't',
+      suggested_description: '',
+    })
+    const winOpen = vi.spyOn(window, 'open').mockImplementation(() => null)
+    try {
+      const w = await open({
+        initialDescription: 'My speaker stutters after resume.',
+        aiAnalysis: 'RF interference on 2.4GHz.',
+      })
+      await w.find('input[type="text"]').setValue('Speaker stutters frequently')
+      await flushPromises()
+      const submitBtn = w.findAll('button').find((b) => b.text().includes(en.bugreport.submitBy.github))!
+      await submitBtn.trigger('click')
+      await flushPromises()
+      expect(winOpen).toHaveBeenCalledTimes(1)
+      const url = String(winOpen.mock.calls[0]![0])
+      expect(url.length).toBeLessThanOrEqual(7600)
+      expect(decodeURIComponent(url)).toContain('My+speaker+stutters')
+    } finally {
+      winOpen.mockRestore()
+    }
   })
 })

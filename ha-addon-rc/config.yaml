@@ -29,6 +29,8 @@ audio: true
 # means "we'd like it if it's installed", not "we require it".
 services:
   - mqtt:want
+discovery:
+  - mcp
 apparmor: true
 init: false
 ingress: true

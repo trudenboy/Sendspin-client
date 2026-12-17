@@ -48,6 +48,17 @@
             ],
             "title": "Last Used"
           },
+          "mcp_profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mcp Profile"
+          },
           "token_hash": {
             "anyOf": [
               {
@@ -262,6 +273,43 @@
           "bare"
         ],
         "title": "AddressForms",
+        "type": "object"
+      },
+      "AiTroubleshootIn": {
+        "properties": {
+          "description": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Description",
+            "type": "string"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "title": "AiTroubleshootIn",
         "type": "object"
       },
       "AirSensorTiming": {
@@ -1594,6 +1642,33 @@
             "default": "",
             "description": "Music Assistant username.",
             "title": "Ma Username",
+            "x-reconfig-scope": "ignored"
+          },
+          "MCP_ENABLED": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": false,
+            "description": "Expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents.",
+            "title": "Mcp Enabled",
+            "x-reconfig-scope": "ignored"
+          },
+          "MCP_HA_DISCOVERY_PROFILE": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MCPHAPROFILE"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "control",
+            "description": "Capability profile granted to Home Assistant when MCP is announced via Supervisor discovery.",
             "x-reconfig-scope": "ignored"
           },
           "PLAYOUT_DIAG": {
@@ -6076,6 +6151,16 @@
         "title": "LogLevel",
         "type": "object"
       },
+      "MCPHAPROFILE": {
+        "description": "Capability profile granted to Home Assistant Supervisor discovery for /mcp.",
+        "enum": [
+          "read_only",
+          "control",
+          "troubleshoot"
+        ],
+        "title": "MCPHAPROFILE",
+        "type": "string"
+      },
       "ManagementIn": {
         "properties": {
           "enabled": {
@@ -6290,6 +6375,17 @@
             "default": "ha-custom-component",
             "maxLength": 64,
             "title": "Label",
+            "type": "string"
+          },
+          "mcp_profile": {
+            "default": "disabled",
+            "enum": [
+              "disabled",
+              "read_only",
+              "control",
+              "troubleshoot"
+            ],
+            "title": "Mcp Profile",
             "type": "string"
           }
         },
@@ -9347,6 +9443,25 @@
         "title": "TokenList",
         "type": "object"
       },
+      "TokenProfilePatch": {
+        "properties": {
+          "mcp_profile": {
+            "enum": [
+              "disabled",
+              "read_only",
+              "control",
+              "troubleshoot"
+            ],
+            "title": "Mcp Profile",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mcp_profile"
+        ],
+        "title": "TokenProfilePatch",
+        "type": "object"
+      },
       "TokenRecord": {
         "properties": {
           "created": {
@@ -9378,6 +9493,17 @@
               }
             ],
             "title": "Last Used"
+          },
+          "mcp_profile": {
+            "default": "disabled",
+            "enum": [
+              "disabled",
+              "read_only",
+              "control",
+              "troubleshoot"
+            ],
+            "title": "Mcp Profile",
+            "type": "string"
           }
         },
         "required": [
@@ -9724,6 +9850,145 @@
           "delay_ms"
         ],
         "title": "TransportSummary",
+        "type": "object"
+      },
+      "TroubleshootApplyIn": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/TroubleshootChangeIn"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Changes",
+            "type": "array"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "title": "TroubleshootApplyIn",
+        "type": "object"
+      },
+      "TroubleshootApplyOut": {
+        "properties": {
+          "applied": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Applied",
+            "type": "array"
+          },
+          "restart_needed": {
+            "title": "Restart Needed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "applied",
+          "restart_needed"
+        ],
+        "title": "TroubleshootApplyOut",
+        "type": "object"
+      },
+      "TroubleshootChangeIn": {
+        "properties": {
+          "key": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "bridge",
+              "device"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "scope",
+          "key",
+          "value"
+        ],
+        "title": "TroubleshootChangeIn",
+        "type": "object"
+      },
+      "TroubleshootPromptIn": {
+        "properties": {
+          "description": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "title": "TroubleshootPromptIn",
+        "type": "object"
+      },
+      "TroubleshootPromptOut": {
+        "properties": {
+          "char_count": {
+            "title": "Char Count",
+            "type": "integer"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "redacted_count": {
+            "title": "Redacted Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "prompt",
+          "char_count",
+          "redacted_count"
+        ],
+        "title": "TroubleshootPromptOut",
         "type": "object"
       },
       "UPDATECHANNEL": {
@@ -10996,6 +11261,68 @@
           }
         },
         "summary": "Revoke a bearer token",
+        "tags": [
+          "auth"
+        ]
+      },
+      "patch": {
+        "operationId": "update_token_profile_api_v1_auth_tokens__token_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token_id",
+            "required": true,
+            "schema": {
+              "title": "Token Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenProfilePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenRecord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Server error"
+          }
+        },
+        "summary": "Update token MCP profile",
         "tags": [
           "auth"
         ]
@@ -14659,6 +14986,51 @@
         ]
       }
     },
+    "/api/v1/diagnostics/mcp": {
+      "get": {
+        "operationId": "mcp_status_api_v1_diagnostics_mcp_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Mcp Status Api V1 Diagnostics Mcp Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Server error"
+          }
+        },
+        "summary": "Built-in MCP server status and HA discovery",
+        "tags": [
+          "diagnostics"
+        ]
+      }
+    },
     "/api/v1/diagnostics/onboarding": {
       "get": {
         "operationId": "onboarding_api_v1_diagnostics_onboarding_get",
@@ -14861,6 +15233,228 @@
           }
         },
         "summary": "Timeline as CSV",
+        "tags": [
+          "diagnostics"
+        ]
+      }
+    },
+    "/api/v1/diagnostics/troubleshoot": {
+      "get": {
+        "operationId": "troubleshoot_context_api_v1_diagnostics_troubleshoot_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "device_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Troubleshoot Context Api V1 Diagnostics Troubleshoot Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Server error"
+          }
+        },
+        "summary": "Symptom-based troubleshooter context",
+        "tags": [
+          "diagnostics"
+        ]
+      }
+    },
+    "/api/v1/diagnostics/troubleshoot/ai": {
+      "post": {
+        "operationId": "troubleshoot_ai_api_v1_diagnostics_troubleshoot_ai_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiTroubleshootIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Server error"
+          }
+        },
+        "summary": "Run Home Assistant AI Task troubleshooting asynchronously",
+        "tags": [
+          "diagnostics"
+        ]
+      }
+    },
+    "/api/v1/diagnostics/troubleshoot/apply": {
+      "post": {
+        "operationId": "troubleshoot_apply_api_v1_diagnostics_troubleshoot_apply_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TroubleshootApplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TroubleshootApplyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Server error"
+          }
+        },
+        "summary": "Apply validated troubleshooter setting changes",
+        "tags": [
+          "diagnostics"
+        ]
+      }
+    },
+    "/api/v1/diagnostics/troubleshoot/prompt": {
+      "post": {
+        "operationId": "troubleshoot_prompt_api_v1_diagnostics_troubleshoot_prompt_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TroubleshootPromptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TroubleshootPromptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Server error"
+          }
+        },
+        "summary": "Build a sanitized prompt for external LLM troubleshooting",
         "tags": [
           "diagnostics"
         ]

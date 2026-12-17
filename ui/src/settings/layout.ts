@@ -240,6 +240,12 @@ const RAW_SECTIONS: readonly SectionDef[] = [
       },
       { key: 'HA_AREA_NAME_ASSIST_ENABLED', kind: 'toggle' },
       { key: 'HA_CORE_URL', kind: 'text', placeholder: 'auto', advanced: true },
+      { key: 'MCP_ENABLED', kind: 'toggle' },
+      {
+        key: 'MCP_HA_DISCOVERY_PROFILE',
+        kind: 'select',
+        visible: (c) => getPath(c, 'MCP_ENABLED') === true,
+      },
     ],
     after: ['areaMap'],
   },

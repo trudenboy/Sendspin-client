@@ -997,6 +997,12 @@ def _apply_post_save_side_effects(config_for_ha: dict[str, Any], reconfig_action
     refresh_adapter_name_cache()
     invalidate_preflight_probe()
     _sync_ha_options(config_for_ha)
+    try:
+        from sendspin_bridge.application.mcp import sync_ha_mcp_discovery
+
+        sync_ha_mcp_discovery(config=config_for_ha)
+    except Exception as exc:
+        logger.debug("MCP Supervisor discovery sync skipped: %s", exc)
     if not reconfig_actions:
         return {}
     orchestrator = ReconfigOrchestrator(

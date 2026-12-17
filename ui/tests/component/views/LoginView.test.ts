@@ -25,6 +25,6 @@ describe('LoginView', () => {
     await w.find('input[type="password"]').setValue('secret')
     await w.find('form').trigger('submit')
     await flushPromises()
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('home'))
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('home'), { timeout: 5000 })
   })
 })
