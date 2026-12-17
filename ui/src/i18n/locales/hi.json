@@ -1,0 +1,2665 @@
+{
+  "app": {
+    "title": "Sendspin Bridge",
+    "ma": "Music Assistant"
+  },
+  "header": {
+    "bugReport": "बग रिपोर्ट",
+    "docs": "दस्तावेज़",
+    "github": "GitHub रिपॉज़िटरी",
+    "help": "सहायता",
+    "preferences": "प्राथमिकताएँ",
+    "display": "डिस्प्ले",
+    "language": "भाषा",
+    "theme": "थीम",
+    "themes": {
+      "auto": "स्वचालित",
+      "light": "लाइट",
+      "dark": "डार्क"
+    },
+    "openDiagnostics": "निदान खोलें",
+    "sponsor": "स्पॉन्सर",
+    "sponsorHint": "प्रोजेक्ट का समर्थन करें",
+    "bridgeName": "यह ब्रिज",
+    "runtimeRow": "ब्रिज रनटाइम",
+    "hostname": "होस्ट नाम",
+    "ipAddress": "IP पता",
+    "upFor": "{uptime} से चालू",
+    "speakersConnected": "{n}/{total} Bluetooth कनेक्टेड",
+    "runtime": {
+      "ha_addon": "Home Assistant ऐड-ऑन",
+      "docker": "Docker",
+      "lxc": "LXC",
+      "systemd": "systemd",
+      "standalone": "स्टैंडअलोन"
+    },
+    "resetTechnicalDetails": "तकनीकी विवरण के लिए ब्रिज डिफ़ॉल्ट का उपयोग करें"
+  },
+  "status": {
+    "kind": {
+      "audio_link": "ऑडियो लिंक",
+      "ma_account": "Music Assistant खाता",
+      "bluetooth": "Bluetooth कनेक्शन"
+    },
+    "hint": {
+      "audio_link": "ऑडियो लिंक इस प्लेयर और Music Assistant के बीच की स्ट्रीम है",
+      "ma_account": "Music Assistant खाता, Music Assistant API में इस ब्रिज का साइन-इन है",
+      "bluetooth": "Bluetooth कनेक्शन इस ब्रिज और स्पीकर के बीच का लिंक है"
+    },
+    "audio_link": {
+      "connected": "कनेक्टेड",
+      "streaming": "चल रहा है",
+      "foreign": "अन्य सर्वर",
+      "disconnected": "कनेक्शन टूटा",
+      "unavailable": "अनुपलब्ध"
+    },
+    "ma_account": {
+      "signed_in": "साइन इन है",
+      "signed_out": "साइन आउट है",
+      "not_configured": "सेटअप नहीं है"
+    },
+    "bluetooth": {
+      "connected": "कनेक्टेड",
+      "connecting": "कनेक्ट हो रहा है",
+      "disconnected": "डिस्कनेक्टेड",
+      "standby": "स्टैंडबाय",
+      "released": "मुक्त",
+      "disabled": "अक्षम",
+      "not_paired": "पेयर नहीं है"
+    },
+    "reason": {
+      "reconnecting": "ब्रिज पुनः कनेक्ट कर रहा है",
+      "user": "आपके द्वारा मुक्त किया गया",
+      "auto": "बार-बार कनेक्शन समस्याओं के बाद अपने आप मुक्त किया गया",
+      "foreign_server": "प्लेयर किसी अन्य Music Assistant पर है जो इस ब्रिज का नहीं है",
+      "bluetooth_down": "Bluetooth कनेक्शन की प्रतीक्षा है",
+      "standby": "स्पीकर स्टैंडबाय पर है",
+      "released": "स्पीकर मुक्त है",
+      "disabled": "प्लेयर अक्षम है",
+      "unreachable_or_rejected": "Music Assistant तक पहुँचा नहीं जा सका या साइन-इन स्वीकार नहीं हुआ"
+    },
+    "bluetoothSummary": "{n}/{total} Bluetooth कनेक्टेड",
+    "sectionTitle": "कनेक्शन स्थितियाँ",
+    "accountRow": "Music Assistant खाता",
+    "speakersTitle": "स्पीकर"
+  },
+  "device": {
+    "role": {
+      "output": "आउटपुट",
+      "input": "इनपुट",
+      "bluetooth": "Bluetooth",
+      "disabled": "अक्षम"
+    },
+    "context": {
+      "playing": "चल रहा है",
+      "nothingPlaying": "कुछ नहीं चल रहा",
+      "disabled": "यह प्लेयर अक्षम है"
+    },
+    "microphone": "माइक्रोफ़ोन",
+    "microphoneMode": "माइक्रोफ़ोन मोड — A2DP प्लेबैक रुका हुआ है",
+    "a2dpUnavailable": "A2DP ऑडियो अनुपलब्ध है",
+    "a2dpUnavailableHint": "होस्ट ने इस डिवाइस के लिए केवल HFP/कॉल प्रोफ़ाइल पंजीकृत की है। A2DP वापस आने तक संगीत नहीं चल सकता।",
+    "retryA2dp": "A2DP पुनः प्रयास करें",
+    "status": {
+      "connected": "कनेक्टेड",
+      "streaming": "चल रहा है",
+      "ready": "तैयार",
+      "connecting": "कनेक्ट हो रहा है",
+      "error": "त्रुटि",
+      "offline": "ऑफ़लाइन",
+      "standby": "स्टैंडबाय",
+      "idle": "निष्क्रिय",
+      "degraded": "समस्या",
+      "recovering": "पुनः कनेक्ट हो रहा है…",
+      "transitioning": "कनेक्ट हो रहा है…",
+      "disabled": "अक्षम",
+      "released": "मुक्त",
+      "output_missing": "आउटपुट नहीं मिला",
+      "buffering": "बफ़र हो रहा है",
+      "sink_muted": "सिस्टम द्वारा म्यूट",
+      "stopping": "रुक रहा है",
+      "reconnecting": "पुनः कनेक्ट हो रहा है",
+      "autoReleased": "अपने आप मुक्त किया गया",
+      "autoReleasedTitle": "बार-बार कनेक्शन समस्याओं के बाद ब्रिज ने इस स्पीकर को मुक्त कर दिया। पुनः प्रयास करने के लिए इसे पुनः प्राप्त करें।",
+      "standbyFor": "{state} · {elapsed}",
+      "standbySince": "{time} से स्टैंडबाय पर"
+    },
+    "actions": {
+      "reconnect": "पुनः कनेक्ट करें",
+      "disconnect": "डिस्कनेक्ट करें",
+      "remove": "हटाएँ",
+      "wake": "जगाएँ",
+      "standby": "स्टैंडबाय",
+      "enable": "सक्षम करें",
+      "disable": "अक्षम करें",
+      "details": "विवरण",
+      "enableFailed": "प्लेयर को सक्षम या अक्षम नहीं किया जा सका",
+      "volumeFailed": "{name} का वॉल्यूम बदला नहीं जा सका",
+      "muteFailed": "{name} को म्यूट या अनम्यूट नहीं किया जा सका",
+      "releaseFailed": "{name} को मुक्त नहीं किया जा सका",
+      "claimFailed": "{name} को पुनः प्राप्त नहीं किया जा सका",
+      "forget": "Bluetooth बॉन्ड भूल जाएं",
+      "forgetConfirm": "क्या Bluetooth बॉन्ड भूल जाएं? स्पीकर को फिर से पेयर करना होगा।",
+      "repair": "फिर से पेयर करें",
+      "claim": "इस ब्रिज को स्रोत के रूप में उपयोग करें",
+      "reconnectFailed": "पुनः कनेक्ट विफल रहा",
+      "forgetTitle": "क्या {name} को भूल जाएं?",
+      "more": "{name} के लिए और क्रियाएं"
+    },
+    "battery": "बैटरी {level}%",
+    "backend": {
+      "bluetooth_a2dp": "Bluetooth A2DP",
+      "local_sink": "लोकल ऑडियो",
+      "usb_audio": "USB ऑडियो",
+      "virtual_sink": "वर्चुअल सिंक",
+      "snapcast_client": "Snapcast",
+      "vban": "VBAN",
+      "le_audio": "LE Audio"
+    },
+    "select": "{name} चुनें",
+    "chips": {
+      "sync": {
+        "label": "सिंक",
+        "reanchoring": "पुनः सिंक हो रहा है",
+        "errorMs": "{ms} ms",
+        "title": "प्लेबैक समूह के साथ सिंक में है",
+        "reanchoringTitle": "स्ट्रीम का समय पुनः सिंक हो रहा है",
+        "count": "×{count}",
+        "countTitle": "पुनः सिंक: इस सत्र में {count} · 5 मिनट में {m5} · 30 मिनट में {m30}",
+        "playout": "प्लेआउट",
+        "playoutTitle": "स्पीकर आउटपुट पर मापी गई प्लेआउट त्रुटि",
+        "settling": "स्थिर हो रहा है",
+        "settlingTitle": "सिंक स्थिर हो रहा है; त्रुटि मापी गई स्थिति के अनुसार दिखाई जा रही है और अधिकतम {s} सेकंड में स्थिर मानी जाएगी",
+        "jumpsTitle": "प्लेआउट जंप: इस सत्र में {count}"
+      },
+      "signal": {
+        "value": "{value} Δ dB",
+        "title": "एडेप्टर की आदर्श रिसीव सीमा से सिग्नल {value} Δ dB",
+        "tier": {
+          "excellent": "उत्कृष्ट सिग्नल",
+          "strong": "मज़बूत सिग्नल",
+          "fair": "सामान्य सिग्नल",
+          "poor": "कमज़ोर सिग्नल",
+          "bad": "ख़राब सिग्नल",
+          "stale": "सिग्नल रीडिंग पुरानी हो चुकी है"
+        },
+        "staleTitle": "पिछली सिग्नल रीडिंग ({value} Δ dB) 30 सेकंड से अधिक पुरानी है"
+      },
+      "group": {
+        "title": "Music Assistant समूह {name}",
+        "external": "अन्य ब्रिज पर {n} और",
+        "openAction": "Music Assistant में खोलें",
+        "leave": "समूह छोड़ें"
+      },
+      "adapter": {
+        "title": "एडेप्टर {name} ({hci}) · {state}",
+        "open": "कॉन्फ़िगरेशन में एडेप्टर {name} खोलें",
+        "state": {
+          "connected": "Bluetooth कनेक्टेड",
+          "disconnected": "Bluetooth डिस्कनेक्टेड",
+          "reconnecting": "Bluetooth पुनः कनेक्ट हो रहा है",
+          "released": "Bluetooth मुक्त किया गया",
+          "autoReleased": "कनेक्शन समस्याओं के बाद Bluetooth अपने आप मुक्त किया गया",
+          "disabled": "स्पीकर अक्षम"
+        }
+      },
+      "output": {
+        "title": "ऑडियो आउटपुट {name}"
+      },
+      "transfer": {
+        "ready": "कमरा बदलें",
+        "notReady": "तैयार नहीं",
+        "readyTitle": "कमरा बदलने के लिए तैयार",
+        "notReadyTitle": "कमरा बदलने के लिए तैयार नहीं: {reason}",
+        "reasons": {
+          "ready": "तैयार",
+          "disabled": "स्पीकर अक्षम है",
+          "bt_management_disabled": "Bluetooth मुक्त किया गया है",
+          "stopping": "रुक रहा है",
+          "reconnecting": "पुनः कनेक्ट हो रहा है",
+          "music_assistant_reconnecting": "Music Assistant पुनः कनेक्ट हो रहा है",
+          "reanchoring": "पुनः सिंक हो रहा है",
+          "output_missing": "आउटपुट उपलब्ध नहीं है",
+          "daemon_unavailable": "प्लेयर चल नहीं रहा है",
+          "bluetooth_disconnected": "Bluetooth डिस्कनेक्ट है",
+          "music_assistant_disconnected": "Music Assistant डिस्कनेक्ट है",
+          "sink_missing": "कोई ऑडियो सिंक नहीं है"
+        }
+      },
+      "blocked": {
+        "why": "क्यों?",
+        "needs": "आवश्यक: {list}",
+        "openDiagnostics": "निदान खोलें",
+        "sinkMutedReason": "ऑडियो आउटपुट सिस्टम स्तर पर म्यूट है, इसलिए कोई ध्वनि नहीं बजेगी। वॉल्यूम नियंत्रण में इसे अनम्यूट करें।",
+        "title": {
+          "sink_muted": "सिस्टम द्वारा म्यूट",
+          "reconnect": "पुनः कनेक्ट अनुपलब्ध",
+          "toggle_bt_management": "मुक्त करना अनुपलब्ध",
+          "play_pause": "प्लेबैक अनुपलब्ध",
+          "volume": "वॉल्यूम अनुपलब्ध",
+          "queue_control": "कतार नियंत्रण अनुपलब्ध"
+        },
+        "deps": {
+          "bt_management_enabled": "इस ब्रिज द्वारा प्रबंधित Bluetooth",
+          "bluetooth_paired": "Bluetooth पेयरिंग",
+          "reconnect_idle": "पुनः कनेक्ट पूरा होना",
+          "device_not_stopping": "प्लेयर का रुकना पूरा होना",
+          "sendspin_connected": "Sendspin लिंक",
+          "audio_sink": "एक ऑडियो सिंक",
+          "ma_connected": "Music Assistant लिंक",
+          "ma_player_registered": "Music Assistant में पंजीकृत प्लेयर"
+        },
+        "summary": "कुछ नियंत्रण अनुपलब्ध हैं"
+      },
+      "backend": {
+        "bluetooth": "Bluetooth स्पीकर",
+        "output": "ऑडियो आउटपुट"
+      },
+      "server": {
+        "title": "Music Assistant {where} से ऑडियो लिंक",
+        "foreign": "ऑडियो लिंक {where} पर जाता है — इस ब्रिज के Music Assistant पर नहीं"
+      }
+    },
+    "elapsed": {
+      "underMinute": "<1 मिनट",
+      "minutes": "{n} मिनट",
+      "hours": "{h} घं {m} मिनट"
+    },
+    "pairingPin": {
+      "title": "पेयरिंग कोड",
+      "waiting": "पेयरिंग विंडो खुली है — सर्वर पर कोड दर्ज करें",
+      "copy": "पेयरिंग कोड कॉपी करें",
+      "copied": "कॉपी किया गया",
+      "trustHint": "केवल उसी कोड पर भरोसा करें जो इस स्पीकर के लिए पेयरिंग खोलने के बाद दिखाई दिया हो।",
+      "close": "पेयरिंग विंडो बंद करें",
+      "aborted": "पेयरिंग बाधित हुई: {reason}"
+    },
+    "multichannel": "मल्टीचैनल: {value}",
+    "detail": {
+      "nowPlaying": "अभी चल रहा है",
+      "album": "एल्बम",
+      "albumArtist": "एल्बम कलाकार",
+      "year": "वर्ष",
+      "trackNumber": "ट्रैक #",
+      "playbackSpeed": "प्लेबैक गति",
+      "seekRange": "सीक रेंज",
+      "multichannel": "मल्टीचैनल समूह",
+      "serverClientName": "सर्वर का नाम"
+    }
+  },
+  "config": {
+    "ma": "Music Assistant",
+    "save": "सहेजें",
+    "adapterPowered": "चालू",
+    "adapterOff": "बंद",
+    "noAdapters": "कोई एडेप्टर नहीं मिला",
+    "passwordMismatch": "पासवर्ड मेल नहीं खाते",
+    "invalidJson": "अमान्य JSON"
+  },
+  "diagnostics": {
+    "tabs": {
+      "logs": "लॉग",
+      "system": "सिस्टम",
+      "overview": "अवलोकन"
+    },
+    "health": {
+      "title": "ब्रिज स्वास्थ्य",
+      "healthy": "स्वस्थ",
+      "degraded": "प्रभावित",
+      "error": "त्रुटि",
+      "unknown": "अज्ञात",
+      "audio": "ऑडियो बैकएंड",
+      "bluetooth": "BT नियंत्रक",
+      "dbus": "D-Bus",
+      "memory": "मेमोरी",
+      "check": {
+        "ok": "ठीक है",
+        "warning": "ध्यान दें",
+        "error": "समस्या",
+        "unknown": "अज्ञात"
+      }
+    },
+    "events": {
+      "loadMore": "और लोड करें",
+      "empty": "कोई ईवेंट नहीं",
+      "emptyDesc": "अभी तक कोई ईवेंट दर्ज नहीं किया गया है।"
+    },
+    "recovery": {
+      "title": "रिकवरी मार्गदर्शन",
+      "runChecks": "जाँच चलाएँ",
+      "noIssues": "सब कुछ ठीक है",
+      "noIssuesDesc": "कोई समस्या नहीं मिली। सभी सिस्टम सामान्य रूप से काम कर रहे हैं।"
+    },
+    "copy": "कॉपी करें",
+    "copied": "कॉपी हो गया!",
+    "copyFailed": "कॉपी करने में विफल",
+    "downloadCsv": "CSV डाउनलोड करें",
+    "audioSink": "ऑडियो सिंक",
+    "codec": "कोडेक",
+    "sampleRate": "सैंपल दर",
+    "reanchorCount": "पुनः सिंक",
+    "logs": {
+      "title": "एप्लिकेशन लॉग",
+      "logLevel": "लॉग स्तर",
+      "autoScroll": "ऑटो-स्क्रॉल",
+      "refresh": "रिफ़्रेश करें",
+      "download": "डाउनलोड करें",
+      "apply": "लागू करें",
+      "search": "लॉग खोजें…",
+      "showingLines": "{total} में से {shown} पंक्तियाँ दिखाई जा रही हैं",
+      "noLogs": "कोई लॉग प्रविष्टि नहीं",
+      "loadFailed": "लॉग लोड नहीं किए जा सके।",
+      "levelApplied": "अब {level} स्तर पर लॉगिंग हो रही है",
+      "levelFailed": "लॉग स्तर बदला नहीं जा सका",
+      "copyLine": "पंक्ति कॉपी करें",
+      "live": "लाइव",
+      "lines": "पंक्तियाँ"
+    },
+    "timeline": {
+      "title": "हाल के ईवेंट"
+    }
+  },
+  "ma": {
+    "login": {
+      "title": "Music Assistant से कनेक्ट करें",
+      "step1": "चरण 1: सर्वर पता",
+      "step2": "चरण 2: अपने Music Assistant खाते से साइन इन करें",
+      "serverUrl": "सर्वर URL",
+      "serverUrlPlaceholder": "http://192.168.1.100:8095",
+      "discover": "स्वतः खोजें",
+      "token": "टोकन",
+      "submit": "कनेक्ट करें",
+      "failed": "कनेक्शन विफल रहा। कृपया अपने क्रेडेंशियल जाँचें।",
+      "username": "उपयोगकर्ता नाम",
+      "password": "पासवर्ड",
+      "withHa": "Home Assistant से साइन इन करें",
+      "connected": "{url} पर Music Assistant में साइन इन किया गया",
+      "useToken": "इसके बजाय टोकन का उपयोग करें",
+      "maToken": "Music Assistant टोकन",
+      "maTokenHint": "Music Assistant → सेटिंग्स → प्रोफ़ाइल में एक दीर्घकालिक टोकन बनाएँ, फिर उसे यहाँ पेस्ट करें।",
+      "tokenSubmit": "टोकन से कनेक्ट करें",
+      "tokenFailed": "Music Assistant ने टोकन स्वीकार नहीं किया।",
+      "noServers": "नेटवर्क पर कोई Music Assistant सर्वर नहीं मिला। कृपया ऊपर इसका पता दर्ज करें।"
+    },
+    "groups": {
+      "members": "सदस्य",
+      "empty": "कोई सिंक समूह नहीं",
+      "emptyDesc": "कोई Music Assistant सिंक समूह नहीं मिला। शुरू करने के लिए समूह खोजें।",
+      "discover": "समूह खोजें",
+      "create": "Music Assistant में समूह बनाएँ"
+    },
+    "nowPlaying": {
+      "artwork": "एल्बम आर्टवर्क",
+      "artworkPreview": "आर्टवर्क पूर्वावलोकन",
+      "artworkClose": "बंद करें",
+      "noTrack": "अभी कुछ नहीं चल रहा है",
+      "prev": "पिछला ट्रैक",
+      "playPause": "चलाएँ / रोकें",
+      "next": "अगला ट्रैक",
+      "notPlaying": "अभी नहीं चल रहा — पिछला चलाया गया"
+    },
+    "autoConnecting": "Music Assistant से कनेक्ट हो रहा है...",
+    "openInMA": "Music Assistant में खोलें",
+    "silentAuthFailed": "स्वतः कनेक्ट विफल रहा, कृपया मैन्युअल रूप से लॉग इन करें"
+  },
+  "login": {
+    "title": "साइन इन करें",
+    "password": "पासवर्ड",
+    "passwordPlaceholder": "अपना पासवर्ड दर्ज करें",
+    "submit": "साइन इन करें",
+    "failed": "अमान्य पासवर्ड। कृपया पुनः प्रयास करें।",
+    "username": "उपयोगकर्ता नाम",
+    "code": "प्रमाणीकरण कोड",
+    "codePrompt": "{module} से प्राप्त कोड दर्ज करें",
+    "codeSubmit": "सत्यापित करें",
+    "method": {
+      "password": "ब्रिज पासवर्ड",
+      "ma": "Music Assistant खाता",
+      "ha_via_ma": "Home Assistant खाता",
+      "ha": "Home Assistant खाता"
+    }
+  },
+  "devices": {
+    "addDevice": "डिवाइस जोड़ें",
+    "empty": {
+      "title": "अभी कोई प्लेयर नहीं है",
+      "description": "Bluetooth स्पीकर खोजें या मैन्युअल रूप से एक प्लेयर जोड़ें।"
+    },
+    "viewGrid": "ग्रिड दृश्य",
+    "viewList": "सूची दृश्य",
+    "allAdapters": "सभी एडेप्टर",
+    "allGroups": "सभी समूह",
+    "selected": "{total} में से {count} चयनित",
+    "noneSelected": "0 चयनित",
+    "selectAll": "सभी चुनें",
+    "groupVolume": "समूह वॉल्यूम",
+    "muteAll": "सभी को म्यूट करें",
+    "pauseAll": "सभी को पॉज़ करें",
+    "reconnectAll": "सभी को पुनः कनेक्ट करें",
+    "list": {
+      "name": "नाम",
+      "status": "स्थिति",
+      "volume": "वॉल्यूम",
+      "transport": "ट्रांसपोर्ट",
+      "adapter": "एडेप्टर",
+      "actions": "क्रियाएँ",
+      "expand": "{name} का विवरण दिखाएँ",
+      "collapse": "{name} का विवरण छिपाएँ",
+      "quickActions": "त्वरित क्रियाएँ"
+    },
+    "bulk": {
+      "power_save": {
+        "label": "पावर सेव",
+        "title": "चयनित {total} में से {count} के लिए पावर सेव चालू करें (Bluetooth कनेक्ट रहता है)"
+      },
+      "standby": {
+        "label": "स्टैंडबाय",
+        "title": "स्पीकर की बैटरी बचाने के लिए चयनित {total} में से {count} पर Bluetooth डिस्कनेक्ट करें",
+        "confirmTitle": "क्या {count} स्पीकर को स्टैंडबाय पर रखें?",
+        "confirmMessage": "इन पर Bluetooth डिस्कनेक्ट हो जाएगा और प्लेबैक रुक जाएगा: {names}। इन्हें इनके मेनू से जगाएँ।"
+      },
+      "release": {
+        "label": "मुक्त करें",
+        "title": "चयनित {total} में से {count} को मुक्त करें ताकि अन्य डिवाइस इनका उपयोग कर सकें",
+        "confirmTitle": "क्या {count} स्पीकर को मुक्त करें?",
+        "confirmMessage": "ब्रिज इनका प्रबंधन बंद कर देगा: {names}। जब तक आप इन्हें पुनः प्राप्त नहीं करते, ये फिर से कनेक्ट नहीं होंगे।"
+      },
+      "failed": "इनके लिए {action} विफल रहा: {names}",
+      "enable": {
+        "label": "सक्षम करें",
+        "title": "चयनित {total} में से {count} को सक्षम करें (अक्षम प्लेयर)"
+      },
+      "remove": {
+        "label": "हटाएँ",
+        "title": "चयनित {total} में से {count} को हटाएँ (अक्षम प्लेयर)",
+        "confirmTitle": "क्या {count} प्लेयर को हटाएँ?",
+        "confirmMessage": "इनके प्लेयर Music Assistant से हट जाएँगे और Bluetooth पेयरिंग हटा दी जाएगी: {names}।"
+      }
+    },
+    "sort": {
+      "label": "क्रमबद्ध करें",
+      "activity": "गतिविधि",
+      "name": "नाम",
+      "status": "स्थिति"
+    },
+    "backendFilter": {
+      "label": "प्लेयर प्रकार",
+      "all": "सभी प्लेयर",
+      "bluetooth": "Bluetooth स्पीकर",
+      "output": "ऑडियो आउटपुट"
+    },
+    "sources": {
+      "title": "स्रोत",
+      "add": "स्रोत जोड़ें",
+      "empty": "अभी तक कोई ऑडियो स्रोत कॉन्फ़िगर नहीं किया गया है। एक Bluetooth स्रोत या स्थानीय ऑडियो इनपुट जोड़ें।",
+      "bluetooth": "Bluetooth",
+      "local": "स्थानीय इनपुट",
+      "headsetMicrophone": "हेडसेट माइक्रोफ़ोन",
+      "available": "उपलब्ध",
+      "streaming": "स्ट्रीमिंग",
+      "error": "त्रुटि",
+      "active": "सक्रिय",
+      "connected": "कनेक्टेड",
+      "monitor": "सिस्टम ऑडियो",
+      "unavailable": "अनुपलब्ध",
+      "paired": "पेयर किया गया",
+      "playsOn": "इस पर चलता है: {target}",
+      "rename": "नाम बदलें",
+      "use": "उपयोग करें",
+      "remove": "इनपुट हटाएँ",
+      "forget": "डिवाइस भूल जाएँ",
+      "removeTitle": "क्या {name} को हटाएँ?",
+      "removeConsequence": "स्रोत यहाँ उपलब्ध होना बंद हो जाएगा। Bluetooth डिवाइस को ब्रिज से भुला दिया जाएगा; Music Assistant पेयरिंग बनी रहेगी।",
+      "removed": "स्रोत हटाया गया",
+      "removeFailed": "स्रोत हटाया नहीं जा सका।",
+      "useFailed": "स्रोत बदला नहीं जा सका।",
+      "renameFailed": "स्रोत का नाम बदला नहीं जा सका।",
+      "enterSourceMode": "स्रोत",
+      "backToPlayback": "प्लेबैक पर वापस जाएँ",
+      "switchingToSource": "स्रोत पर स्विच किया जा रहा है…",
+      "switchingToPlayback": "प्लेबैक पर वापस जा रहे हैं…",
+      "sourceMode": "स्रोत मोड",
+      "waitingForStream": "स्ट्रीम की प्रतीक्षा है",
+      "capturing": "इस डिवाइस का माइक्रोफ़ोन कैप्चर किया जा रहा है",
+      "gain": "गेन",
+      "mute": "इनपुट म्यूट करें",
+      "unmute": "इनपुट अनम्यूट करें",
+      "level": "इनपुट स्तर",
+      "noSignal": "कोई सिग्नल नहीं — डिवाइस पर म्यूट की जाँच करें।",
+      "toggleFailed": "डिवाइस को प्लेबैक और स्रोत मोड के बीच स्विच नहीं किया जा सका।",
+      "commandFailed": "ब्रिज ने उस इनपुट कमांड को अस्वीकार कर दिया।",
+      "unavailableDisconnected": "मोड स्विच करने के लिए डिवाइस कनेक्ट करें।",
+      "unavailableStandby": "मोड स्विच करने के लिए डिवाइस को स्टैंडबाय से जगाएँ।",
+      "unavailableDisabled": "मोड स्विच करने के लिए डिवाइस को सक्षम करें।",
+      "pressPlay": "स्रोत स्विच हो गया है। नए इनपुट पर शुरू करने के लिए Music Assistant में Play दबाएँ।"
+    },
+    "outputs": "आउटपुट",
+    "density": {
+      "label": "डिस्प्ले घनत्व",
+      "comfortable": "आरामदायक दृश्य",
+      "compact": "सघन दृश्य"
+    }
+  },
+  "drawer": {
+    "tabs": {
+      "overview": "सारांश",
+      "config": "सेटिंग्स",
+      "timing": "टाइमिंग",
+      "history": "इतिहास"
+    },
+    "status": {
+      "playerState": "स्थिति",
+      "audioSink": "ऑडियो सिंक",
+      "codec": "कोडेक",
+      "reportedDelay": "रिपोर्ट की गई लेटेंसी",
+      "reportedDelayHint": "वह लेटेंसी जो स्पीकर Bluetooth (A2DP Delay Reporting) पर रिपोर्ट करता है। सलाह: यह स्पीकर द्वारा रिपोर्ट की गई है, मापी गई नहीं।",
+      "sampleRate": "सैंपल दर"
+    },
+    "config": {
+      "name": "नाम",
+      "mac": "MAC पता",
+      "adapter": "एडेप्टर",
+      "port": "लिसन पोर्ट",
+      "delay": "स्पीकर लेटेंसी क्षतिपूर्ति",
+      "enabled": "सक्षम",
+      "save": "सहेजें",
+      "saveFailed": "कॉन्फ़िगरेशन सहेजने में विफल",
+      "enabledHelp": "अक्षम स्पीकर अपनी सेटिंग्स बनाए रखता है, लेकिन उसे कोई प्लेयर नहीं मिलता।",
+      "playoutSync": "प्लेआउट सिंक",
+      "playoutSyncHelp": "प्लेआउट सिंक से पहले यह स्पीकर जिस तरह काम करता था, उसी तरह चलाने के लिए इसे बंद करें: बिना किसी प्लेआउट माप के, सादा ऑडियो आउटपुट।",
+      "notConfigured": "यह स्पीकर कॉन्फ़िगरेशन में नहीं है।"
+    },
+    "events": {
+      "empty": "कोई ईवेंट दर्ज नहीं है"
+    },
+    "signal": {
+      "port": "पोर्ट {port}",
+      "corrections": "{n} सुधार | {n} सुधार",
+      "subprocess": "प्लेयर प्रक्रिया"
+    },
+    "actions": {
+      "more": "अधिक क्रियाएँ",
+      "reconnect": "पुनः कनेक्ट करें",
+      "reconnectDone": "पुनः कनेक्ट हो रहा है",
+      "repair": "फिर से पेयर करें",
+      "repairDone": "फिर से पेयरिंग हो रही है",
+      "pairing": "Music Assistant को पेयर करने दें",
+      "pairingDone": "Music Assistant कुछ समय के लिए पेयर कर सकता है",
+      "unmute": "ऑडियो आउटपुट को अनम्यूट करें",
+      "unmuteDone": "ऑडियो आउटपुट अनम्यूट किया गया",
+      "release": "पावर सेव चालू करें",
+      "releaseDone": "पावर सेव चालू है",
+      "resume": "पावर सेव बंद करें",
+      "resumeDone": "पावर सेव बंद है"
+    },
+    "server": {
+      "title": "Music Assistant सर्वर",
+      "name": "नाम",
+      "host": "पता",
+      "id": "सर्वर ID",
+      "url": "URL",
+      "foreign": "ऑडियो लिंक {where} पर मौजूद Music Assistant से जुड़ा है, इस ब्रिज के Music Assistant से नहीं। किसी अन्य सर्वर ने इस प्लेयर को पहले ले लिया; प्लेयर को पुनः कनेक्ट करें ताकि इस ब्रिज का Music Assistant इसे ले सके।",
+      "refusedTitle": "अस्वीकार किया गया",
+      "refusedCount": "{n} प्रयास"
+    },
+    "troubleshoot": {
+      "label": "समस्या निवारण"
+    },
+    "overview": {
+      "audioPath": "ऑडियो पथ",
+      "events": "नवीनतम ईवेंट",
+      "allEvents": "सभी ईवेंट →"
+    }
+  },
+  "volume": {
+    "mute": "म्यूट",
+    "unmute": "अनम्यूट",
+    "label": "{name} का वॉल्यूम"
+  },
+  "bluetooth": {
+    "scan": {
+      "scanning": "स्कैन हो रहा है…",
+      "pair": "पेयर करें",
+      "unknown": "अज्ञात डिवाइस",
+      "noDevices": "कोई डिवाइस नहीं मिला",
+      "adapter": "एडेप्टर",
+      "add": "जोड़ें",
+      "added": "इस ब्रिज पर",
+      "pairFailed": "पेयरिंग विफल: {reason}",
+      "quiesce": "पेयरिंग के दौरान इस एडेप्टर पर अन्य स्पीकरों को अस्थायी रूप से डिस्कनेक्ट करें",
+      "noIo": "बिना PIN प्रॉम्प्ट के पेयर करें (Just Works) — उन स्पीकरों के लिए जो पेयरिंग रद्द कर देते हैं",
+      "hfp": "हैंड्स-फ़्री प्रोफ़ाइल (कॉल) की भी अनुमति दें"
+    },
+    "audioOnly": "केवल ऑडियो",
+    "release": "स्पीकर मुक्त करें",
+    "reclaim": "स्पीकर पुनः प्राप्त करें",
+    "released": "मुक्त"
+  },
+  "common": {
+    "experimental": "प्रायोगिक",
+    "loading": "लोड हो रहा है...",
+    "error": "त्रुटि",
+    "retry": "पुनः प्रयास करें",
+    "cancel": "रद्द करें",
+    "confirm": "पुष्टि करें",
+    "close": "बंद करें",
+    "search": "खोजें",
+    "noResults": "कोई परिणाम नहीं",
+    "no": "नहीं"
+  },
+  "update": {
+    "title": "सॉफ़्टवेयर अपडेट",
+    "available": "अपडेट उपलब्ध है",
+    "badge": "अपडेट v{version}",
+    "checkNow": "अपडेट जांचें",
+    "upToDate": "आप नवीनतम संस्करण उपयोग कर रहे हैं",
+    "versionCompare": "संस्करण अपडेट",
+    "instructions": "अपडेट निर्देश",
+    "releaseNotes": "रिलीज़ नोट्स",
+    "recheck": "पुनः जांचें",
+    "viewRelease": "रिलीज़ नोट्स",
+    "applyNow": "अभी अपडेट करें",
+    "confirmTitle": "v{version} पर अपडेट करें?",
+    "applyStarted": "अपडेट शुरू हो गया है — ब्रिज शीघ्र ही पुनः शुरू होगा",
+    "openHa": "HA में अपडेट करें",
+    "copyCommand": "कमांड कॉपी करें",
+    "checking": "अपडेट की जांच हो रही है…",
+    "channel": "चैनल",
+    "checkChannel": "जांचें"
+  },
+  "transport": {
+    "play": "चलाएँ",
+    "pause": "पॉज़ करें",
+    "next": "अगला ट्रैक",
+    "previous": "पिछला ट्रैक",
+    "failed": "ट्रांसपोर्ट कमांड विफल रहा",
+    "position": "ट्रैक स्थिति",
+    "shuffleOn": "शफ़ल चालू है — बंद करें",
+    "shuffleOff": "शफ़ल बंद है — चालू करें",
+    "repeat": {
+      "off": "रिपीट बंद है — सभी दोहराएँ",
+      "all": "सभी दोहराएँ — एक दोहराएँ",
+      "one": "एक दोहराएँ — बंद करें"
+    },
+    "queue": "कतार नियंत्रण",
+    "live": "लाइव",
+    "stop": "रोकें",
+    "seekBackward10s": "10 सेकंड पीछे जाएँ",
+    "seekForward10s": "10 सेकंड आगे जाएँ",
+    "switchGroup": "समूह बदलें",
+    "groupVolume": "समूह वॉल्यूम",
+    "groupMute": "समूह म्यूट करें",
+    "groupUnmute": "समूह अनम्यूट करें",
+    "playbackSpeed": "प्लेबैक गति {speed}"
+  },
+  "adapter": {
+    "turnOff": "बंद करें",
+    "turnOn": "चालू करें",
+    "confirmOffTitle": "एडेप्टर {adapter} बंद करें?",
+    "confirmRebootTitle": "एडेप्टर {adapter} रीबूट करें?",
+    "reboot": "रीबूट करें",
+    "powerToggled": "एडेप्टर पावर बदली गई",
+    "powerFailed": "एडेप्टर पावर बदलने में विफल",
+    "rebooted": "एडेप्टर रीबूट किया गया",
+    "rebootFailed": "एडेप्टर रीबूट करने में विफल",
+    "confirmNone": "अभी कोई स्पीकर इसका उपयोग नहीं कर रहा है।",
+    "openInHardware": "हार्डवेयर में खोलें"
+  },
+  "hardware": {
+    "notConnected": "कनेक्ट नहीं है",
+    "openDetailsShort": "विवरण",
+    "context": {
+      "sourceOnly": "केवल स्रोत वाला Bluetooth डिवाइस",
+      "bond": "Bluetooth बॉन्डिंग"
+    },
+    "subtitle": "Bluetooth एडेप्टर, उनसे बॉन्ड किए गए डिवाइस और इस होस्ट का ऑडियो।",
+    "refresh": "रीफ़्रेश करें",
+    "stale": "डेटा पुराना हो सकता है",
+    "controllers": "Bluetooth कंट्रोलर",
+    "devices": "Bluetooth डिवाइस",
+    "noControllers": "कोई Bluetooth कंट्रोलर नहीं मिला",
+    "noDevices": "कोई Bluetooth डिवाइस पेयर नहीं है",
+    "deviceCount": "डिवाइस: {n}",
+    "powered": "चालू",
+    "poweredOff": "बंद",
+    "connected": "कनेक्टेड",
+    "paired": "पेयर्ड",
+    "trusted": "विश्वसनीय",
+    "roleOutput": "ऑडियो चलाता है",
+    "roleInput": "ऑडियो प्राप्त करता है",
+    "battery": "बैटरी: {pct}%",
+    "rssi": "{db} dB",
+    "signal": "सिग्नल: {db} dB",
+    "addAsSpeaker": "स्पीकर के रूप में जोड़ें",
+    "addSpeakerFailed": "{name} को स्पीकर के रूप में जोड़ा नहीं जा सका।",
+    "forgotBond": "{name} के लिए Bluetooth बॉन्ड भुला दिया गया।",
+    "forgetFailed": "बॉन्ड भुलाया नहीं जा सका: {reason}",
+    "forgetPlayer": "यह बॉन्ड {player} प्लेयर से जुड़ा है।",
+    "connect": "कनेक्ट करें",
+    "disconnect": "डिस्कनेक्ट करें",
+    "pairDevice": "डिवाइस पेयर करें",
+    "connectFailed": "{name} को कनेक्ट नहीं किया जा सका: {reason}",
+    "disconnectFailed": "{name} को डिस्कनेक्ट नहीं किया जा सका: {reason}",
+    "bondInUseTitle": "यह बॉन्ड एक प्लेयर से जुड़ा है",
+    "bondInUse": "यह बॉन्ड एक प्लेयर से जुड़ा है; बॉन्ड भुलाने से पहले उस प्लेयर को हटा दें।",
+    "openPlayer": "होम पर {player} खोलें",
+    "btRefused": "BlueZ ने अस्वीकार किया ({code})",
+    "btUnavailable": "Bluetooth स्टैक ने उत्तर नहीं दिया ({code})",
+    "player": "प्लेयर",
+    "controllerId": "कंट्रोलर",
+    "classOfDevice": "डिवाइस की श्रेणी",
+    "area": "क्षेत्र",
+    "openDetails": "{name} का विवरण दिखाएँ",
+    "yes": "हाँ",
+    "no": "नहीं",
+    "unknown": "अज्ञात",
+    "unavailable": {
+      "dbusTitle": "इस होस्ट पर D-Bus नहीं है",
+      "dbusBody": "D-Bus ने उत्तर नहीं दिया, इसलिए ब्रिज BlueZ से उसके एडेप्टर के बारे में नहीं पूछ सकता।",
+      "bluetoothTitle": "इस होस्ट पर कोई पठनीय Bluetooth नहीं है",
+      "bluetoothBody": "ब्रिज को इस होस्ट पर कोई Bluetooth एडेप्टर दिखाई नहीं दे रहा है।",
+      "hardwareTitle": "इस होस्ट का हार्डवेयर पढ़ा नहीं जा सकता",
+      "hardwareBody": "न तो D-Bus और न ही bluetoothctl उत्तर दे सका।",
+      "nextStep": "जाँचें कि ब्रिज होस्ट के Bluetooth स्टैक तक पहुँच सकता है, फिर इस पेज को फिर से लोड करें।",
+      "reason": "कारण कोड: {reason}"
+    },
+    "unsupported": {
+      "title": "यह ब्रिज हार्डवेयर की रिपोर्ट नहीं कर सकता",
+      "body": "इसके API में कोई /hardware रूट नहीं है। ब्रिज को अपडेट करें, या सेटिंग्स और निदान पेज का उपयोग करें।"
+    },
+    "drawer": {
+      "overview": "अवलोकन",
+      "technical": "तकनीकी विवरण",
+      "power": "पावर",
+      "present": "मौजूद",
+      "area": "क्षेत्र",
+      "classOfDevice": "डिवाइस की श्रेणी",
+      "deviceCount": "इस कंट्रोलर पर डिवाइस",
+      "roles": "लिंक भूमिकाएँ",
+      "player": "प्लेयर",
+      "battery": "बैटरी",
+      "rssi": "सिग्नल",
+      "bonded": "बॉन्डेड",
+      "controllers": "बॉन्ड रखने वाले कंट्रोलर",
+      "synthetic": "सिंथेटिक आईडी (कोई sysfs प्रविष्टि नहीं)",
+      "observedAt": "देखे जाने का समय",
+      "id": "आईडी",
+      "mac": "MAC"
+    },
+    "audio": {
+      "title": "ऑडियो",
+      "cards": "ऑडियो कार्ड",
+      "outputs": "ऑडियो आउटपुट",
+      "inputs": "ऑडियो इनपुट",
+      "noDevices": "कोई ऑडियो डिवाइस नहीं",
+      "noDevicesBody": "ऑडियो सर्वर ने उत्तर दिया और कोई कार्ड, आउटपुट या इनपुट रिपोर्ट नहीं किया है।",
+      "noCards": "कोई ऑडियो कार्ड नहीं",
+      "noOutputs": "कोई ऑडियो आउटपुट नहीं",
+      "noInputs": "कोई ऑडियो इनपुट नहीं",
+      "notReportedTitle": "यह ब्रिज ऑडियो की रिपोर्ट नहीं करता",
+      "notReportedBody": "इसका हार्डवेयर API ऑडियो सुविधा से पहले का है। कार्ड, आउटपुट और इनपुट देखने के लिए ब्रिज को अपडेट करें।",
+      "unavailableTitle": "इस होस्ट का ऑडियो पढ़ा नहीं जा सकता",
+      "unavailableBody": "किसी PulseAudio-संगत सर्वर ने उत्तर नहीं दिया, इसलिए कार्ड, आउटपुट और इनपुट अज्ञात हैं।",
+      "captureUnavailableTitle": "फ़ोन इनपुट अनुपलब्ध है",
+      "captureUnavailableBody": "इस होस्ट पर Bluetooth के माध्यम से फ़ोन का ऑडियो कैप्चर नहीं किया जा सकता, इसलिए स्रोत फ़ीड में चलाने के लिए कुछ नहीं है।",
+      "noDriver": "कोई ड्राइवर नहीं",
+      "driver": "ड्राइवर",
+      "activeProfile": "सक्रिय प्रोफ़ाइल",
+      "profileCount": "प्रोफ़ाइल",
+      "portCount": "पोर्ट",
+      "profiles": "प्रोफ़ाइल",
+      "profileActive": "उपयोग में",
+      "profileAvailable": "उपलब्ध",
+      "profileUnavailable": "उपलब्ध नहीं",
+      "profileUnknown": "उपलब्धता अज्ञात",
+      "profileSwitch": "प्रोफ़ाइल बदलें",
+      "profileSelectLabel": "प्रोफ़ाइल",
+      "profileConfirmTitle": "क्या {card} को {profile} प्रोफ़ाइल पर बदलें?",
+      "profileConsequence": "नया प्रोफ़ाइल शुरू होते समय {card} के सभी आउटपुट शांत हो सकते हैं।",
+      "profileConsequenceInUse": "नया प्रोफ़ाइल शुरू होते समय {card} के सभी आउटपुट शांत हो सकते हैं, और {players} भी शांत हो सकते हैं।",
+      "profileConfirm": "प्रोफ़ाइल बदलें",
+      "profileSwitched": "{card} अब {profile} प्रोफ़ाइल का उपयोग कर रहा है।",
+      "detailStale": "ऑडियो सर्वर इस जानकारी को रीफ़्रेश नहीं कर सका; हो सकता है यह नवीनतम स्थिति न दिखाए।",
+      "profileManagedByConnection": "Bluetooth कनेक्शन इस कार्ड का प्रोफ़ाइल चुनता है।",
+      "profileNone": "कोई प्रोफ़ाइल नहीं",
+      "ports": "पोर्ट",
+      "portActive": "सक्रिय",
+      "portAvailable": "उपलब्ध",
+      "portUnavailable": "उपलब्ध नहीं है",
+      "portUnknown": "उपलब्धता अज्ञात है",
+      "portSwitch": "पोर्ट बदलें",
+      "portSelectLabel": "पोर्ट",
+      "portConfirmTitle": "क्या {name} को {port} पर बदलें?",
+      "portConsequence": "नया पोर्ट सक्रिय होने के दौरान {name} की आवाज़ बंद हो सकती है, और इसके माध्यम से चल रहा कोई भी ऑडियो भी रुक सकता है।",
+      "portConsequenceInUse": "नया पोर्ट सक्रिय होने के दौरान {name} की आवाज़ बंद हो सकती है, और इसके माध्यम से चल रहा {player} भी रुक सकता है।",
+      "portConfirm": "पोर्ट बदलें",
+      "portSwitched": "{name} अब {port} पोर्ट का उपयोग कर रहा है।",
+      "endpoints": "एंडपॉइंट्स",
+      "output": "आउटपुट",
+      "input": "इनपुट",
+      "direction": "दिशा",
+      "state": "स्थिति",
+      "stateRunning": "चल रहा है",
+      "stateIdle": "निष्क्रिय",
+      "stateSuspended": "रोका गया",
+      "stateUnavailable": "अनुपलब्ध",
+      "stateUnknown": "अज्ञात",
+      "activePort": "सक्रिय पोर्ट",
+      "portUnavailableReason": "इसका सक्रिय पोर्ट उपलब्ध नहीं है, इसलिए इस इनपुट को कोई ध्वनि सुनाई नहीं दे रही है।",
+      "inputUnavailable": "यह इनपुट उपलब्ध नहीं है; ऑडियो सर्वर ने इसका कारण नहीं बताया है।",
+      "outputPortUnavailableReason": "इसका सक्रिय पोर्ट उपलब्ध नहीं है, इसलिए यह आउटपुट नहीं चल सकता।",
+      "outputUnavailable": "यह आउटपुट उपलब्ध नहीं है; ऑडियो सर्वर ने इसका कारण नहीं बताया है।",
+      "volume": "वॉल्यूम",
+      "muted": "म्यूट",
+      "inUse": "इसके द्वारा उपयोग में",
+      "default": "डिफ़ॉल्ट",
+      "setDefault": "डिफ़ॉल्ट बनाएँ",
+      "defaultConfirmTitle": "क्या {name} को डिफ़ॉल्ट आउटपुट बनाएँ?",
+      "defaultConsequence": "जिस ध्वनि के लिए कोई आउटपुट चुना नहीं गया है, वह {name} पर चलेगी।",
+      "makeDefault": "डिफ़ॉल्ट बनाएँ",
+      "defaultSet": "{name} अब डिफ़ॉल्ट आउटपुट है।",
+      "suspend": "रोकें",
+      "resume": "फिर से शुरू करें",
+      "suspendConfirmTitle": "क्या {name} को रोकें?",
+      "suspendConsequence": "केवल {name} शांत होगा: यह सूची में बना रहेगा और फिर से शुरू करने तक कुछ नहीं चलाएगा।",
+      "suspended": "{name} को रोका गया।",
+      "commandFailed": "{name} को बदला नहीं जा सका: {reason}",
+      "kindMicrophone": "माइक्रोफ़ोन",
+      "kindLineIn": "लाइन इन",
+      "kindMonitor": "मॉनिटर",
+      "kindPhone": "Bluetooth के ज़रिए फ़ोन",
+      "monitorOf": "मॉनिटर करता है",
+      "owner": "इससे संबंधित",
+      "ownerUnknown": "वर्गीकृत नहीं",
+      "ownerCard": "कार्ड {card}",
+      "ownerBluetooth": "Bluetooth डिवाइस {mac}",
+      "ownerInternal": "स्वयं ब्रिज",
+      "sampleSpec": "सैंपल फ़ॉर्मैट",
+      "identifierSerial": "सीरियल",
+      "identifierBusPath": "बस पथ",
+      "identifierVendorId": "वेंडर आईडी",
+      "identifierProductId": "प्रोडक्ट आईडी",
+      "identifierAlsaLongCardName": "ALSA लॉन्ग कार्ड नाम"
+    },
+    "source": {
+      "errorCapture": "इस होस्ट पर फ़ोन का ऑडियो कैप्चर नहीं किया जा सकता।",
+      "errorCaptureNext": "ब्रिज को फ़ोन के लिए PipeWire कैप्चर नोड्स की आवश्यकता है; होस्ट के ऑडियो बैकएंड की जाँच करें।",
+      "errorHeadsetA2dp": "हेडसेट का माइक्रोफ़ोन मुक्त कर दिया गया, लेकिन उसका Bluetooth ऑडियो आउटपुट वापस नहीं आया।",
+      "errorHeadsetA2dpNext": "हेडसेट को फिर से कनेक्ट करें, फिर डिवाइस कार्ड से इसके A2DP आउटपुट का पुनः प्रयास करें। जब तक यह काम नहीं करता, प्लेयर रुका रहेगा।",
+      "errorNoAdapter": "किसी भी Bluetooth एडेप्टर ने डिस्कवरेबिलिटी स्वीकार नहीं की।",
+      "errorNoAgent": "ब्रिज Bluetooth पेयरिंग एजेंट को पंजीकृत नहीं कर सका।",
+      "errorBluetoothNext": "ऊपर दिए गए Bluetooth कंट्रोलर की जाँच करें, फिर पेयरिंग करने का प्रयास करें।",
+      "errorNextStep": "सेटिंग्स → Music Assistant में स्रोत सेटिंग्स की जाँच करें, फिर स्रोत को दोबारा शुरू करें।",
+      "maOff": "स्रोत बंद है। Music Assistant को फ़ोन उपलब्ध कराने के लिए इसे सक्षम करें।",
+      "maError": "Music Assistant से कनेक्शन विफल रहा।",
+      "maConnected": "कनेक्टेड। प्लेबैक और रूटिंग को Music Assistant में प्रबंधित किया जाता है।",
+      "maReconnecting": "पेयर किया गया। Music Assistant से फिर से कनेक्ट हो रहा है…",
+      "maConnectedShort": "कनेक्टेड",
+      "maPairedShort": "पेयर किया गया",
+      "maUnpairedShort": "पेयर नहीं है",
+      "maCodeLabel": "पेयरिंग कोड",
+      "maCodeHint": "यह कोड Music Assistant में दर्ज करें। यह {time} तक मान्य रहेगा।",
+      "maPair": "Music Assistant के साथ पेयर करें",
+      "maForget": "पेयरिंग हटाएँ",
+      "maForgetConfirmTitle": "क्या Music Assistant पेयरिंग हटाएँ?",
+      "maForgetConfirmBody": "Music Assistant द्वारा फ़ोन को फिर से चलाने से पहले ब्रिज को एक नए कोड की आवश्यकता होगी।",
+      "maForgetDone": "Music Assistant पेयरिंग हटा दी गई",
+      "maUnreachable": "Music Assistant तक पहुँचा नहीं जा सकता।",
+      "maUnreachableNext": "जाँचें कि Music Assistant चल रहा है और SENDSPIN_SERVER उसी की ओर इंगित करता है; ब्रिज लगातार पुनः प्रयास करता रहेगा।",
+      "maPairingRequired": "पेयरिंग कोड आवश्यक है।",
+      "maRejected": "Music Assistant ने पेयरिंग कोड अस्वीकार कर दिया।",
+      "maUnsupported": "यह Music Assistant कोई Sendspin स्रोत प्रदान नहीं करता है।",
+      "maUnsupportedNext": "Music Assistant को 2.10 या नए संस्करण में अपडेट करें और इसका Sendspin स्रोत प्रदाता सक्षम करें।",
+      "maPairingNext": "पेयरिंग विंडो खोलें और Music Assistant में कोड दर्ज करें।"
+    },
+    "sourceDevice": "स्रोत डिवाइस",
+    "tabs": {
+      "bluetooth": "Bluetooth",
+      "audio": "ऑडियो"
+    },
+    "search": "कंट्रोलर, डिवाइस या ऑडियो फ़िल्टर करें…",
+    "noMatches": "“{query}” से कुछ भी मेल नहीं खाता।"
+  },
+  "kit": {
+    "closeDialog": "डायलॉग बंद करें",
+    "closeDrawer": "ड्रॉअर बंद करें",
+    "dismissNotification": "सूचना हटाएँ",
+    "removeBadge": "हटाएँ",
+    "signalPath": "सिग्नल पथ",
+    "selectAllRows": "सभी पंक्तियाँ चुनें",
+    "clearSearch": "खोज साफ़ करें",
+    "loading": "लोड हो रहा है"
+  },
+  "sidebar": {
+    "collapse": "साइडबार समेटें",
+    "expand": "साइडबार फैलाएँ"
+  },
+  "undo": {
+    "label": "पूर्ववत करें",
+    "handedOver": "{name} को मुक्त किया गया। जब तक आप इसे पुनः प्राप्त नहीं करते, यह फिर से कनेक्ट नहीं होगा।",
+    "disabled": "{name} अक्षम किया गया।",
+    "standby": "{name} स्टैंडबाय पर है: Bluetooth डिस्कनेक्ट हो गया, प्लेबैक रुक गया।",
+    "woke": "{name} को सक्रिय किया गया।",
+    "enabled": "{name} सक्षम किया गया।",
+    "muted": "म्यूट किया गया: {name}।",
+    "powerSave": "पावर सेव चालू है: {name}।",
+    "btConnected": "{name} कनेक्ट हुआ।",
+    "btDisconnected": "{name} डिस्कनेक्ट हुआ।",
+    "audioMuted": "{name} म्यूट किया गया।",
+    "audioUnmuted": "{name} अनम्यूट किया गया।",
+    "audioVolume": "वॉल्यूम सेट किया गया: {name}।",
+    "audioResumed": "फिर से शुरू किया गया: {name}।"
+  },
+  "restart": {
+    "stopping": "ब्रिज बंद किया जा रहा है…",
+    "restarting": "ब्रिज पुनः प्रारंभ हो रहा है…",
+    "ready": "ब्रिज सफलतापूर्वक पुनः प्रारंभ हो गया",
+    "error": "पुनः प्रारंभ विफल रहा",
+    "openLogs": "लॉग खोलें",
+    "dismiss": "हटाएँ",
+    "updating": "अपडेट हो रहा है… ब्रिज पुनः प्रारंभ हो रहा है",
+    "updated": "अपडेट हो गया, ब्रिज फिर से तैयार है",
+    "updateFailed": "अपडेट विफल रहा",
+    "errorNext": "कारण जानने के लिए लॉग खोलें, फिर पुनः प्रयास करें।",
+    "updateTimedOut": "अपडेट पूरा नहीं हुआ — लॉग खोलें",
+    "updateTimedOutNext": "3 मिनट बाद भी ब्रिज वापस ऑनलाइन नहीं आया है। यह देखने के लिए लॉग खोलें कि अपडेट कहाँ रुका; यदि ब्रिज अभी भी पुराने संस्करण पर है, तो अपडेट पुनः प्रयास करें।"
+  },
+  "bugreport": {
+    "title": "बग रिपोर्ट दर्ज करें",
+    "hints": {
+      "min": "कम से कम {n} अक्षर।"
+    },
+    "submitBy": {
+      "github": "GitHub इश्यू खोलें",
+      "proxy": "रिपोर्ट भेजें",
+      "copy": "रिपोर्ट कॉपी करें"
+    },
+    "fileReport": "बग रिपोर्ट दर्ज करें",
+    "fields": {
+      "title": "समस्या का शीर्षक",
+      "titlePlaceholder": "समस्या का संक्षिप्त विवरण",
+      "description": "विवरण",
+      "descPlaceholder": "क्या हुआ? इसके बजाय आपको क्या अपेक्षा थी?",
+      "email": "आपका ईमेल (फ़ॉलो-अप के लिए)"
+    },
+    "errors": {
+      "titleShort": "शीर्षक कम से कम 5 अक्षरों का होना चाहिए",
+      "descShort": "विवरण कम से कम 10 अक्षरों का होना चाहिए",
+      "emailInvalid": "कृपया एक मान्य ईमेल पता दर्ज करें"
+    },
+    "method": {
+      "github": "GitHub",
+      "proxy": "सबमिट करें",
+      "copy": "कॉपी करें"
+    },
+    "diagnosticsPreview": "निदान डेटा",
+    "autoAttached": "स्वतः संलग्न",
+    "loadingDiagnostics": "निदान डेटा लोड हो रहा है...",
+    "loadFailed": "निदान डेटा लोड करने में विफल",
+    "submit": "रिपोर्ट सबमिट करें",
+    "download": "डाउनलोड करें",
+    "submitted": "बग रिपोर्ट सफलतापूर्वक सबमिट हो गई",
+    "submitFailed": "बग रिपोर्ट सबमिट करने में विफल",
+    "copied": "रिपोर्ट क्लिपबोर्ड पर कॉपी हो गई",
+    "copyFailed": "क्लिपबोर्ड पर कॉपी करने में विफल"
+  },
+  "settings": {
+    "title": "सेटिंग्स",
+    "showAdvanced": "तकनीकी विवरण दिखाएँ",
+    "unsaved": "सहेजे न गए परिवर्तन",
+    "save": "सहेजें",
+    "discard": "रद्द करें",
+    "saved": "सेटिंग्स सहेजी गईं",
+    "restartNeeded": "कुछ परिवर्तन लागू करने के लिए ब्रिज को पुनः प्रारंभ करें",
+    "restartNow": "अभी पुनः प्रारंभ करें",
+    "restartConfirmTitle": "क्या ब्रिज को अभी पुनः प्रारंभ करें?",
+    "units": {
+      "ms": "मि.से.",
+      "s": "से.",
+      "min": "मिनट",
+      "h": "घं."
+    },
+    "auto": "स्वचालित",
+    "embedded": {
+      "security": "Home Assistant के माध्यम से साइन इन है। साइन-इन और पहुँच वहीं से प्रबंधित किए जाते हैं।",
+      "updates": "अपडेट Home Assistant ऐड-ऑन स्टोर से आते हैं।"
+    },
+    "sections": {
+      "general": {
+        "title": "सामान्य",
+        "description": "नाम, समय क्षेत्र और लॉगिंग।"
+      },
+      "musicAssistant": {
+        "title": "Music Assistant",
+        "description": "आपके Music Assistant सर्वर से कनेक्शन और प्लेयर को नियंत्रित करने का तरीका।"
+      },
+      "audio": {
+        "title": "ऑडियो",
+        "description": "Bluetooth प्लेबैक के लिए बफ़रिंग और कोडेक विकल्प।"
+      },
+      "bluetooth": {
+        "title": "Bluetooth",
+        "description": "एडेप्टर, पुनः कनेक्ट करना और रिकवरी।"
+      },
+      "homeAssistant": {
+        "title": "Home Assistant",
+        "description": "Home Assistant में एंटिटीज़ और उसके क्षेत्रों से कमरों के नाम।"
+      },
+      "security": {
+        "title": "सुरक्षा",
+        "description": "साइन-इन, सत्र और API टोकन।"
+      },
+      "updates": {
+        "title": "अपडेट",
+        "description": "ब्रिज नए संस्करण कैसे खोजता और इंस्टॉल करता है।"
+      },
+      "guidance": {
+        "title": "मार्गदर्शन",
+        "description": "डैशबोर्ड कब सेटअप और रिकवरी संकेत दिखाना शुरू करे।"
+      },
+      "backup": {
+        "title": "बैकअप",
+        "description": "कॉन्फ़िगरेशन फ़ाइल निर्यात, आयात या संपादित करें।"
+      },
+      "source": {
+        "title": "ऑडियो स्रोत",
+        "description": "वैकल्पिक रूप से फ़ोन, टैबलेट या लैपटॉप से Bluetooth ऑडियो स्वीकार करें और उसे Music Assistant को एक स्रोत के रूप में प्रदान करें।"
+      }
+    },
+    "fields": {
+      "BRIDGE_NAME": {
+        "label": "ब्रिज का नाम",
+        "help": "Music Assistant में प्रत्येक प्लेयर के आगे दिखाया जाता है। होस्ट नाम उपयोग करने के लिए खाली छोड़ दें।"
+      },
+      "TZ": {
+        "label": "समय क्षेत्र",
+        "help": "IANA नाम, उदाहरण के लिए Europe/Berlin। लॉग और ईवेंट समय के लिए उपयोग किया जाता है।"
+      },
+      "WEB_HOST": {
+        "label": "वेब बाइंड पता",
+        "help": "इस वेब इंटरफ़ेस के लिए IP पता या localhost। खाली छोड़ने पर WEB_HOST एनवायरनमेंट वेरिएबल या 0.0.0.0 उपयोग होता है। पुनः प्रारंभ करने के बाद लागू होता है।"
+      },
+      "WEB_PORT": {
+        "label": "वेब पोर्ट",
+        "help": "इस वेब इंटरफ़ेस का पोर्ट। खाली छोड़ने पर WEB_PORT एनवायरनमेंट वेरिएबल या 8080 उपयोग होता है। पुनः प्रारंभ करने के बाद लागू होता है।"
+      },
+      "LOG_LEVEL": {
+        "label": "लॉग स्तर",
+        "help": "DEBUG अधिक विस्तृत जानकारी लिखता है; किसी समस्या की जाँच करते समय इसका उपयोग करें।",
+        "addonHelp": "Home Assistant ऐड-ऑन में, ऐड-ऑन का अपना log_level विकल्प (कॉन्फ़िगरेशन टैब) हर पुनः प्रारंभ पर इसे सेट करता है। इसे स्थायी रखने के लिए वहीं बदलें।"
+      },
+      "SENDSPIN_SERVER": {
+        "label": "Music Assistant सर्वर",
+        "help": "Music Assistant का होस्ट नाम या IP पता, या नेटवर्क पर इसे खोजने के लिए auto दर्ज करें।"
+      },
+      "SENDSPIN_PORT": {
+        "label": "Sendspin पोर्ट",
+        "help": "Music Assistant का Sendspin पोर्ट, सामान्यतः 8927।"
+      },
+      "BASE_LISTEN_PORT": {
+        "label": "पहला प्लेयर पोर्ट",
+        "help": "स्पीकर यहाँ से क्रमिक पोर्ट पर सुनते हैं। खाली छोड़ने पर उपलब्ध पोर्ट स्वतः चुने जाते हैं।"
+      },
+      "SENDSPIN_PAIRING": {
+        "label": "पेयरिंग आवश्यक करें",
+        "help": "इन स्पीकरों पर चलाने से पहले Music Assistant को PIN दर्ज करना होगा।"
+      },
+      "SENDSPIN_OWN_SERVER_ONLY": {
+        "label": "केवल इस ब्रिज का Music Assistant",
+        "help": "किसी भी अन्य Music Assistant को अस्वीकार करें जो स्पीकर को अपने नियंत्रण में लेने का प्रयास करता है। जब ब्रिज को अपना Music Assistant (सर्वर पता या Music Assistant API URL) पता चल जाता है, तब यह लागू होता है।"
+      },
+      "MA_AUTO_SILENT_AUTH": {
+        "label": "साइन-इन स्वतः नवीनीकृत करें",
+        "help": "समाप्त होने पर पृष्ठभूमि में Music Assistant साइन-इन को रीफ़्रेश करें।"
+      },
+      "MA_ADDON_SLUG": {
+        "label": "किसी अन्य रिपॉज़िटरी से Music Assistant ऐड-ऑन",
+        "help": "केवल Home Assistant ऐड-ऑन के लिए। आधिकारिक Music Assistant ऐड-ऑन या स्थानीय ऐड-ऑन फ़ोल्डर में मौजूद ऐड-ऑन के लिए इसे खाली छोड़ दें। किसी अन्य रिपॉज़िटरी के ऐड-ऑन के लिए उसका स्लग दर्ज करें ताकि ब्रिज उसके माध्यम से साइन इन कर सके।"
+      },
+      "DUPLICATE_DEVICE_CHECK": {
+        "label": "अन्य ब्रिज पर मौजूद स्पीकर के बारे में चेतावनी दें",
+        "help": "Music Assistant से पूछें कि क्या कोई अन्य ब्रिज पहले से ही इसी स्पीकर की सेवा कर रहा है।"
+      },
+      "PULSE_LATENCY_MSEC": {
+        "label": "ऑडियो बफ़र",
+        "help": "उच्च मान व्यस्त होस्ट और वर्चुअल मशीनों में स्थिर रहते हैं; निम्न मान तेज़ी से प्रतिक्रिया देते हैं।"
+      },
+      "PREFER_SBC_CODEC": {
+        "label": "SBC कोडेक को प्राथमिकता दें",
+        "help": "AAC या aptX के बजाय SBC का उपयोग करें। यह उन स्पीकर के लिए मददगार है जो अन्य कोडेक पर रुक-रुक कर चलते हैं।"
+      },
+      "SMOOTH_RESTART": {
+        "label": "सुचारू रीस्टार्ट",
+        "help": "स्पीकर के प्लेयर को शुरू से रीस्टार्ट करने के बजाय पुनः कनेक्ट करें।"
+      },
+      "DISABLE_PA_RESCUE_STREAMS": {
+        "label": "PulseAudio को स्ट्रीम स्थानांतरित करने से रोकें",
+        "help": "module-rescue-streams को अनलोड करें ताकि पुनः कनेक्ट होने वाला स्पीकर कभी किसी दूसरे स्पीकर का ऑडियो न ले।"
+      },
+      "COMPENSATE_OUTPUT_LATENCY": {
+        "label": "ऑडियो बफ़र लेटेंसी की क्षतिपूर्ति करें",
+        "help": "PulseAudio लेटेंसी चाहे जो भी हो, निर्धारित समय पर चलाएं। बंद करने पर पुराना समय बहाल हो जाता है, जो उस लेटेंसी जितना पीछे रहता है।"
+      },
+      "PLAYOUT_SYNC": {
+        "label": "प्लेआउट सिंक",
+        "help": "बंद विकल्प सामान्य ऑडियो आउटपुट रखता है। केवल मापें प्रयोगात्मक है: यह स्पीकर आउटपुट पर प्लेआउट त्रुटि को मापता है और बिना सुधारे उसकी रिपोर्ट करता है। मापें और सुधारें विकल्प एयर सेंसर का उपयोग करके हर शुरुआत की स्थिति को सुधारता है; इसके लिए प्रयोगात्मक एयर सेंसर की आवश्यकता होती है और इसके बिना यह केवल मापें की तरह काम करता है। यह स्पीकर रीस्टार्ट होने के बाद लागू होता है।",
+        "options": {
+          "off": "बंद",
+          "measure": "केवल मापें",
+          "loop": "मापें और सुधारें"
+        }
+      },
+      "PLAYOUT_DIAG": {
+        "label": "प्लेबैक क्लॉक निदान",
+        "help": "मिनट-दर-मिनट Clock diag पंक्ति में स्पीकर सिंक की अपनी क्लॉक दर भी लॉग करें। प्लेबैक अपरिवर्तित रहता है।"
+      },
+      "PULSE_SINK_RESET_ON_START": {
+        "label": "शुरू होने पर ऑडियो आउटपुट रीसेट करें",
+        "help": "प्लेयर के पहली बार शुरू होने से पहले प्रत्येक स्थानीय ऑडियो आउटपुट को एक बार रोककर पुनः शुरू करें। उन आउटपुट के लिए मददगार जो बिना आवाज़ के शुरू होते हैं।"
+      },
+      "BT_CHECK_INTERVAL": {
+        "label": "कनेक्शन जांच अंतराल",
+        "help": "ब्रिज कितनी बार जांचता है कि प्रत्येक स्पीकर अभी भी कनेक्ट है या नहीं।"
+      },
+      "BT_MAX_RECONNECT_FAILS": {
+        "label": "पुनः कनेक्ट प्रयास",
+        "help": "लगातार कितनी बार पुनः कनेक्ट विफल होने के बाद ब्रिज प्रयास करना बंद कर दे। 0 रखने पर प्रयास जारी रहता है।"
+      },
+      "SHOW_TECHNICAL_DETAILS": {
+        "label": "डिफ़ॉल्ट रूप से तकनीकी विवरण",
+        "help": "जिन ब्राउज़र में कोई विकल्प नहीं चुना गया है, उनमें सिग्नल स्तर, सिंक काउंटर, सर्वर ID और उन्नत सेटिंग्स दिखाएं। प्रत्येक ब्राउज़र इसे अपने प्राथमिकता मेनू से बदल सकता है।"
+      },
+      "RSSI_BADGE": {
+        "label": "सिग्नल शक्ति",
+        "help": "प्रत्येक कनेक्टेड स्पीकर पर लाइव सिग्नल शक्ति दिखाएं।"
+      },
+      "BT_CHURN_THRESHOLD": {
+        "label": "पुनः कनेक्ट लूप सीमा",
+        "help": "निर्धारित समय-सीमा के भीतर कनेक्ट/डिस्कनेक्ट चक्रों की संख्या जिसके बाद ब्रिज स्पीकर को मुक्त कर देता है। 0 इसे बंद कर देता है।"
+      },
+      "BT_CHURN_WINDOW": {
+        "label": "पुनः कनेक्ट लूप समय-सीमा",
+        "help": "उन चक्रों की गिनती के लिए समय-सीमा।"
+      },
+      "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE": {
+        "label": "लापता ऑडियो सिंक को पुनः प्राप्त करें",
+        "help": "डिफ़ॉल्ट रूप से चालू। ऐसे स्पीकर से जो ऑडियो स्रोत भी है (जैसे Amazon Echo) कनेक्ट होते ही ऑडियो स्वीकार करने का अनुरोध करता है, स्रोत प्रोफ़ाइल पर छूटे साउंड कार्ड को वापस सिंक प्रोफ़ाइल पर स्विच करता है (थोड़ी देर पुनः प्रयास करते हुए, क्योंकि नया कनेक्शन तब तक \"Input/output error\" उत्तर देता है जब तक BlueZ के पास सिंक न आ जाए), और यदि ऑडियो आउटपुट फिर भी दिखाई न दे, तो दस मिनट में अधिकतम दो बार स्पीकर को पुनः कनेक्ट करता है।"
+      },
+      "EXPERIMENTAL_PA_MODULE_RELOAD": {
+        "label": "PulseAudio Bluetooth मॉड्यूल पुनः लोड करें",
+        "help": "प्रयोगात्मक। जब PulseAudio Bluetooth आउटपुट बनाना बंद कर दे तब अंतिम उपाय।"
+      },
+      "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY": {
+        "label": "अटके हुए एडेप्टर को रीसेट करें",
+        "help": "प्रयोगात्मक। पुनः कनेक्ट प्रयास समाप्त होने के बाद, Bluetooth एडेप्टर को पावर-साइकल या रीसेट करें।"
+      },
+      "EXPERIMENTAL_AIR_SENSOR": {
+        "label": "एयर सेंसर (SBC स्पीकर)",
+        "help": "प्रयोगात्मक, वैकल्पिक; इसके लिए ब्रिज को रीस्टार्ट करना आवश्यक है। यह मापता है कि ऑडियो वास्तव में ओवर-द-एयर कब प्रसारित होता है। इसके लिए measure या loop मोड में प्लेआउट सिंक, एक Bluetooth SBC स्पीकर और CAP_NET_RAW की आवश्यकता होती है। यह measure मोड में मापता है और loop मोड में स्थिति को सुधारता है।",
+        "disabledReason": "पहले प्लेआउट सिंक (measure या loop मोड) चालू करें।"
+      },
+      "HA_INTEGRATION": {
+        "mode": {
+          "label": "Home Assistant से कनेक्शन",
+          "help": "MQTT आपके ब्रोकर के माध्यम से एंटिटी प्रकाशित करता है; इंटीग्रेशन Sendspin Bridge कस्टम इंटीग्रेशन का उपयोग करता है।",
+          "options": {
+            "off": "बंद",
+            "mqtt": "MQTT",
+            "rest": "इंटीग्रेशन"
+          }
+        },
+        "mqtt": {
+          "broker": {
+            "label": "MQTT ब्रोकर",
+            "help": "होस्ट नाम या IP, या Mosquitto ऐड-ऑन का उपयोग करने के लिए auto दर्ज करें।"
+          },
+          "port": {
+            "label": "MQTT पोर्ट",
+            "help": "आमतौर पर 1883, या TLS के साथ 8883।"
+          },
+          "tls": {
+            "label": "TLS का उपयोग करें",
+            "help": "ब्रोकर से कनेक्शन को एन्क्रिप्ट करें।"
+          },
+          "username": {
+            "label": "MQTT उपयोगकर्ता",
+            "help": "यदि ब्रोकर अनाम क्लाइंट की अनुमति देता है तो इसे खाली छोड़ दें।"
+          },
+          "password": {
+            "label": "MQTT पासवर्ड",
+            "help": "ब्रिज पर सहेजा जाता है और दोबारा कभी नहीं दिखाया जाता।"
+          },
+          "discovery_prefix": {
+            "label": "डिस्कवरी प्रीफ़िक्स",
+            "help": "यह Home Assistant के MQTT डिस्कवरी प्रीफ़िक्स से मेल खाना चाहिए।"
+          },
+          "client_id": {
+            "label": "क्लाइंट ID",
+            "help": "खाली छोड़ने पर ब्रिज से एक ID स्वतः बना ली जाती है।"
+          }
+        },
+        "rest": {
+          "advertise_mdns": {
+            "label": "नेटवर्क पर घोषित करें",
+            "help": "Home Assistant को ब्रिज खोजने और इंटीग्रेशन का सुझाव देने की अनुमति दें।"
+          },
+          "supervisor_pair": {
+            "label": "Supervisor के माध्यम से पेयर करें",
+            "help": "Home Assistant OS पर इंटीग्रेशन को बिना मैन्युअल रूप से कॉपी किए अपना टोकन मिल जाता है।"
+          },
+          "advertise_host": {
+            "label": "घोषित पता",
+            "help": "वह पता जिसका उपयोग Home Assistant ब्रिज तक पहुंचने के लिए करता है। जब ब्रिज किसी रिवर्स प्रॉक्सी या NAT के पीछे हो तब इसे सेट करें; खाली रखने पर इसका स्वतः पता लगाया जाता है।"
+          },
+          "advertise_port": {
+            "label": "घोषित पोर्ट",
+            "help": "0 वेब पोर्ट घोषित करता है।"
+          }
+        }
+      },
+      "HA_AREA_NAME_ASSIST_ENABLED": {
+        "label": "क्षेत्रों से कमरे के नाम",
+        "help": "Home Assistant क्षेत्रों से स्पीकर के लिए कमरे के नाम सुझाएं।"
+      },
+      "AUTH_ENABLED": {
+        "label": "साइन-इन आवश्यक करें",
+        "help": "यह इंटरफ़ेस दिखाने से पहले पासवर्ड या खाता पूछें।",
+        "disabledReason": "पहले एक पासवर्ड सेट करें।"
+      },
+      "SESSION_TIMEOUT_HOURS": {
+        "label": "सत्र की अवधि",
+        "help": "एक साइन-इन कितने समय तक सक्रिय रहता है।"
+      },
+      "BRUTE_FORCE_PROTECTION": {
+        "label": "बार-बार विफल होने पर लॉक आउट करें",
+        "help": "बहुत अधिक गलत पासवर्ड डालने पर कुछ समय के लिए साइन-इन ब्लॉक करें।"
+      },
+      "BRUTE_FORCE_MAX_ATTEMPTS": {
+        "label": "अनुमत विफल प्रयास",
+        "help": "लॉकआउट शुरू होने से पहले निर्धारित समय-सीमा में गलत पासवर्ड की संख्या।"
+      },
+      "BRUTE_FORCE_WINDOW_MINUTES": {
+        "label": "गिनती की समय-सीमा",
+        "help": "वह समय जिसके दौरान विफल प्रयासों की गिनती की जाती है।"
+      },
+      "BRUTE_FORCE_LOCKOUT_MINUTES": {
+        "label": "लॉकआउट अवधि",
+        "help": "साइन-इन कितने समय तक ब्लॉक रहता है।"
+      },
+      "TRUSTED_PROXIES": {
+        "label": "विश्वसनीय प्रॉक्सी",
+        "help": "प्रति पंक्ति एक IP पता। केवल यही ब्रिज को वास्तविक क्लाइंट पता बता सकते हैं।"
+      },
+      "CHECK_UPDATES": {
+        "label": "अपडेट की जांच करें",
+        "help": "बैकग्राउंड में नए संस्करणों की तलाश करें।"
+      },
+      "UPDATE_CHANNEL": {
+        "label": "अपडेट चैनल",
+        "help": "रोज़मर्रा के उपयोग के लिए स्थिर; रिलीज़ कैंडिडेट और बीटा पहले आते हैं और उनमें समस्याएं हो सकती हैं।",
+        "options": {
+          "stable": "स्थिर",
+          "rc": "रिलीज़ कैंडिडेट",
+          "beta": "बीटा"
+        }
+      },
+      "AUTO_UPDATE": {
+        "label": "अपडेट स्वतः इंस्टॉल करें",
+        "help": "चुने गए चैनल पर नया संस्करण मिलते ही उसे इंस्टॉल करें।"
+      },
+      "STARTUP_BANNER_GRACE_SECONDS": {
+        "label": "स्टार्टअप छूट अवधि",
+        "help": "सेटअप संकेत दिखाने से पहले शुरू होने के बाद इतनी देर प्रतीक्षा करें।"
+      },
+      "RECOVERY_BANNER_GRACE_SECONDS": {
+        "label": "रिकवरी छूट अवधि",
+        "help": "डिस्कनेक्ट हुए स्पीकर के लिए समाधान सुझाने से पहले इतनी देर प्रतीक्षा करें।"
+      }
+    },
+    "sectionsNav": "अनुभाग",
+    "parts": {
+      "maConnection": {
+        "label": "Music Assistant खाता",
+        "help": "साइन इन करें ताकि ब्रिज समूह और अभी चल रहा ऑडियो दिखा सके तथा कतार को नियंत्रित कर सके।",
+        "change": "फिर से साइन इन करें",
+        "signIn": "साइन इन करें"
+      },
+      "sendspinTest": {
+        "label": "Sendspin कनेक्शन",
+        "help": "जांचें कि ब्रिज ऊपर दिए गए सर्वर और पोर्ट के साथ Music Assistant तक पहुंच पा रहा है या नहीं।",
+        "run": "जांचें",
+        "ok": "ठीक है",
+        "failed": "विफल"
+      },
+      "adapters": {
+        "label": "एडेप्टर",
+        "help": "एडेप्टर को ऐसा नाम दें जिसे आप पहचान सकें। डिवाइस क्लास उन स्पीकर के लिए एक समाधान है जो अज्ञात कंप्यूटर को अस्वीकार करते हैं; जब तक आवश्यक न हो इसे खाली छोड़ दें।",
+        "name": "नाम",
+        "deviceClass": "डिवाइस क्लास",
+        "deviceClassHelp": "छह-अंकीय हेक्स मान, उदाहरण के लिए 0x00010c (लैपटॉप)। खाली रखने पर सिस्टम डिफ़ॉल्ट बना रहता है।"
+      },
+      "ha": {
+        "publisher": "MQTT प्रकाशक",
+        "publisherHelp": "ब्रिज और उसके स्पीकर को Home Assistant एंटिटी के रूप में प्रकाशित करता है।",
+        "publisherBroker": "{broker} से कनेक्टेड है।",
+        "mosquitto": "Mosquitto ऐड-ऑन",
+        "mosquittoMissing": "Home Assistant में अभी कोई MQTT ब्रोकर नहीं है। Mosquitto ऐड-ऑन इंस्टॉल करें, फिर ब्रोकर को auto पर सेट करें।",
+        "install": "इंस्टॉल करें",
+        "broker": "ब्रोकर",
+        "brokerHelp": "ब्रोकर को अपने आप खोजें, या सहेजने से पहले नीचे दिए गए पते और क्रेडेंशियल की जांच करें।",
+        "detect": "पता लगाएं",
+        "test": "जांचें",
+        "detected": "ब्रोकर मिल गया और विवरण भर दिया गया है।",
+        "notDetected": "कोई ब्रोकर नहीं मिला; इसे मैन्युअल रूप से दर्ज करें।",
+        "testOk": "ब्रोकर ने कनेक्शन स्वीकार कर लिया ({ms} ms)।",
+        "testFailed": "ब्रोकर ने कनेक्शन अस्वीकार कर दिया।",
+        "component": "Sendspin Bridge एकीकरण",
+        "componentSeen": "अंतिम संपर्क {when}।",
+        "componentMissing": "HACS से एकीकरण इंस्टॉल करें, फिर इसे Home Assistant में जोड़ें।",
+        "installHacs": "HACS में खोलें",
+        "connected": "कनेक्टेड",
+        "mdns": "नेटवर्क घोषणा",
+        "mdnsHelp": "Home Assistant इस घोषणा के माध्यम से ब्रिज को खोजता है।",
+        "announced": "घोषित",
+        "notAnnounced": "घोषित नहीं"
+      },
+      "areaMap": {
+        "label": "एडेप्टर के अनुसार कमरे",
+        "help": "एडेप्टर से जुड़े स्पीकर को उसका कमरा मिल जाता है। क्षेत्र ID, Home Assistant में क्षेत्र के पते का अंतिम भाग होता है (सेटिंग्स → क्षेत्र)।",
+        "areaId": "क्षेत्र ID",
+        "areaName": "कमरे का नाम",
+        "tokenLabel": "Home Assistant एक्सेस टोकन",
+        "tokenPlaceholder": "एक अस्थायी HA एक्सेस टोकन पेस्ट करें…",
+        "fetchAreas": "क्षेत्र प्राप्त करें",
+        "applySuggestions": "मिलान लागू करें",
+        "lookupFailed": "Home Assistant से क्षेत्र लोड नहीं हो सके।",
+        "loadedCount": "Home Assistant से {count} क्षेत्र लोड किए गए।",
+        "pickArea": "Home Assistant क्षेत्र चुनें",
+        "chooseArea": "क्षेत्र चुनें…"
+      },
+      "password": {
+        "label": "पासवर्ड",
+        "set": "इस इंटरफ़ेस में साइन इन करने के लिए एक पासवर्ड सेट है।",
+        "notSet": "अभी तक कोई पासवर्ड नहीं है। साइन-इन आवश्यक करने से पहले एक पासवर्ड बनाएं।",
+        "change": "बदलें",
+        "create": "बनाएं",
+        "current": "वर्तमान पासवर्ड",
+        "new": "नया पासवर्ड",
+        "confirm": "नया पासवर्ड दोहराएं",
+        "tooShort": "कम से कम 8 अक्षर।",
+        "save": "पासवर्ड सहेजें",
+        "changed": "पासवर्ड सहेजा गया"
+      },
+      "tokens": {
+        "label": "API टोकन",
+        "help": "Home Assistant एकीकरण और आपकी अपनी स्क्रिप्ट के लिए: Authorization: Bearer <token> के रूप में भेजें।",
+        "once": "इस टोकन को अभी कॉपी कर लें। इसे दोबारा नहीं दिखाया जाएगा।",
+        "copy": "कॉपी करें",
+        "copied": "टोकन कॉपी किया गया",
+        "created": "{when} को बनाया गया",
+        "lastUsed": "अंतिम बार {when} को उपयोग किया गया",
+        "revoke": "रद्द करें",
+        "revokeConfirm": "क्या इस टोकन को रद्द करें? इसका उपयोग करने वाली हर चीज़ काम करना बंद कर देगी।",
+        "newLabel": "टोकन का नाम",
+        "create": "टोकन बनाएं"
+      },
+      "updates": {
+        "label": "संस्करण {version}",
+        "available": "संस्करण {version} उपलब्ध है।",
+        "upToDate": "इस चैनल पर कोई नया संस्करण नहीं मिला।",
+        "check": "अभी जांचें",
+        "install": "अपडेट करें"
+      },
+      "backup": {
+        "export": "निर्यात करें",
+        "exportHelp": "पासवर्ड और टोकन हटाकर कॉन्फ़िगरेशन डाउनलोड करें।",
+        "download": "डाउनलोड करें",
+        "import": "आयात करें",
+        "importHelp": "कॉन्फ़िगरेशन को पहले निर्यात की गई फ़ाइल से बदलें। ब्रिज पर पहले से मौजूद सीक्रेट सुरक्षित रहेंगे।",
+        "choose": "फ़ाइल चुनें",
+        "imported": "कॉन्फ़िगरेशन आयात किया गया",
+        "confirmTitle": "क्या कॉन्फ़िगरेशन बदलें?",
+        "confirmLabel": "बदलें",
+        "raw": "JSON के रूप में संपादित करें",
+        "rawHelp": "उन कुंजियों के लिए जिन्हें यह स्क्रीन नहीं दिखाती। परिवर्तन सहेजें बटन से सहेजे जाते हैं।",
+        "edit": "संपादित करें",
+        "apply": "लागू करें"
+      },
+      "latency": {
+        "label": "बफ़र प्रीसेट",
+        "recommended": "अनुशंसित"
+      },
+      "maPairing": {
+        "label": "Music Assistant पेयरिंग",
+        "help": "स्रोत ऑडियो चलाने से पहले Music Assistant को इस ब्रिज पर भरोसा करना होगा।",
+        "whereToEnter": "Music Assistant में: सेटिंग्स → प्लेयर → यह ब्रिज → कॉन्फ़िगर करें → स्थिर पेयरिंग कोड।",
+        "routing": "प्लेबैक और रूटिंग Music Assistant में ही रहते हैं; ब्रिज केवल ऑडियो कैप्चर करता है।",
+        "notPaired": "अभी तक पेयर नहीं हुआ है। पेयरिंग विंडो खोलें, फिर Music Assistant में कोड दर्ज करें।"
+      },
+      "sourceMode": {
+        "label": "ऑडियो स्रोत",
+        "help": "पेयर किए गए डिवाइस से Bluetooth ऑडियो कैप्चर करें और इसे Music Assistant को उपलब्ध कराएं। डिफ़ॉल्ट रूप से बंद; सक्षम करने पर स्रोत तुरंत शुरू हो जाता है।",
+        "off": "स्रोत बंद है। चयनित स्रोत इनपुट को कैप्चर करना शुरू करने के लिए इसे सक्षम करें।",
+        "failed": "स्रोत शुरू नहीं हो सका। Music Assistant और होस्ट ऑडियो सर्वर की जांच करें, फिर पुनः प्रयास करें।",
+        "confirmTitle": "क्या स्रोत मोड बंद करें?",
+        "confirmBody": "सक्रिय इनपुट मुक्त हो जाता है और उसका कैप्चर बंद हो जाता है। प्लेयर स्पीकर सूची में वापस आ जाते हैं।",
+        "confirmDisable": "स्रोत मोड बंद करें"
+      },
+      "sourceTarget": {
+        "label": "स्रोत इस पर चलाएं",
+        "help": "Music Assistant प्लेयर या समूह चुनें। “Music Assistant में चुनें” रूटिंग को MA में रखता है; चुनी गई कतार वहां स्रोत को अपने आप शुरू कर देती है।",
+        "default": "Music Assistant में चुनें",
+        "groups": "समूह",
+        "players": "प्लेयर",
+        "unavailable": "अनुपलब्ध",
+        "apiUnavailable": "यहां लक्ष्य चुनने के लिए Music Assistant API टोकन जोड़ें। तब तक, Music Assistant में स्रोत चुनें।",
+        "apiUnavailableAction": "Music Assistant सेटिंग्स",
+        "loading": "Music Assistant प्लेयर लोड हो रहे हैं…",
+        "loadFailed": "Music Assistant प्लेयर लोड नहीं हो सके।",
+        "saveFailed": "लक्ष्य सहेजा नहीं जा सका।",
+        "playFailed": "चयनित लक्ष्य पर स्रोत शुरू नहीं हो सका।",
+        "note": "जब कोई डिवाइस स्ट्रीमिंग शुरू करता है, तो स्रोत इस प्लेयर या समूह पर शुरू होता है। यदि आप इसे वहां रूट करना पसंद करते हैं, तो Music Assistant में चुनें।",
+        "unsupported": "असमर्थित",
+        "unsupportedSelected": "यह प्लेयर लाइव ऑडियो स्रोत स्वीकार नहीं करता है। कोई अन्य प्लेयर या समूह चुनें।"
+      },
+      "guidancePrefs": {
+        "showOnboarding": {
+          "label": "सेटअप चेकलिस्ट दिखाएं",
+          "help": "पूर्ण होने या छिपाए जाने तक डिवाइस पृष्ठ पर पहली बार के सेटअप चरण दिखाता है।"
+        },
+        "showRecovery": {
+          "label": "ध्यान देने और रिकवरी की सूचनाएं दिखाएं",
+          "help": "जब किसी चीज़ पर ध्यान देने की आवश्यकता होती है, तो ब्रिज मार्गदर्शन बैनर प्रदर्शित करता है।"
+        },
+        "reset": {
+          "label": "छिपी हुई सूचनाएं",
+          "help": "इस ब्राउज़र में बंद की गई सूचनाएं और चेकलिस्ट पुनर्स्थापित करें।",
+          "action": "छिपी हुई सूचनाएं पुनर्स्थापित करें",
+          "actionWithCount": "छिपी हुई पुनर्स्थापित करें ({count})"
+        }
+      }
+    },
+    "leaveConfirm": "आपकी कुछ सेटिंग्स सहेजी नहीं गई हैं। फिर भी बाहर निकलें?",
+    "device": {
+      "name": {
+        "label": "नाम",
+        "help": "Music Assistant में प्लेयर के नाम के रूप में दिखाया जाता है।"
+      },
+      "backend": {
+        "adapter": {
+          "label": "Bluetooth एडेप्टर",
+          "help": "इस स्पीकर को कनेक्ट करने वाला एडेप्टर। स्वचालित विकल्प डिफ़ॉल्ट एडेप्टर का उपयोग करता है।"
+        },
+        "sink": {
+          "label": "ऑडियो आउटपुट",
+          "help": "इस कंप्यूटर का वह ऑडियो आउटपुट जिस पर यह प्लेयर चलता है। किसी अन्य प्लेयर द्वारा उपयोग किए जा रहे आउटपुट विकल्प में नहीं दिखाए जाते।"
+        }
+      },
+      "room_name": {
+        "label": "कमरा",
+        "help": "प्लेयर के साथ दिखाया जाता है और Home Assistant को भेजा जाता है।"
+      },
+      "room_id": {
+        "label": "Home Assistant क्षेत्र ID",
+        "help": "स्पीकर को Home Assistant के किसी क्षेत्र से जोड़ता है।"
+      },
+      "volume_controller": {
+        "label": "वॉल्यूम नियंत्रण",
+        "help": "PulseAudio स्पीकर का सिस्टम वॉल्यूम बदलता है; इसके बजाय Sendspin ऑडियो स्ट्रीम के स्तर को समायोजित करता है।",
+        "options": {
+          "pa": "PulseAudio",
+          "sendspin": "Sendspin स्ट्रीम"
+        }
+      },
+      "listen_port": {
+        "label": "प्लेयर पोर्ट",
+        "help": "वह पोर्ट जिससे Music Assistant इस स्पीकर के लिए जुड़ता है। खाली छोड़ने पर पोर्ट अपने आप चुना जाता है।"
+      },
+      "idle_mode": {
+        "label": "निष्क्रिय रहने पर",
+        "help": "जब कुछ नहीं चल रहा हो तो ब्रिज क्या करता है।",
+        "options": {
+          "default": "कनेक्ट रहें",
+          "power_save": "पावर सेव",
+          "auto_disconnect": "डिस्कनेक्ट करें",
+          "keep_alive": "स्पीकर को सक्रिय रखें"
+        }
+      },
+      "power_save_delay_minutes": {
+        "label": "इतने समय बाद पावर सेव",
+        "help": "बिना आवाज़ के इतने समय बाद पावर सेव चालू करें।"
+      },
+      "idle_disconnect_minutes": {
+        "label": "इतने समय बाद डिस्कनेक्ट करें",
+        "help": "बिना आवाज़ के इतने समय बाद Bluetooth डिस्कनेक्ट करें। 0 रखने पर कभी डिस्कनेक्ट नहीं होता।"
+      },
+      "start_in_standby": {
+        "label": "स्टैंडबाय में शुरू करें",
+        "help": "ब्रिज शुरू होने पर Bluetooth को डिस्कनेक्ट रखें और केवल तभी कनेक्ट करें जब Music Assistant इस स्पीकर पर ऑडियो चलाए।"
+      },
+      "keep_alive_method": {
+        "label": "सक्रिय रखने का सिग्नल",
+        "help": "अधिकांश स्पीकर के लिए अश्रव्य 2 Hz टोन उपयुक्त रहता है; जो कुछ स्पीकर इस टोन पर प्रतिक्रिया देते हैं, उनके लिए मौन (साइलेंस) मददगार होता है।",
+        "options": {
+          "infrasound": "अश्रव्य टोन",
+          "silence": "मौन",
+          "none": "कुछ नहीं"
+        }
+      },
+      "keepalive_interval": {
+        "label": "सिग्नल अंतराल",
+        "help": "सक्रिय रखने वाले सिग्नल के बीच का समय।"
+      },
+      "static_delay_ms": {
+        "label": "स्पीकर लेटेंसी क्षतिपूर्ति",
+        "help": "यह स्पीकर अपनी आवाज़ कितनी देरी से बजाता है। ब्रिज ऑडियो को इतना पहले भेजता है ताकि यह समूह के साथ सिंक में रहे।"
+      },
+      "min_buffer_ms": {
+        "label": "न्यूनतम बफ़र",
+        "help": "प्लेबैक के दौरान स्पीकर द्वारा कतार में रखा जाने वाला ऑडियो।"
+      },
+      "required_lead_time_ms": {
+        "label": "स्टार्ट-अप अग्रिम समय",
+        "help": "पहली ध्वनि बजने से पहले स्पीकर को आवश्यक समय।"
+      },
+      "allow_call_mode": {
+        "label": "हेडसेट प्रोफ़ाइल की अनुमति दें (कॉल)",
+        "help": "बंद रखने पर स्पीकर संगीत के लिए A2DP पर रहता है और यदि होस्ट हेडसेट प्रोफ़ाइल बहाल करता है तो कार्ड को वापस स्विच कर देता है। चालू करने पर कोई अन्य ऐप कॉल के लिए स्पीकर के माइक्रोफ़ोन का उपयोग कर सकता है; उस प्रोफ़ाइल के सक्रिय रहने पर आवाज़ 8 kHz मोनो हो जाती है।"
+      },
+      "warm_hold_seconds": {
+        "label": "रुकने के बाद वॉर्म होल्ड",
+        "help": "ट्रैक या स्वीप के बीच ऑडियो सिंक को खुले रखने के सेकंड, ताकि अगली स्ट्रीम बिना रुकावट शुरू हो सके।"
+      }
+    },
+    "deviceGroups": {
+      "speaker": "स्पीकर",
+      "idle": "निष्क्रिय व्यवहार",
+      "sync": "टाइमिंग"
+    },
+    "leave": "बिना सहेजे बाहर निकलें",
+    "search": "सेटिंग्स खोजें",
+    "nothingFound": "“{q}” से कुछ भी मेल नहीं खाता।",
+    "changed": "बदला गया",
+    "loadFailed": "सेटिंग्स लोड नहीं की जा सकीं।",
+    "retry": "पुनः प्रयास करें",
+    "autosave": {
+      "saved": "सहेजा गया",
+      "failed": "सहेजा नहीं गया: {reason}",
+      "hint": "बदलाव अपने आप सहेजे जाते हैं।",
+      "saving": "सहेजा जा रहा है…"
+    },
+    "appliesAfterRestart": "यहां की कुछ सेटिंग्स रीस्टार्ट के बाद लागू होती हैं; आवश्यकता होने पर सहेजते समय इसका विकल्प दिया जाता है।",
+    "timezone": {
+      "preview": "स्थानीय समय: {time}",
+      "invalid": "अज्ञात IANA समय क्षेत्र नाम"
+    }
+  },
+  "timing": {
+    "suggestion": "सुझाई गई लेटेंसी क्षतिपूर्ति: {value} ms",
+    "applySuggestion": "लागू करें",
+    "history": {
+      "title": "हालिया टाइमिंग",
+      "syncError": "सिंक त्रुटि {ms} ms",
+      "empty": "अभी तक कोई टाइमिंग नमूना नहीं है; स्पीकर चलने के दौरान ये दिखाई देते हैं।",
+      "buffer": "बफ़र किया गया ऑडियो",
+      "error": "सिंक त्रुटि"
+    },
+    "playout": {
+      "title": "प्लेआउट",
+      "yes": "हाँ",
+      "no": "नहीं",
+      "settling": "स्थिर हो रहा है, अधिकतम {s} s",
+      "fallback": "प्लेआउट सिंक सामान्य आउटपुट पर वापस आ गया: {reason}",
+      "unknownReason": "अज्ञात कारण",
+      "rows": {
+        "error": "त्रुटि",
+        "p95": "त्रुटि p95",
+        "slope": "त्रुटि ड्रिफ्ट",
+        "corrections": "सुधार",
+        "jumps": "जंप",
+        "underruns": "अंडररन",
+        "paLatency": "PulseAudio लेटेंसी",
+        "hostLatency": "होस्ट लेटेंसी",
+        "sinkRate": "सिंक दर",
+        "clockSlew": "क्लॉक स्लू",
+        "warm": "वॉर्म",
+        "warmHold": "वॉर्म होल्ड",
+        "measurementMode": "मापन मोड"
+      }
+    },
+    "air": {
+      "title": "एयर सेंसर",
+      "chip": "एयर: {state}, H {h} ms",
+      "chipNoH": "एयर: {state}",
+      "states": {
+        "off": "बंद",
+        "unavailable": "अनुपलब्ध",
+        "unsupported_codec": "असमर्थित कोडेक",
+        "unsupported_input": "असमर्थित इनपुट",
+        "no_signal": "कोई सिग्नल नहीं",
+        "acquiring": "प्राप्त हो रहा है",
+        "locked": "लॉक",
+        "holding": "होल्ड पर",
+        "no_lock": "लॉक टूट गया"
+      },
+      "rows": {
+        "state": "स्थिति",
+        "host": "होस्ट स्थिति",
+        "confidence": "विश्वसनीयता",
+        "psr": "पीक अनुपात (PSR)",
+        "lock": "अंतिम पुष्टि"
+      },
+      "agoSeconds": "{s} s पहले",
+      "reasons": {
+        "needs_measure": "measure या loop मोड में प्लेआउट सिंक आवश्यक है।",
+        "not_bluetooth": "केवल Bluetooth स्पीकर समर्थित हैं।",
+        "cpu_budget": "रोका गया: सेंसर ने बहुत अधिक प्रोसेसर समय उपयोग किया।",
+        "internal_error": "आंतरिक त्रुटि के बाद रोका गया; यह अगली स्ट्रीम के साथ पुनः शुरू होगा।",
+        "playout_fallback": "प्लेआउट सिंक सामान्य आउटपुट पर वापस आ गया।",
+        "unsupported_input": "ऑडियो फ़ॉर्मैट समर्थित नहीं है (44.1 और 48 kHz, 16 से 32 bit)।",
+        "no_cap_net_raw": "Bluetooth मॉनिटर उपलब्ध नहीं है (CAP_NET_RAW आवश्यक है)।",
+        "unsupported_platform": "इस सिस्टम में Bluetooth HCI मॉनिटर नहीं है (केवल Linux)।",
+        "monitor_error": "Bluetooth मॉनिटर विफल रहा।",
+        "sbc_params": "SBC स्ट्रीम पैरामीटर समर्थित नहीं हैं।",
+        "sbc_fragmented": "स्पीकर SBC फ़्रेम को कई पैकेट में विभाजित करता है।",
+        "codec": "स्पीकर {codec} का उपयोग करता है; केवल SBC समर्थित है।",
+        "unknown": "कारण: {reason}"
+      },
+      "correction": {
+        "bias": "एयर बायस {value} ms",
+        "corrections": "एयर सुधार {n}",
+        "state": "एयर बायस: {state}",
+        "states": {
+          "none": "कोई नहीं",
+          "seeded": "प्री-सीडेड",
+          "seeding": "सीडिंग",
+          "active": "सक्रिय",
+          "held": "होल्ड पर"
+        }
+      }
+    },
+    "details": "तकनीकी विवरण",
+    "maSync": {
+      "label": "समूह सिंक कैलिब्रेशन",
+      "help": "स्पीकर एकॉस्टिक विलंब कैलिब्रेशन और रूम करेक्शन Music Assistant में सेटिंग्स -> Sendspin Sync के अंतर्गत चलते हैं।",
+      "open": "Music Assistant में कैलिब्रेट करें"
+    },
+    "calibrationActive": "Music Assistant कैलिब्रेशन या रूम करेक्शन चल रहा है — स्वचालित सिंक समायोजन रुके हुए हैं और मैनुअल विलंब संपादन लॉक हैं।",
+    "calibrationSilentHint": "यह स्पीकर वर्तमान में म्यूट है या 0% वॉल्यूम पर है। Music Assistant कैलिब्रेशन शुरू करने से पहले इसे अनम्यूट करें और वॉल्यूम बढ़ाएँ।"
+  },
+  "system": {
+    "bridge": "ब्रिज",
+    "uptime": "अपटाइम",
+    "memory": "मेमोरी",
+    "platform": "प्लेटफ़ॉर्म",
+    "python": "Python",
+    "audio": "ऑडियो सर्वर",
+    "bluez": "BlueZ",
+    "downloads": "डाउनलोड",
+    "downloadAction": "डाउनलोड करें",
+    "download": {
+      "report": {
+        "label": "निदान रिपोर्ट",
+        "help": "बग रिपोर्ट के लिए आवश्यक सभी जानकारी, गोपनीय डेटा हटाकर।"
+      },
+      "logs": {
+        "label": "सेवा लॉग",
+        "help": "टेक्स्ट के रूप में ब्रिज लॉग।"
+      },
+      "timeline": {
+        "label": "रिकवरी टाइमलाइन",
+        "help": "CSV के रूप में स्टार्टअप और डिवाइस ईवेंट।"
+      },
+      "config": {
+        "label": "कॉन्फ़िगरेशन",
+        "help": "पासवर्ड और टोकन के बिना।"
+      }
+    },
+    "players": "प्लेयर प्रक्रियाएँ",
+    "noPlayers": "कोई प्लेयर प्रक्रिया नहीं चल रही है।",
+    "player": "प्लेयर",
+    "restarts": "पुनः आरंभ",
+    "state": "स्थिति",
+    "running": "चल रहा है",
+    "reconnecting": "पुनः कनेक्ट हो रहा है",
+    "stopped": "रुका हुआ",
+    "hooks": {
+      "title": "वेबहुक",
+      "help": "ब्रिज इन पतों पर डिवाइस और ब्रिज ईवेंट POST करता है। ये ब्रिज के पुनः शुरू होने तक बने रहते हैं।",
+      "allEvents": "सभी ईवेंट",
+      "counts": "{ok} वितरित, {failed} विफल",
+      "remove": "हटाएँ",
+      "url": "पता",
+      "categories": "श्रेणियाँ (वैकल्पिक)",
+      "add": "जोड़ें"
+    }
+  },
+  "guidance": {
+    "title": "ध्यान देने योग्य बातें",
+    "done": "पूर्ण: {action}",
+    "dismiss": "सूचना हटाएँ"
+  },
+  "nav": {
+    "home": "डिवाइस",
+    "homeShort": "डिवाइस",
+    "groups": "समूह",
+    "groupsShort": "समूह",
+    "settings": "सेटिंग्स",
+    "settingsShort": "सेटिंग्स",
+    "diagnostics": "निदान",
+    "diagnosticsShort": "स्वास्थ्य",
+    "hardware": "हार्डवेयर",
+    "hardwareShort": "हार्डवेयर"
+  },
+  "home": {
+    "connected": "{total} में से {n} Bluetooth कनेक्टेड",
+    "playing": "{n} चल रहे हैं",
+    "source": {},
+    "checklist": {
+      "title": "प्रारंभिक चरण",
+      "progress": "{total} में से {done} पूर्ण",
+      "speaker": "अपना पहला स्पीकर जोड़ें",
+      "speakerAction": "स्पीकर जोड़ें",
+      "ma": "Music Assistant में साइन इन करें",
+      "maAction": "सेटिंग्स खोलें",
+      "dismiss": "प्रारंभिक चरण छिपाएँ"
+    }
+  },
+  "groups": {
+    "via": "{url} पर Music Assistant",
+    "connectFirst": "समूहों को देखने और नियंत्रित करने के लिए ब्रिज को Music Assistant से कनेक्ट करें।",
+    "refresh": "रीफ़्रेश करें"
+  },
+  "addSpeaker": {
+    "title": "डिवाइस जोड़ें",
+    "findHelp": "स्पीकर को पेयरिंग मोड में रखें। आस-पास के स्पीकर नीचे दिखाई देंगे।",
+    "scan": "खोजें",
+    "scanAgain": "पुनः खोजें",
+    "scanHint": "स्पीकर को पेयरिंग मोड में रखें, फिर खोजें दबाएँ।",
+    "looking": "स्पीकर खोजे जा रहे हैं…",
+    "add": "जोड़ें",
+    "signal": {
+      "success": "मज़बूत",
+      "warning": "सामान्य",
+      "error": "कमज़ोर",
+      "neutral": "—"
+    },
+    "trouble": "स्पीकर नहीं मिला या पेयरिंग विफल हो रही है?",
+    "alreadyPaired": "पहले से पेयर किया गया स्पीकर चुनें",
+    "backToScan": "खोज पर वापस जाएँ",
+    "paired": "पेयर हो गया। इसे एक नाम और कमरा दें।",
+    "roomHint": "वैकल्पिक। प्लेयर के साथ दिखाया जाता है और Home Assistant को भेजा जाता है।",
+    "addToBridge": "ब्रिज में जोड़ें",
+    "addedTitle": "{name} ब्रिज से जुड़ गया है।",
+    "testHelp": "यह जाँचने के लिए एक छोटा क्लिक चलाएँ कि आपको ध्वनि सुनाई दे रही है।",
+    "waiting": "स्पीकर का ऑडियो कनेक्ट हो रहा है — इसमें कुछ सेकंड लगते हैं।",
+    "testSound": "परीक्षण ध्वनि चलाएँ",
+    "done": "पूर्ण",
+    "tabs": {
+      "bluetooth": "स्पीकर",
+      "audio": "ऑडियो आउटपुट",
+      "source": "ऑडियो स्रोत"
+    },
+    "audio": {
+      "intro": "इस कंप्यूटर के किसी ऑडियो आउटपुट पर चलाएं, जैसे USB DAC, साउंड कार्ड या HDMI।",
+      "none": "कोई ऑडियो आउटपुट नहीं मिला।",
+      "refresh": "रीफ़्रेश करें",
+      "inUse": "पहले से किसी अन्य प्लेयर द्वारा उपयोग में है",
+      "named": "इस आउटपुट के लिए एक नाम और कमरा चुनें।",
+      "looking": "ऑडियो आउटपुट खोजे जा रहे हैं…",
+      "taken": "कोई अन्य प्लेयर पहले से इस आउटपुट का उपयोग कर रहा है।"
+    },
+    "pairing": "{name} को पेयर किया जा रहा है…",
+    "errorNext": "जांच लें कि स्पीकर पेयरिंग मोड में है और एडेप्टर के पास है, फिर पुनः प्रयास करें।",
+    "source": {
+      "help": "एक स्थानीय ऑडियो इनपुट चुनें या किसी Bluetooth डिवाइस को पेयर करें। यह तब भी काम करता है जब Music Assistant अभी पेयर न हुआ हो।",
+      "bluetooth": "Bluetooth स्रोत",
+      "local": "स्थानीय इनपुट",
+      "maHint": "Music Assistant अभी पेयर नहीं हुआ है; आप अभी स्रोत जोड़ सकते हैं और Music Assistant को बाद में पेयर कर सकते हैं।",
+      "pairing": "पेयरिंग विंडो खुली है: {time}",
+      "pairingHint": "फ़ोन, टैबलेट या लैपटॉप पर, Bluetooth सेटिंग्स में ब्रिज को चुनें और मीडिया ऑडियो की अनुमति दें।",
+      "stopPairing": "पेयरिंग रोकें",
+      "pair": "डिवाइस पेयर करें",
+      "pairHint": "ब्रिज दो मिनट के लिए खोजे जाने योग्य हो जाता है।",
+      "noBluetooth": "अभी तक कोई Bluetooth स्रोत पेयर नहीं हुआ है।",
+      "showMonitors": "सिस्टम ऑडियो स्रोत दिखाएं",
+      "refresh": "रीफ़्रेश करें",
+      "captureUnavailable": "इस होस्ट ({kind}) पर ऑडियो कैप्चर उपलब्ध नहीं है; पेयरिंग अभी भी काम करती है, लेकिन स्थानीय इनपुट नहीं जोड़े जा सकते।",
+      "choose": "चुनें",
+      "noLocal": "कोई स्थानीय ऑडियो इनपुट नहीं मिला।",
+      "node": "ऑडियो इनपुट",
+      "nodeHint": "PulseAudio स्रोत का नाम या PipeWire node.name। ऊपर खोजे गए किसी इनपुट को चुनें या मैन्युअल रूप से दर्ज करें।",
+      "name": "नाम",
+      "add": "इनपुट जोड़ें",
+      "manualHint": "इनपुट सहेजा गया है लेकिन सक्षम नहीं है: जब आप कैप्चर करना शुरू करना चाहें, तो सेटिंग्स में स्रोत स्विच का उपयोग करें।",
+      "added": "{name} जोड़ा गया।",
+      "localFailed": "स्थानीय ऑडियो इनपुट लोड नहीं किए जा सके।",
+      "pairFailed": "पेयरिंग विंडो नहीं खोली जा सकी।",
+      "addFailed": "वह ऑडियो इनपुट नहीं जोड़ा जा सका।"
+    }
+  },
+  "connection": {
+    "lost": "ब्रिज से कनेक्शन टूट गया — पुनः कनेक्ट किया जा रहा है। जो आप देख रहे हैं वह पुराना हो सकता है।",
+    "reload": "पुनः लोड करें"
+  },
+  "shortcuts": {
+    "title": "कीबोर्ड शॉर्टकट",
+    "places": "स्पीकर, समूह, सेटिंग्स, निदान, हार्डवेयर पर जाएं",
+    "add": "स्पीकर जोड़ें",
+    "search": "इस पृष्ठ पर खोजें",
+    "help": "यह सूची दिखाएं",
+    "close": "डायलॉग या मेनू बंद करें"
+  },
+  "speaker": {
+    "retryA2dp": "A2DP पुनः प्रयास करें",
+    "groups": {
+      "connection": "कनेक्शन",
+      "bridge": "इस ब्रिज पर"
+    },
+    "reconnect": "पुनः कनेक्ट करें",
+    "standby": "स्टैंडबाय पर रखें",
+    "wake": "जगाएं",
+    "claim": "इस ब्रिज को स्रोत के रूप में उपयोग करें",
+    "handOver": "स्पीकर मुक्त करें",
+    "takeBack": "स्पीकर पुनः प्राप्त करें",
+    "disable": "अक्षम करें",
+    "enable": "सक्षम करें",
+    "remove": "स्पीकर हटाएं",
+    "removeTitle": "क्या {name} को हटाएं?",
+    "removeMessage": "इसका प्लेयर Music Assistant से गायब हो जाएगा और इसकी Bluetooth पेयरिंग हटा दी जाएगी। इसे फिर से उपयोग करने के लिए, इसे एक नए स्पीकर के रूप में जोड़ें।",
+    "settings": "सेटिंग्स",
+    "repairTitle": "क्या {name} को फिर से पेयर करें?"
+  },
+  "server": {
+    "action": {
+      "apply_latency_recommended": {
+        "label": "{value} ms लेटेंसी लागू करें"
+      },
+      "edit_ma_server": {
+        "label": "Music Assistant सर्वर संपादित करें"
+      },
+      "enable_device": {
+        "label": "सक्षम करें | {count} स्पीकर सक्षम करें"
+      },
+      "open_adapter_settings": {
+        "label": "एडेप्टर सेटिंग्स खोलें"
+      },
+      "open_audio_diagnostics": {
+        "label": "निदान खोलें"
+      },
+      "open_bluetooth_settings": {
+        "label": "Bluetooth सेटिंग्स खोलें"
+      },
+      "open_config": {
+        "label": "सेटिंग्स खोलें"
+      },
+      "open_devices_settings": {
+        "label": "स्पीकर सेटिंग्स खोलें"
+      },
+      "open_diagnostics": {
+        "label": "निदान खोलें"
+      },
+      "open_ma_settings": {
+        "label": "Music Assistant सेटिंग्स खोलें"
+      },
+      "open_output_diagnostics": {
+        "label": "निदान खोलें"
+      },
+      "open_player_settings": {
+        "label": "प्लेयर सेटिंग्स खोलें"
+      },
+      "open_runtime_diagnostics": {
+        "label": "निदान खोलें"
+      },
+      "prefer_sbc_codec": {
+        "label": "SBC कोडेक को प्राथमिकता दें"
+      },
+      "recheck_outputs": {
+        "label": "ऑडियो आउटपुट की पुनः जांच करें"
+      },
+      "reclaim_bluetooth": {
+        "label": "स्पीकर पुनः प्राप्त करें | {count} स्पीकर पुनः प्राप्त करें"
+      },
+      "reconnect_device": {
+        "label": "स्पीकर पुनः कनेक्ट करें | {count} स्पीकर पुनः कनेक्ट करें"
+      },
+      "release_bluetooth": {
+        "label": "स्पीकर मुक्त करें"
+      },
+      "repair_speaker": {
+        "label": "स्पीकर को फिर से पेयर करें"
+      },
+      "rerun_checks": {
+        "label": "जांच फिर से चलाएं"
+      },
+      "rerun_preflight": {
+        "label": "होस्ट जांच फिर से चलाएं"
+      },
+      "retry_ma_discovery": {
+        "label": "Music Assistant को फिर से खोजें"
+      },
+      "revalidate_ma_link": {
+        "label": "Music Assistant लिंक की फिर से जांच करें"
+      },
+      "review_buffer_settings": {
+        "label": "बफ़र सेटिंग्स की समीक्षा करें"
+      },
+      "review_diagnostics": {
+        "label": "निदान की समीक्षा करें"
+      },
+      "review_latency_settings": {
+        "label": "लेटेंसी सेटिंग्स की समीक्षा करें"
+      },
+      "review_pulse_latency": {
+        "label": "ऑडियो लेटेंसी की समीक्षा करें"
+      },
+      "scan_devices": {
+        "label": "स्पीकर स्कैन करें"
+      },
+      "start_pairing": {
+        "label": "पेयरिंग शुरू करें"
+      },
+      "test_ma_connection": {
+        "label": "Music Assistant कनेक्शन का परीक्षण करें"
+      },
+      "tune_latency_compensation": {
+        "label": "लेटेंसी क्षतिपूर्ति समायोजित करें"
+      },
+      "unmute_speaker": {
+        "label": "स्पीकर अनम्यूट करें"
+      }
+    },
+    "blocked": {
+      "daemon_disconnected": {
+        "message": "Music Assistant से ऑडियो लिंक कनेक्ट नहीं है।"
+      },
+      "ma_disconnected": {
+        "message": "ब्रिज Music Assistant API से कनेक्ट नहीं है।"
+      },
+      "ma_queue_unknown": {
+        "message": "Music Assistant के पास अभी तक इस स्पीकर के लिए कोई कतार नहीं है।"
+      },
+      "ma_reconnecting": {
+        "message": "Music Assistant पुनः कनेक्ट हो रहा है।"
+      },
+      "no_sink": {
+        "message": "कोई ऑडियो आउटपुट कॉन्फ़िगर नहीं है।"
+      },
+      "not_paired": {
+        "message": "स्पीकर अब पेयर नहीं है। इसे पेयरिंग मोड में डालें और फिर से पेयर करें।"
+      },
+      "reconnecting": {
+        "message": "पुनः कनेक्ट करने की प्रक्रिया पहले से चल रही है।"
+      },
+      "released": {
+        "message": "Bluetooth को ब्रिज से मुक्त कर दिया गया है। पहले स्पीकर को पुनः प्राप्त करें।"
+      },
+      "stopping": {
+        "message": "प्लेयर बंद हो रहा है।"
+      }
+    },
+    "cause": {
+      "air_not_effective": {
+        "text": "इस स्पीकर के लिए एयर सेंसर नहीं चल रहा है (इसके लिए Bluetooth स्पीकर आवश्यक है)।"
+      },
+      "air_not_locked": {
+        "text": "शुरू होने के बाद से एयर सेंसर इस स्पीकर की स्ट्रीम पर लॉक नहीं हुआ है।"
+      },
+      "air_unavailable": {
+        "text": "इस स्पीकर के लिए एयर सेंसर नहीं चल सकता (इसकी एयर सेंसर स्थिति देखें)।"
+      },
+      "cpu_budget": {
+        "text": "Bluetooth मॉनिटर को पढ़ने में निर्धारित बजट से अधिक CPU उपयोग हुआ, इसलिए ब्रिज के पुनः शुरू होने तक एयर सेंसर बंद है।"
+      },
+      "internal_error": {
+        "text": "एयर सेंसर में एक आंतरिक त्रुटि हुई और यह स्वतः बंद हो गया (विवरण लॉग में हैं)।"
+      },
+      "module_suspend_on_idle": {
+        "text": "PulseAudio का module-suspend-on-idle लोड है और निष्क्रिय आउटपुट को रोक देता है।"
+      },
+      "monitor_error": {
+        "text": "Bluetooth मॉनिटर सॉकेट विफल रहा; ब्रिज लगातार पुनः प्रयास कर रहा है।"
+      },
+      "no_cap_net_raw": {
+        "text": "ब्रिज Bluetooth मॉनिटर सॉकेट नहीं खोल सकता: इसके लिए NET_RAW क्षमता आवश्यक है (कंटेनर के cap_add में NET_RAW जोड़ें)।"
+      },
+      "observed_suspend": {
+        "text": "जब स्पीकर कनेक्ट और निष्क्रिय था, तब होस्ट ने इस स्पीकर का ऑडियो आउटपुट रोक दिया।"
+      },
+      "playout_fallback": {
+        "text": "प्लेआउट इंजन पुराने प्लेयर पर वापस चला गया, इसलिए तुलना करने के लिए कोई शेड्यूल नहीं है।"
+      },
+      "sink_ambiguous": {
+        "text": "कई एक जैसे आउटपुट इससे मेल खाते हैं और उनमें अंतर नहीं किया जा सकता।"
+      },
+      "sink_in_use": {
+        "text": "कोई अन्य प्लेयर पहले से इस पर ऑडियो चला रहा है।"
+      },
+      "sink_unplugged": {
+        "text": "यह अनप्लग है या इसका नाम बदल दिया गया था।"
+      },
+      "unknown_suspend": {
+        "text": "होस्ट ने इस स्पीकर का ऑडियो आउटपुट रोक दिया है।"
+      },
+      "unsupported_input": {
+        "text": "स्ट्रीम का ऑडियो फ़ॉर्मैट समर्थित नहीं है (एयर सेंसर को 44.1 या 48 kHz की आवश्यकता होती है)।"
+      },
+      "unsupported_platform": {
+        "text": "इस सिस्टम में Bluetooth मॉनिटर सॉकेट नहीं है (केवल Linux)।"
+      },
+      "wireplumber_suspend_timeout": {
+        "text": "WirePlumber निष्क्रिय Bluetooth नोड्स को रोक देता है (session.suspend-timeout-seconds)।"
+      }
+    },
+    "event": {
+      "audio-stream-stalled": {
+        "summary": "प्लेबैक सक्रिय है, लेकिन कोई ऑडियो स्ट्रीम नहीं आ रही है",
+        "title": "ऑडियो रुका हुआ है"
+      },
+      "audio-streaming": {
+        "summary": "ऑडियो स्ट्रीम सक्रिय हो गई है",
+        "title": "ऑडियो स्ट्रीमिंग"
+      },
+      "bluetooth-connected": {
+        "summary": "Bluetooth स्पीकर कनेक्ट हो गया",
+        "title": "स्पीकर कनेक्टेड"
+      },
+      "bluetooth-disconnected": {
+        "summary": "Bluetooth स्पीकर डिस्कनेक्ट हो गया",
+        "title": "स्पीकर डिस्कनेक्टेड"
+      },
+      "bluetooth-reconnect-failed": {
+        "summary": "Bluetooth पुनः कनेक्ट विफल रहा",
+        "title": "पुनः कनेक्ट विफल"
+      },
+      "bluetooth-reconnected": {
+        "summary": "Bluetooth पुनः कनेक्ट सफल रहा",
+        "title": "स्पीकर पुनः कनेक्टेड"
+      },
+      "bluetooth-standby-entered": {
+        "summary": "{idle_minutes} मिनट तक बिना ध्वनि के रहने के बाद स्पीकर स्टैंडबाय में चला गया",
+        "title": "स्टैंडबाय"
+      },
+      "bluetooth-standby-exited": {
+        "summary": "स्पीकर स्टैंडबाय से जाग रहा है",
+        "title": "जाग रहा है"
+      },
+      "bt-management-disabled": {
+        "summary": "ब्रिज ने इस स्पीकर का Bluetooth मुक्त कर दिया",
+        "title": "Bluetooth मुक्त किया गया"
+      },
+      "bt-management-reclaimed": {
+        "summary": "स्पीकर अपने आप पुनः कनेक्ट हो गया, इसलिए ब्रिज ने इसका Bluetooth पुनः प्राप्त कर लिया",
+        "title": "Bluetooth पुनः प्राप्त किया गया"
+      },
+      "daemon-connected": {
+        "summary": "प्लेयर Music Assistant से कनेक्ट हो गया",
+        "title": "ऑडियो लिंक चालू"
+      },
+      "daemon-disconnected": {
+        "summary": "प्लेयर Music Assistant से डिस्कनेक्ट हो गया",
+        "title": "ऑडियो लिंक बंद"
+      },
+      "health-bluetooth_disconnected": {
+        "summary": "Bluetooth स्पीकर डिस्कनेक्ट है",
+        "title": "डिस्कनेक्टेड"
+      },
+      "health-a2dp_unavailable": {
+        "summary": "होस्ट ने केवल HFP/कॉल प्रोफ़ाइल पंजीकृत किया है; A2DP वापस आने तक संगीत नहीं चल सकता।",
+        "title": "A2DP अनुपलब्ध"
+      },
+      "health-daemon_disconnected": {
+        "summary": "Sendspin प्लेयर कनेक्ट नहीं है",
+        "title": "ऑडियो लिंक बंद"
+      },
+      "health-error": {
+        "summary": "{error}",
+        "title": "त्रुटि"
+      },
+      "health-foreign_server": {
+        "summary": "{host} {name} पर Music Assistant से कनेक्ट है, इस ब्रिज के Music Assistant से नहीं",
+        "title": "अन्य Music Assistant"
+      },
+      "health-idle": {
+        "summary": "निष्क्रिय",
+        "title": "निष्क्रिय"
+      },
+      "health-ma_reconnecting": {
+        "summary": "Music Assistant कनेक्शन रीफ़्रेश किया जा रहा है",
+        "title": "Music Assistant लिंक रीफ़्रेश हो रहा है"
+      },
+      "health-output_missing": {
+        "summary": "ऑडियो आउटपुट उपलब्ध नहीं है",
+        "title": "ऑडियो आउटपुट अनुपलब्ध"
+      },
+      "health-playback_without_audio": {
+        "summary": "प्लेबैक सक्रिय है, लेकिन कोई ऑडियो स्ट्रीम नहीं आ रही है",
+        "title": "ऑडियो रुका हुआ है"
+      },
+      "health-reconnecting": {
+        "summary": "Bluetooth पुनः कनेक्ट हो रहा है",
+        "title": "पुनः कनेक्ट हो रहा है"
+      },
+      "health-released": {
+        "summary": "ब्रिज से Bluetooth मुक्त किया गया है",
+        "title": "मुक्त किया गया"
+      },
+      "health-resyncing": {
+        "summary": "ऑडियो को पुनः सिंक किया जा रहा है",
+        "title": "पुनः सिंक हो रहा है"
+      },
+      "health-sink_muted": {
+        "summary": "सिस्टम में ऑडियो आउटपुट म्यूट है",
+        "title": "ऑडियो आउटपुट म्यूट है"
+      },
+      "health-stopping": {
+        "summary": "प्लेयर रुक रहा है",
+        "title": "रुक रहा है"
+      },
+      "ma-monitor-stale": {
+        "summary": "Music Assistant कनेक्शन टूट गया: {error}",
+        "title": "Music Assistant लिंक टूट गया"
+      },
+      "ma-server-refused": {
+        "summary": "{host} पर Music Assistant को अस्वीकार किया गया: यह ब्रिज {owner} से संबंधित है",
+        "title": "Music Assistant अस्वीकृत"
+      },
+      "playback-started": {
+        "summary": "प्लेबैक शुरू हुआ",
+        "title": "प्लेबैक शुरू हुआ"
+      },
+      "playback-stopped": {
+        "summary": "प्लेबैक रुका",
+        "title": "प्लेबैक रुका"
+      },
+      "reanchoring": {
+        "summary": "स्ट्रीम का समय पुनः सिंक किया जा रहा है",
+        "title": "पुनः सिंक हो रहा है"
+      },
+      "reconnecting": {
+        "summary": "Bluetooth पुनः कनेक्ट हो रहा है",
+        "title": "पुनः कनेक्ट हो रहा है"
+      },
+      "runtime-error-cleared": {
+        "summary": "त्रुटि दूर हो गई है",
+        "title": "त्रुटि समाप्त"
+      },
+      "runtime-error": {
+        "summary": "{error}",
+        "title": "त्रुटि"
+      },
+      "sink-lost": {
+        "summary": "ऑडियो आउटपुट अनप्लग हो गया था; प्लेयर प्लेसहोल्डर आउटपुट पर प्रतीक्षा कर रहा है",
+        "title": "ऑडियो आउटपुट खो गया"
+      },
+      "sink-muted": {
+        "summary": "सिस्टम में ऑडियो आउटपुट म्यूट है",
+        "title": "ऑडियो आउटपुट म्यूट है"
+      },
+      "sink-rematched": {
+        "summary": "ऑडियो आउटपुट नए नाम से मिला: {sink}",
+        "title": "ऑडियो आउटपुट का नाम बदला"
+      },
+      "sink-restored": {
+        "summary": "ऑडियो आउटपुट वापस आ गया है: {sink}",
+        "title": "ऑडियो आउटपुट वापस आ गया"
+      },
+      "sink-unmuted": {
+        "summary": "ऑडियो आउटपुट अनम्यूट है",
+        "title": "ऑडियो आउटपुट अनम्यूट है"
+      },
+      "startup-config": {
+        "summary": "कॉन्फ़िगरेशन लोड हो रहा है",
+        "title": "कॉन्फ़िगरेशन"
+      },
+      "startup-devices": {
+        "summary": "स्पीकर सूची तैयार है",
+        "title": "स्पीकर"
+      },
+      "startup-failed": {
+        "summary": "स्टार्टअप विफल: {message}",
+        "title": "स्टार्टअप विफल"
+      },
+      "startup-idle": {
+        "summary": "स्टार्टअप शुरू किया गया",
+        "title": "स्टार्टअप"
+      },
+      "startup-integrations": {
+        "summary": "Music Assistant एकीकरण प्रारंभ हुआ",
+        "title": "एकीकरण"
+      },
+      "startup-ready": {
+        "summary": "स्टार्टअप पूर्ण हुआ",
+        "title": "तैयार"
+      },
+      "startup-runtime": {
+        "summary": "रनटाइम कॉन्फ़िगरेशन तैयार किया गया",
+        "title": "रनटाइम"
+      },
+      "startup-shutdown": {
+        "summary": "ब्रिज बंद हो रहा है",
+        "title": "शटडाउन"
+      },
+      "startup-web": {
+        "summary": "वेब इंटरफ़ेस तैयार है",
+        "title": "वेब इंटरफ़ेस"
+      }
+    },
+    "header": {
+      "add_first_speaker": {
+        "label": "पहला स्पीकर जोड़ें"
+      },
+      "all_disabled": {
+        "label": "सभी स्पीकर अक्षम हैं"
+      },
+      "all_released": {
+        "label": "सभी स्पीकर मुक्त हैं"
+      },
+      "devices_ready": {
+        "label": "{ready}/{total} सक्रिय स्पीकर तैयार"
+      },
+      "first_run": {
+        "label": "पहला रन"
+      },
+      "issues_attention": {
+        "label": "{count} समस्याओं पर ध्यान देने की आवश्यकता है"
+      },
+      "no_playable_speaker": {
+        "label": "चलाने योग्य कोई स्पीकर उपलब्ध नहीं है"
+      },
+      "setup_progress": {
+        "label": "सेटअप {percent}%"
+      },
+      "startup": {
+        "label": "स्टार्टअप {percent}%"
+      },
+      "startup_finalizing": {
+        "label": "स्टार्टअप 90%"
+      },
+      "waiting_for_setup": {
+        "label": "सेटअप की प्रतीक्षा है"
+      }
+    },
+    "issue": {
+      "air_correction_inactive": {
+        "summary": "यह स्पीकर लूप मोड में है लेकिन एयर करेक्शन नहीं चल रहा है; यह मेज़र मोड की तरह चल रहा है। {cause}",
+        "title": "{device}: एयर करेक्शन नहीं चल रहा है"
+      },
+      "air_sensor_codec": {
+        "summary": "स्पीकर {codec} स्ट्रीम कर रहा है, और एयर सेंसर केवल SBC पढ़ता है। PREFER_SBC_CODEC चालू करें और स्पीकर को पुनः कनेक्ट करें। प्लेबैक प्रभावित नहीं हुआ है।",
+        "title": "{device}: एयर सेंसर को SBC कोडेक की आवश्यकता है"
+      },
+      "air_sensor_codec_unsupported": {
+        "summary": "स्पीकर ऐसी SBC सेटिंग्स का उपयोग कर रहा है जिनका एयर सेंसर समर्थन नहीं करता ({settings})। प्लेबैक प्रभावित नहीं हुआ है।",
+        "title": "{device}: एयर सेंसर इस स्पीकर की SBC स्ट्रीम नहीं पढ़ सकता"
+      },
+      "air_sensor_unavailable": {
+        "summary": "{causes} प्लेबैक प्रभावित नहीं हुआ है। इसे छिपाने के लिए EXPERIMENTAL_AIR_SENSOR बंद करें (पुनः प्रारंभ आवश्यक है)।",
+        "title": "{device}: एयर सेंसर उपलब्ध नहीं है | {count} स्पीकर पर एयर सेंसर उपलब्ध नहीं है"
+      },
+      "audio_unavailable": {
+        "summary": "ब्रिज अभी अपने ऑडियो सिस्टम तक नहीं पहुंच पा रहा है।",
+        "summary_all_disabled": "ब्रिज अभी अपने ऑडियो सिस्टम तक नहीं पहुंच पा रहा है। स्पीकर सक्षम करने से पहले ऑडियो एक्सेस बहाल करें, अन्यथा प्लेबैक अनुपलब्ध रहेगा।",
+        "summary_no_server": "कोई PulseAudio या PipeWire सर्वर नहीं मिला।",
+        "summary_no_server_env": "कोई PulseAudio या PipeWire सर्वर नहीं मिला: PULSE_SERVER सेट नहीं है।",
+        "summary_socket_missing": "ऑडियो सॉकेट {socket} कॉन्फ़िगर है लेकिन होस्ट पर मौजूद नहीं है; किसी ऑडियो सर्वर ने इसे कभी नहीं बनाया है।",
+        "summary_socket_refused": "ऑडियो सॉकेट {socket} माउंट किया गया है, लेकिन ऑडियो सर्वर ने कनेक्शन अस्वीकार कर दिया ({error})।",
+        "summary_socket_unreachable": "ऑडियो सॉकेट {socket} माउंट किया गया है, लेकिन ब्रिज इसे खोल नहीं सकता ({error})।",
+        "title": "ऑडियो सिस्टम अनुपलब्ध है"
+      },
+      "auto_disabled_never_paired": {
+        "summary": "बार-बार पेयरिंग विफल होने के बाद यह स्पीकर अक्षम कर दिया गया था। इसे पेयरिंग मोड में रखें और पुनः प्रयास करने के लिए 'सक्षम करें' पर क्लिक करें।",
+        "summary_error": "{error}",
+        "title": "{device} स्वतः अक्षम हो गया: कभी पेयर नहीं हुआ"
+      },
+      "auto_released": {
+        "summary": "बार-बार कनेक्शन समस्याओं के बाद ब्रिज ने इस स्पीकर का Bluetooth मुक्त कर दिया। | {devices} को पुनः प्राप्त करें ताकि ब्रिज उन्हें फिर से प्रबंधित कर सके।",
+        "summary_error": "{error}",
+        "title": "{device} को स्वतः मुक्त कर दिया गया | {count} स्पीकर स्वतः मुक्त कर दिए गए"
+      },
+      "bluetooth_unavailable": {
+        "summary": "ब्रिज को कोई Bluetooth एडेप्टर नहीं मिला। एडेप्टर सेटिंग्स खोलें और सूची रीफ़्रेश करें।",
+        "summary_all_disabled": "ब्रिज अभी किसी Bluetooth एडेप्टर तक नहीं पहुंच पा रहा है। स्पीकर सक्षम करने से पहले एडेप्टर एक्सेस बहाल करें, अन्यथा प्लेबैक अनुपलब्ध रहेगा।",
+        "summary_daemon_down": "होस्ट पर Bluetooth सेवा (bluetoothd) नहीं चल रही है, इसलिए इसके शुरू होने तक ब्रिज को कोई एडेप्टर दिखाई नहीं देगा।",
+        "title": "Bluetooth एडेप्टर अनुपलब्ध है"
+      },
+      "bt_sink_suspend_in_gaps": {
+        "summary": "{cause} ऐसे विराम के बाद स्पीकर अपनी स्ट्रीम पुनः प्रारंभ करता है और दसियों मिलीसेकंड तक खिसक सकता है। ब्रिज कभी होस्ट की ऑडियो सेटिंग्स नहीं बदलता; इसे रोकने के लिए, होस्ट को निष्क्रिय ऑडियो आउटपुट निलंबित करने से रोकें: {docs}",
+        "title": "{device}: होस्ट गानों के बीच ऑडियो आउटपुट रोक देता है"
+      },
+      "config_dir_not_writable": {
+        "summary": "ब्रिज प्रक्रिया (UID {uid}) {config_dir} में लिख नहीं सकती। Music Assistant टोकन सहेजना, पासवर्ड बदलना और स्पीकर सेटिंग्स सहेजना सभी विफल हो जाएंगे। समाधान: {remediation}",
+        "title": "ब्रिज {config_dir} में लिख नहीं सकता"
+      },
+      "config_migration_failed": {
+        "summary": "ब्रिज बिना स्पीकर के शुरू हुआ। config.json को छुआ नहीं गया और यह अभी भी पुरानी फ़ाइल है। त्रुटि: {error}। कृपया बग रिपोर्ट भेजें।",
+        "title": "कॉन्फ़िगरेशन को इस संस्करण में अपडेट नहीं किया जा सका"
+      },
+      "disconnected": {
+        "summary": "स्पीकर चालू करें या इसे पुनः कनेक्ट करें। | {devices} को चालू करें या पुनः कनेक्ट करें।",
+        "summary_error": "{error}",
+        "title": "{device} डिस्कनेक्ट है | {count} स्पीकर डिस्कनेक्ट हैं"
+      },
+      "duplicate_device": {
+        "summary": "यह स्पीकर Music Assistant में '{other_bridge}' के रूप में भी पंजीकृत है। इसे दो ब्रिज पर चलाने से पुनः कनेक्ट लूप होते हैं। इसे एक ब्रिज पर अक्षम करें या दूसरे को रोकें। | ये स्पीकर किसी अन्य ब्रिज पर भी पंजीकृत हैं: {devices}। पुनः कनेक्ट लूप से बचने के लिए इन्हें एक ब्रिज पर अक्षम करें या दूसरे को रोकें।",
+        "title": "{device} का किसी अन्य ब्रिज से टकराव हो सकता है | {count} स्पीकर का किसी अन्य ब्रिज से टकराव हो सकता है"
+      },
+      "latency": {
+        "summary": "लेटेंसी ट्यूनिंग में सुधार किया जा सकता है।",
+        "summary_high_latency": "लेटेंसी क्षतिपूर्ति सेट है, लेकिन समग्र ऑडियो लेटेंसी अभी भी अधिक है।",
+        "summary_multi_no_delays": "कई स्पीकर मौजूद हैं लेकिन अभी तक किसी में भी लेटेंसी क्षतिपूर्ति सेट नहीं है।",
+        "summary_repeated_resyncs": "प्लेबैक के दौरान बार-बार पुनः सिंक देखा गया।",
+        "title": "लेटेंसी ट्यूनिंग पर ध्यान देने की आवश्यकता है"
+      },
+      "ma_auth": {
+        "summary": "Music Assistant अभी तैयार नहीं है।",
+        "summary_no_credentials": "Music Assistant साइन-इन विवरण गुम हैं।",
+        "summary_no_url": "Music Assistant पता सेट नहीं है।",
+        "summary_not_connected": "Music Assistant के साइन-इन विवरण सहेजे गए हैं, लेकिन ब्रिज कनेक्ट नहीं है।",
+        "title": "Music Assistant पर ध्यान देने की आवश्यकता है"
+      },
+      "missing_sink": {
+        "summary": "स्पीकर कनेक्ट है, लेकिन इसका Bluetooth ऑडियो आउटपुट अभी तैयार नहीं है। | {devices} के लिए पुनः कनेक्ट करें या ऑडियो सेटअप जांचें।",
+        "summary_error": "{error}",
+        "title": "{device} कनेक्ट है लेकिन कोई ऑडियो आउटपुट तैयार नहीं है | {count} स्पीकर कनेक्ट हैं लेकिन उनका कोई ऑडियो आउटपुट तैयार नहीं है"
+      },
+      "needs_attention": {
+        "summary": "हाल की घटनाओं और निदान की समीक्षा करें।",
+        "summary_daemon_disconnected": "Sendspin प्लेयर कनेक्ट नहीं है।",
+        "summary_error": "{error}",
+        "summary_foreign_server": "इस ब्रिज के Music Assistant से नहीं, बल्कि {host} {name} पर Music Assistant से कनेक्ट है।",
+        "summary_playback_without_audio": "प्लेबैक सक्रिय है लेकिन कोई ऑडियो स्ट्रीम नहीं आ रही है।",
+        "summary_reconnecting": "Bluetooth पुनः कनेक्शन प्रगति पर है।",
+        "summary_resyncing": "ऑडियो को पुनः सिंक किया जा रहा है।",
+        "summary_sink_muted": "सिस्टम में ऑडियो आउटपुट म्यूट है।",
+        "summary_stopping": "प्लेयर रुक रहा है।",
+        "title": "{device} पर ध्यान देने की आवश्यकता है"
+      },
+      "never_paired": {
+        "summary": "यह स्पीकर ब्रिज में जोड़ा गया था लेकिन Bluetooth में कभी दिखाई नहीं दिया। इसे पेयरिंग मोड में रखें और 'पेयरिंग शुरू करें' पर क्लिक करें। | ये स्पीकर जोड़े गए थे लेकिन Bluetooth में कभी दिखाई नहीं दिए: {devices}। इन्हें पेयरिंग मोड में रखें और पेयरिंग शुरू करें।",
+        "summary_error": "{error}",
+        "title": "{device} को कभी पेयर नहीं किया गया है | {count} स्पीकर को कभी पेयर नहीं किया गया है"
+      },
+      "output_missing": {
+        "summary": "आउटपुट {sink} उपलब्ध नहीं है। {cause} डिवाइस को वापस प्लग करें, या प्लेयर की सेटिंग्स में कोई अन्य आउटपुट चुनें। तब तक प्लेयर अपने Music Assistant समूहों में मौन रहेगा।",
+        "title": "{device}: ऑडियो आउटपुट नहीं मिल रहा है"
+      },
+      "output_muted": {
+        "summary": "आउटपुट {sink} सिस्टम मिक्सर में म्यूट है, इसलिए कुछ भी सुनाई नहीं दे रहा है। Music Assistant का वॉल्यूम इसे अनम्यूट नहीं कर सकता: इसे सिस्टम ध्वनि सेटिंग्स में अनम्यूट करें। | यही इन पर भी लागू होता है: {others}।",
+        "title": "{device}: ऑडियो आउटपुट म्यूट है | {count} ऑडियो आउटपुट पर ध्यान देने की आवश्यकता है"
+      },
+      "output_port_unavailable": {
+        "summary": "{sink} का सक्रिय पोर्ट {port} कोई कनेक्शन नहीं दिखा रहा है। केबल या स्पीकर जांचें। | यही इन पर भी लागू होता है: {others}।",
+        "title": "{device}: ऑडियो आउटपुट में कुछ भी प्लग नहीं है | {count} ऑडियो आउटपुट पर ध्यान देने की आवश्यकता है"
+      },
+      "output_volume_zero": {
+        "summary": "सिस्टम मिक्सर में आउटपुट {sink} 0 % पर सेट है। Music Assistant का वॉल्यूम इसे बढ़ा नहीं सकता: इसे सिस्टम ध्वनि सेटिंग्स में बढ़ाएं। | यही इन पर भी लागू होता है: {others}।",
+        "title": "{device}: ऑडियो आउटपुट वॉल्यूम 0 % है | {count} ऑडियो आउटपुट पर ध्यान देने की आवश्यकता है"
+      },
+      "pa_socket_missing": {
+        "summary": "ऑडियो सॉकेट {socket} कॉन्फ़िगर है लेकिन अभी तक होस्ट पर मौजूद नहीं है; किसी PipeWire या PulseAudio सर्वर ने इसे नहीं बनाया है। यह बिना यूज़र-सेशन लिंगरिंग वाले हेडलेस होस्ट का सामान्य संकेत है।",
+        "title": "ऑडियो सर्वर पहुंच से बाहर है: यूज़र लिंगरिंग सक्षम करें"
+      },
+      "pa_socket_refused": {
+        "summary": "ऑडियो सॉकेट {socket} माउंट किया गया है, लेकिन होस्ट के PipeWire या PulseAudio सर्वर ने कनेक्शन अस्वीकार कर दिया। यह बिना यूज़र-सेशन लिंगरिंग वाले हेडलेस होस्ट का सामान्य संकेत है।",
+        "title": "ऑडियो सर्वर पहुंच से बाहर है: यूज़र लिंगरिंग सक्षम करें"
+      },
+      "repair_required": {
+        "summary": "स्पीकर अब पेयर नहीं है, इसलिए पुनः कनेक्ट करने के प्रयास बार-बार विफल हो रहे हैं। इसे पेयरिंग मोड में रखें और फिर से पेयर करें। | ये स्पीकर अब पेयर नहीं हैं। पेयरिंग मोड से {devices} को फिर से पेयर करें।",
+        "summary_error": "{error}",
+        "title": "{device} को फिर से पेयर करने की आवश्यकता है | {count} स्पीकर को फिर से पेयर करने की आवश्यकता है"
+      },
+      "runtime_access": {
+        "summary": "ब्रिज उन होस्ट D-Bus सेवाओं तक नहीं पहुंच पा रहा है जिनकी इसे Bluetooth नियंत्रण के लिए आवश्यकता है। निदान खोलें और कंटेनर के माउंट और विशेषाधिकार जांचें।",
+        "summary_all_disabled": "ब्रिज अभी उन होस्ट सेवाओं तक नहीं पहुंच पा रहा है जिनकी इसे आवश्यकता है। स्पीकर सक्षम करने से पहले होस्ट एक्सेस बहाल करें, अन्यथा प्लेबैक अनुपलब्ध रहेगा।",
+        "title": "ब्रिज आवश्यक होस्ट सेवाओं तक नहीं पहुंच पा रहा है"
+      },
+      "samsung_cod_filter": {
+        "summary": "{adapter} ने कनेक्ट प्रयास भेजा और स्पीकर ने इसे 'Limited Resources' के साथ अस्वीकार कर दिया। Samsung Q-series साउंडबार आरंभकर्ता के Bluetooth Class of Device के आधार पर आने वाली पेयरिंग को फ़िल्टर करते हैं। सेटिंग्स, Bluetooth में {adapter} पर device_class को 0x00010c पर सेट करें, फिर से पेयर करें।",
+        "summary_no_adapter": "Bluetooth एडेप्टर ने कनेक्ट प्रयास भेजा और स्पीकर ने इसे 'Limited Resources' के साथ अस्वीकार कर दिया। Samsung Q-series साउंडबार आरंभकर्ता के Bluetooth Class of Device के आधार पर आने वाली पेयरिंग को फ़िल्टर करते हैं। सेटिंग्स, Bluetooth में एडेप्टर पर device_class को 0x00010c पर सेट करें, फिर से पेयर करें।",
+        "title": "{device}: स्पीकर के Class of Device फ़िल्टर द्वारा पेयरिंग अस्वीकार कर दी गई"
+      },
+      "sendspin_daemon_loop_timeout": {
+        "summary": "प्लेयर कनेक्ट होता है लेकिन एक निश्चित टाइमर ({interval} सेकंड) पर कट जाता है या स्वयं डिस्कनेक्ट हो जाता है। Music Assistant सर्वर और पोर्ट जांचें, फिर 'कनेक्शन जांचें' चलाएं।",
+        "title": "{device}: Sendspin प्लेयर हर {interval} सेकंड में बंद हो जाता है | {count} स्पीकर: Sendspin प्लेयर एक निश्चित अंतराल पर बंद हो जाता है"
+      },
+      "sendspin_port_unreachable": {
+        "summary": "{error} जांचें कि ब्रिज सेटिंग्स में SENDSPIN_PORT Music Assistant में Sendspin पोर्ट से मेल खाता है।",
+        "summary_error_only": "{error}",
+        "title": "{device} Sendspin सर्वर तक नहीं पहुंच पा रहा है"
+      },
+      "sendspin_url_malformed": {
+        "summary": "सेटिंग्स में Music Assistant सर्वर संपादित करें। यह केवल एक होस्ट नाम या IP पता होना चाहिए, जिसमें कोई http://, पोर्ट या पथ न हो।",
+        "title": "{device}: Music Assistant सर्वर पता अमान्य है | Music Assistant सर्वर पता अमान्य है"
+      },
+      "setup_audio": {
+        "summary_no_server": "कोई PulseAudio या PipeWire सर्वर नहीं मिला।",
+        "summary_no_server_env": "कोई PulseAudio या PipeWire सर्वर नहीं मिला: PULSE_SERVER सेट नहीं है।",
+        "summary_no_sinks": "ऑडियो सर्वर पहुंच योग्य है, लेकिन इसमें अभी कोई ऑडियो आउटपुट नहीं है।",
+        "summary_socket_missing": "ऑडियो सॉकेट {socket} कॉन्फ़िगर है लेकिन होस्ट पर मौजूद नहीं है; किसी ऑडियो सर्वर ने इसे कभी नहीं बनाया है।",
+        "summary_socket_refused": "ऑडियो सॉकेट {socket} माउंट किया गया है, लेकिन ऑडियो सर्वर ने कनेक्शन अस्वीकार कर दिया ({error})।",
+        "summary_socket_unreachable": "ऑडियो सॉकेट {socket} माउंट किया गया है, लेकिन ब्रिज इसे खोल नहीं सकता ({error})।",
+        "title": "ऑडियो सिस्टम जांचें"
+      },
+      "setup_bluetooth": {
+        "summary_daemon_down": "होस्ट पर Bluetooth सेवा (bluetoothd) नहीं चल रही है, इसलिए इसके शुरू होने तक ब्रिज को कोई एडेप्टर दिखाई नहीं देगा।",
+        "summary_no_controller": "ब्रिज को कोई Bluetooth एडेप्टर नहीं मिला।",
+        "summary_no_paired": "ब्रिज के लिए कोई पेयर किया गया Bluetooth स्पीकर उपलब्ध नहीं है।",
+        "summary_no_paired_disabled": "कोई पेयर किया गया Bluetooth स्पीकर उपलब्ध नहीं है, और सहेजा गया स्पीकर अक्षम है।",
+        "title": "Bluetooth एक्सेस जांचें"
+      },
+      "setup_bluetooth_pair": {
+        "summary_no_paired": "ब्रिज के लिए कोई पेयर किया गया Bluetooth स्पीकर उपलब्ध नहीं है।",
+        "summary_no_paired_disabled": "कोई पेयर किया हुआ Bluetooth स्पीकर उपलब्ध नहीं है, और सहेजा गया स्पीकर अक्षम है।",
+        "title": "स्पीकर पेयर करें या खोजें"
+      },
+      "setup_bridge_control": {
+        "summary_all_disabled": "कॉन्फ़िगर किए गए सभी स्पीकर अभी अक्षम हैं।",
+        "summary_all_released": "कॉन्फ़िगर किए गए सभी स्पीकर अभी ब्रिज से मुक्त हैं।",
+        "summary_all_released_auto": "कनेक्शन विफल होने के बाद ब्रिज ने कॉन्फ़िगर किए गए सभी स्पीकर को अपने आप मुक्त कर दिया।",
+        "title": "स्पीकर उपलब्ध कराएं"
+      },
+      "setup_latency": {
+        "summary_high_latency": "लेटेंसी क्षतिपूर्ति सेट है, लेकिन ग्लोबल ऑडियो लेटेंसी काफी अधिक है।",
+        "summary_multi_no_delays": "कई स्पीकर मौजूद हैं, लेकिन अभी तक किसी के लिए भी लेटेंसी क्षतिपूर्ति सेट नहीं की गई है।",
+        "title": "लेटेंसी ट्यूनिंग की समीक्षा करें"
+      },
+      "setup_ma_auth": {
+        "summary_no_credentials": "Music Assistant के साइन-इन विवरण मौजूद नहीं हैं।",
+        "summary_no_url": "Music Assistant का पता सेट नहीं है।",
+        "summary_not_connected": "Music Assistant के साइन-इन विवरण सहेजे गए हैं, लेकिन ब्रिज कनेक्ट नहीं है।",
+        "title": "Music Assistant कनेक्ट करें"
+      },
+      "setup_runtime_access": {
+        "summary_no_dbus": "ब्रिज होस्ट की उन D-Bus सेवाओं तक नहीं पहुँच पा रहा है जिनकी उसे Bluetooth नियंत्रण के लिए आवश्यकता है।",
+        "title": "होस्ट तक पहुँच की जाँच करें"
+      },
+      "setup_sink_verification": {
+        "summary_missing_sink": "कुछ कनेक्ट किए गए स्पीकर के लिए कोई Bluetooth ऑडियो आउटपुट तैयार नहीं है।",
+        "summary_none_configured": "अभी तक कोई प्लेयर कॉन्फ़िगर नहीं किया गया है।",
+        "summary_none_connected_bluetooth": "प्लेयर कॉन्फ़िगर किए गए हैं, लेकिन अभी Bluetooth के ज़रिए कोई स्पीकर कनेक्ट नहीं है।",
+        "summary_none_connected_mixed": "प्लेयर कॉन्फ़िगर किए गए हैं, लेकिन न तो Bluetooth से कोई स्पीकर कनेक्ट है और न ही कोई ऑडियो आउटपुट मौजूद है।",
+        "summary_none_connected_outputs": "प्लेयर कॉन्फ़िगर किए गए हैं, लेकिन उनका कोई भी ऑडियो आउटपुट मौजूद नहीं है।",
+        "title": "अपना पहला स्पीकर कनेक्ट करें"
+      },
+      "setup_step": {
+        "summary": "सेटअप चेकलिस्ट में अभी भी एक अधूरा चरण बाकी है।",
+        "title": "सेटअप पूरा करें"
+      },
+      "sink_system_muted": {
+        "summary": "ऑडियो आउटपुट म्यूट है। अनम्यूट किए जाने तक कुछ भी नहीं चलेगा। ऐसा क्रैश या रीस्टार्ट के बाद हो सकता है।",
+        "summary_error": "{error}",
+        "title": "{device}: सिस्टम में ऑडियो आउटपुट म्यूट है"
+      },
+      "transport_down": {
+        "summary": "स्पीकर कनेक्ट है, लेकिन इसका Sendspin प्लेयर नहीं चल रहा है। | ऑडियो लिंक वापस लाने के लिए {devices} को पुनः कनेक्ट करें।",
+        "summary_error": "{error}",
+        "title": "{device} का ऑडियो लिंक टूट गया | {count} स्पीकर का ऑडियो लिंक टूट गया"
+      }
+    },
+    "problem": {
+      "timing_changed": {
+        "detail": "स्पीकर का समय कहीं और से बदल गया है। प्रस्ताव लागू करने से पहले मान रीफ़्रेश करें और समूह को फिर से मापें।"
+      },
+      "config_conflict": {
+        "detail": "यह पृष्ठ खुला होने के दौरान प्लेयर सेटिंग्स बदल गईं। सहेजने से पहले कॉन्फ़िगरेशन पुनः लोड करें; आपकी वर्तमान क्षतिपूर्ति और कैलिब्रेशन सुरक्षित रखे गए हैं।"
+      },
+      "already_in_standby": {
+        "detail": "स्पीकर पहले से ही स्टैंडबाय पर है।"
+      },
+      "bad_request": {
+        "detail": "अनुरोध मान्य नहीं था।"
+      },
+      "bluetooth_busy": {
+        "detail": "Bluetooth किसी अन्य कार्य में व्यस्त है। कुछ क्षण बाद पुनः प्रयास करें।"
+      },
+      "conflict": {
+        "detail": "यह वर्तमान स्थिति के साथ विरोधाभासी है।"
+      },
+      "forbidden": {
+        "detail": "आपको यह करने की अनुमति नहीं है।"
+      },
+      "http_error": {
+        "detail": "अनुरोध विफल रहा।"
+      },
+      "internal_error": {
+        "detail": "ब्रिज में एक आंतरिक त्रुटि आ गई।"
+      },
+      "invalid_credentials": {
+        "detail": "साइन-इन विवरण सही नहीं हैं।"
+      },
+      "invalid_mac": {
+        "detail": "Bluetooth पता मान्य नहीं है।"
+      },
+      "invalid_request": {
+        "detail": "कुछ मान मान्य नहीं हैं।"
+      },
+      "job_in_progress": {
+        "detail": "यही कार्य पहले से ही चल रहा है।"
+      },
+      "login_failed": {
+        "detail": "साइन-इन विफल रहा।"
+      },
+      "ma_not_configured": {
+        "detail": "Music Assistant अभी तक सेटअप नहीं हुआ है।"
+      },
+      "ma_unavailable": {
+        "detail": "Music Assistant उपलब्ध नहीं है।"
+      },
+      "ma_unreachable": {
+        "detail": "ब्रिज Music Assistant तक नहीं पहुँच पा रहा है।"
+      },
+      "method_not_allowed": {
+        "detail": "यह क्रिया यहाँ उपलब्ध नहीं है।"
+      },
+      "network_error": {
+        "detail": "ब्रिज से संपर्क नहीं हो पा रहा है। अपना कनेक्शन जाँचें।"
+      },
+      "no_bluetooth": {
+        "detail": "कोई Bluetooth एडेप्टर उपलब्ध नहीं है।"
+      },
+      "not_connected": {
+        "detail": "स्पीकर कनेक्ट नहीं है।"
+      },
+      "not_found": {
+        "detail": "नहीं मिला।"
+      },
+      "not_in_standby": {
+        "detail": "स्पीकर स्टैंडबाय पर नहीं है।"
+      },
+      "not_ready": {
+        "detail": "अभी तैयार नहीं है। कुछ क्षण बाद पुनः प्रयास करें।"
+      },
+      "pairing_disabled": {
+        "detail": "पेयरिंग बंद है।"
+      },
+      "pairing_failed": {
+        "detail": "पेयरिंग विफल रही।"
+      },
+      "payload_too_large": {
+        "detail": "डेटा बहुत बड़ा है।"
+      },
+      "scan_in_progress": {
+        "detail": "स्कैन पहले से ही चल रहा है।"
+      },
+      "session_expired": {
+        "detail": "आपका सत्र समाप्त हो गया है। फिर से साइन इन करें।"
+      },
+      "timeout": {
+        "detail": "कार्य में बहुत अधिक समय लग गया।"
+      },
+      "too_many_requests": {
+        "detail": "बहुत अधिक अनुरोध भेजे गए हैं। कुछ समय प्रतीक्षा करें और पुनः प्रयास करें।"
+      },
+      "unauthorized": {
+        "detail": "जारी रखने के लिए साइन इन करें।"
+      },
+      "unavailable": {
+        "detail": "अभी उपलब्ध नहीं है।"
+      },
+      "unknown_check": {
+        "detail": "वह जाँच मौजूद नहीं है।"
+      },
+      "unknown_device": {
+        "detail": "ब्रिज को इस स्पीकर की जानकारी नहीं है।"
+      },
+      "unknown_job": {
+        "detail": "यह कार्य अज्ञात है (संभवतः इसकी समय-सीमा समाप्त हो गई है)।"
+      },
+      "upstream_error": {
+        "detail": "जिस सेवा पर ब्रिज निर्भर है, उसने त्रुटि के साथ उत्तर दिया।"
+      }
+    },
+    "shared": {
+      "another_server": {
+        "text": "कोई अन्य सर्वर"
+      },
+      "attempt": {
+        "open": "पुनः कनेक्ट करने का प्रयास {attempt} जारी है।",
+        "with_limit": "पुनः कनेक्ट करने का प्रयास {attempt}/{max}। ब्रिज द्वारा स्पीकर को मुक्त करने से पहले {remaining} प्रयास शेष हैं।"
+      },
+      "list": {
+        "more": "{first}, {second}, और {count} अन्य"
+      },
+      "recovered": {
+        "text": "(बहाल)"
+      }
+    },
+    "source": {
+      "bridge_startup": {
+        "name": "ब्रिज स्टार्टअप"
+      }
+    }
+  },
+  "consequence": {
+    "stopsPlayback": "इन पर प्लेबैक रुक जाएगा: {names}।",
+    "disconnects": "इन पर Bluetooth डिस्कनेक्ट हो जाएगा: {names}।",
+    "leavesMa": "प्लेयर Music Assistant से हट जाएगा: {names}।",
+    "unpairs": "Bluetooth पेयरिंग हटा दी जाएगी। इसे दोबारा उपयोग करने के लिए नए स्पीकर के रूप में जोड़ें।",
+    "adapterDisconnects": "इस पर मौजूद हर स्पीकर डिस्कनेक्ट हो जाएगा और पुनः कनेक्ट होने तक प्लेबैक बंद रहेगा: {names}।",
+    "restartMinute": "ब्रिज के रीस्टार्ट होने तक लगभग एक मिनट के लिए हर स्पीकर पर प्लेबैक बंद रहेगा।",
+    "playingNow": "अभी चल रहा है: {names}।",
+    "replacesConfig": "सभी सेटिंग्स और स्पीकर को इस फ़ाइल की सामग्री से बदल दिया जाएगा।",
+    "noUndo": "इसे पूर्ववत नहीं किया जा सकता।",
+    "rollback": "वापस जाने के लिए, पिछला संस्करण इंस्टॉल करें।",
+    "noReconnect": "ब्रिज इनका प्रबंधन बंद कर देगा: {names}। जब तक आप इन्हें पुनः प्राप्त नहीं करते, तब तक ये पुनः कनेक्ट नहीं होंगे।",
+    "wakeFromMenu": "इन्हें इनके मेनू से जगाएं।",
+    "downloadFirst": "पहले वर्तमान कॉन्फ़िगरेशन डाउनलोड करें",
+    "repairs": "Bluetooth पेयरिंग हटाकर फिर से बनाई जाएगी; हो सकता है कि स्पीकर को पेयरिंग मोड में रखना पड़े।"
+  },
+  "longOp": {
+    "elapsed": "{seconds} सेकंड",
+    "cancel": "रद्द करें",
+    "cancelling": "रद्द किया जा रहा है…",
+    "retry": "पुनः प्रयास करें"
+  },
+  "authWarning": {
+    "title": "वेब UI पासवर्ड से सुरक्षित नहीं है",
+    "description": "प्रमाणीकरण बंद है, इसलिए आपके नेटवर्क पर कोई भी व्यक्ति ब्रिज की सेटिंग्स बदल सकता है।",
+    "action": "पासवर्ड सेट करें",
+    "dismiss": "चेतावनी हटाएं"
+  },
+  "a11y": {
+    "skipToContent": "मुख्य सामग्री पर जाएं"
+  }
+}

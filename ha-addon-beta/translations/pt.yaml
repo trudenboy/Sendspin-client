@@ -1,0 +1,56 @@
+---
+configuration:
+  sendspin_server:
+    name: Servidor Music Assistant
+    description: Hostname ou IP do servidor Music Assistant (sem prefixo de esquema, sem porta e sem caminho
+      — apenas `192.168.1.11` ou `ma.local`). Use "auto" para descobrir o servidor automaticamente via
+      mDNS (recomendado para a maioria das configurações).
+  sendspin_port:
+    name: Porta Sendspin
+    description: Porta WebSocket exposta pelo provedor Sendspin do Music Assistant. O padrão 8927 corresponde
+      ao padrão do MA; altere apenas se a sua instância do MA estiver vinculada a uma porta fora do padrão.
+      Configurações existentes com a porta legada 9000 continuam funcionando — a bridge detecta automaticamente
+      e muda para a porta realmente aberta na inicialização.
+  base_listen_port:
+    name: Porta de escuta base do reprodutor
+    description: Porta inicial usada para ouvintes de reprodutores Sendspin atribuídos automaticamente.
+      Deixe em branco para usar o intervalo padrão desta instalação. Dispositivos Bluetooth individuais
+      ainda podem substituir seus próprios valores de listen_port.
+  bridge_name:
+    name: Nome da bridge
+    description: Nome personalizado para esta instância da bridge. Útil ao executar várias bridges na
+      mesma rede. Deixe em branco para usar o nome padrão.
+  tz:
+    name: Fuso horário
+    description: 'Nome do fuso horário IANA (ex.: "Europe/Moscow", "America/New_York"). Deixe em branco
+      para usar automaticamente o fuso horário do sistema Home Assistant.'
+  bt_max_reconnect_fails:
+    name: Máximo de falhas de reconexão
+    description: Número máximo de falhas consecutivas de reconexão antes de a bridge parar de tentar reconectar
+      um dispositivo. Defina como 0 para tentativas ilimitadas (padrão).
+  auth_enabled:
+    name: Habilitar autenticação
+    description: Habilita a proteção por senha para a interface web. Quando habilitada, os usuários devem
+      fazer login antes de acessar o painel da bridge. Defina a senha na interface web após habilitar
+      esta opção.
+  log_level:
+    name: Nível de log
+    description: Nível de registro de logs da bridge. Use "info" para operação normal ou "debug" para
+      saída detalhada de solução de problemas. O modo debug gera significativamente mais dados de log.
+  bluetooth_adapters:
+    name: Adaptadores Bluetooth
+    description: Lista opcional de adaptadores Bluetooth disponíveis neste sistema. Cada entrada requer
+      um ID do adaptador (hci0, hci1 …) e, opcionalmente, um endereço MAC. Deixe em branco para detecção
+      automática.
+    fields:
+      id:
+        name: ID do adaptador
+        description: 'Identificador do adaptador Bluetooth (ex.: hci0, hci1). Usado no campo "adapter"
+          por dispositivo e nos menus suspensos da interface web via Ingress.'
+      mac:
+        name: MAC do adaptador
+        description: Endereço MAC deste adaptador Bluetooth (opcional, apenas para exibição).
+      name:
+        name: Nome do adaptador
+        description: Nome de exibição para este adaptador Bluetooth. Usado na interface web para ajudar
+          a identificar os adaptadores. Deixe em branco para usar o ID do adaptador.

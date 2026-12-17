@@ -21,6 +21,7 @@ export const i18n = createI18n({
 
 /** Codes that mean a shipped file but are not the file's own spelling. */
 const LOCALE_ALIASES: Record<string, string> = {
+  iw: 'he',
   zh: 'zh-Hans',
   'zh-cn': 'zh-Hans',
   'zh-sg': 'zh-Hans',

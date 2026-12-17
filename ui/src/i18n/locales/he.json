@@ -1,0 +1,2665 @@
+{
+  "app": {
+    "title": "Sendspin Bridge",
+    "ma": "Music Assistant"
+  },
+  "header": {
+    "bugReport": "דיווח על באג",
+    "docs": "תיעוד",
+    "github": "מאגר GitHub",
+    "help": "עזרה",
+    "preferences": "העדפות",
+    "display": "תצוגה",
+    "language": "שפה",
+    "theme": "ערכת נושא",
+    "themes": {
+      "auto": "אוטומטית",
+      "light": "בהירה",
+      "dark": "כהה"
+    },
+    "openDiagnostics": "פתיחת אבחון",
+    "sponsor": "תמיכה",
+    "sponsorHint": "תמכו בפרויקט",
+    "bridgeName": "גשר זה",
+    "runtimeRow": "סביבת הריצה של הגשר",
+    "hostname": "שם מארח",
+    "ipAddress": "כתובת IP",
+    "upFor": "פעיל {uptime}",
+    "speakersConnected": "{n}/{total} מחוברים ב-Bluetooth",
+    "runtime": {
+      "ha_addon": "תוסף Home Assistant",
+      "docker": "Docker",
+      "lxc": "LXC",
+      "systemd": "systemd",
+      "standalone": "עצמאי"
+    },
+    "resetTechnicalDetails": "שימוש בברירת המחדל של הגשר לפרטים טכניים"
+  },
+  "status": {
+    "kind": {
+      "audio_link": "קישור שמע",
+      "ma_account": "חשבון Music Assistant",
+      "bluetooth": "חיבור Bluetooth"
+    },
+    "hint": {
+      "audio_link": "קישור השמע הוא ההזרמה בין נגן זה לבין Music Assistant",
+      "ma_account": "חשבון Music Assistant הוא ההתחברות של הגשר אל ה-API של Music Assistant",
+      "bluetooth": "חיבור ה-Bluetooth הוא הקישור בין הגשר לבין הרמקול"
+    },
+    "audio_link": {
+      "connected": "מחובר",
+      "streaming": "מנגן",
+      "foreign": "שרת אחר",
+      "disconnected": "מנותק",
+      "unavailable": "לא זמין"
+    },
+    "ma_account": {
+      "signed_in": "מחובר",
+      "signed_out": "מנותק",
+      "not_configured": "לא מוגדר"
+    },
+    "bluetooth": {
+      "connected": "מחובר",
+      "connecting": "מתחבר",
+      "disconnected": "מנותק",
+      "standby": "המתנה",
+      "released": "משוחרר",
+      "disabled": "מושבת",
+      "not_paired": "לא מצומד"
+    },
+    "reason": {
+      "reconnecting": "הגשר מתחבר מחדש",
+      "user": "שוחרר על ידך",
+      "auto": "שוחרר אוטומטית לאחר בעיות חיבור חוזרות",
+      "foreign_server": "הנגן מחובר ל-Music Assistant שאינו שייך לגשר זה",
+      "bluetooth_down": "ממתין לחיבור Bluetooth",
+      "standby": "הרמקול נמצא בהמתנה",
+      "released": "הרמקול משוחרר",
+      "disabled": "הנגן מושבת",
+      "unreachable_or_rejected": "לא ניתן להגיע אל Music Assistant או שהוא דחה את ההתחברות"
+    },
+    "bluetoothSummary": "{n}/{total} מחוברים ב-Bluetooth",
+    "sectionTitle": "מצבי חיבור",
+    "accountRow": "חשבון Music Assistant",
+    "speakersTitle": "רמקולים"
+  },
+  "device": {
+    "role": {
+      "output": "יציאה",
+      "input": "כניסה",
+      "bluetooth": "Bluetooth",
+      "disabled": "מושבת"
+    },
+    "context": {
+      "playing": "מנגן",
+      "nothingPlaying": "לא מתנגן דבר",
+      "disabled": "נגן זה מושבת"
+    },
+    "microphone": "מיקרופון",
+    "microphoneMode": "מצב מיקרופון — ניגון A2DP מושהה",
+    "a2dpUnavailable": "שמע A2DP אינו זמין",
+    "a2dpUnavailableHint": "המארח רשם רק פרופיל HFP/שיחה עבור התקן זה. לא ניתן לנגן מוזיקה עד ש-A2DP יחזור.",
+    "retryA2dp": "נסה A2DP שוב",
+    "status": {
+      "connected": "מחובר",
+      "streaming": "מנגן",
+      "ready": "מוכן",
+      "connecting": "מתחבר",
+      "error": "שגיאה",
+      "offline": "לא מקוון",
+      "standby": "המתנה",
+      "idle": "לא פעיל",
+      "degraded": "בעיה",
+      "recovering": "מתחבר מחדש…",
+      "transitioning": "מתחבר…",
+      "disabled": "מושבת",
+      "released": "משוחרר",
+      "output_missing": "יציאה חסרה",
+      "buffering": "אוגר",
+      "sink_muted": "מושתק על ידי המערכת",
+      "stopping": "עוצר",
+      "reconnecting": "מתחבר מחדש",
+      "autoReleased": "שוחרר אוטומטית",
+      "autoReleasedTitle": "הגשר שחרר רמקול זה לאחר בעיות חיבור חוזרות. יש להחזיר אותו כדי לנסות שוב.",
+      "standbyFor": "{state} · {elapsed}",
+      "standbySince": "בהמתנה מאז {time}"
+    },
+    "actions": {
+      "reconnect": "חיבור מחדש",
+      "disconnect": "ניתוק",
+      "remove": "הסרה",
+      "wake": "הוצאה מהמתנה",
+      "standby": "המתנה",
+      "enable": "הפעלה",
+      "disable": "השבתה",
+      "details": "פרטים",
+      "enableFailed": "לא ניתן היה להפעיל או להשבית את הנגן",
+      "volumeFailed": "לא ניתן היה לשנות את עוצמת השמע של {name}",
+      "muteFailed": "לא ניתן היה להשתיק או לבטל השתקה של {name}",
+      "releaseFailed": "לא ניתן היה לשחרר את {name}",
+      "claimFailed": "לא ניתן היה להחזיר את {name}",
+      "forget": "שכח צימוד Bluetooth",
+      "forgetConfirm": "לשכוח את צימוד ה-Bluetooth? יהיה צורך לצמד את הרמקול מחדש.",
+      "repair": "צמד מחדש",
+      "claim": "השתמש בגשר זה כמקור",
+      "reconnectFailed": "החיבור מחדש נכשל",
+      "forgetTitle": "לשכוח את {name}?",
+      "more": "פעולות נוספות עבור {name}"
+    },
+    "battery": "סוללה {level}%",
+    "backend": {
+      "bluetooth_a2dp": "Bluetooth A2DP",
+      "local_sink": "שמע מקומי",
+      "usb_audio": "שמע USB",
+      "virtual_sink": "יעד שמע וירטואלי",
+      "snapcast_client": "Snapcast",
+      "vban": "VBAN",
+      "le_audio": "LE Audio"
+    },
+    "select": "בחר את {name}",
+    "chips": {
+      "sync": {
+        "label": "סנכרון",
+        "reanchoring": "מסנכרן מחדש",
+        "errorMs": "{ms} מ״ש",
+        "title": "הניגון מסונכרן עם הקבוצה",
+        "reanchoringTitle": "מסנכרן מחדש את תזמון ההזרמה",
+        "count": "×{count}",
+        "countTitle": "סנכרונים מחדש: {count} בהפעלה זו · {m5} ב-5 דק' · {m30} ב-30 דק'",
+        "playout": "השמעה",
+        "playoutTitle": "שגיאת ההשמעה הנמדדת ביציאת הרמקול",
+        "settling": "מתייצב",
+        "settlingTitle": "הסנכרון מתייצב; השגיאה מוצגת כפי שנמדדה ותיחשב יציבה תוך לכל היותר {s} שנ'",
+        "jumpsTitle": "קפיצות השמעה: {count} בהפעלה זו"
+      },
+      "signal": {
+        "value": "{value} Δ dB",
+        "title": "עוצמת אות {value} Δ dB מטווח הקליטה האידיאלי של המתאם",
+        "tier": {
+          "excellent": "אות מצוין",
+          "strong": "אות חזק",
+          "fair": "אות סביר",
+          "poor": "אות חלש",
+          "bad": "אות גרוע",
+          "stale": "קריאת האות אינה עדכנית"
+        },
+        "staleTitle": "קריאת האות האחרונה ({value} Δ dB) ישנה מ-30 שנ'"
+      },
+      "group": {
+        "title": "קבוצת Music Assistant {name}",
+        "external": "עוד {n} בגשרים אחרים",
+        "openAction": "פתח ב-Music Assistant",
+        "leave": "עזוב קבוצה"
+      },
+      "adapter": {
+        "title": "מתאם {name} ({hci}) · {state}",
+        "open": "פתח את מתאם {name} בהגדרות",
+        "state": {
+          "connected": "Bluetooth מחובר",
+          "disconnected": "Bluetooth מנותק",
+          "reconnecting": "Bluetooth מתחבר מחדש",
+          "released": "Bluetooth משוחרר",
+          "autoReleased": "Bluetooth שוחרר אוטומטית עקב בעיות חיבור",
+          "disabled": "הרמקול מושבת"
+        }
+      },
+      "output": {
+        "title": "יציאת שמע {name}"
+      },
+      "transfer": {
+        "ready": "החלפת חדר",
+        "notReady": "לא מוכן",
+        "readyTitle": "מוכן להחלפת חדר",
+        "notReadyTitle": "לא מוכן להחלפת חדר: {reason}",
+        "reasons": {
+          "ready": "מוכן",
+          "disabled": "הרמקול מושבת",
+          "bt_management_disabled": "Bluetooth משוחרר",
+          "stopping": "נעצר",
+          "reconnecting": "מתחבר מחדש",
+          "music_assistant_reconnecting": "Music Assistant מתחבר מחדש",
+          "reanchoring": "מסנכרן מחדש",
+          "output_missing": "יציאה חסרה",
+          "daemon_unavailable": "הנגן אינו פועל",
+          "bluetooth_disconnected": "Bluetooth מנותק",
+          "music_assistant_disconnected": "Music Assistant מנותק",
+          "sink_missing": "אין יעד שמע"
+        }
+      },
+      "blocked": {
+        "why": "למה?",
+        "needs": "נדרש: {list}",
+        "openDiagnostics": "פתח אבחון",
+        "sinkMutedReason": "יציאת השמע מושתקת ברמת המערכת, ולכן לא יישמע צליל. בטל את ההשתקה בבקרת עוצמת השמע.",
+        "title": {
+          "sink_muted": "מושתק על ידי המערכת",
+          "reconnect": "חיבור מחדש לא זמין",
+          "toggle_bt_management": "שחרור לא זמין",
+          "play_pause": "ניגון לא זמין",
+          "volume": "עוצמת שמע לא זמינה",
+          "queue_control": "בקרי תור לא זמינים"
+        },
+        "deps": {
+          "bt_management_enabled": "ניהול Bluetooth על ידי גשר זה",
+          "bluetooth_paired": "צימוד Bluetooth",
+          "reconnect_idle": "סיום החיבור מחדש",
+          "device_not_stopping": "סיום עצירת הנגן",
+          "sendspin_connected": "קישור Sendspin",
+          "audio_sink": "יעד שמע",
+          "ma_connected": "קישור Music Assistant",
+          "ma_player_registered": "נגן רשום ב-Music Assistant"
+        },
+        "summary": "חלק מהבקרים אינם זמינים"
+      },
+      "backend": {
+        "bluetooth": "רמקול Bluetooth",
+        "output": "יציאת שמע"
+      },
+      "server": {
+        "title": "קישור שמע אל Music Assistant {where}",
+        "foreign": "קישור השמע מופנה אל {where} — לא אל ה-Music Assistant של גשר זה"
+      }
+    },
+    "elapsed": {
+      "underMinute": "פחות מדקה",
+      "minutes": "{n} דק'",
+      "hours": "{h} שע' {m} דק'"
+    },
+    "pairingPin": {
+      "title": "קוד צימוד",
+      "waiting": "חלון הצימוד פתוח — הזן את הקוד בשרת",
+      "copy": "העתק קוד צימוד",
+      "copied": "הועתק",
+      "trustHint": "סמוך רק על קוד שהופיע לאחר שפתחת צימוד עבור רמקול זה.",
+      "close": "סגור חלון צימוד",
+      "aborted": "הצימוד הופסק: {reason}"
+    },
+    "multichannel": "רב-ערוצי: {value}",
+    "detail": {
+      "nowPlaying": "מנגן כעת",
+      "album": "אלבום",
+      "albumArtist": "אמן האלבום",
+      "year": "שנה",
+      "trackNumber": "מס' רצועה",
+      "playbackSpeed": "מהירות ניגון",
+      "seekRange": "טווח דילוג",
+      "multichannel": "קבוצה רב-ערוצית",
+      "serverClientName": "שם השרת"
+    }
+  },
+  "config": {
+    "ma": "Music Assistant",
+    "save": "שמירה",
+    "adapterPowered": "מופעל",
+    "adapterOff": "כבוי",
+    "noAdapters": "לא זוהו מתאמים",
+    "passwordMismatch": "הסיסמאות אינן תואמות",
+    "invalidJson": "JSON לא תקין"
+  },
+  "diagnostics": {
+    "tabs": {
+      "logs": "יומנים",
+      "system": "מערכת",
+      "overview": "סקירה"
+    },
+    "health": {
+      "title": "תקינות הגשר",
+      "healthy": "תקין",
+      "degraded": "ירוד",
+      "error": "שגיאה",
+      "unknown": "לא ידוע",
+      "audio": "מנוע שמע",
+      "bluetooth": "בקר Bluetooth",
+      "dbus": "D-Bus",
+      "memory": "זיכרון",
+      "check": {
+        "ok": "תקין",
+        "warning": "תשומת לב",
+        "error": "בעיה",
+        "unknown": "לא ידוע"
+      }
+    },
+    "events": {
+      "loadMore": "טען עוד",
+      "empty": "אין אירועים",
+      "emptyDesc": "טרם נרשמו אירועים."
+    },
+    "recovery": {
+      "title": "הנחיות התאוששות",
+      "runChecks": "הרצת בדיקות",
+      "noIssues": "הכול תקין",
+      "noIssuesDesc": "לא זוהו בעיות. כל המערכות פועלות כרגיל."
+    },
+    "copy": "העתקה",
+    "copied": "הועתק!",
+    "copyFailed": "ההעתקה נכשלה",
+    "downloadCsv": "הורדת CSV",
+    "audioSink": "יעד שמע",
+    "codec": "מקודד",
+    "sampleRate": "קצב דגימה",
+    "reanchorCount": "סנכרונים מחדש",
+    "logs": {
+      "title": "יומני היישום",
+      "logLevel": "רמת יומן",
+      "autoScroll": "גלילה אוטומטית",
+      "refresh": "רענון",
+      "download": "הורדה",
+      "apply": "החלה",
+      "search": "חיפוש ביומנים…",
+      "showingLines": "מציג {shown} מתוך {total} שורות",
+      "noLogs": "אין רשומות יומן",
+      "loadFailed": "לא ניתן היה לטעון את היומנים.",
+      "levelApplied": "רושם כעת ברמת {level}",
+      "levelFailed": "לא ניתן היה לשנות את רמת היומן",
+      "copyLine": "העתקת שורה",
+      "live": "חי",
+      "lines": "שורות"
+    },
+    "timeline": {
+      "title": "אירועים אחרונים"
+    }
+  },
+  "ma": {
+    "login": {
+      "title": "התחברות אל Music Assistant",
+      "step1": "שלב 1: כתובת השרת",
+      "step2": "שלב 2: התחברות באמצעות חשבון Music Assistant",
+      "serverUrl": "כתובת URL של השרת",
+      "serverUrlPlaceholder": "http://192.168.1.100:8095",
+      "discover": "איתור אוטומטי",
+      "token": "אסימון",
+      "submit": "התחברות",
+      "failed": "החיבור נכשל. בדקו את פרטי ההתחברות.",
+      "username": "שם משתמש",
+      "password": "סיסמה",
+      "withHa": "התחברות עם Home Assistant",
+      "connected": "מחובר אל Music Assistant בכתובת {url}",
+      "useToken": "שימוש באסימון במקום זאת",
+      "maToken": "אסימון Music Assistant",
+      "maTokenHint": "צרו אסימון ארוך־טווח ב-Music Assistant ← הגדרות ← פרופיל, והדביקו אותו כאן.",
+      "tokenSubmit": "התחברות עם אסימון",
+      "tokenFailed": "Music Assistant לא קיבל את האסימון.",
+      "noServers": "לא נמצא שרת Music Assistant ברשת. הזינו את כתובתו למעלה."
+    },
+    "groups": {
+      "members": "חברים",
+      "empty": "אין קבוצות סנכרון",
+      "emptyDesc": "לא נמצאו קבוצות סנכרון של Music Assistant. אתרו קבוצות כדי להתחיל.",
+      "discover": "איתור קבוצות",
+      "create": "יצירת קבוצה ב-Music Assistant"
+    },
+    "nowPlaying": {
+      "artwork": "עטיפת אלבום",
+      "artworkPreview": "תצוגה מקדימה של העטיפה",
+      "artworkClose": "סגירה",
+      "noTrack": "לא מתנגן דבר",
+      "prev": "הרצועה הקודמת",
+      "playPause": "ניגון / השהיה",
+      "next": "הרצועה הבאה",
+      "notPlaying": "לא מתנגן — נוגן לאחרונה"
+    },
+    "autoConnecting": "מתחבר אל Music Assistant...",
+    "openInMA": "פתיחה ב-Music Assistant",
+    "silentAuthFailed": "החיבור האוטומטי נכשל, יש להתחבר ידנית"
+  },
+  "login": {
+    "title": "התחברות",
+    "password": "סיסמה",
+    "passwordPlaceholder": "הזינו את הסיסמה",
+    "submit": "התחברות",
+    "failed": "סיסמה שגויה. נסו שוב.",
+    "username": "שם משתמש",
+    "code": "קוד אימות",
+    "codePrompt": "הזינו את הקוד מתוך {module}",
+    "codeSubmit": "אימות",
+    "method": {
+      "password": "סיסמת הגשר",
+      "ma": "חשבון Music Assistant",
+      "ha_via_ma": "חשבון Home Assistant",
+      "ha": "חשבון Home Assistant"
+    }
+  },
+  "devices": {
+    "addDevice": "הוספת מכשיר",
+    "empty": {
+      "title": "אין נגנים עדיין",
+      "description": "סרקו לאיתור רמקולי Bluetooth או הוסיפו נגן ידנית."
+    },
+    "viewGrid": "תצוגת רשת",
+    "viewList": "תצוגת רשימה",
+    "allAdapters": "כל המתאמים",
+    "allGroups": "כל הקבוצות",
+    "selected": "{count} מתוך {total} נבחרו",
+    "noneSelected": "0 נבחרו",
+    "selectAll": "בחר הכול",
+    "groupVolume": "עוצמת שמע קבוצתית",
+    "muteAll": "השתק הכול",
+    "pauseAll": "השהה הכול",
+    "reconnectAll": "חבר מחדש הכול",
+    "list": {
+      "name": "שם",
+      "status": "מצב",
+      "volume": "עוצמת שמע",
+      "transport": "תעבורה",
+      "adapter": "מתאם",
+      "actions": "פעולות",
+      "expand": "הצג פרטים עבור {name}",
+      "collapse": "הסתר פרטים עבור {name}",
+      "quickActions": "פעולות מהירות"
+    },
+    "bulk": {
+      "power_save": {
+        "label": "חיסכון בחשמל",
+        "title": "הפעל חיסכון בחשמל עבור {count} מתוך {total} שנבחרו (חיבור Bluetooth נשמר)"
+      },
+      "standby": {
+        "label": "המתנה",
+        "title": "נתק Bluetooth ב-{count} מתוך {total} שנבחרו כדי לחסוך בסוללת הרמקולים",
+        "confirmTitle": "להעביר {count} רמקול(ים) למצב המתנה?",
+        "confirmMessage": "חיבור ה-Bluetooth מתנתק והניגון נעצר עבור: {names}. ניתן להעיר אותם מהתפריט שלהם."
+      },
+      "release": {
+        "label": "שחרור",
+        "title": "שחרר {count} מתוך {total} שנבחרו כדי שמכשירים אחרים יוכלו להשתמש בהם",
+        "confirmTitle": "לשחרר {count} רמקול(ים)?",
+        "confirmMessage": "הגשר מפסיק לנהל את: {names}. הם לא יתחברו מחדש עד שתחזיר אותם."
+      },
+      "failed": "הפעולה {action} נכשלה עבור: {names}",
+      "enable": {
+        "label": "הפעל",
+        "title": "הפעל {count} מתוך {total} שנבחרו (נגנים מושבתים)"
+      },
+      "remove": {
+        "label": "הסר",
+        "title": "הסר {count} מתוך {total} שנבחרו (נגנים מושבתים)",
+        "confirmTitle": "להסיר {count} נגן(ים)?",
+        "confirmMessage": "הנגנים שלהם נעלמים מ-Music Assistant וצימודי ה-Bluetooth מוסרים: {names}."
+      }
+    },
+    "sort": {
+      "label": "מיין לפי",
+      "activity": "פעילות",
+      "name": "שם",
+      "status": "מצב"
+    },
+    "backendFilter": {
+      "label": "סוג נגן",
+      "all": "כל הנגנים",
+      "bluetooth": "רמקולי Bluetooth",
+      "output": "יציאות שמע"
+    },
+    "sources": {
+      "title": "מקורות",
+      "add": "הוסף מקור",
+      "empty": "עדיין לא הוגדר מקור שמע. הוסף מקור Bluetooth או כניסת שמע מקומית.",
+      "bluetooth": "Bluetooth",
+      "local": "כניסה מקומית",
+      "headsetMicrophone": "מיקרופון אוזנייה",
+      "available": "זמין",
+      "streaming": "מזרים",
+      "error": "שגיאה",
+      "active": "פעיל",
+      "connected": "מחובר",
+      "monitor": "שמע מערכת",
+      "unavailable": "לא זמין",
+      "paired": "מצומד",
+      "playsOn": "מתנגן ב: {target}",
+      "rename": "שנה שם",
+      "use": "השתמש",
+      "remove": "הסר כניסה",
+      "forget": "שכח מכשיר",
+      "removeTitle": "להסיר את {name}?",
+      "removeConsequence": "המקור מפסיק להיות זמין כאן. מכשיר Bluetooth נשכח מהגשר; הצימוד ב-Music Assistant נשמר.",
+      "removed": "המקור הוסר",
+      "removeFailed": "לא ניתן היה להסיר את המקור.",
+      "useFailed": "לא ניתן היה להחליף את המקור.",
+      "renameFailed": "לא ניתן היה לשנות את שם המקור.",
+      "enterSourceMode": "מקור",
+      "backToPlayback": "חזור לניגון",
+      "switchingToSource": "עובר למצב מקור…",
+      "switchingToPlayback": "חוזר לניגון…",
+      "sourceMode": "מצב מקור",
+      "waitingForStream": "ממתין להזרמה",
+      "capturing": "לוכד את המיקרופון של מכשיר זה",
+      "gain": "הגבר",
+      "mute": "השתק כניסה",
+      "unmute": "בטל השתקת כניסה",
+      "level": "עוצמת כניסה",
+      "noSignal": "אין אות — בדוק את ההשתקה במכשיר.",
+      "toggleFailed": "לא ניתן היה להעביר את המכשיר בין מצב ניגון למצב מקור.",
+      "commandFailed": "הגשר דחה את פקודת הכניסה הזו.",
+      "unavailableDisconnected": "חבר את המכשיר כדי להחליף מצב.",
+      "unavailableStandby": "הער את המכשיר ממצב המתנה כדי להחליף מצב.",
+      "unavailableDisabled": "הפעל את המכשיר כדי להחליף מצב.",
+      "pressPlay": "המקור הוחלף. לחץ על Play ב-Music Assistant כדי להתחיל אותו בכניסה החדשה."
+    },
+    "outputs": "יציאות",
+    "density": {
+      "label": "צפיפות תצוגה",
+      "comfortable": "תצוגה מרווחת",
+      "compact": "תצוגה דחוסה"
+    }
+  },
+  "drawer": {
+    "tabs": {
+      "overview": "סקירה",
+      "config": "הגדרות",
+      "timing": "תזמון",
+      "history": "היסטוריה"
+    },
+    "status": {
+      "playerState": "מצב",
+      "audioSink": "יעד שמע",
+      "codec": "מקודד",
+      "reportedDelay": "השהיה מדווחת",
+      "reportedDelayHint": "ההשהיה שהרמקול מדווח עליה דרך Bluetooth (דיווח השהיית A2DP). לידיעה בלבד: מדווח על ידי הרמקול, לא נמדד.",
+      "sampleRate": "קצב דגימה"
+    },
+    "config": {
+      "name": "שם",
+      "mac": "כתובת MAC",
+      "adapter": "מתאם",
+      "port": "פורט האזנה",
+      "delay": "פיצוי השהיית רמקול",
+      "enabled": "מופעל",
+      "save": "שמור",
+      "saveFailed": "שמירת התצורה נכשלה",
+      "enabledHelp": "רמקול מושבת שומר על ההגדרות שלו אך אינו מקבל נגן.",
+      "playoutSync": "סנכרון ניגון",
+      "playoutSyncHelp": "כבה כדי להפעיל רמקול זה כפי שעבד לפני סנכרון הניגון: יציאת שמע רגילה, ללא מדידת ניגון.",
+      "notConfigured": "רמקול זה אינו נמצא בתצורה."
+    },
+    "events": {
+      "empty": "לא תועדו אירועים"
+    },
+    "signal": {
+      "port": "פורט {port}",
+      "corrections": "תיקון {n} | {n} תיקונים",
+      "subprocess": "תהליך הנגן"
+    },
+    "actions": {
+      "more": "פעולות נוספות",
+      "reconnect": "חיבור מחדש",
+      "reconnectDone": "מתחבר מחדש",
+      "repair": "צימוד מחדש",
+      "repairDone": "מצמד מחדש",
+      "pairing": "אפשר ל-Music Assistant לצמד",
+      "pairingDone": "Music Assistant יכול לצמד לזמן מה",
+      "unmute": "בטל השתקת יציאת השמע",
+      "unmuteDone": "השתקת יציאת השמע בוטלה",
+      "release": "הפעל חיסכון בחשמל",
+      "releaseDone": "חיסכון בחשמל פועל",
+      "resume": "כבה חיסכון בחשמל",
+      "resumeDone": "חיסכון בחשמל כבוי"
+    },
+    "server": {
+      "title": "שרת Music Assistant",
+      "name": "שם",
+      "host": "כתובת",
+      "id": "מזהה שרת",
+      "url": "URL",
+      "foreign": "קישור השמע מופנה אל Music Assistant ב-{where}, ולא אל ה-Music Assistant של גשר זה. שרת אחר תפס את הנגן הזה קודם; חבר את הנגן מחדש כדי שה-Music Assistant של גשר זה יוכל לקחת אותו.",
+      "refusedTitle": "נדחה",
+      "refusedCount": "{n} ניסיונות"
+    },
+    "troubleshoot": {
+      "label": "פתרון תקלות"
+    },
+    "overview": {
+      "audioPath": "נתיב שמע",
+      "events": "אירועים אחרונים",
+      "allEvents": "כל האירועים ←"
+    }
+  },
+  "volume": {
+    "mute": "השתק",
+    "unmute": "בטל השתקה",
+    "label": "עוצמת השמע של {name}"
+  },
+  "bluetooth": {
+    "scan": {
+      "scanning": "סורק…",
+      "pair": "צמד",
+      "unknown": "התקן לא ידוע",
+      "noDevices": "לא נמצאו התקנים",
+      "adapter": "מתאם",
+      "add": "הוסף",
+      "added": "בגשר זה",
+      "pairFailed": "הצימוד נכשל: {reason}",
+      "quiesce": "נתק זמנית רמקולים אחרים במתאם זה בזמן הצימוד",
+      "noIo": "צמד ללא בקשת PIN (Just Works) — לרמקולים שמבטלים צימוד",
+      "hfp": "אפשר גם פרופיל דיבורית (שיחות)"
+    },
+    "audioOnly": "שמע בלבד",
+    "release": "שחרור רמקול",
+    "reclaim": "החזרת רמקול",
+    "released": "משוחרר"
+  },
+  "common": {
+    "experimental": "ניסיוני",
+    "loading": "טוען...",
+    "error": "שגיאה",
+    "retry": "נסה שוב",
+    "cancel": "ביטול",
+    "confirm": "אישור",
+    "close": "סגור",
+    "search": "חיפוש",
+    "noResults": "אין תוצאות",
+    "no": "לא"
+  },
+  "update": {
+    "title": "עדכון תוכנה",
+    "available": "עדכון זמין",
+    "badge": "עדכון v{version}",
+    "checkNow": "בדוק עדכונים",
+    "upToDate": "מותקנת אצלך הגרסה העדכנית ביותר",
+    "versionCompare": "עדכון גרסה",
+    "instructions": "הוראות עדכון",
+    "releaseNotes": "הערות גרסה",
+    "recheck": "בדוק שוב",
+    "viewRelease": "הערות גרסה",
+    "applyNow": "עדכן עכשיו",
+    "confirmTitle": "לעדכן ל-v{version}?",
+    "applyStarted": "העדכון החל — הגשר יופעל מחדש בקרוב",
+    "openHa": "עדכן ב-HA",
+    "copyCommand": "העתק פקודה",
+    "checking": "בודק עדכונים…",
+    "channel": "ערוץ",
+    "checkChannel": "בדוק"
+  },
+  "transport": {
+    "play": "נגן",
+    "pause": "השהה",
+    "next": "הרצועה הבאה",
+    "previous": "הרצועה הקודמת",
+    "failed": "פקודת הנגן נכשלה",
+    "position": "מיקום ברצועה",
+    "shuffleOn": "ערבוב פועל — כבה",
+    "shuffleOff": "ערבוב כבוי — הפעל",
+    "repeat": {
+      "off": "חזרה כבויה — חזור על הכל",
+      "all": "חזור על הכל — חזור על רצועה אחת",
+      "one": "חזור על רצועה אחת — כבה"
+    },
+    "queue": "בקרי תור",
+    "live": "שידור חי",
+    "stop": "עצור",
+    "seekBackward10s": "חזור 10 שניות אחורה",
+    "seekForward10s": "דלג 10 שניות קדימה",
+    "switchGroup": "החלף קבוצה",
+    "groupVolume": "עוצמת שמע של הקבוצה",
+    "groupMute": "השתק קבוצה",
+    "groupUnmute": "בטל השתקת קבוצה",
+    "playbackSpeed": "מהירות השמעה {speed}"
+  },
+  "adapter": {
+    "turnOff": "כבה",
+    "turnOn": "הפעל",
+    "confirmOffTitle": "לכבות את המתאם {adapter}?",
+    "confirmRebootTitle": "לאתחל את המתאם {adapter}?",
+    "reboot": "הפעל מחדש",
+    "powerToggled": "מצב ההפעלה של המתאם שונה",
+    "powerFailed": "שינוי מצב ההפעלה של המתאם נכשל",
+    "rebooted": "המתאם אותחל",
+    "rebootFailed": "אתחול המתאם נכשל",
+    "confirmNone": "אין רמקולים שמשתמשים בו כרגע.",
+    "openInHardware": "פתח בחומרה"
+  },
+  "hardware": {
+    "notConnected": "לא מחובר",
+    "openDetailsShort": "פרטים",
+    "context": {
+      "sourceOnly": "התקן Bluetooth למקור בלבד",
+      "bond": "שיוך Bluetooth"
+    },
+    "subtitle": "מתאמי ה-Bluetooth, ההתקנים המשויכים אליהם והשמע של מארח זה.",
+    "refresh": "רענן",
+    "stale": "ייתכן שהנתונים אינם עדכניים",
+    "controllers": "בקרי Bluetooth",
+    "devices": "התקני Bluetooth",
+    "noControllers": "לא נמצאו בקרי Bluetooth",
+    "noDevices": "אין התקני Bluetooth מצומדים",
+    "deviceCount": "התקנים: {n}",
+    "powered": "מופעל",
+    "poweredOff": "כבוי",
+    "connected": "מחובר",
+    "paired": "מצומד",
+    "trusted": "מהימן",
+    "roleOutput": "משמיע שמע",
+    "roleInput": "קולט שמע",
+    "battery": "סוללה: {pct}%",
+    "rssi": "{db} dB",
+    "signal": "עוצמת אות: {db} dB",
+    "addAsSpeaker": "הוסף כרמקול",
+    "addSpeakerFailed": "לא ניתן היה להוסיף את {name} כרמקול.",
+    "forgotBond": "שיוך ה-Bluetooth של {name} נשכח.",
+    "forgetFailed": "לא ניתן היה לשכוח את השיוך: {reason}",
+    "forgetPlayer": "השיוך משמש את הנגן {player}.",
+    "connect": "חבר",
+    "disconnect": "נתק",
+    "pairDevice": "צמד התקן",
+    "connectFailed": "לא ניתן היה לחבר את {name}: {reason}",
+    "disconnectFailed": "לא ניתן היה לנתק את {name}: {reason}",
+    "bondInUseTitle": "שיוך זה משמש נגן",
+    "bondInUse": "שיוך זה משמש נגן; הסר את הנגן לפני שכחת השיוך.",
+    "openPlayer": "פתח את {player} בדף הבית",
+    "btRefused": "BlueZ סירב ({code})",
+    "btUnavailable": "מחסנית ה-Bluetooth לא הגיבה ({code})",
+    "player": "נגן",
+    "controllerId": "בקר",
+    "classOfDevice": "סיווג התקן",
+    "area": "אזור",
+    "openDetails": "הצג פרטים עבור {name}",
+    "yes": "כן",
+    "no": "לא",
+    "unknown": "לא ידוע",
+    "unavailable": {
+      "dbusTitle": "למארח זה אין D-Bus",
+      "dbusBody": "D-Bus לא הגיב, ולכן הגשר אינו יכול לתשאל את BlueZ לגבי המתאמים שלו.",
+      "bluetoothTitle": "במארח זה אין Bluetooth זמין לקריאה",
+      "bluetoothBody": "הגשר אינו רואה מתאם Bluetooth במארח זה.",
+      "hardwareTitle": "לא ניתן לקרוא את החומרה של מארח זה",
+      "hardwareBody": "לא D-Bus ולא bluetoothctl הגיבו.",
+      "nextStep": "בדוק שלגשר יש גישה למחסנית ה-Bluetooth של המארח, ולאחר מכן טען מחדש דף זה.",
+      "reason": "קוד סיבה: {reason}"
+    },
+    "unsupported": {
+      "title": "גשר זה אינו יכול לדווח על חומרה",
+      "body": "ל-API שלו אין נתיב /hardware. עדכן את הגשר, או השתמש בדפי ההגדרות והאבחון."
+    },
+    "drawer": {
+      "overview": "סקירה כללית",
+      "technical": "פרטים טכניים",
+      "power": "הפעלה",
+      "present": "קיים",
+      "area": "אזור",
+      "classOfDevice": "סיווג התקן",
+      "deviceCount": "התקנים בבקר זה",
+      "roles": "תפקידי קישור",
+      "player": "נגן",
+      "battery": "סוללה",
+      "rssi": "עוצמת אות",
+      "bonded": "משויך",
+      "controllers": "בקרים המחזיקים בשיוך",
+      "synthetic": "מזהה סינתטי (ללא רשומת sysfs)",
+      "observedAt": "נצפה ב",
+      "id": "מזהה",
+      "mac": "MAC"
+    },
+    "audio": {
+      "title": "שמע",
+      "cards": "כרטיסי שמע",
+      "outputs": "יציאות שמע",
+      "inputs": "כניסות שמע",
+      "noDevices": "אין התקני שמע",
+      "noDevicesBody": "שרת השמע הגיב ומדווח שאין כרטיסים, יציאות או כניסות.",
+      "noCards": "אין כרטיסי שמע",
+      "noOutputs": "אין יציאות שמע",
+      "noInputs": "אין כניסות שמע",
+      "notReportedTitle": "גשר זה אינו מדווח על שמע",
+      "notReportedBody": "ה-API של החומרה שלו קודם לחלק השמע. עדכן את הגשר כדי לראות כרטיסים, יציאות וכניסות.",
+      "unavailableTitle": "לא ניתן לקרוא את השמע של מארח זה",
+      "unavailableBody": "אף שרת תואם PulseAudio לא הגיב, ולכן הכרטיסים, היציאות והכניסות אינם ידועים.",
+      "captureUnavailableTitle": "כניסת הטלפון אינה זמינה",
+      "captureUnavailableBody": "לא ניתן ללכוד את הטלפון דרך Bluetooth במארח זה, ולכן להזנת המקור אין מה לנגן.",
+      "noDriver": "ללא מנהל התקן",
+      "driver": "מנהל התקן",
+      "activeProfile": "פרופיל פעיל",
+      "profileCount": "פרופילים",
+      "portCount": "פורטים",
+      "profiles": "פרופילים",
+      "profileActive": "בשימוש",
+      "profileAvailable": "זמין",
+      "profileUnavailable": "לא זמין",
+      "profileUnknown": "זמינות לא ידועה",
+      "profileSwitch": "החלף פרופיל",
+      "profileSelectLabel": "פרופיל",
+      "profileConfirmTitle": "להחליף את {card} לפרופיל {profile}?",
+      "profileConsequence": "כל יציאה ב-{card} עלולה להשתתק בזמן שהפרופיל החדש מופעל.",
+      "profileConsequenceInUse": "כל יציאה ב-{card} עלולה להשתתק בזמן שהפרופיל החדש מופעל, וכך גם {players}.",
+      "profileConfirm": "החלף פרופיל",
+      "profileSwitched": "{card} משתמש כעת בפרופיל {profile}.",
+      "detailStale": "שרת השמע לא הצליח לרענן קריאה זו; ייתכן שהיא אינה מציגה את המצב העדכני ביותר.",
+      "profileManagedByConnection": "חיבור ה-Bluetooth בוחר את הפרופיל של כרטיס זה.",
+      "profileNone": "ללא פרופיל",
+      "ports": "פורטים",
+      "portActive": "פעיל",
+      "portAvailable": "זמין",
+      "portUnavailable": "לא זמין",
+      "portUnknown": "זמינות לא ידועה",
+      "portSwitch": "החלף פורט",
+      "portSelectLabel": "פורט",
+      "portConfirmTitle": "להעביר את {name} לפורט {port}?",
+      "portConsequence": "ייתכן ש-{name} ישתתק בזמן שהפורט החדש נכנס לפעולה, וכך גם כל שמע שמתנגן דרכו.",
+      "portConsequenceInUse": "ייתכן ש-{name} ישתתק בזמן שהפורט החדש נכנס לפעולה, וכך גם {player} שמנגן דרכו.",
+      "portConfirm": "החלף פורט",
+      "portSwitched": "{name} משתמש כעת בפורט {port}.",
+      "endpoints": "נקודות קצה",
+      "output": "יציאה",
+      "input": "כניסה",
+      "direction": "כיוון",
+      "state": "מצב",
+      "stateRunning": "פעיל",
+      "stateIdle": "סרק",
+      "stateSuspended": "מושהה",
+      "stateUnavailable": "לא זמין",
+      "stateUnknown": "לא ידוע",
+      "activePort": "פורט פעיל",
+      "portUnavailableReason": "הפורט הפעיל שלה אינו זמין, ולכן כניסה זו אינה קולטת שמע.",
+      "inputUnavailable": "כניסה זו אינה זמינה; שרת השמע לא ציין מדוע.",
+      "outputPortUnavailableReason": "הפורט הפעיל שלה אינו זמין, ולכן יציאה זו אינה יכולה לנגן.",
+      "outputUnavailable": "יציאה זו אינה זמינה; שרת השמע לא ציין מדוע.",
+      "volume": "עוצמת שמע",
+      "muted": "מושתק",
+      "inUse": "בשימוש על ידי",
+      "default": "ברירת מחדל",
+      "setDefault": "הגדר כברירת מחדל",
+      "defaultConfirmTitle": "להגדיר את {name} כיציאת ברירת המחדל?",
+      "defaultConsequence": "כל צליל ללא יציאה נבחרת יתנגן דרך {name}.",
+      "makeDefault": "הגדר כברירת מחדל",
+      "defaultSet": "{name} מוגדר כעת כיציאת ברירת המחדל.",
+      "suspend": "השהה",
+      "resume": "המשך",
+      "suspendConfirmTitle": "להשהות את {name}?",
+      "suspendConsequence": "רק {name} ישתתק: הוא נשאר ברשימה ולא ינגן דבר עד לחידוש ההפעלה.",
+      "suspended": "{name} הושהה.",
+      "commandFailed": "לא ניתן לשנות את {name}: {reason}",
+      "kindMicrophone": "מיקרופון",
+      "kindLineIn": "כניסת קו",
+      "kindMonitor": "מוניטור",
+      "kindPhone": "טלפון דרך Bluetooth",
+      "monitorOf": "מנטר את",
+      "owner": "שייך ל",
+      "ownerUnknown": "לא מסווג",
+      "ownerCard": "כרטיס {card}",
+      "ownerBluetooth": "התקן Bluetooth {mac}",
+      "ownerInternal": "הגשר עצמו",
+      "sampleSpec": "תבנית דגימה",
+      "identifierSerial": "מספר סידורי",
+      "identifierBusPath": "נתיב אפיק",
+      "identifierVendorId": "מזהה ספק",
+      "identifierProductId": "מזהה מוצר",
+      "identifierAlsaLongCardName": "שם כרטיס ארוך ב-ALSA"
+    },
+    "source": {
+      "errorCapture": "לא ניתן ללכוד את שמע הטלפון במארח זה.",
+      "errorCaptureNext": "הגשר זקוק לצומתי לכידה של PipeWire עבור הטלפון; בדקו את מנוע השמע של המארח.",
+      "errorHeadsetA2dp": "המיקרופון של האוזנייה שוחרר, אך יציאת השמע שלה ב-Bluetooth לא חזרה.",
+      "errorHeadsetA2dpNext": "חברו מחדש את האוזנייה ולאחר מכן נסו שוב להפעיל את יציאת ה-A2DP שלה מכרטיס ההתקן. הנגן יישאר עצור עד שהפעולה תצליח.",
+      "errorNoAdapter": "אף מתאם Bluetooth לא אישר מצב גילוי.",
+      "errorNoAgent": "הגשר לא הצליח לרשום סוכן צימוד ל-Bluetooth.",
+      "errorBluetoothNext": "בדקו את בקרי ה-Bluetooth למעלה ולאחר מכן נסו לצמד שוב.",
+      "errorNextStep": "בדקו את הגדרות המקור תחת הגדרות ← Music Assistant ולאחר מכן הפעילו את המקור מחדש.",
+      "maOff": "המקור כבוי. הפעילו אותו כדי להציע את הטלפון ל-Music Assistant.",
+      "maError": "החיבור אל Music Assistant נכשל.",
+      "maConnected": "מחובר. הניגון והניתוב מנוהלים ב-Music Assistant.",
+      "maReconnecting": "מצומד. מתחבר מחדש אל Music Assistant…",
+      "maConnectedShort": "מחובר",
+      "maPairedShort": "מצומד",
+      "maUnpairedShort": "לא מצומד",
+      "maCodeLabel": "קוד צימוד",
+      "maCodeHint": "הזינו קוד זה ב-Music Assistant. הקוד תקף למשך {time}.",
+      "maPair": "צמד עם Music Assistant",
+      "maForget": "שכח צימוד",
+      "maForgetConfirmTitle": "לשכוח את הצימוד עם Music Assistant?",
+      "maForgetConfirmBody": "הגשר יזדקק לקוד חדש לפני ש-Music Assistant יוכל לנגן שוב מהטלפון.",
+      "maForgetDone": "הצימוד עם Music Assistant נשכח",
+      "maUnreachable": "לא ניתן להגיע אל Music Assistant.",
+      "maUnreachableNext": "ודאו ש-Music Assistant פועל וש-SENDSPIN_SERVER מצביע אליו; הגשר ממשיך לנסות להתחבר.",
+      "maPairingRequired": "נדרש קוד צימוד.",
+      "maRejected": "Music Assistant דחה את קוד הצימוד.",
+      "maUnsupported": "Music Assistant זה אינו מציע מקור Sendspin.",
+      "maUnsupportedNext": "עדכנו את Music Assistant לגרסה 2.10 ומעלה והפעילו את ספק המקור של Sendspin.",
+      "maPairingNext": "פתחו חלון צימוד והזינו את הקוד ב-Music Assistant."
+    },
+    "sourceDevice": "התקן מקור",
+    "tabs": {
+      "bluetooth": "Bluetooth",
+      "audio": "שמע"
+    },
+    "search": "סינון בקרים, התקנים או שמע…",
+    "noMatches": "אין התאמות עבור “{query}”."
+  },
+  "kit": {
+    "closeDialog": "סגור תיבת דו-שיח",
+    "closeDrawer": "סגור מגירה",
+    "dismissNotification": "סגור התראה",
+    "removeBadge": "הסר",
+    "signalPath": "נתיב אות",
+    "selectAllRows": "בחר את כל השורות",
+    "clearSearch": "נקה חיפוש",
+    "loading": "טוען"
+  },
+  "sidebar": {
+    "collapse": "כווץ סרגל צד",
+    "expand": "הרחב סרגל צד"
+  },
+  "undo": {
+    "label": "בטל",
+    "handedOver": "{name} שוחרר. הוא לא יתחבר מחדש עד להחזרתו.",
+    "disabled": "{name} הושבת.",
+    "standby": "{name} במצב המתנה: ה-Bluetooth נותק, הניגון נעצר.",
+    "woke": "{name} התעורר.",
+    "enabled": "{name} הופעל.",
+    "muted": "הושתק: {name}.",
+    "powerSave": "חיסכון בחשמל פעיל: {name}.",
+    "btConnected": "{name} התחבר.",
+    "btDisconnected": "{name} התנתק.",
+    "audioMuted": "{name} הושתק.",
+    "audioUnmuted": "השתקת {name} בוטלה.",
+    "audioVolume": "עוצמת השמע הוגדרה: {name}.",
+    "audioResumed": "חודש: {name}."
+  },
+  "restart": {
+    "stopping": "עוצר את הגשר…",
+    "restarting": "מפעיל מחדש את הגשר…",
+    "ready": "הגשר הופעל מחדש בהצלחה",
+    "error": "ההפעלה מחדש נכשלה",
+    "openLogs": "פתח יומנים",
+    "dismiss": "סגור",
+    "updating": "מעדכן… הגשר מופעל מחדש",
+    "updated": "עודכן, הגשר חזר לפעול",
+    "updateFailed": "העדכון נכשל",
+    "errorNext": "פתח את היומנים כדי לראות מדוע, ולאחר מכן נסה שוב.",
+    "updateTimedOut": "העדכון לא הסתיים — פתח את היומנים",
+    "updateTimedOutNext": "הגשר לא חזר לפעול לאחר 3 דקות. פתח את היומנים כדי לראות היכן העדכון נעצר; אם הגשר עדיין בגרסה הישנה, נסה לעדכן שוב."
+  },
+  "bugreport": {
+    "title": "דיווח על באג",
+    "hints": {
+      "min": "לפחות {n} תווים."
+    },
+    "submitBy": {
+      "github": "פתח דיווח ב-GitHub",
+      "proxy": "שלח דיווח",
+      "copy": "העתק דיווח"
+    },
+    "fileReport": "דווח על באג",
+    "fields": {
+      "title": "כותרת התקלה",
+      "titlePlaceholder": "תיאור קצר של התקלה",
+      "description": "תיאור",
+      "descPlaceholder": "מה קרה? מה ציפית שיקרה במקום?",
+      "email": "האימייל שלך (למעקב)"
+    },
+    "errors": {
+      "titleShort": "הכותרת חייבת להכיל לפחות 5 תווים",
+      "descShort": "התיאור חייב להכיל לפחות 10 תווים",
+      "emailInvalid": "נא להזין כתובת אימייל תקינה"
+    },
+    "method": {
+      "github": "GitHub",
+      "proxy": "שלח",
+      "copy": "העתק"
+    },
+    "diagnosticsPreview": "נתוני אבחון",
+    "autoAttached": "מצורף אוטומטית",
+    "loadingDiagnostics": "טוען נתוני אבחון...",
+    "loadFailed": "טעינת נתוני האבחון נכשלה",
+    "submit": "שלח דיווח",
+    "download": "הורד",
+    "submitted": "הדיווח על הבאג נשלח בהצלחה",
+    "submitFailed": "שליחת הדיווח על הבאג נכשלה",
+    "copied": "הדיווח הועתק ללוח",
+    "copyFailed": "ההעתקה ללוח נכשלה"
+  },
+  "settings": {
+    "title": "הגדרות",
+    "showAdvanced": "הצג פרטים טכניים",
+    "unsaved": "שינויים שלא נשמרו",
+    "save": "שמור",
+    "discard": "בטל שינויים",
+    "saved": "ההגדרות נשמרו",
+    "restartNeeded": "הפעל מחדש את הגשר כדי להחיל חלק מהשינויים",
+    "restartNow": "הפעל מחדש כעת",
+    "restartConfirmTitle": "להפעיל מחדש את הגשר כעת?",
+    "units": {
+      "ms": "מ״ש",
+      "s": "שנ׳",
+      "min": "דק׳",
+      "h": "שע׳"
+    },
+    "auto": "אוטומטי",
+    "embedded": {
+      "security": "מחובר דרך Home Assistant. ההתחברות והגישה מנוהלות שם.",
+      "updates": "העדכונים מגיעים מחנות התוספים של Home Assistant."
+    },
+    "sections": {
+      "general": {
+        "title": "כללי",
+        "description": "שם, אזור זמן ורישום יומנים."
+      },
+      "musicAssistant": {
+        "title": "Music Assistant",
+        "description": "החיבור לשרת Music Assistant שלך ואופן השליטה בנגנים."
+      },
+      "audio": {
+        "title": "שמע",
+        "description": "בחירות חציצה ומקודד עבור ניגון ב-Bluetooth."
+      },
+      "bluetooth": {
+        "title": "Bluetooth",
+        "description": "מתאמים, חיבור מחדש והתאוששות."
+      },
+      "homeAssistant": {
+        "title": "Home Assistant",
+        "description": "ישויות ב-Home Assistant ושמות חדרים מהאזורים שלו."
+      },
+      "security": {
+        "title": "אבטחה",
+        "description": "התחברות, הפעלות ואסימוני API."
+      },
+      "updates": {
+        "title": "עדכונים",
+        "description": "האופן שבו הגשר מאתר ומתקין גרסאות חדשות."
+      },
+      "guidance": {
+        "title": "הדרכה",
+        "description": "מתי לוח הבקרה מתחיל להציג עצות הגדרה והתאוששות."
+      },
+      "backup": {
+        "title": "גיבוי",
+        "description": "ייצוא, ייבוא או עריכה של קובץ התצורה."
+      },
+      "source": {
+        "title": "מקור שמע",
+        "description": "קבלת שמע Bluetooth מטלפון, טאבלט או מחשב נייד והצעתו ל-Music Assistant כמקור (אופציונלי)."
+      }
+    },
+    "fields": {
+      "BRIDGE_NAME": {
+        "label": "שם הגשר",
+        "help": "מוצג ב-Music Assistant ליד כל נגן. השאר ריק כדי להשתמש בשם המארח."
+      },
+      "TZ": {
+        "label": "אזור זמן",
+        "help": "שם IANA, לדוגמה Europe/Berlin. משמש לזמני יומנים ואירועים."
+      },
+      "WEB_HOST": {
+        "label": "כתובת האזנה לממשק האינטרנט",
+        "help": "כתובת IP או localhost עבור ממשק אינטרנט זה. ערך ריק משתמש במשתנה הסביבה WEB_HOST או ב-0.0.0.0. נכנס לתוקף לאחר הפעלה מחדש."
+      },
+      "WEB_PORT": {
+        "label": "פורט ממשק האינטרנט",
+        "help": "הפורט של ממשק אינטרנט זה. ערך ריק משתמש במשתנה הסביבה WEB_PORT או ב-8080. נכנס לתוקף לאחר הפעלה מחדש."
+      },
+      "LOG_LEVEL": {
+        "label": "רמת יומן",
+        "help": "DEBUG כותב פרטים רבים יותר; השתמש בו בעת בדיקת תקלה.",
+        "addonHelp": "בתוסף של Home Assistant, האפשרות log_level של התוסף עצמו (בלשונית התצורה) קובעת הגדרה זו בכל הפעלה מחדש. שנה אותה שם כדי לשמור על השינוי."
+      },
+      "SENDSPIN_SERVER": {
+        "label": "שרת Music Assistant",
+        "help": "שם מארח או כתובת IP של Music Assistant, או auto כדי לאתר אותו ברשת."
+      },
+      "SENDSPIN_PORT": {
+        "label": "פורט Sendspin",
+        "help": "פורט ה-Sendspin של Music Assistant, בדרך כלל 8927."
+      },
+      "BASE_LISTEN_PORT": {
+        "label": "פורט הנגן הראשון",
+        "help": "הרמקולים מאזינים בפורטים עוקבים החל מערך זה. ערך ריק בוחר פורטים פנויים אוטומטית."
+      },
+      "SENDSPIN_PAIRING": {
+        "label": "דרוש צימוד",
+        "help": "Music Assistant חייב להזין קוד PIN לפני שיוכל לנגן לרמקולים אלה."
+      },
+      "SENDSPIN_OWN_SERVER_ONLY": {
+        "label": "רק ה-Music Assistant של גשר זה",
+        "help": "דחה כל שרת Music Assistant אחר שמנסה להשתלט על רמקול. חל ברגע שהגשר מכיר את ה-Music Assistant שלו (כתובת שרת או כתובת API URL של Music Assistant)."
+      },
+      "MA_AUTO_SILENT_AUTH": {
+        "label": "חדש התחברות אוטומטית",
+        "help": "רענן את ההתחברות ל-Music Assistant ברקע כאשר תוקפה פג."
+      },
+      "MA_ADDON_SLUG": {
+        "label": "תוסף Music Assistant ממאגר אחר",
+        "help": "לתוסף Home Assistant בלבד. השאר ריק עבור התוסף הרשמי של Music Assistant או תוסף בתיקיית התוספים המקומית. עבור תוסף ממאגר אחר, הזן את ה-slug שלו כדי שהגשר יוכל להתחבר דרכו."
+      },
+      "DUPLICATE_DEVICE_CHECK": {
+        "label": "התרע על רמקולים בגשרים אחרים",
+        "help": "שאל את Music Assistant אם גשר אחר כבר משרת את אותו רמקול."
+      },
+      "PULSE_LATENCY_MSEC": {
+        "label": "חוצץ שמע",
+        "help": "ערכים גבוהים יותר עמידים יותר במארחים עמוסים ובמכונות וירטואליות; ערכים נמוכים יותר מגיבים מהר יותר."
+      },
+      "PREFER_SBC_CODEC": {
+        "label": "העדף מקודד SBC",
+        "help": "שימוש ב-SBC במקום AAC או aptX. עוזר לרמקולים שמגמגמים עם מקודדים אחרים."
+      },
+      "SMOOTH_RESTART": {
+        "label": "הפעלות מחדש חלקות",
+        "help": "חיבור מחדש של נגן הרמקול במקום להפעיל אותו מחדש מאפס."
+      },
+      "DISABLE_PA_RESCUE_STREAMS": {
+        "label": "מניעת העברת הזרמות על ידי PulseAudio",
+        "help": "פריקת module-rescue-streams כדי שרמקול המתחבר מחדש לא ישאיל שמע מרמקול אחר."
+      },
+      "COMPENSATE_OUTPUT_LATENCY": {
+        "label": "פיצוי השהיית חוצץ השמע",
+        "help": "ניגון לפי לוח הזמנים ללא תלות בהשהיית PulseAudio. כיבוי מחזיר את התזמון הישן, שמפגר בהשהיה זו."
+      },
+      "PLAYOUT_SYNC": {
+        "label": "סנכרון השמעה",
+        "help": "מצב כבוי שומר על יציאת השמע הרגילה. מדידה בלבד הוא מצב ניסיוני: מודד את שגיאת ההשמעה ביציאת הרמקול ומדווח עליה ללא תיקון. מדידה ותיקון מתקן את מיקום כל התחלה באמצעות חיישן האוויר; מצריך את חיישן האוויר הניסיוני, ובלעדיו מתנהג כמו מדידה בלבד. נכנס לתוקף לאחר הפעלה מחדש של הרמקולים.",
+        "options": {
+          "off": "כבוי",
+          "measure": "מדידה בלבד",
+          "loop": "מדידה ותיקון"
+        }
+      },
+      "PLAYOUT_DIAG": {
+        "label": "אבחון שעון ניגון",
+        "help": "רישום קצב השעון העצמי של יציאת הרמקול בשורת האבחון Clock diag בכל דקה. הניגון עצמו אינו משתנה."
+      },
+      "PULSE_SINK_RESET_ON_START": {
+        "label": "איפוס יציאות שמע בהפעלה",
+        "help": "השהיה והמשך של כל יציאת שמע מקומית פעם אחת לפני ההפעלה הראשונה של הנגן שלה. עוזר ליציאה שעולה ללא קול."
+      },
+      "BT_CHECK_INTERVAL": {
+        "label": "תדירות בדיקת חיבור",
+        "help": "באיזו תדירות הגשר בודק שכל רמקול עדיין מחובר."
+      },
+      "BT_MAX_RECONNECT_FAILS": {
+        "label": "ניסיונות חיבור מחדש",
+        "help": "מספר כישלונות חיבור מחדש רצופים לפני שהגשר מפסיק לנסות. 0 ממשיך לנסות."
+      },
+      "SHOW_TECHNICAL_DETAILS": {
+        "label": "פרטים טכניים כברירת מחדל",
+        "help": "הצגת עוצמת אות, מוני סנכרון, מזהי שרת והגדרות מתקדמות בדפדפנים שבהם לא נבחרה העדפה. כל דפדפן יכול לשנות זאת מתפריט ההעדפות שלו."
+      },
+      "RSSI_BADGE": {
+        "label": "עוצמת אות",
+        "help": "הצגת עוצמת אות בזמן אמת על כל רמקול מחובר."
+      },
+      "BT_CHURN_THRESHOLD": {
+        "label": "מגבלת לולאת חיבור מחדש",
+        "help": "מספר מחזורי חיבור/ניתוק בתוך חלון הזמן שלאחריהם הגשר ישחרר רמקול. 0 משבית אפשרות זו."
+      },
+      "BT_CHURN_WINDOW": {
+        "label": "חלון לולאת חיבור מחדש",
+        "help": "חלון הזמן לספירת מחזורים אלו."
+      },
+      "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE": {
+        "label": "שחזור יציאת שמע חסרה",
+        "help": "פעיל כברירת מחדל. מבקש מרמקול שמשמש גם כמקור שמע (כגון Amazon Echo) לקבל שמע מיד עם החיבור, מחזיר כרטיס קול שנותר בפרופיל מקור לפרופיל יציאת שמע (תוך ניסיון חוזר קצר, כי חיבור חדש מחזיר \"Input/output error\" עד של-BlueZ יש את יציאת השמע), ואם יציאת השמע עדיין לא מופיעה, מחבר מחדש את הרמקול עד פעמיים בעשר דקות."
+      },
+      "EXPERIMENTAL_PA_MODULE_RELOAD": {
+        "label": "טעינה מחדש של מודול ה-Bluetooth של PulseAudio",
+        "help": "ניסיוני. מוצא אחרון כאשר PulseAudio מפסיק ליצור יציאות Bluetooth."
+      },
+      "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY": {
+        "label": "איפוס מתאם תקוע",
+        "help": "ניסיוני. לאחר שנגמרים ניסיונות החיבור מחדש, מכבה ומדליק או מאפס את מתאם ה-Bluetooth."
+      },
+      "EXPERIMENTAL_AIR_SENSOR": {
+        "label": "חיישן אוויר (רמקולי SBC)",
+        "help": "ניסיוני, בהפעלה יזומה; מצריך הפעלה מחדש של הגשר. מודד מתי השמע יוצא בפועל באוויר. מצריך סנכרון השמעה במצב מדידה או לולאה, רמקול Bluetooth SBC והרשאת CAP_NET_RAW. מודד במצב מדידה; מתקן מיקום במצב לולאה.",
+        "disabledReason": "יש להפעיל תחילה סנכרון השמעה (מצב מדידה או לולאה)."
+      },
+      "HA_INTEGRATION": {
+        "mode": {
+          "label": "חיבור אל Home Assistant",
+          "help": "MQTT מפרסם ישויות דרך מתווך ה-MQTT שלכם; אינטגרציה משתמשת באינטגרציה המותאמת של Sendspin Bridge.",
+          "options": {
+            "off": "כבוי",
+            "mqtt": "MQTT",
+            "rest": "אינטגרציה"
+          }
+        },
+        "mqtt": {
+          "broker": {
+            "label": "מתווך MQTT",
+            "help": "שם מארח או כתובת IP, או auto לשימוש בתוסף Mosquitto."
+          },
+          "port": {
+            "label": "פורט MQTT",
+            "help": "בדרך כלל 1883, או 8883 עם TLS."
+          },
+          "tls": {
+            "label": "שימוש ב-TLS",
+            "help": "הצפנת החיבור למתווך."
+          },
+          "username": {
+            "label": "משתמש MQTT",
+            "help": "השאירו ריק כאשר המתווך מתיר לקוחות אנונימימיים."
+          },
+          "password": {
+            "label": "סיסמת MQTT",
+            "help": "נשמרת בגשר ואינה מוצגת שוב לעולם."
+          },
+          "discovery_prefix": {
+            "label": "קידומת גילוי",
+            "help": "חייבת להתאים לקידומת גילוי ה-MQTT של Home Assistant."
+          },
+          "client_id": {
+            "label": "מזהה לקוח",
+            "help": "ערך ריק גוזר מזהה מהגשר."
+          }
+        },
+        "rest": {
+          "advertise_mdns": {
+            "label": "פרסום ברשת",
+            "help": "מאפשר ל-Home Assistant לגלות את הגשר ולהציע את האינטגרציה."
+          },
+          "supervisor_pair": {
+            "label": "צימוד דרך Supervisor",
+            "help": "ב-Home Assistant OS האינטגרציה מקבלת את האסימון שלה ללא צורך בהעתקה ידנית."
+          },
+          "advertise_host": {
+            "label": "כתובת מפורסמת",
+            "help": "הכתובת שבה Home Assistant משתמש כדי להגיע לגשר. הגדירו אותה כשהגשר נמצא מאחורי פרוקסי הפוך או NAT; ערך ריק מזהה אוטומטית."
+          },
+          "advertise_port": {
+            "label": "פורט מפורסם",
+            "help": "0 מפרסם את פורט ממשק האינטרנט."
+          }
+        }
+      },
+      "HA_AREA_NAME_ASSIST_ENABLED": {
+        "label": "שמות חדרים מתוך אזורים",
+        "help": "הצעת שמות חדרים לרמקולים מתוך אזורי Home Assistant."
+      },
+      "AUTH_ENABLED": {
+        "label": "דרישת התחברות",
+        "help": "בקשת סיסמה או חשבון לפני הצגת ממשק זה.",
+        "disabledReason": "יש להגדיר סיסמה תחילה."
+      },
+      "SESSION_TIMEOUT_HOURS": {
+        "label": "משך התחברות",
+        "help": "כמה זמן נמשכת התחברות."
+      },
+      "BRUTE_FORCE_PROTECTION": {
+        "label": "נעילה בכישלונות חוזרים",
+        "help": "חסימת התחברות לזמן מה לאחר יותר מדי סיסמאות שגויות."
+      },
+      "BRUTE_FORCE_MAX_ATTEMPTS": {
+        "label": "ניסיונות כושלים מותרים",
+        "help": "מספר סיסמאות שגויות בחלון הזמן לפני תחילת הנעילה."
+      },
+      "BRUTE_FORCE_WINDOW_MINUTES": {
+        "label": "חלון ספירה",
+        "help": "פרק הזמן שבו נספרים ניסיונות כושלים."
+      },
+      "BRUTE_FORCE_LOCKOUT_MINUTES": {
+        "label": "משך נעילה",
+        "help": "למשך כמה זמן ההתחברות נשארת חסומה."
+      },
+      "TRUSTED_PROXIES": {
+        "label": "שרתי פרוקסי מהימנים",
+        "help": "כתובת IP אחת בכל שורה. רק כתובות אלו רשאיות להעביר לגשר את כתובת הלקוח האמיתית."
+      },
+      "CHECK_UPDATES": {
+        "label": "בדיקת עדכונים",
+        "help": "חיפוש גרסאות חדשות ברקע."
+      },
+      "UPDATE_CHANNEL": {
+        "label": "ערוץ עדכונים",
+        "help": "יציב לשימוש יומיומי; גרסאות מועמדות לשחרור ובטא מגיעות מוקדם יותר ועלולות להכיל תקלות.",
+        "options": {
+          "stable": "יציב",
+          "rc": "מועמדת לשחרור",
+          "beta": "בטא"
+        }
+      },
+      "AUTO_UPDATE": {
+        "label": "התקנת עדכונים אוטומטית",
+        "help": "התקנת גרסה חדשה בערוץ הנבחר מיד עם מציאתה."
+      },
+      "STARTUP_BANNER_GRACE_SECONDS": {
+        "label": "זמן חסד בהפעלה",
+        "help": "המתנה של פרק זמן זה לאחר ההפעלה לפני הצגת רמזי הגדרה."
+      },
+      "RECOVERY_BANNER_GRACE_SECONDS": {
+        "label": "זמן חסד לשחזור",
+        "help": "המתנה של פרק זמן זה לפני הצעת תיקונים לרמקול שהתנתק."
+      }
+    },
+    "sectionsNav": "מקטעים",
+    "parts": {
+      "maConnection": {
+        "label": "חשבון Music Assistant",
+        "help": "התחברו כדי שהגשר יוכל להציג קבוצות ואת המתנגן כעת ולשלוט בתור.",
+        "change": "התחברות מחדש",
+        "signIn": "התחברות"
+      },
+      "sendspinTest": {
+        "label": "חיבור Sendspin",
+        "help": "בדיקה שהגשר מגיע ל-Music Assistant עם השרת והפורט שלמעלה.",
+        "run": "בדיקה",
+        "ok": "תקין",
+        "failed": "נכשל"
+      },
+      "adapters": {
+        "label": "מתאמים",
+        "help": "תנו למתאמים שם שתזהו. סיווג התקן הוא מעקף עבור רמקולים המסרבים למחשבים לא מוכרים; השאירו ריק אלא אם יש בכך צורך.",
+        "name": "שם",
+        "deviceClass": "סיווג התקן",
+        "deviceClassHelp": "ערך הקסדצימלי בן שש ספרות, לדוגמה 0x00010c (מחשב נייד). ערך ריק שומר על ברירת המחדל של המערכת."
+      },
+      "ha": {
+        "publisher": "מפרסם MQTT",
+        "publisherHelp": "מפרסם את הגשר ואת הרמקולים שלו כישויות ב-Home Assistant.",
+        "publisherBroker": "מחובר אל {broker}.",
+        "mosquitto": "תוסף Mosquitto",
+        "mosquittoMissing": "ב-Home Assistant עדיין אין מתווך MQTT. התקן את תוסף Mosquitto ולאחר מכן הגדר את המתווך ל-auto.",
+        "install": "התקן",
+        "broker": "מתווך",
+        "brokerHelp": "אתר את המתווך באופן אוטומטי, או בדוק את הכתובת ופרטי ההתחברות למטה לפני השמירה.",
+        "detect": "זהה",
+        "test": "בדוק",
+        "detected": "המתווך נמצא והפרטים מולאו.",
+        "notDetected": "לא נמצא מתווך; הזן את הפרטים ידנית.",
+        "testOk": "המתווך אישר את החיבור ({ms} מ״ש).",
+        "testFailed": "המתווך דחה את החיבור.",
+        "component": "אינטגרציית Sendspin Bridge",
+        "componentSeen": "קשר אחרון: {when}.",
+        "componentMissing": "התקן את האינטגרציה דרך HACS ולאחר מכן הוסף אותה ב-Home Assistant.",
+        "installHacs": "פתח ב-HACS",
+        "connected": "מחובר",
+        "mdns": "הכרזה ברשת",
+        "mdnsHelp": "Home Assistant מוצא את הגשר באמצעות הכרזה זו.",
+        "announced": "מוכרז",
+        "notAnnounced": "לא מוכרז"
+      },
+      "areaMap": {
+        "label": "חדרים לפי מתאם",
+        "help": "רמקולים המשויכים למתאם מקבלים את החדר שלו. מזהה האזור הוא החלק האחרון של כתובת האזור ב-Home Assistant (הגדרות ← אזורים).",
+        "areaId": "מזהה אזור",
+        "areaName": "שם חדר",
+        "tokenLabel": "אסימון גישה של Home Assistant",
+        "tokenPlaceholder": "הדבק אסימון גישה זמני של HA…",
+        "fetchAreas": "טען אזורים",
+        "applySuggestions": "החל התאמות",
+        "lookupFailed": "לא ניתן לטעון אזורים מ-Home Assistant.",
+        "loadedCount": "נטענו {count} אזורים מ-Home Assistant.",
+        "pickArea": "בחר אזור ב-Home Assistant",
+        "chooseArea": "בחר אזור…"
+      },
+      "password": {
+        "label": "סיסמה",
+        "set": "מוגדרת סיסמה להתחברות לממשק זה.",
+        "notSet": "עדיין אין סיסמה. צור סיסמה לפני הפעלת דרישת התחברות.",
+        "change": "שנה",
+        "create": "צור",
+        "current": "סיסמה נוכחית",
+        "new": "סיסמה חדשה",
+        "confirm": "הזן שוב את הסיסמה החדשה",
+        "tooShort": "לפחות 8 תווים.",
+        "save": "שמור סיסמה",
+        "changed": "הסיסמה נשמרה"
+      },
+      "tokens": {
+        "label": "אסימוני API",
+        "help": "עבור אינטגרציית Home Assistant והסקריפטים שלך: יש לשלוח כ-Authorization: Bearer <token>.",
+        "once": "העתק אסימון זה כעת. הוא לא יוצג שוב.",
+        "copy": "העתק",
+        "copied": "האסימון הועתק",
+        "created": "נוצר {when}",
+        "lastUsed": "שימוש אחרון {when}",
+        "revoke": "בטל",
+        "revokeConfirm": "לבטל אסימון זה? כל מה שמשתמש בו יפסיק לפעול.",
+        "newLabel": "שם האסימון",
+        "create": "צור אסימון"
+      },
+      "updates": {
+        "label": "גרסה {version}",
+        "available": "גרסה {version} זמינה.",
+        "upToDate": "לא נמצאה גרסה חדשה יותר בערוץ זה.",
+        "check": "בדוק כעת",
+        "install": "עדכון"
+      },
+      "backup": {
+        "export": "ייצוא",
+        "exportHelp": "הורד את התצורה ללא סיסמאות ואסימונים.",
+        "download": "הורד",
+        "import": "ייבוא",
+        "importHelp": "החלף את התצורה בקובץ שיוצא קודם לכן. סודות שכבר קיימים בגשר יישמרו.",
+        "choose": "בחר קובץ",
+        "imported": "התצורה יובאה",
+        "confirmTitle": "להחליף את התצורה?",
+        "confirmLabel": "החלף",
+        "raw": "ערוך כ-JSON",
+        "rawHelp": "עבור מפתחות שמסך זה אינו מציג. השינויים נשמרים באמצעות כפתור השמירה.",
+        "edit": "ערוך",
+        "apply": "החל"
+      },
+      "latency": {
+        "label": "תבניות חוצץ",
+        "recommended": "מומלץ"
+      },
+      "maPairing": {
+        "label": "צימוד ל-Music Assistant",
+        "help": "Music Assistant חייב לתת אמון בגשר זה לפני שיוכל לנגן את שמע המקור.",
+        "whereToEnter": "ב-Music Assistant: הגדרות ← נגנים ← גשר זה ← הגדר ← קוד צימוד סטטי.",
+        "routing": "ההפעלה והניתוב נשארים ב-Music Assistant; הגשר רק לוכד את השמע.",
+        "notPaired": "עדיין לא מצומד. פתח חלון צימוד ולאחר מכן הזן את הקוד ב-Music Assistant."
+      },
+      "sourceMode": {
+        "label": "מקור שמע",
+        "help": "לכוד שמע Bluetooth ממכשיר מצומד והצע אותו ל-Music Assistant. כבוי כברירת מחדל; הפעלה מתחילה את המקור מיד.",
+        "off": "המקור כבוי. הפעל אותו כדי להתחיל בלכידת כניסת המקור שנבחרה.",
+        "failed": "לא ניתן להפעיל את המקור. בדוק את Music Assistant ואת שרת השמע המארח, ונסה שוב.",
+        "confirmTitle": "לכבות את מצב המקור?",
+        "confirmBody": "הכניסה הפעילה תשוחרר והלכידה שלה תיעצר. הנגנים יחזרו לרשימת הרמקולים.",
+        "confirmDisable": "כבה מצב מקור"
+      },
+      "sourceTarget": {
+        "label": "נגן מקור ב-",
+        "help": "בחר נגן או קבוצה של Music Assistant. \"בחר ב-Music Assistant\" משאיר את הניתוב ב-MA; תור נבחר מפעיל שם את המקור אוטומטית.",
+        "default": "בחר ב-Music Assistant",
+        "groups": "קבוצות",
+        "players": "נגנים",
+        "unavailable": "לא זמין",
+        "apiUnavailable": "הוסף אסימון API של Music Assistant כדי לבחור יעד כאן. עד אז, בחר את המקור ב-Music Assistant.",
+        "apiUnavailableAction": "הגדרות Music Assistant",
+        "loading": "טוען נגני Music Assistant…",
+        "loadFailed": "לא ניתן לטעון נגני Music Assistant.",
+        "saveFailed": "לא ניתן לשמור את היעד.",
+        "playFailed": "המקור לא הצליח להתחיל ביעד שנבחר.",
+        "note": "המקור מתחיל בנגן או בקבוצה זו כאשר מכשיר מתחיל בהזרמה. בחר \"בחר ב-Music Assistant\" אם אתה מעדיף לנתב אותו שם.",
+        "unsupported": "לא נתמך",
+        "unsupportedSelected": "נגן זה אינו מקבל מקורות שמע חיים. בחר נגן או קבוצה אחרים."
+      },
+      "guidancePrefs": {
+        "showOnboarding": {
+          "label": "הצג רשימת משימות להגדרה",
+          "help": "מציג את שלבי ההגדרה הראשונית בדף המכשירים עד להשלמתם או הסתרתם."
+        },
+        "showRecovery": {
+          "label": "הצג התראות תשומת לב ושחזור",
+          "help": "מציג כרזות הדרכה של הגשר כאשר נדרשת תשומת לב."
+        },
+        "reset": {
+          "label": "התראות מוסתרות",
+          "help": "שחזור הודעות ורשימות משימות שנסגרו בדפדפן זה.",
+          "action": "שחזור הודעות מוסתרות",
+          "actionWithCount": "שחזור מוסתרות ({count})"
+        }
+      }
+    },
+    "leaveConfirm": "יש הגדרות שלא נשמרו. לצאת בכל זאת?",
+    "device": {
+      "name": {
+        "label": "שם",
+        "help": "מוצג כשם הנגן ב-Music Assistant."
+      },
+      "backend": {
+        "adapter": {
+          "label": "מתאם Bluetooth",
+          "help": "המתאם שמחבר רמקול זה. מצב אוטומטי משתמש במתאם ברירת המחדל."
+        },
+        "sink": {
+          "label": "יציאת שמע",
+          "help": "יציאת השמע במחשב זה שאליה נגן זה מנגן. יציאות שבשימוש נגן אחר אינן מוצעות."
+        }
+      },
+      "room_name": {
+        "label": "חדר",
+        "help": "מוצג לצד הנגן ומוצע ל-Home Assistant."
+      },
+      "room_id": {
+        "label": "מזהה אזור ב-Home Assistant",
+        "help": "מקשר את הרמקול לאזור ב-Home Assistant."
+      },
+      "volume_controller": {
+        "label": "בקרת עוצמת שמע",
+        "help": "PulseAudio משנה את עוצמת השמע של הרמקול במערכת; Sendspin משנה את העוצמה בהזרמת השמע עצמה.",
+        "options": {
+          "pa": "PulseAudio",
+          "sendspin": "הזרמת Sendspin"
+        }
+      },
+      "listen_port": {
+        "label": "פורט נגן",
+        "help": "הפורט שאליו Music Assistant מתחבר עבור רמקול זה. השארה ריקה בוחרת אוטומטית."
+      },
+      "idle_mode": {
+        "label": "במצב סרק",
+        "help": "מה הגשר עושה כשאין ניגון.",
+        "options": {
+          "default": "שמירה על חיבור",
+          "power_save": "חיסכון בחשמל",
+          "auto_disconnect": "ניתוק",
+          "keep_alive": "שמירה על הרמקול ער"
+        }
+      },
+      "power_save_delay_minutes": {
+        "label": "חיסכון בחשמל לאחר",
+        "help": "הפעלת חיסכון בחשמל לאחר פרק זמן זה ללא שמע."
+      },
+      "idle_disconnect_minutes": {
+        "label": "ניתוק לאחר",
+        "help": "ניתוק Bluetooth לאחר פרק זמן זה ללא שמע. 0 מבטל ניתוק."
+      },
+      "start_in_standby": {
+        "label": "הפעלה במצב המתנה",
+        "help": "שמירת Bluetooth מנותק בהפעלת הגשר וחיבור רק כאשר Music Assistant מנגן לרמקול זה."
+      },
+      "keep_alive_method": {
+        "label": "אות שמירת ערנות",
+        "help": "צליל בלתי נשמע בתדר 2 Hz מתאים לרוב הרמקולים; שקט עוזר למעטים שמגיבים לצליל.",
+        "options": {
+          "infrasound": "צליל בלתי נשמע",
+          "silence": "שקט",
+          "none": "ללא"
+        }
+      },
+      "keepalive_interval": {
+        "label": "מרווח בין אותות",
+        "help": "זמן בין פרצי אותות שמירת הערנות."
+      },
+      "static_delay_ms": {
+        "label": "פיצוי השהיית רמקול",
+        "help": "בכמה איחור רמקול זה מנגן את השמע. הגשר שולח את השמע מוקדם יותר בשיעור זה כדי שיישאר מסונכרן עם הקבוצה."
+      },
+      "min_buffer_ms": {
+        "label": "חוצץ מינימלי",
+        "help": "כמות השמע שהרמקול שומר בתור בזמן ניגון."
+      },
+      "required_lead_time_ms": {
+        "label": "זמן הכנה להפעלה",
+        "help": "הזמן שהרמקול צריך לפני השמעת הצליל הראשון."
+      },
+      "allow_call_mode": {
+        "label": "אפשר פרופיל אוזנייה (שיחות)",
+        "help": "כבוי משאיר את הרמקול ב-A2DP למוזיקה ומחזיר את הכרטיס אם המארח משחזר פרופיל אוזנייה. מופעל מאפשר לאפליקציה אחרת להשתמש במיקרופון הרמקול לשיחות; איכות השמע יורדת ל-8 kHz מונו בזמן שפרופיל זה פעיל."
+      },
+      "warm_hold_seconds": {
+        "label": "החזקה חמה לאחר עצירה",
+        "help": "מספר שניות לשמירת יציאת השמע פתוחה בין רצועות או מעברים כדי שההזרמה הבאה תתחיל בצורה חלקה."
+      }
+    },
+    "deviceGroups": {
+      "speaker": "רמקול",
+      "idle": "התנהגות במצב סרק",
+      "sync": "תזמון"
+    },
+    "leave": "יציאה ללא שמירה",
+    "search": "חיפוש בהגדרות",
+    "nothingFound": "אין התאמות עבור \"{q}\".",
+    "changed": "שונה",
+    "loadFailed": "לא ניתן היה לטעון את ההגדרות.",
+    "retry": "נסה שוב",
+    "autosave": {
+      "saved": "נשמר",
+      "failed": "לא נשמר: {reason}",
+      "hint": "השינויים נשמרים אוטומטית.",
+      "saving": "שומר…"
+    },
+    "appliesAfterRestart": "חלק מההגדרות כאן חלות לאחר הפעלה מחדש; השמירה תציע הפעלה מחדש בעת הצורך.",
+    "timezone": {
+      "preview": "שעה מקומית: {time}",
+      "invalid": "שם אזור זמן IANA לא מוכר"
+    }
+  },
+  "timing": {
+    "suggestion": "פיצוי השהיה מוצע: {value} ms",
+    "applySuggestion": "החל",
+    "history": {
+      "title": "תזמון אחרון",
+      "syncError": "שגיאת סנכרון {ms} ms",
+      "empty": "אין עדיין דגימות תזמון; הן מופיעות בזמן שהרמקול מנגן.",
+      "buffer": "שמע בחוצץ",
+      "error": "שגיאת סנכרון"
+    },
+    "playout": {
+      "title": "השמעה",
+      "yes": "כן",
+      "no": "לא",
+      "settling": "מתייצב, עד {s} שניות",
+      "fallback": "סנכרון ההשמעה חזר ליציאה הרגילה: {reason}",
+      "unknownReason": "סיבה לא ידועה",
+      "rows": {
+        "error": "שגיאה",
+        "p95": "שגיאה p95",
+        "slope": "סחיפת שגיאה",
+        "corrections": "תיקונים",
+        "jumps": "קפיצות",
+        "underruns": "חוסרי חוצץ",
+        "paLatency": "השהיית PulseAudio",
+        "hostLatency": "השהיית מארח",
+        "sinkRate": "קצב יציאה",
+        "clockSlew": "הטיית שעון",
+        "warm": "מצב חם",
+        "warmHold": "החזקה חמה",
+        "measurementMode": "מצב מדידה"
+      }
+    },
+    "air": {
+      "title": "חיישן אוויר",
+      "chip": "אוויר: {state}, H {h} ms",
+      "chipNoH": "אוויר: {state}",
+      "states": {
+        "off": "כבוי",
+        "unavailable": "לא זמין",
+        "unsupported_codec": "מקודד לא נתמך",
+        "unsupported_input": "כניסה לא נתמכת",
+        "no_signal": "אין אות",
+        "acquiring": "רוכש אות",
+        "locked": "נעול",
+        "holding": "בהחזקה",
+        "no_lock": "הנעילה אבדה"
+      },
+      "rows": {
+        "state": "מצב",
+        "host": "מיקום מארח",
+        "confidence": "רמת ביטחון",
+        "psr": "יחס שיא (PSR)",
+        "lock": "אומת לאחרונה"
+      },
+      "agoSeconds": "לפני {s} שניות",
+      "reasons": {
+        "needs_measure": "נדרש סנכרון פלט במצב מדידה או לולאה.",
+        "not_bluetooth": "רק רמקולי Bluetooth נתמכים.",
+        "cpu_budget": "נעצר: החיישן צרך יותר מדי זמן מעבד.",
+        "internal_error": "נעצר לאחר שגיאה פנימית; יופעל מחדש בהזרמה הבאה.",
+        "playout_fallback": "סנכרון הפלט חזר ליציאה הרגילה.",
+        "unsupported_input": "תבנית השמע אינה נתמכת (44.1 ו-48 קילו-הרץ, 16 עד 32 סיביות).",
+        "no_cap_net_raw": "מנטר ה-Bluetooth אינו זמין (נדרשת הרשאת CAP_NET_RAW).",
+        "unsupported_platform": "במערכת זו אין מנטר Bluetooth HCI (Linux בלבד).",
+        "monitor_error": "מנטר ה-Bluetooth נכשל.",
+        "sbc_params": "פרמטרי הזרמת SBC אינם נתמכים.",
+        "sbc_fragmented": "הרמקול מפצל מסגרות SBC על פני מספר חבילות.",
+        "codec": "הרמקול משתמש במקודד {codec}; רק SBC נתמך.",
+        "unknown": "סיבה: {reason}"
+      },
+      "correction": {
+        "bias": "הטיית אוויר {value} מ״ש",
+        "corrections": "תיקוני אוויר {n}",
+        "state": "הטיית אוויר: {state}",
+        "states": {
+          "none": "ללא",
+          "seeded": "מוזן מראש",
+          "seeding": "בהזנה",
+          "active": "פעיל",
+          "held": "מושהה"
+        }
+      }
+    },
+    "details": "פרטים טכניים",
+    "maSync": {
+      "label": "כיול סנכרון קבוצה",
+      "help": "כיול השהיה אקוסטית של רמקול ותיקון חדר פועלים ב-Music Assistant תחת הגדרות -> Sendspin Sync.",
+      "open": "כיול ב-Music Assistant"
+    },
+    "calibrationActive": "כיול או תיקון חדר של Music Assistant פועל כעת — התאמות סנכרון אוטומטיות מושהות ועריכת השהיה ידנית נעולה.",
+    "calibrationSilentHint": "רמקול זה מושתק כעת או בעוצמת שמע 0%. בטל השתקה והגבר את עוצמת השמע לפני תחילת הכיול ב-Music Assistant."
+  },
+  "system": {
+    "bridge": "גשר",
+    "uptime": "זמן פעילות",
+    "memory": "זיכרון",
+    "platform": "פלטפורמה",
+    "python": "Python",
+    "audio": "שרת שמע",
+    "bluez": "BlueZ",
+    "downloads": "הורדות",
+    "downloadAction": "הורדה",
+    "download": {
+      "report": {
+        "label": "דוח אבחון",
+        "help": "כל מה שנדרש לדיווח באג, ללא פרטים רגישים."
+      },
+      "logs": {
+        "label": "יומן שירות",
+        "help": "יומן הגשר כטקסט."
+      },
+      "timeline": {
+        "label": "ציר זמן לשחזור",
+        "help": "אירועי הפעלה ומכשירים כקובץ CSV."
+      },
+      "config": {
+        "label": "תצורה",
+        "help": "ללא סיסמאות ואסימונים."
+      }
+    },
+    "players": "תהליכי נגנים",
+    "noPlayers": "אין תהליכי נגנים פעילים.",
+    "player": "נגן",
+    "restarts": "הפעלות מחדש",
+    "state": "מצב",
+    "running": "פועל",
+    "reconnecting": "מתחבר מחדש",
+    "stopped": "נעצר",
+    "hooks": {
+      "title": "Webhooks",
+      "help": "הגשר שולח בקשות POST עם אירועי מכשיר וגשר לכתובות אלה. הן נשמרות עד להפעלה מחדש של הגשר.",
+      "allEvents": "כל האירועים",
+      "counts": "{ok} נמסרו, {failed} נכשלו",
+      "remove": "הסרה",
+      "url": "כתובת",
+      "categories": "קטגוריות (אופציונלי)",
+      "add": "הוספה"
+    }
+  },
+  "guidance": {
+    "title": "דורש תשומת לב",
+    "done": "בוצע: {action}",
+    "dismiss": "סגירת התראה"
+  },
+  "nav": {
+    "home": "מכשירים",
+    "homeShort": "מכשירים",
+    "groups": "קבוצות",
+    "groupsShort": "קבוצות",
+    "settings": "הגדרות",
+    "settingsShort": "הגדרות",
+    "diagnostics": "אבחון",
+    "diagnosticsShort": "תקינות",
+    "hardware": "חומרה",
+    "hardwareShort": "חומרה"
+  },
+  "home": {
+    "connected": "{n} מתוך {total} מחוברים ב-Bluetooth",
+    "playing": "{n} מנגנים",
+    "source": {},
+    "checklist": {
+      "title": "צעדים ראשונים",
+      "progress": "{done} מתוך {total} הושלמו",
+      "speaker": "הוספת הרמקול הראשון",
+      "speakerAction": "הוספת רמקול",
+      "ma": "התחברות ל-Music Assistant",
+      "maAction": "פתיחת הגדרות",
+      "dismiss": "הסתרת צעדים ראשונים"
+    }
+  },
+  "groups": {
+    "via": "Music Assistant בכתובת {url}",
+    "connectFirst": "חבר את הגשר ל-Music Assistant כדי לצפות בקבוצות שלו ולשלוט בהן.",
+    "refresh": "רענון"
+  },
+  "addSpeaker": {
+    "title": "הוספת מכשיר",
+    "findHelp": "העבר את הרמקול למצב צימוד. רמקולים קרובים יופיעו למטה.",
+    "scan": "חיפוש",
+    "scanAgain": "חיפוש נוסף",
+    "scanHint": "העבר את הרמקול למצב צימוד ולאחר מכן לחץ על חיפוש.",
+    "looking": "מחפש רמקולים…",
+    "add": "הוספה",
+    "signal": {
+      "success": "חזק",
+      "warning": "בינוני",
+      "error": "חלש",
+      "neutral": "—"
+    },
+    "trouble": "הרמקול לא נמצא או שהצימוד נכשל?",
+    "alreadyPaired": "בחר רמקול שכבר מצומד",
+    "backToScan": "חזרה לחיפוש",
+    "paired": "צומד. תן לו שם וחדר.",
+    "roomHint": "אופציונלי. מוצג עם הנגן ומוצע ל-Home Assistant.",
+    "addToBridge": "הוספה לגשר",
+    "addedTitle": "{name} נוסף לגשר.",
+    "testHelp": "השמע נקישה קצרה כדי לבדוק ששומעים אותה.",
+    "waiting": "מחבר את השמע של הרמקול — הפעולה אורכת מספר שניות.",
+    "testSound": "השמעת צליל בדיקה",
+    "done": "סיום",
+    "tabs": {
+      "bluetooth": "רמקול",
+      "audio": "יציאת שמע",
+      "source": "מקור שמע"
+    },
+    "audio": {
+      "intro": "נגן דרך יציאת שמע של מחשב זה, כגון USB DAC, כרטיס קול או HDMI.",
+      "none": "לא נמצאו יציאות שמע.",
+      "refresh": "רענן",
+      "inUse": "כבר בשימוש על ידי נגן אחר",
+      "named": "בחר שם וחדר עבור יציאה זו.",
+      "looking": "מחפש יציאות שמע…",
+      "taken": "נגן אחר כבר משתמש ביציאה זו."
+    },
+    "pairing": "מצמד את {name}…",
+    "errorNext": "ודא שהרמקול במצב צימוד וקרוב למתאם, ולאחר מכן נסה שוב.",
+    "source": {
+      "help": "בחר כניסת שמע מקומית או צמד מכשיר Bluetooth. פעולה זו עובדת גם כאשר Music Assistant עדיין אינו מצומד.",
+      "bluetooth": "מקור Bluetooth",
+      "local": "כניסה מקומית",
+      "maHint": "Music Assistant עדיין אינו מצומד; באפשרותך להוסיף את המקור כעת ולצמד את Music Assistant מאוחר יותר.",
+      "pairing": "חלון הצימוד פתוח: {time}",
+      "pairingHint": "בטלפון, בטאבלט או במחשב הנייד, בחר את הגשר בהגדרות Bluetooth ואפשר שמע מדיה.",
+      "stopPairing": "עצור צימוד",
+      "pair": "צמד מכשיר",
+      "pairHint": "הגשר הופך לגלוי למשך שתי דקות.",
+      "noBluetooth": "עדיין לא צומד מקור Bluetooth.",
+      "showMonitors": "הצג מקורות שמע של המערכת",
+      "refresh": "רענן",
+      "captureUnavailable": "לכידת שמע אינה זמינה במארח זה ({kind}); צימוד עדיין פועל, אך לא ניתן להוסיף כניסות מקומיות.",
+      "choose": "בחר",
+      "noLocal": "לא נמצאה כניסת שמע מקומית.",
+      "node": "כניסת שמע",
+      "nodeHint": "שם מקור PulseAudio או node.name של PipeWire. בחר כניסה שהתגלתה למעלה או הזן ידנית.",
+      "name": "שם",
+      "add": "הוסף כניסה",
+      "manualHint": "הכניסה נשמרה אך אינה מופעלת: השתמש במתג המקור בהגדרות כשתרצה להתחיל בלכידה.",
+      "added": "{name} נוסף.",
+      "localFailed": "לא ניתן לטעון כניסות שמע מקומיות.",
+      "pairFailed": "לא ניתן לפתוח את חלון הצימוד.",
+      "addFailed": "לא ניתן להוסיף כניסת שמע זו."
+    }
+  },
+  "connection": {
+    "lost": "החיבור לגשר אבד — מתחבר מחדש. ייתכן שהתצוגה אינה עדכנית.",
+    "reload": "טען מחדש"
+  },
+  "shortcuts": {
+    "title": "קיצורי מקלדת",
+    "places": "עבור אל רמקולים, קבוצות, הגדרות, אבחון, חומרה",
+    "add": "הוסף רמקול",
+    "search": "חפש בדף זה",
+    "help": "הצג רשימה זו",
+    "close": "סגור תיבת דו-שיח או תפריט"
+  },
+  "speaker": {
+    "retryA2dp": "נסה A2DP שוב",
+    "groups": {
+      "connection": "חיבור",
+      "bridge": "בגשר זה"
+    },
+    "reconnect": "התחבר מחדש",
+    "standby": "העבר להמתנה",
+    "wake": "הער",
+    "claim": "השתמש בגשר זה כמקור",
+    "handOver": "שחרר רמקול",
+    "takeBack": "החזר רמקול",
+    "disable": "השבת",
+    "enable": "הפעל",
+    "remove": "הסר רמקול",
+    "removeTitle": "להסיר את {name}?",
+    "removeMessage": "הנגן שלו ייעלם מ-Music Assistant וצימוד ה-Bluetooth שלו יוסר. כדי להשתמש בו שוב, הוסף אותו כרמקול חדש.",
+    "settings": "הגדרות",
+    "repairTitle": "לצמד את {name} שוב?"
+  },
+  "server": {
+    "action": {
+      "apply_latency_recommended": {
+        "label": "החל השהיה של {value} ms"
+      },
+      "edit_ma_server": {
+        "label": "ערוך את שרת Music Assistant"
+      },
+      "enable_device": {
+        "label": "הפעל | הפעל {count} רמקולים"
+      },
+      "open_adapter_settings": {
+        "label": "פתח הגדרות מתאם"
+      },
+      "open_audio_diagnostics": {
+        "label": "פתח אבחון"
+      },
+      "open_bluetooth_settings": {
+        "label": "פתח הגדרות Bluetooth"
+      },
+      "open_config": {
+        "label": "פתח הגדרות"
+      },
+      "open_devices_settings": {
+        "label": "פתח הגדרות רמקול"
+      },
+      "open_diagnostics": {
+        "label": "פתח אבחון"
+      },
+      "open_ma_settings": {
+        "label": "פתח הגדרות Music Assistant"
+      },
+      "open_output_diagnostics": {
+        "label": "פתח אבחון"
+      },
+      "open_player_settings": {
+        "label": "פתח הגדרות נגן"
+      },
+      "open_runtime_diagnostics": {
+        "label": "פתח אבחון"
+      },
+      "prefer_sbc_codec": {
+        "label": "העדף את המקודד SBC"
+      },
+      "recheck_outputs": {
+        "label": "בדוק יציאות שמע מחדש"
+      },
+      "reclaim_bluetooth": {
+        "label": "החזר רמקול | החזר {count} רמקולים"
+      },
+      "reconnect_device": {
+        "label": "חבר רמקול מחדש | חבר {count} רמקולים מחדש"
+      },
+      "release_bluetooth": {
+        "label": "שחרר רמקול"
+      },
+      "repair_speaker": {
+        "label": "צמד רמקול שוב"
+      },
+      "rerun_checks": {
+        "label": "הרץ את הבדיקות שוב"
+      },
+      "rerun_preflight": {
+        "label": "הרץ את בדיקת המארח שוב"
+      },
+      "retry_ma_discovery": {
+        "label": "מצא את Music Assistant שוב"
+      },
+      "revalidate_ma_link": {
+        "label": "בדוק את קישור Music Assistant שוב"
+      },
+      "review_buffer_settings": {
+        "label": "סקור הגדרות חוצץ"
+      },
+      "review_diagnostics": {
+        "label": "סקור אבחון"
+      },
+      "review_latency_settings": {
+        "label": "סקור הגדרות השהיה"
+      },
+      "review_pulse_latency": {
+        "label": "סקור השהיית שמע"
+      },
+      "scan_devices": {
+        "label": "סרוק רמקולים"
+      },
+      "start_pairing": {
+        "label": "התחל צימוד"
+      },
+      "test_ma_connection": {
+        "label": "בדוק את החיבור ל-Music Assistant"
+      },
+      "tune_latency_compensation": {
+        "label": "כוונן פיצוי השהיה"
+      },
+      "unmute_speaker": {
+        "label": "בטל השתקת רמקול"
+      }
+    },
+    "blocked": {
+      "daemon_disconnected": {
+        "message": "קישור השמע אל Music Assistant אינו מחובר."
+      },
+      "ma_disconnected": {
+        "message": "הגשר אינו מחובר אל ה-API של Music Assistant."
+      },
+      "ma_queue_unknown": {
+        "message": "ל-Music Assistant עדיין אין תור עבור רמקול זה."
+      },
+      "ma_reconnecting": {
+        "message": "Music Assistant מתחבר מחדש."
+      },
+      "no_sink": {
+        "message": "לא הוגדרה יציאת שמע."
+      },
+      "not_paired": {
+        "message": "הרמקול אינו מצומד יותר. העבר אותו למצב צימוד וצמד אותו שוב."
+      },
+      "reconnecting": {
+        "message": "חיבור מחדש כבר מתבצע."
+      },
+      "released": {
+        "message": "ה-Bluetooth משוחרר מהגשר. החזר את הרמקול תחילה."
+      },
+      "stopping": {
+        "message": "הנגן נעצר."
+      }
+    },
+    "cause": {
+      "air_not_effective": {
+        "text": "חיישן האוויר אינו פועל עבור רמקול זה (נדרש רמקול Bluetooth)."
+      },
+      "air_not_locked": {
+        "text": "חיישן האוויר לא ננעל על ההזרמה של רמקול זה מאז שהופעל."
+      },
+      "air_unavailable": {
+        "text": "חיישן האוויר אינו יכול לפעול עבור רמקול זה (ראה את מצב חיישן האוויר שלו)."
+      },
+      "cpu_budget": {
+        "text": "קריאת מוניטור ה-Bluetooth צרכה יותר CPU מהתקציב שלו, לכן חיישן האוויר כבוי עד שהגשר יופעל מחדש."
+      },
+      "internal_error": {
+        "text": "חיישן האוויר נתקל בשגיאה פנימית וכיבה את עצמו (פרטים ביומן)."
+      },
+      "module_suspend_on_idle": {
+        "text": "המודול module-suspend-on-idle של PulseAudio טעון ומשהה יציאות במצב סרק."
+      },
+      "monitor_error": {
+        "text": "שקע מוניטור ה-Bluetooth נכשל; הגשר ממשיך לנסות שוב."
+      },
+      "no_cap_net_raw": {
+        "text": "הגשר אינו יכול לפתוח את שקע מוניטור ה-Bluetooth: נדרשת היכולת NET_RAW (הוסף את NET_RAW אל cap_add של המכולה)."
+      },
+      "observed_suspend": {
+        "text": "המארח השהה את יציאת השמע של רמקול זה בזמן שהרמקול היה מחובר ובמצב סרק."
+      },
+      "playout_fallback": {
+        "text": "מנוע ההשמעה חזר לנגן מדור קודם, כך שאין לוח זמנים להשוואה."
+      },
+      "sink_ambiguous": {
+        "text": "מספר יציאות זהות תואמות לה ולא ניתן להבחין ביניהן."
+      },
+      "sink_in_use": {
+        "text": "נגן אחר כבר מנגן אליה."
+      },
+      "sink_unplugged": {
+        "text": "היא מנותקת או ששמה שונה."
+      },
+      "unknown_suspend": {
+        "text": "המארח השהה את יציאת השמע של רמקול זה."
+      },
+      "unsupported_input": {
+        "text": "פורמט השמע של ההזרמה אינו נתמך (חיישן האוויר דורש 44.1 או 48 kHz)."
+      },
+      "unsupported_platform": {
+        "text": "במערכת זו אין שקע ניטור Bluetooth (ב-Linux בלבד)."
+      },
+      "wireplumber_suspend_timeout": {
+        "text": "WirePlumber משהה צומתי Bluetooth לא פעילים (session.suspend-timeout-seconds)."
+      }
+    },
+    "event": {
+      "audio-stream-stalled": {
+        "summary": "הניגון פעיל אך לא מגיעה הזרמת שמע",
+        "title": "השמע נעצר"
+      },
+      "audio-streaming": {
+        "summary": "הזרמת השמע הפכה לפעילה",
+        "title": "הזרמת שמע"
+      },
+      "bluetooth-connected": {
+        "summary": "רמקול Bluetooth התחבר",
+        "title": "רמקול חובר"
+      },
+      "bluetooth-disconnected": {
+        "summary": "רמקול Bluetooth התנתק",
+        "title": "רמקול נותק"
+      },
+      "bluetooth-reconnect-failed": {
+        "summary": "החיבור מחדש של Bluetooth נכשל",
+        "title": "חיבור מחדש נכשל"
+      },
+      "bluetooth-reconnected": {
+        "summary": "החיבור מחדש של Bluetooth הצליח",
+        "title": "רמקול חובר מחדש"
+      },
+      "bluetooth-standby-entered": {
+        "summary": "הרמקול עבר למצב המתנה לאחר {idle_minutes} דקות ללא שמע",
+        "title": "המתנה"
+      },
+      "bluetooth-standby-exited": {
+        "summary": "הרמקול מתעורר ממצב המתנה",
+        "title": "מתעורר"
+      },
+      "bt-management-disabled": {
+        "summary": "הגשר שחרר את חיבור ה-Bluetooth של רמקול זה",
+        "title": "Bluetooth שוחרר"
+      },
+      "bt-management-reclaimed": {
+        "summary": "הרמקול התחבר מחדש מעצמו, ולכן הגשר החזיר לעצמו את חיבור ה-Bluetooth",
+        "title": "Bluetooth הוחזר"
+      },
+      "daemon-connected": {
+        "summary": "הנגן התחבר אל Music Assistant",
+        "title": "קישור שמע פעיל"
+      },
+      "daemon-disconnected": {
+        "summary": "הנגן התנתק מ-Music Assistant",
+        "title": "קישור שמע מנותק"
+      },
+      "health-bluetooth_disconnected": {
+        "summary": "רמקול ה-Bluetooth מנותק",
+        "title": "מנותק"
+      },
+      "health-a2dp_unavailable": {
+        "summary": "המארח רשם רק פרופיל HFP/שיחה; לא ניתן לנגן מוזיקה עד ש-A2DP יחזור.",
+        "title": "A2DP אינו זמין"
+      },
+      "health-daemon_disconnected": {
+        "summary": "נגן Sendspin אינו מחובר",
+        "title": "קישור שמע מנותק"
+      },
+      "health-error": {
+        "summary": "{error}",
+        "title": "שגיאה"
+      },
+      "health-foreign_server": {
+        "summary": "מחובר אל Music Assistant בכתובת {host} {name}, ולא אל ה-Music Assistant של גשר זה",
+        "title": "Music Assistant אחר"
+      },
+      "health-idle": {
+        "summary": "לא פעיל",
+        "title": "לא פעיל"
+      },
+      "health-ma_reconnecting": {
+        "summary": "החיבור אל Music Assistant מתרענן",
+        "title": "מרענן קישור ל-Music Assistant"
+      },
+      "health-output_missing": {
+        "summary": "יציאת השמע חסרה",
+        "title": "יציאת שמע חסרה"
+      },
+      "health-playback_without_audio": {
+        "summary": "הניגון פעיל אך לא מגיעה הזרמת שמע",
+        "title": "השמע נעצר"
+      },
+      "health-reconnecting": {
+        "summary": "מתבצע חיבור מחדש של Bluetooth",
+        "title": "מתחבר מחדש"
+      },
+      "health-released": {
+        "summary": "חיבור ה-Bluetooth שוחרר מהגשר",
+        "title": "משוחרר"
+      },
+      "health-resyncing": {
+        "summary": "השמע מסונכרן מחדש",
+        "title": "מסנכרן מחדש"
+      },
+      "health-sink_muted": {
+        "summary": "יציאת השמע מושתקת במערכת",
+        "title": "יציאת שמע מושתקת"
+      },
+      "health-stopping": {
+        "summary": "הנגן נעצר",
+        "title": "עוצר"
+      },
+      "ma-monitor-stale": {
+        "summary": "החיבור אל Music Assistant נותק: {error}",
+        "title": "קישור ל-Music Assistant אבד"
+      },
+      "ma-server-refused": {
+        "summary": "Music Assistant בכתובת {host} נדחה: גשר זה שייך ל-{owner}",
+        "title": "Music Assistant נדחה"
+      },
+      "playback-started": {
+        "summary": "הניגון התחיל",
+        "title": "הניגון התחיל"
+      },
+      "playback-stopped": {
+        "summary": "הניגון נעצר",
+        "title": "הניגון נעצר"
+      },
+      "reanchoring": {
+        "summary": "תזמון ההזרמה מסונכרן מחדש",
+        "title": "מסנכרן מחדש"
+      },
+      "reconnecting": {
+        "summary": "מתבצע חיבור מחדש של Bluetooth",
+        "title": "מתחבר מחדש"
+      },
+      "runtime-error-cleared": {
+        "summary": "השגיאה חלפה",
+        "title": "השגיאה נוקתה"
+      },
+      "runtime-error": {
+        "summary": "{error}",
+        "title": "שגיאה"
+      },
+      "sink-lost": {
+        "summary": "יציאת השמע נותקה; הנגן ממתין על יציאה חלופית זמנית",
+        "title": "יציאת שמע אבדה"
+      },
+      "sink-muted": {
+        "summary": "יציאת השמע מושתקת במערכת",
+        "title": "יציאת שמע מושתקת"
+      },
+      "sink-rematched": {
+        "summary": "יציאת השמע נמצאה תחת שם חדש: {sink}",
+        "title": "שם יציאת השמע שונה"
+      },
+      "sink-restored": {
+        "summary": "יציאת השמע חזרה: {sink}",
+        "title": "יציאת השמע חזרה"
+      },
+      "sink-unmuted": {
+        "summary": "השתקת יציאת השמע בוטלה",
+        "title": "השתקת יציאת השמע בוטלה"
+      },
+      "startup-config": {
+        "summary": "טוען תצורה",
+        "title": "תצורה"
+      },
+      "startup-devices": {
+        "summary": "רשימת הרמקולים מוכנה",
+        "title": "רמקולים"
+      },
+      "startup-failed": {
+        "summary": "האתחול נכשל: {message}",
+        "title": "האתחול נכשל"
+      },
+      "startup-idle": {
+        "summary": "האתחול החל",
+        "title": "אתחול"
+      },
+      "startup-integrations": {
+        "summary": "שילוב Music Assistant אותחל",
+        "title": "אינטגרציות"
+      },
+      "startup-ready": {
+        "summary": "האתחול הושלם",
+        "title": "מוכן"
+      },
+      "startup-runtime": {
+        "summary": "תצורת זמן הריצה מוכנה",
+        "title": "זמן ריצה"
+      },
+      "startup-shutdown": {
+        "summary": "הגשר נכבה",
+        "title": "כיבוי"
+      },
+      "startup-web": {
+        "summary": "ממשק האינטרנט מוכן",
+        "title": "ממשק אינטרנט"
+      }
+    },
+    "header": {
+      "add_first_speaker": {
+        "label": "הוסף רמקול ראשון"
+      },
+      "all_disabled": {
+        "label": "כל הרמקולים מושבתים"
+      },
+      "all_released": {
+        "label": "כל הרמקולים משוחררים"
+      },
+      "devices_ready": {
+        "label": "{ready}/{total} רמקולים פעילים מוכנים"
+      },
+      "first_run": {
+        "label": "הפעלה ראשונה"
+      },
+      "issues_attention": {
+        "label": "{count} בעיות דורשות תשומת לב"
+      },
+      "no_playable_speaker": {
+        "label": "אין רמקול זמין להשמעה"
+      },
+      "setup_progress": {
+        "label": "הגדרה {percent}%"
+      },
+      "startup": {
+        "label": "הפעלה {percent}%"
+      },
+      "startup_finalizing": {
+        "label": "הפעלה 90%"
+      },
+      "waiting_for_setup": {
+        "label": "ממתין להגדרה"
+      }
+    },
+    "issue": {
+      "air_correction_inactive": {
+        "summary": "רמקול זה נמצא במצב לולאה אך תיקון האוויר אינו פועל; ההשמעה מתבצעת כמו במצב מדידה. {cause}",
+        "title": "{device}: תיקון האוויר אינו פועל"
+      },
+      "air_sensor_codec": {
+        "summary": "הרמקול מזרים ב-{codec}, וחיישן האוויר קורא SBC בלבד. הפעל את PREFER_SBC_CODEC וחבר את הרמקול מחדש. ההשמעה אינה מושפעת.",
+        "title": "{device}: חיישן האוויר דורש את מקודד ה-SBC"
+      },
+      "air_sensor_codec_unsupported": {
+        "summary": "הרמקול משתמש בהגדרות SBC שחיישן האוויר אינו תומך בהן ({settings}). ההשמעה אינה מושפעת.",
+        "title": "{device}: חיישן האוויר אינו יכול לקרוא את הזרמת ה-SBC של רמקול זה"
+      },
+      "air_sensor_unavailable": {
+        "summary": "{causes} ההשמעה אינה מושפעת. כדי להסתיר הודעה זו, כבה את EXPERIMENTAL_AIR_SENSOR (דורש הפעלה מחדש).",
+        "title": "{device}: חיישן האוויר אינו זמין | חיישן האוויר אינו זמין ב-{count} רמקולים"
+      },
+      "audio_unavailable": {
+        "summary": "הגשר אינו מצליח לגשת למערכת השמע שלו כעת.",
+        "summary_all_disabled": "הגשר אינו מצליח לגשת למערכת השמע שלו כעת. שחזר את הגישה לשמע לפני הפעלת רמקול, אחרת ההשמעה תישאר לא זמינה.",
+        "summary_no_server": "לא נמצא שרת PulseAudio או PipeWire.",
+        "summary_no_server_env": "לא נמצא שרת PulseAudio או PipeWire: המשתנה PULSE_SERVER אינו מוגדר.",
+        "summary_socket_missing": "שקע השמע {socket} מוגדר אך אינו קיים במארח; אף שרת שמע לא יצר אותו.",
+        "summary_socket_refused": "שקע השמע {socket} מחובר, אך שרת השמע דחה את החיבור ({error}).",
+        "summary_socket_unreachable": "שקע השמע {socket} מחובר, אך הגשר אינו יכול לפתוח אותו ({error}).",
+        "title": "מערכת השמע אינה זמינה"
+      },
+      "auto_disabled_never_paired": {
+        "summary": "רמקול זה הושבת לאחר כשלי צימוד חוזרים. העבר אותו למצב צימוד ולחץ על \"הפעל\" כדי לנסות שוב.",
+        "summary_error": "{error}",
+        "title": "{device} הושבת אוטומטית: מעולם לא צומד"
+      },
+      "auto_released": {
+        "summary": "הגשר שחרר את ה-Bluetooth של רמקול זה לאחר בעיות חיבור חוזרות. | בצע החזרה עבור {devices} כדי שהגשר ינהל אותם שוב.",
+        "summary_error": "{error}",
+        "title": "{device} שוחרר אוטומטית | {count} רמקולים שוחררו אוטומטית"
+      },
+      "bluetooth_unavailable": {
+        "summary": "הגשר לא מצא מתאם Bluetooth. פתח את הגדרות המתאם ורענן את הרשימה.",
+        "summary_all_disabled": "הגשר אינו מצליח לגשת למתאם Bluetooth כעת. שחזר את הגישה למתאם לפני הפעלת רמקול, אחרת ההשמעה תישאר לא זמינה.",
+        "summary_daemon_down": "שירות ה-Bluetooth (bluetoothd) אינו פועל במארח, ולכן הגשר אינו רואה מתאם עד שיתחיל לפעול.",
+        "title": "מתאם Bluetooth אינו זמין"
+      },
+      "bt_sink_suspend_in_gaps": {
+        "summary": "{cause} לאחר השהיה כזו הרמקול מפעיל מחדש את ההזרמה ועלול לזוז בעשרות אלפיות שנייה. הגשר לעולם אינו משנה את הגדרות השמע של המארח; כדי לעצור זאת, מנע מהמארח להשעות יציאות שמע לא פעילות: {docs}",
+        "title": "{device}: המארח משהה את יציאת השמע בין שירים"
+      },
+      "config_dir_not_writable": {
+        "summary": "תהליך הגשר (UID {uid}) אינו יכול לכתוב אל {config_dir}. שמירת אסימון Music Assistant, שינויי סיסמה והגדרות רמקולים ייכשלו. תיקון: {remediation}",
+        "title": "לגשר אין הרשאת כתיבה אל {config_dir}"
+      },
+      "config_migration_failed": {
+        "summary": "הגשר הופעל ללא רמקולים. הקובץ config.json לא שונה ונשאר הקובץ הישן. שגיאה: {error}. אנא שלח דיווח על באג.",
+        "title": "לא ניתן היה לעדכן את התצורה לגרסה זו"
+      },
+      "disconnected": {
+        "summary": "הפעל את הרמקול או חבר אותו מחדש. | הפעל או חבר מחדש את {devices}.",
+        "summary_error": "{error}",
+        "title": "{device} מנותק | {count} רמקולים מנותקים"
+      },
+      "duplicate_device": {
+        "summary": "רמקול זה רשום גם תחת '{other_bridge}' ב-Music Assistant. הפעלתו בשני גשרים גורמת ללולאות התחברות מחדש. השבת אותו בגשר אחד או עצור את הגשר השני. | רמקולים אלה רשומים גם בגשר אחר: {devices}. השבת אותם בגשר אחד או עצור את הגשר השני כדי למנוע לולאות התחברות מחדש.",
+        "title": "{device} עלול להתנגש עם גשר אחר | {count} רמקולים עלולים להתנגש עם גשר אחר"
+      },
+      "latency": {
+        "summary": "ניתן לשפר את כוונון ההשהיה.",
+        "summary_high_latency": "פיצוי השהיה מוגדר, אך השהיית השמע הכללית עדיין גבוהה.",
+        "summary_multi_no_delays": "ישנם מספר רמקולים אך לאף אחד מהם עדיין לא הוגדר פיצוי השהיה.",
+        "summary_repeated_resyncs": "זוהו פעולות סנכרון מחדש חוזרות במהלך ההשמעה.",
+        "title": "כוונון ההשהיה דורש תשומת לב"
+      },
+      "ma_auth": {
+        "summary": "Music Assistant עדיין אינו מוכן.",
+        "summary_no_credentials": "פרטי ההתחברות של Music Assistant חסרים.",
+        "summary_no_url": "כתובת ה-Music Assistant אינה מוגדרת.",
+        "summary_not_connected": "פרטי ההתחברות של Music Assistant שמורים, אך הגשר אינו מחובר.",
+        "title": "Music Assistant דורש תשומת לב"
+      },
+      "missing_sink": {
+        "summary": "הרמקול מחובר, אך יציאת השמע שלו ב-Bluetooth עדיין אינה מוכנה. | חבר מחדש או בדוק את הגדרת השמע עבור {devices}.",
+        "summary_error": "{error}",
+        "title": "{device} מחובר אך אין לו יציאת שמע מוכנה | {count} רמקולים מחוברים אך אין להם יציאת שמע מוכנה"
+      },
+      "needs_attention": {
+        "summary": "סקור את האירועים האחרונים ואת האבחון.",
+        "summary_daemon_disconnected": "נגן ה-Sendspin אינו מחובר.",
+        "summary_error": "{error}",
+        "summary_foreign_server": "מחובר אל Music Assistant ב-{host} {name}, ולא אל ה-Music Assistant של גשר זה.",
+        "summary_playback_without_audio": "ההשמעה פעילה אך לא מגיעה הזרמת שמע.",
+        "summary_reconnecting": "מתבצע חיבור מחדש ב-Bluetooth.",
+        "summary_resyncing": "מתבצע סנכרון מחדש של השמע.",
+        "summary_sink_muted": "יציאת השמע מושתקת במערכת.",
+        "summary_stopping": "הנגן נעצר.",
+        "title": "{device} דורש תשומת לב"
+      },
+      "never_paired": {
+        "summary": "רמקול זה נוסף לגשר אך מעולם לא הופיע ב-Bluetooth. העבר אותו למצב צימוד ולחץ על \"התחל צימוד\". | רמקולים אלה נוספו אך מעולם לא הופיעו ב-Bluetooth: {devices}. העבר אותם למצב צימוד והתחל צימוד.",
+        "summary_error": "{error}",
+        "title": "{device} מעולם לא צומד | {count} רמקולים מעולם לא צומדו"
+      },
+      "output_missing": {
+        "summary": "היציאה {sink} אינה זמינה. {cause} חבר את ההתקן בחזרה, או בחר יציאה אחרת בהגדרות הנגן. עד אז הנגן יישאר בקבוצות ה-Music Assistant שלו, ללא שמע.",
+        "title": "{device}: יציאת השמע חסרה"
+      },
+      "output_muted": {
+        "summary": "היציאה {sink} מושתקת במיקסר המערכת, ולכן לא נשמע דבר. עוצמת השמע של Music Assistant אינה יכולה לבטל את ההשתקה: בטל את ההשתקה בהגדרות השמע של המערכת. | הדבר חל גם על: {others}.",
+        "title": "{device}: יציאת השמע מושתקת | {count} יציאות שמע דורשות תשומת לב"
+      },
+      "output_port_unavailable": {
+        "summary": "היציאה הפעילה {port} של {sink} מדווחת שאין חיבור. בדוק את הכבל או את הרמקולים. | הדבר חל גם על: {others}.",
+        "title": "{device}: דבר אינו מחובר ליציאת השמע | {count} יציאות שמע דורשות תשומת לב"
+      },
+      "output_volume_zero": {
+        "summary": "היציאה {sink} מוגדרת ל-0% במיקסר המערכת. עוצמת השמע של Music Assistant אינה יכולה להגביר אותה: הגבר אותה בהגדרות השמע של המערכת. | הדבר חל גם על: {others}.",
+        "title": "{device}: עוצמת יציאת השמע היא 0% | {count} יציאות שמע דורשות תשומת לב"
+      },
+      "pa_socket_missing": {
+        "summary": "שקע השמע {socket} מוגדר אך עדיין אינו קיים במארח; אף שרת PipeWire או PulseAudio לא יצר אותו. זהו סימן נפוץ למארח ללא מסך (headless) שבו לא הופעל user-session lingering.",
+        "title": "שרת השמע אינו נגיש: הפעל user lingering"
+      },
+      "pa_socket_refused": {
+        "summary": "שקע השמע {socket} מחובר, אך שרת ה-PipeWire או ה-PulseAudio של המארח דחה את החיבור. זהו סימן נפוץ למארח ללא מסך (headless) שבו לא הופעל user-session lingering.",
+        "title": "שרת השמע אינו נגיש: הפעל user lingering"
+      },
+      "repair_required": {
+        "summary": "הרמקול אינו מצומד עוד, ולכן ניסיונות החיבור מחדש ממשיכים להיכשל. העבר אותו למצב צימוד וצמד אותו שוב. | רמקולים אלה אינם מצומדים עוד. צמד את {devices} שוב מתוך מצב צימוד.",
+        "summary_error": "{error}",
+        "title": "{device} דורש צימוד מחדש | {count} רמקולים דורשים צימוד מחדש"
+      },
+      "runtime_access": {
+        "summary": "הגשר אינו מצליח לגשת לשירותי ה-D-Bus של המארח הדרושים לו לשליטה ב-Bluetooth. פתח את \"אבחון\" ובדוק את נקודות העגינה וההרשאות של המכולה.",
+        "summary_all_disabled": "הגשר אינו מצליח לגשת לשירותי המארח הדרושים לו כעת. שחזר את הגישה למארח לפני הפעלת רמקול, אחרת ההשמעה תישאר לא זמינה.",
+        "title": "הגשר אינו מצליח לגשת לשירותי המארח הדרושים לו"
+      },
+      "samsung_cod_filter": {
+        "summary": "{adapter} שלח את ניסיון ההתחברות והרמקול דחה אותו עם השגיאה 'Limited Resources'. מקרני קול מסדרת Samsung Q מסננים צימודים נכנסים לפי Class of Device של יוזם ה-Bluetooth. הגדר device_class ל-0x00010c עבור {adapter} תחת הגדרות > Bluetooth, ולאחר מכן צמד שוב.",
+        "summary_no_adapter": "מתאם ה-Bluetooth שלח את ניסיון ההתחברות והרמקול דחה אותו עם השגיאה 'Limited Resources'. מקרני קול מסדרת Samsung Q מסננים צימודים נכנסים לפי Class of Device של יוזם ה-Bluetooth. הגדר device_class ל-0x00010c עבור המתאם תחת הגדרות > Bluetooth, ולאחר מכן צמד שוב.",
+        "title": "{device}: הצימוד נדחה על ידי מסנן Class of Device של הרמקול"
+      },
+      "sendspin_daemon_loop_timeout": {
+        "summary": "הנגן מתחבר אך מתנתק, או מנתק את עצמו, במרווח זמן קבוע ({interval} שניות). בדוק את השרת והפורט של Music Assistant, ולאחר מכן הפעל \"בדוק חיבור\".",
+        "title": "{device}: נגן ה-Sendspin יוצא כל {interval} שניות | {count} רמקולים: נגן ה-Sendspin יוצא במרווח זמן קבוע"
+      },
+      "sendspin_port_unreachable": {
+        "summary": "{error} בדוק ש-SENDSPIN_PORT בהגדרות הגשר תואם לפורט של Sendspin ב-Music Assistant.",
+        "summary_error_only": "{error}",
+        "title": "{device} אינו מצליח להגיע לשרת ה-Sendspin"
+      },
+      "sendspin_url_malformed": {
+        "summary": "ערוך את שרת Music Assistant תחת הגדרות. עליו להיות שם מארח (hostname) או כתובת IP בלבד, ללא http://, פורט או נתיב.",
+        "title": "{device}: כתובת שרת ה-Music Assistant אינה תקינה | כתובת שרת ה-Music Assistant אינה תקינה"
+      },
+      "setup_audio": {
+        "summary_no_server": "לא נמצא שרת PulseAudio או PipeWire.",
+        "summary_no_server_env": "לא נמצא שרת PulseAudio או PipeWire: המשתנה PULSE_SERVER אינו מוגדר.",
+        "summary_no_sinks": "שרת השמע נגיש, אך עדיין אין בו יציאות שמע.",
+        "summary_socket_missing": "שקע השמע {socket} מוגדר אך אינו קיים במארח; אף שרת שמע לא יצר אותו.",
+        "summary_socket_refused": "שקע השמע {socket} מחובר, אך שרת השמע דחה את החיבור ({error}).",
+        "summary_socket_unreachable": "שקע השמע {socket} מחובר, אך הגשר אינו יכול לפתוח אותו ({error}).",
+        "title": "בדוק את מערכת השמע"
+      },
+      "setup_bluetooth": {
+        "summary_daemon_down": "שירות ה-Bluetooth (bluetoothd) אינו פועל במארח, ולכן הגשר אינו רואה מתאם עד שיתחיל לפעול.",
+        "summary_no_controller": "הגשר לא מצא מתאם Bluetooth.",
+        "summary_no_paired": "אין רמקול Bluetooth מצומד הזמין לגשר.",
+        "summary_no_paired_disabled": "אין רמקול Bluetooth מצומד זמין, והרמקול השמור מושבת.",
+        "title": "בדוק את הגישה ל-Bluetooth"
+      },
+      "setup_bluetooth_pair": {
+        "summary_no_paired": "אין רמקול Bluetooth מצומד הזמין לגשר.",
+        "summary_no_paired_disabled": "אין רמקול Bluetooth מצומד זמין, והרמקול השמור מושבת.",
+        "title": "צימוד או איתור רמקול"
+      },
+      "setup_bridge_control": {
+        "summary_all_disabled": "כל הרמקולים המוגדרים מושבתים כעת.",
+        "summary_all_released": "כל הרמקולים המוגדרים משוחררים מהגשר כעת.",
+        "summary_all_released_auto": "הגשר שחרר אוטומטית את כל הרמקולים המוגדרים לאחר כשלי חיבור.",
+        "title": "הפיכת רמקול לזמין"
+      },
+      "setup_latency": {
+        "summary_high_latency": "פיצוי השהיה מוגדר, אך השהיית השמע הכללית גבוהה למדי.",
+        "summary_multi_no_delays": "קיימים מספר רמקולים, אך לאף אחד מהם לא הוגדר עדיין פיצוי השהיה.",
+        "title": "בדיקת כוונון ההשהיה"
+      },
+      "setup_ma_auth": {
+        "summary_no_credentials": "פרטי ההתחברות אל Music Assistant חסרים.",
+        "summary_no_url": "הכתובת של Music Assistant לא הוגדרה.",
+        "summary_not_connected": "פרטי ההתחברות אל Music Assistant שמורים, אך הגשר אינו מחובר.",
+        "title": "חיבור Music Assistant"
+      },
+      "setup_runtime_access": {
+        "summary_no_dbus": "הגשר אינו מצליח לגשת לשירותי D-Bus במארח הדרושים לשליטה ב-Bluetooth.",
+        "title": "בדיקת גישה למארח"
+      },
+      "setup_sink_verification": {
+        "summary_missing_sink": "לחלק מהרמקולים המחוברים אין יציאת שמע Bluetooth מוכנה.",
+        "summary_none_configured": "טרם הוגדרו נגנים.",
+        "summary_none_connected_bluetooth": "נגנים מוגדרים, אך אף רמקול אינו מחובר כעת דרך Bluetooth.",
+        "summary_none_connected_mixed": "נגנים מוגדרים, אך אף רמקול אינו מחובר דרך Bluetooth ואין יציאת שמע זמינה.",
+        "summary_none_connected_outputs": "נגנים מוגדרים, אך אף אחת מיציאות השמע שלהם אינה זמינה.",
+        "title": "חיבור הרמקול הראשון"
+      },
+      "setup_step": {
+        "summary": "ברשימת ההגדרה נותר שלב שטרם הושלם.",
+        "title": "סיום ההגדרה"
+      },
+      "sink_system_muted": {
+        "summary": "יציאת השמע מושתקת. דבר לא יתנגן עד לביטול ההשתקה. מצב זה עלול לקרות לאחר קריסה או הפעלה מחדש.",
+        "summary_error": "{error}",
+        "title": "{device}: יציאת השמע מושתקת במערכת"
+      },
+      "transport_down": {
+        "summary": "הרמקול מחובר, אך נגן ה-Sendspin שלו אינו פועל. | יש לחבר מחדש את {devices} כדי להחזיר את קישור השמע.",
+        "summary_error": "{error}",
+        "title": "{device} איבד את קישור השמע | {count} רמקולים איבדו את קישור השמע"
+      }
+    },
+    "problem": {
+      "timing_changed": {
+        "detail": "תזמון הרמקול שונה במקום אחר. יש לרענן את הערכים ולמדוד את הקבוצה מחדש לפני החלת הצעה."
+      },
+      "config_conflict": {
+        "detail": "הגדרות הנגן השתנו בזמן שדף זה היה פתוח. יש לטעון מחדש את התצורה לפני השמירה; הפיצוי והכיולים הנוכחיים שלך נשמרו."
+      },
+      "already_in_standby": {
+        "detail": "הרמקול כבר במצב המתנה."
+      },
+      "bad_request": {
+        "detail": "הבקשה אינה תקינה."
+      },
+      "bluetooth_busy": {
+        "detail": "Bluetooth עסוק בפעולה אחרת. יש לנסות שוב בעוד רגע."
+      },
+      "conflict": {
+        "detail": "קיימת התנגשות עם המצב הנוכחי."
+      },
+      "forbidden": {
+        "detail": "אין לך הרשאה לבצע פעולה זו."
+      },
+      "http_error": {
+        "detail": "הבקשה נכשלה."
+      },
+      "internal_error": {
+        "detail": "הגשר נתקל בשגיאה פנימית."
+      },
+      "invalid_credentials": {
+        "detail": "פרטי ההתחברות שגויים."
+      },
+      "invalid_mac": {
+        "detail": "כתובת ה-Bluetooth אינה תקינה."
+      },
+      "invalid_request": {
+        "detail": "חלק מהערכים אינם תקינים."
+      },
+      "job_in_progress": {
+        "detail": "אותה פעולה כבר רצה כעת."
+      },
+      "login_failed": {
+        "detail": "ההתחברות נכשלה."
+      },
+      "ma_not_configured": {
+        "detail": "Music Assistant טרם הוגדר."
+      },
+      "ma_unavailable": {
+        "detail": "Music Assistant אינו זמין."
+      },
+      "ma_unreachable": {
+        "detail": "הגשר אינו מצליח להגיע אל Music Assistant."
+      },
+      "method_not_allowed": {
+        "detail": "פעולה זו אינה זמינה כאן."
+      },
+      "network_error": {
+        "detail": "לא ניתן להגיע אל הגשר. יש לבדוק את החיבור."
+      },
+      "no_bluetooth": {
+        "detail": "אין מתאם Bluetooth זמין."
+      },
+      "not_connected": {
+        "detail": "הרמקול אינו מחובר."
+      },
+      "not_found": {
+        "detail": "לא נמצא."
+      },
+      "not_in_standby": {
+        "detail": "הרמקול אינו במצב המתנה."
+      },
+      "not_ready": {
+        "detail": "עדיין לא מוכן. יש לנסות שוב בעוד רגע."
+      },
+      "pairing_disabled": {
+        "detail": "הצימוד כבוי."
+      },
+      "pairing_failed": {
+        "detail": "הצימוד נכשל."
+      },
+      "payload_too_large": {
+        "detail": "הנתונים גדולים מדי."
+      },
+      "scan_in_progress": {
+        "detail": "סריקה כבר מתבצעת כעת."
+      },
+      "session_expired": {
+        "detail": "פג תוקף ההתחברות שלך. יש להתחבר מחדש."
+      },
+      "timeout": {
+        "detail": "הפעולה ארכה זמן רב מדי."
+      },
+      "too_many_requests": {
+        "detail": "יותר מדי בקשות. יש להמתין רגע ולנסות שוב."
+      },
+      "unauthorized": {
+        "detail": "יש להתחבר כדי להמשיך."
+      },
+      "unavailable": {
+        "detail": "לא זמין כעת."
+      },
+      "unknown_check": {
+        "detail": "בדיקה זו אינה קיימת."
+      },
+      "unknown_device": {
+        "detail": "רמקול זה אינו מוכר לגשר."
+      },
+      "unknown_job": {
+        "detail": "פעולה זו אינה מוכרת (ייתכן שפג תוקפה)."
+      },
+      "upstream_error": {
+        "detail": "שירות שהגשר תלוי בו החזיר שגיאה."
+      }
+    },
+    "shared": {
+      "another_server": {
+        "text": "שרת אחר"
+      },
+      "attempt": {
+        "open": "ניסיון חיבור מחדש מס' {attempt} מתבצע כעת.",
+        "with_limit": "ניסיון חיבור מחדש {attempt}/{max}. נותרו {remaining} ניסיונות לפני שהגשר ישחרר את הרמקול."
+      },
+      "list": {
+        "more": "{first}, {second}, ועוד {count}"
+      },
+      "recovered": {
+        "text": "(התאושש)"
+      }
+    },
+    "source": {
+      "bridge_startup": {
+        "name": "הפעלת הגשר"
+      }
+    }
+  },
+  "consequence": {
+    "stopsPlayback": "הניגון ייעצר ב: {names}.",
+    "disconnects": "חיבור ה-Bluetooth יתנתק ב: {names}.",
+    "leavesMa": "הנגן ייעלם מ-Music Assistant: {names}.",
+    "unpairs": "צימוד ה-Bluetooth יוסר. לשימוש חוזר, יש להוסיף אותו כרמקול חדש.",
+    "adapterDisconnects": "כל רמקול המחובר אליו יתנתק והניגון ייעצר עד לחיבור מחדש: {names}.",
+    "restartMinute": "הניגון ייעצר בכל הרמקולים למשך כדקה בזמן שהגשר מופעל מחדש.",
+    "playingNow": "מנגן כעת: {names}.",
+    "replacesConfig": "כל ההגדרות והרמקולים יוחלפו בתוכן של קובץ זה.",
+    "noUndo": "לא ניתן לבטל פעולה זו.",
+    "rollback": "כדי לחזור אחורה, יש להתקין את הגרסה הקודמת.",
+    "noReconnect": "הגשר יפסיק לנהל את: {names}. הם לא יתחברו מחדש עד לביצוע החזרה.",
+    "wakeFromMenu": "ניתן להעיר אותם מהתפריט שלהם.",
+    "downloadFirst": "הורדת התצורה הנוכחית תחילה",
+    "repairs": "צימוד ה-Bluetooth יוסר וייווצר מחדש; ייתכן שהרמקול יצטרך להיות במצב צימוד."
+  },
+  "longOp": {
+    "elapsed": "{seconds} שנ'",
+    "cancel": "ביטול",
+    "cancelling": "מבטל…",
+    "retry": "ניסיון חוזר"
+  },
+  "authWarning": {
+    "title": "ממשק האינטרנט אינו מוגן בסיסמה",
+    "description": "האימות כבוי, ולכן כל אחד ברשת שלך יכול לשנות את הגדרות הגשר.",
+    "action": "הגדרת סיסמה",
+    "dismiss": "סגירת אזהרה"
+  },
+  "a11y": {
+    "skipToContent": "דילוג לתוכן הראשי"
+  }
+}

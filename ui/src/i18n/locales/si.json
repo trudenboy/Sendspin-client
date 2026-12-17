@@ -1,0 +1,2665 @@
+{
+  "app": {
+    "title": "Sendspin Bridge",
+    "ma": "Music Assistant"
+  },
+  "header": {
+    "bugReport": "දෝෂ වාර්තාව",
+    "docs": "ප්‍රලේඛනය",
+    "github": "GitHub ගබඩාව",
+    "help": "උදව්",
+    "preferences": "මනාපයන්",
+    "display": "දර්ශනය",
+    "language": "භාෂාව",
+    "theme": "තේමාව",
+    "themes": {
+      "auto": "ස්වයංක්‍රීය",
+      "light": "ආලෝකමත්",
+      "dark": "අඳුරු"
+    },
+    "openDiagnostics": "රෝග විනිශ්චය විවෘත කරන්න",
+    "sponsor": "අනුග්‍රහය දක්වන්න",
+    "sponsorHint": "ව්‍යාපෘතියට සහාය වන්න",
+    "bridgeName": "මෙම බ්‍රිජ් එක",
+    "runtimeRow": "බ්‍රිජ් ධාවන පරිසරය",
+    "hostname": "ධාරක නාමය",
+    "ipAddress": "IP ලිපිනය",
+    "upFor": "{uptime} ක් ක්‍රියාත්මකයි",
+    "speakersConnected": "Bluetooth {n}/{total} ක් සම්බන්ධයි",
+    "runtime": {
+      "ha_addon": "Home Assistant ඇඩෝනය",
+      "docker": "Docker",
+      "lxc": "LXC",
+      "systemd": "systemd",
+      "standalone": "ස්වාධීන"
+    },
+    "resetTechnicalDetails": "තාක්ෂණික විස්තර සඳහා බ්‍රිජ් පෙරනිමිය භාවිත කරන්න"
+  },
+  "status": {
+    "kind": {
+      "audio_link": "ශ්‍රව්‍ය සබැඳිය",
+      "ma_account": "Music Assistant ගිණුම",
+      "bluetooth": "Bluetooth සම්බන්ධතාව"
+    },
+    "hint": {
+      "audio_link": "ශ්‍රව්‍ය සබැඳිය යනු මෙම ප්ලේයරය සහ Music Assistant අතර ප්‍රවාහයයි",
+      "ma_account": "Music Assistant ගිණුම යනු Music Assistant API වෙත බ්‍රිජ් එකේ පිවිසුමයි",
+      "bluetooth": "Bluetooth සම්බන්ධතාව යනු බ්‍රිජ් එක සහ ස්පීකරය අතර සබැඳියයි"
+    },
+    "audio_link": {
+      "connected": "සම්බන්ධයි",
+      "streaming": "වාදනය වෙමින්",
+      "foreign": "වෙනත් සේවාදායකයක්",
+      "disconnected": "අක්‍රීයයි",
+      "unavailable": "ලබා ගත නොහැක"
+    },
+    "ma_account": {
+      "signed_in": "පිවිස ඇත",
+      "signed_out": "පිටවී ඇත",
+      "not_configured": "සකසා නැත"
+    },
+    "bluetooth": {
+      "connected": "සම්බන්ධයි",
+      "connecting": "සම්බන්ධ වෙමින්",
+      "disconnected": "විසන්ධි වී ඇත",
+      "standby": "ස්ටෑන්ඩ්බයි",
+      "released": "මුදා හැර ඇත",
+      "disabled": "අක්‍රීය කර ඇත",
+      "not_paired": "යුගල කර නැත"
+    },
+    "reason": {
+      "reconnecting": "බ්‍රිජ් එක නැවත සම්බන්ධ වෙමින් පවතී",
+      "user": "ඔබ විසින් මුදා හරින ලදී",
+      "auto": "නැවත නැවත සිදු වූ සම්බන්ධතා ගැටලු හේතුවෙන් ස්වයංක්‍රීයව මුදා හරින ලදී",
+      "foreign_server": "ප්ලේයරය මෙම බ්‍රිජ් එකට අයත් නොවන Music Assistant සේවාදායකයක පවතී",
+      "bluetooth_down": "Bluetooth සම්බන්ධතාව සඳහා රැඳී සිටී",
+      "standby": "ස්පීකරය ස්ටෑන්ඩ්බයි තත්ත්වයේ පවතී",
+      "released": "ස්පීකරය මුදා හැර ඇත",
+      "disabled": "ප්ලේයරය අක්‍රීය කර ඇත",
+      "unreachable_or_rejected": "Music Assistant වෙත ළඟා විය නොහැක හෝ පිවිසීම ප්‍රතික්ෂේප කරන ලදී"
+    },
+    "bluetoothSummary": "Bluetooth {n}/{total} ක් සම්බන්ධයි",
+    "sectionTitle": "සම්බන්ධතා තත්ත්වයන්",
+    "accountRow": "Music Assistant ගිණුම",
+    "speakersTitle": "ස්පීකර"
+  },
+  "device": {
+    "role": {
+      "output": "ප්‍රතිදානය",
+      "input": "ආදානය",
+      "bluetooth": "Bluetooth",
+      "disabled": "අක්‍රීයයි"
+    },
+    "context": {
+      "playing": "වාදනය වෙමින්",
+      "nothingPlaying": "කිසිවක් වාදනය නොවේ",
+      "disabled": "මෙම ප්ලේයරය අක්‍රීය කර ඇත"
+    },
+    "microphone": "මයික්‍රෆෝනය",
+    "microphoneMode": "මයික්‍රෆෝන ප්‍රකාරය — A2DP වාදනය විරාම කර ඇත",
+    "a2dpUnavailable": "A2DP ශ්‍රව්‍ය ලබා ගත නොහැක",
+    "a2dpUnavailableHint": "ධාරකය මෙම උපාංගය සඳහා HFP/ඇමතුම් පැතිකඩක් පමණක් ලියාපදිංචි කර ඇත. A2DP නැවත ලැබෙන තුරු සංගීතය වාදනය කළ නොහැක.",
+    "retryA2dp": "A2DP නැවත උත්සාහ කරන්න",
+    "status": {
+      "connected": "සම්බන්ධයි",
+      "streaming": "වාදනය වෙමින්",
+      "ready": "සූදානම්",
+      "connecting": "සම්බන්ධ වෙමින්",
+      "error": "දෝෂයකි",
+      "offline": "නොබැඳි",
+      "standby": "ස්ටෑන්ඩ්බයි",
+      "idle": "නිෂ්ක්‍රීයයි",
+      "degraded": "ගැටලුවක්",
+      "recovering": "නැවත සම්බන්ධ වෙමින්…",
+      "transitioning": "සම්බන්ධ වෙමින්…",
+      "disabled": "අක්‍රීය කර ඇත",
+      "released": "මුදා හැර ඇත",
+      "output_missing": "ප්‍රතිදානය හමු නොවීය",
+      "buffering": "බෆර් වෙමින්",
+      "sink_muted": "පද්ධතිය මඟින් නිහඬ කර ඇත",
+      "stopping": "නවත්වමින්",
+      "reconnecting": "නැවත සම්බන්ධ වෙමින්",
+      "autoReleased": "ස්වයංක්‍රීයව මුදා හරින ලදී",
+      "autoReleasedTitle": "නැවත නැවත සිදු වූ සම්බන්ධතා ගැටලු හේතුවෙන් බ්‍රිජ් එක මෙම ස්පීකරය මුදා හරින ලදී. නැවත උත්සාහ කිරීමට එය නැවත ලබාගන්න.",
+      "standbyFor": "{state} · {elapsed}",
+      "standbySince": "{time} සිට ස්ටෑන්ඩ්බයි තත්ත්වයේ"
+    },
+    "actions": {
+      "reconnect": "නැවත සම්බන්ධ කරන්න",
+      "disconnect": "විසන්ධි කරන්න",
+      "remove": "ඉවත් කරන්න",
+      "wake": "අවදි කරන්න",
+      "standby": "ස්ටෑන්ඩ්බයි",
+      "enable": "සක්‍රීය කරන්න",
+      "disable": "අක්‍රීය කරන්න",
+      "details": "විස්තර",
+      "enableFailed": "ප්ලේයරය සක්‍රීය හෝ අක්‍රීය කිරීමට නොහැකි විය",
+      "volumeFailed": "{name} හි ශබ්ද පරිමාව වෙනස් කිරීමට නොහැකි විය",
+      "muteFailed": "{name} නිහඬ කිරීමට හෝ හඬ සක්‍රීය කිරීමට නොහැකි විය",
+      "releaseFailed": "{name} මුදා හැරීමට නොහැකි විය",
+      "claimFailed": "{name} නැවත ලබාගැනීමට නොහැකි විය",
+      "forget": "Bluetooth බැඳීම අමතක කරන්න",
+      "forgetConfirm": "Bluetooth බැඳීම අමතක කරන්නද? ස්පීකරය නැවත යුගල කිරීමට සිදුවේ.",
+      "repair": "නැවත යුගල කරන්න",
+      "claim": "මෙම බ්‍රිජ් එක මූලාශ්‍රය ලෙස භාවිත කරන්න",
+      "reconnectFailed": "නැවත සම්බන්ධ වීම අසාර්ථක විය",
+      "forgetTitle": "{name} අමතක කරන්නද?",
+      "more": "{name} සඳහා තවත් ක්‍රියා"
+    },
+    "battery": "බැටරිය {level}%",
+    "backend": {
+      "bluetooth_a2dp": "Bluetooth A2DP",
+      "local_sink": "දේශීය ශ්‍රව්‍ය",
+      "usb_audio": "USB ශ්‍රව්‍ය",
+      "virtual_sink": "අතථ්‍ය සින්ක්",
+      "snapcast_client": "Snapcast",
+      "vban": "VBAN",
+      "le_audio": "LE Audio"
+    },
+    "select": "{name} තෝරන්න",
+    "chips": {
+      "sync": {
+        "label": "සමමුහුර්තය",
+        "reanchoring": "නැවත සමමුහුර්ත වෙමින්",
+        "errorMs": "{ms} ms",
+        "title": "වාදනය කණ්ඩායම සමඟ සමමුහුර්තයි",
+        "reanchoringTitle": "ප්‍රවාහ වේලාව නැවත සමමුහුර්ත කරමින්",
+        "count": "×{count}",
+        "countTitle": "නැවත සමමුහුර්ත කිරීම්: මෙම සැසියේ {count} · මිනිත්තු 5 තුළ {m5} · මිනිත්තු 30 තුළ {m30}",
+        "playout": "ප්ලේඅවුට්",
+        "playoutTitle": "ස්පීකර ප්‍රතිදානයේ මනින ලද ප්ලේඅවුට් දෝෂය",
+        "settling": "ස්ථාවර වෙමින්",
+        "settlingTitle": "සමමුහුර්තය ස්ථාවර වෙමින් පවතී; දෝෂය මනින ලද පරිදි පෙන්වන අතර උපරිම තත්පර {s} ක් ඇතුළත ස්ථාවර ලෙස ගණන් ගැනේ",
+        "jumpsTitle": "ප්ලේඅවුට් පැනීම්: මෙම සැසියේ {count}"
+      },
+      "signal": {
+        "value": "{value} Δ dB",
+        "title": "ඇඩැප්ටරයේ ප්‍රශස්ත ලැබීම් පරාසයෙන් සංඥාව {value} Δ dB",
+        "tier": {
+          "excellent": "විශිෂ්ට සංඥාවක්",
+          "strong": "ශක්තිමත් සංඥාවක්",
+          "fair": "සාමාන්‍ය සංඥාවක්",
+          "poor": "දුර්වල සංඥාවක්",
+          "bad": "ඉතා දුර්වල සංඥාවක්",
+          "stale": "සංඥා කියවීම යල් පැන ඇත"
+        },
+        "staleTitle": "අවසන් සංඥා කියවීම ({value} Δ dB) තත්පර 30 කට වඩා පැරණිය"
+      },
+      "group": {
+        "title": "Music Assistant කණ්ඩායම {name}",
+        "external": "වෙනත් බ්‍රිජ් වල තව {n}",
+        "openAction": "Music Assistant හි විවෘත කරන්න",
+        "leave": "කණ්ඩායමෙන් ඉවත් වන්න"
+      },
+      "adapter": {
+        "title": "ඇඩැප්ටරය {name} ({hci}) · {state}",
+        "open": "වින්‍යාසය තුළ ඇඩැප්ටරය {name} විවෘත කරන්න",
+        "state": {
+          "connected": "Bluetooth සම්බන්ධිතයි",
+          "disconnected": "Bluetooth විසන්ධි වී ඇත",
+          "reconnecting": "Bluetooth නැවත සම්බන්ධ වෙමින්",
+          "released": "Bluetooth මුදා හැර ඇත",
+          "autoReleased": "සම්බන්ධතා ගැටලු වලින් පසු Bluetooth ස්වයංක්‍රීයව මුදා හැර ඇත",
+          "disabled": "ස්පීකරය අබල කර ඇත"
+        }
+      },
+      "output": {
+        "title": "ශ්‍රව්‍ය ප්‍රතිදානය {name}"
+      },
+      "transfer": {
+        "ready": "කාමර මාරුව",
+        "notReady": "සූදානම් නැත",
+        "readyTitle": "කාමර මාරු කිරීමට සූදානම්",
+        "notReadyTitle": "කාමර මාරු කිරීමට සූදානම් නැත: {reason}",
+        "reasons": {
+          "ready": "සූදානම්",
+          "disabled": "ස්පීකරය අබල කර ඇත",
+          "bt_management_disabled": "Bluetooth මුදා හැර ඇත",
+          "stopping": "නවත්වමින්",
+          "reconnecting": "නැවත සම්බන්ධ වෙමින්",
+          "music_assistant_reconnecting": "Music Assistant නැවත සම්බන්ධ වෙමින්",
+          "reanchoring": "නැවත සමමුහුර්ත වෙමින්",
+          "output_missing": "ප්‍රතිදානය නොමැත",
+          "daemon_unavailable": "ප්ලේයරය ධාවනය නොවේ",
+          "bluetooth_disconnected": "Bluetooth විසන්ධි වී ඇත",
+          "music_assistant_disconnected": "Music Assistant විසන්ධි වී ඇත",
+          "sink_missing": "ශ්‍රව්‍ය සින්ක් නොමැත"
+        }
+      },
+      "blocked": {
+        "why": "ඇයි?",
+        "needs": "අවශ්‍ය වන්නේ: {list}",
+        "openDiagnostics": "රෝග විනිශ්චය විවෘත කරන්න",
+        "sinkMutedReason": "පද්ධති මට්ටමින් ශ්‍රව්‍ය ප්‍රතිදානය නිහඬ කර ඇති බැවින් කිසිදු ශබ්දයක් වාදනය නොවේ. ශබ්ද පරිමා පාලනයෙන් එය නිහඬ බව ඉවත් කරන්න.",
+        "title": {
+          "sink_muted": "පද්ධතිය මගින් නිහඬ කර ඇත",
+          "reconnect": "නැවත සම්බන්ධ වීම ලබා ගත නොහැක",
+          "toggle_bt_management": "මුදා හැරීම ලබා ගත නොහැක",
+          "play_pause": "වාදනය ලබා ගත නොහැක",
+          "volume": "ශබ්ද පරිමාව ලබා ගත නොහැක",
+          "queue_control": "පෝලිම් පාලන ලබා ගත නොහැක"
+        },
+        "deps": {
+          "bt_management_enabled": "මෙම බ්‍රිජ් එක මගින් Bluetooth කළමනාකරණය කිරීම",
+          "bluetooth_paired": "Bluetooth යුගල කිරීම",
+          "reconnect_idle": "නැවත සම්බන්ධ වීම අවසන් වීම",
+          "device_not_stopping": "ප්ලේයරය නැවැත්වීම අවසන් වීම",
+          "sendspin_connected": "Sendspin සබැඳිය",
+          "audio_sink": "ශ්‍රව්‍ය සින්ක් එකක්",
+          "ma_connected": "Music Assistant සබැඳිය",
+          "ma_player_registered": "Music Assistant හි ප්ලේයරය ලියාපදිංචි වී තිබීම"
+        },
+        "summary": "සමහර පාලන ලබා ගත නොහැක"
+      },
+      "backend": {
+        "bluetooth": "Bluetooth ස්පීකරය",
+        "output": "ශ්‍රව්‍ය ප්‍රතිදානය"
+      },
+      "server": {
+        "title": "Music Assistant {where} වෙත ශ්‍රව්‍ය සබැඳිය",
+        "foreign": "ශ්‍රව්‍ය සබැඳිය {where} වෙත යයි — මෙම බ්‍රිජ් එකේ Music Assistant වෙත නොවේ"
+      }
+    },
+    "elapsed": {
+      "underMinute": "<1 මිනි",
+      "minutes": "{n} මිනි",
+      "hours": "{h} පැය {m} මිනි"
+    },
+    "pairingPin": {
+      "title": "යුගල කේතය",
+      "waiting": "යුගල කිරීමේ කවුළුව විවෘතයි — සර්වරයේ කේතය ඇතුළත් කරන්න",
+      "copy": "යුගල කේතය පිටපත් කරන්න",
+      "copied": "පිටපත් කළා",
+      "trustHint": "ඔබ මෙම ස්පීකරය සඳහා යුගල කිරීම විවෘත කළ පසු දිස් වූ කේතයක් පමණක් විශ්වාස කරන්න.",
+      "close": "යුගල කිරීමේ කවුළුව වසන්න",
+      "aborted": "යුගල කිරීමට බාධා ඇති විය: {reason}"
+    },
+    "multichannel": "බහු නාලිකා: {value}",
+    "detail": {
+      "nowPlaying": "දැන් වාදනය වේ",
+      "album": "ඇල්බමය",
+      "albumArtist": "ඇල්බම් කලාකරු",
+      "year": "වර්ෂය",
+      "trackNumber": "ට්‍රැක් #",
+      "playbackSpeed": "වාදන වේගය",
+      "seekRange": "සෙවුම් පරාසය",
+      "multichannel": "බහු නාලිකා කණ්ඩායම",
+      "serverClientName": "සර්වරයේ නම"
+    }
+  },
+  "config": {
+    "ma": "Music Assistant",
+    "save": "සුරකින්න",
+    "adapterPowered": "බලගන්වා ඇත",
+    "adapterOff": "අක්‍රීයයි",
+    "noAdapters": "ඇඩැප්ටර කිසිවක් හමු නොවීය",
+    "passwordMismatch": "මුරපද නොගැලපේ",
+    "invalidJson": "වලංගු නොවන JSON"
+  },
+  "diagnostics": {
+    "tabs": {
+      "logs": "ලොග්",
+      "system": "පද්ධතිය",
+      "overview": "දළ විශ්ලේෂණය"
+    },
+    "health": {
+      "title": "බ්‍රිජ් සෞඛ්‍ය තත්ත්වය",
+      "healthy": "යහපත්",
+      "degraded": "දුර්වල වී ඇත",
+      "error": "දෝෂය",
+      "unknown": "නොදන්නා",
+      "audio": "ශ්‍රව්‍ය පසුබිම් පද්ධතිය",
+      "bluetooth": "BT පාලකය",
+      "dbus": "D-Bus",
+      "memory": "මතකය",
+      "check": {
+        "ok": "හරි",
+        "warning": "අවධානය",
+        "error": "ගැටලුවක්",
+        "unknown": "නොදන්නා"
+      }
+    },
+    "events": {
+      "loadMore": "තවත් පූරණය කරන්න",
+      "empty": "සිදුවීම් නොමැත",
+      "emptyDesc": "තවමත් කිසිදු සිදුවීමක් වාර්තා වී නොමැත."
+    },
+    "recovery": {
+      "title": "ප්‍රතිසාධන මාර්ගෝපදේශය",
+      "runChecks": "පරීක්ෂා ක්‍රියාත්මක කරන්න",
+      "noIssues": "ගැටලු කිසිවක් නැත",
+      "noIssuesDesc": "කිසිදු ගැටලුවක් හමු නොවීය. සියලු පද්ධති සාමාන්‍ය පරිදි ක්‍රියාත්මක වේ."
+    },
+    "copy": "පිටපත් කරන්න",
+    "copied": "පිටපත් කරන ලදී!",
+    "copyFailed": "පිටපත් කිරීම අසාර්ථක විය",
+    "downloadCsv": "CSV බාගන්න",
+    "audioSink": "ශ්‍රව්‍ය සින්ක්",
+    "codec": "කෝඩෙක්",
+    "sampleRate": "නියැදි අනුපාතය",
+    "reanchorCount": "නැවත සමමුහුර්ත කිරීම්",
+    "logs": {
+      "title": "යෙදුම් ලොග්",
+      "logLevel": "ලොග් මට්ටම",
+      "autoScroll": "ස්වයංක්‍රීය අනුචලනය",
+      "refresh": "නැවුම් කරන්න",
+      "download": "බාගන්න",
+      "apply": "යොදන්න",
+      "search": "ලොග් සොයන්න…",
+      "showingLines": "පේළි {total} න් {shown} ක් පෙන්වයි",
+      "noLogs": "ලොග් සටහන් නොමැත",
+      "loadFailed": "ලොග් පූරණය කිරීමට නොහැකි විය.",
+      "levelApplied": "දැන් {level} මට්ටමින් ලොග් සටහන් වේ",
+      "levelFailed": "ලොග් මට්ටම වෙනස් කිරීමට නොහැකි විය",
+      "copyLine": "පේළිය පිටපත් කරන්න",
+      "live": "සජීවී",
+      "lines": "පේළි"
+    },
+    "timeline": {
+      "title": "මෑත සිදුවීම්"
+    }
+  },
+  "ma": {
+    "login": {
+      "title": "Music Assistant වෙත සම්බන්ධ වන්න",
+      "step1": "පියවර 1: සේවාදායක ලිපිනය",
+      "step2": "පියවර 2: ඔබගේ Music Assistant ගිණුමෙන් පුරනය වන්න",
+      "serverUrl": "සේවාදායක URL",
+      "serverUrlPlaceholder": "http://192.168.1.100:8095",
+      "discover": "ස්වයංක්‍රීයව සොයන්න",
+      "token": "ටෝකනය",
+      "submit": "සම්බන්ධ වන්න",
+      "failed": "සම්බන්ධ වීම අසාර්ථක විය. ඔබගේ අක්තපත්‍ර පරීක්ෂා කරන්න.",
+      "username": "පරිශීලක නාමය",
+      "password": "මුරපදය",
+      "withHa": "Home Assistant සමඟ පුරනය වන්න",
+      "connected": "{url} හි Music Assistant වෙත පුරනය වී ඇත",
+      "useToken": "ඒ වෙනුවට ටෝකනයක් භාවිතා කරන්න",
+      "maToken": "Music Assistant ටෝකනය",
+      "maTokenHint": "Music Assistant → සැකසුම් → පැතිකඩ තුළ දිගුකාලීන ටෝකනයක් සාදා මෙහි අලවන්න.",
+      "tokenSubmit": "ටෝකනයෙන් සම්බන්ධ වන්න",
+      "tokenFailed": "Music Assistant විසින් ටෝකනය පිළිගත්තේ නැත.",
+      "noServers": "ජාලයේ කිසිදු Music Assistant සේවාදායකයක් හමු නොවීය. එහි ලිපිනය ඉහත ඇතුළත් කරන්න."
+    },
+    "groups": {
+      "members": "සාමාජිකයින්",
+      "empty": "සමමුහුර්ත කණ්ඩායම් නොමැත",
+      "emptyDesc": "Music Assistant සමමුහුර්ත කණ්ඩායම් හමු නොවීය. ආරම්භ කිරීමට කණ්ඩායම් සොයන්න.",
+      "discover": "කණ්ඩායම් සොයන්න",
+      "create": "Music Assistant තුළ කණ්ඩායමක් සාදන්න"
+    },
+    "nowPlaying": {
+      "artwork": "ඇල්බම කලා කෘතිය",
+      "artworkPreview": "කලා කෘති පෙරදසුන",
+      "artworkClose": "වසන්න",
+      "noTrack": "කිසිවක් වාදනය නොවේ",
+      "prev": "පෙර ධාවන පථය",
+      "playPause": "වාදනය / විරාමය",
+      "next": "ඊළඟ ධාවන පථය",
+      "notPlaying": "වාදනය නොවේ — අවසන් වරට වාදනය කළේ"
+    },
+    "autoConnecting": "Music Assistant වෙත සම්බන්ධ වෙමින්...",
+    "openInMA": "Music Assistant තුළ විවෘත කරන්න",
+    "silentAuthFailed": "ස්වයංක්‍රීය සම්බන්ධතාව අසාර්ථක විය, කරුණාකර අතින් පුරනය වන්න"
+  },
+  "login": {
+    "title": "පුරනය වන්න",
+    "password": "මුරපදය",
+    "passwordPlaceholder": "ඔබගේ මුරපදය ඇතුළත් කරන්න",
+    "submit": "පුරනය වන්න",
+    "failed": "වලංගු නොවන මුරපදයකි. කරුණාකර නැවත උත්සාහ කරන්න.",
+    "username": "පරිශීලක නාමය",
+    "code": "සත්‍යාපන කේතය",
+    "codePrompt": "{module} වෙතින් ලැබුණු කේතය ඇතුළත් කරන්න",
+    "codeSubmit": "තහවුරු කරන්න",
+    "method": {
+      "password": "බ්‍රිජ් මුරපදය",
+      "ma": "Music Assistant ගිණුම",
+      "ha_via_ma": "Home Assistant ගිණුම",
+      "ha": "Home Assistant ගිණුම"
+    }
+  },
+  "devices": {
+    "addDevice": "උපාංගය එක් කරන්න",
+    "empty": {
+      "title": "තවම ප්ලේයර් නොමැත",
+      "description": "Bluetooth ස්පීකර් සඳහා ස්කෑන් කරන්න හෝ අතින් ප්ලේයරයක් එක් කරන්න."
+    },
+    "viewGrid": "ජාලක දසුන",
+    "viewList": "ලැයිස්තු දසුන",
+    "allAdapters": "සියලු ඇඩැප්ටර",
+    "allGroups": "සියලු කණ්ඩායම්",
+    "selected": "{total}න් {count}ක් තෝරාගෙන ඇත",
+    "noneSelected": "0ක් තෝරාගෙන ඇත",
+    "selectAll": "සියල්ල තෝරන්න",
+    "groupVolume": "කණ්ඩායම් ශබ්ද පරිමාව",
+    "muteAll": "සියල්ල නිහඬ කරන්න",
+    "pauseAll": "සියල්ල විරාම කරන්න",
+    "reconnectAll": "සියල්ල නැවත සම්බන්ධ කරන්න",
+    "list": {
+      "name": "නම",
+      "status": "තත්ත්වය",
+      "volume": "ශබ්ද පරිමාව",
+      "transport": "සම්ප්‍රේෂණය",
+      "adapter": "ඇඩැප්ටරය",
+      "actions": "ක්‍රියා",
+      "expand": "{name} සඳහා විස්තර පෙන්වන්න",
+      "collapse": "{name} සඳහා විස්තර සඟවන්න",
+      "quickActions": "ඉක්මන් ක්‍රියා"
+    },
+    "bulk": {
+      "power_save": {
+        "label": "බලශක්ති ඉතිරිය",
+        "title": "තෝරාගත් {total}න් {count}ක් සඳහා බලශක්ති ඉතිරිය ක්‍රියාත්මක කරන්න (Bluetooth සම්බන්ධ වී පවතී)"
+      },
+      "standby": {
+        "label": "ස්ටෑන්ඩ්බයි",
+        "title": "ස්පීකරවල බැටරිය ඉතිරි කිරීමට තෝරාගත් {total}න් {count}ක Bluetooth විසන්ධි කරන්න",
+        "confirmTitle": "ස්පීකර {count}ක් ස්ටෑන්ඩ්බයි තත්ත්වයට දමන්නද?",
+        "confirmMessage": "මේවායේ Bluetooth විසන්ධි වී වාදනය නතර වේ: {names}. ඒවායේ මෙනුවෙන් ඒවා අවදි කරන්න."
+      },
+      "release": {
+        "label": "මුදා හරින්න",
+        "title": "වෙනත් උපාංගවලට භාවිතා කළ හැකි වන පරිදි තෝරාගත් {total}න් {count}ක් මුදා හරින්න",
+        "confirmTitle": "ස්පීකර {count}ක් මුදා හරින්නද?",
+        "confirmMessage": "බ්‍රිජ් මඟින් මේවා කළමනාකරණය කිරීම නතර කරයි: {names}. ඔබ ඒවා නැවත ලබාගන්නා තුරු නැවත සම්බන්ධ නොවනු ඇත."
+      },
+      "failed": "මේවා සඳහා {action} අසාර්ථක විය: {names}",
+      "enable": {
+        "label": "සක්‍රිය කරන්න",
+        "title": "තෝරාගත් {total}න් {count}ක් සක්‍රිය කරන්න (අක්‍රිය කළ ප්ලේයර)"
+      },
+      "remove": {
+        "label": "ඉවත් කරන්න",
+        "title": "තෝරාගත් {total}න් {count}ක් ඉවත් කරන්න (අක්‍රිය කළ ප්ලේයර)",
+        "confirmTitle": "ප්ලේයර {count}ක් ඉවත් කරන්නද?",
+        "confirmMessage": "ඒවායේ ප්ලේයර Music Assistant වෙතින් අතුරුදහන් වන අතර Bluetooth යුගල කිරීම් ඉවත් කෙරේ: {names}."
+      }
+    },
+    "sort": {
+      "label": "පෙළගැස්වීම",
+      "activity": "ක්‍රියාකාරකම්",
+      "name": "නම",
+      "status": "තත්ත්වය"
+    },
+    "backendFilter": {
+      "label": "ප්ලේයර් වර්ගය",
+      "all": "සියලුම ප්ලේයර",
+      "bluetooth": "Bluetooth ස්පීකර",
+      "output": "ශ්‍රව්‍ය ප්‍රතිදාන"
+    },
+    "sources": {
+      "title": "මූලාශ්‍ර",
+      "add": "මූලාශ්‍රය එක් කරන්න",
+      "empty": "තවමත් ශ්‍රව්‍ය මූලාශ්‍රයක් වින්‍යාස කර නැත. Bluetooth මූලාශ්‍රයක් හෝ දේශීය ශ්‍රව්‍ය ආදානයක් එක් කරන්න.",
+      "bluetooth": "Bluetooth",
+      "local": "දේශීය ආදානය",
+      "headsetMicrophone": "හෙඩ්සෙට් මයික්‍රෆෝනය",
+      "available": "ලබා ගත හැකිය",
+      "streaming": "ප්‍රවාහය වෙමින්",
+      "error": "දෝෂයකි",
+      "active": "සක්‍රියයි",
+      "connected": "සම්බන්ධිතයි",
+      "monitor": "පද්ධති ශ්‍රව්‍ය",
+      "unavailable": "ලබා ගත නොහැක",
+      "paired": "යුගල කර ඇත",
+      "playsOn": "වාදනය වන්නේ: {target}",
+      "rename": "නම වෙනස් කරන්න",
+      "use": "භාවිතා කරන්න",
+      "remove": "ආදානය ඉවත් කරන්න",
+      "forget": "උපාංගය අමතක කරන්න",
+      "removeTitle": "{name} ඉවත් කරන්නද?",
+      "removeConsequence": "මූලාශ්‍රය තවදුරටත් මෙහි ලබා ගත නොහැකි වනු ඇත. Bluetooth උපාංගයක් බ්‍රිජ් වෙතින් අමතක කෙරේ; Music Assistant යුගල කිරීම තබා ගැනේ.",
+      "removed": "මූලාශ්‍රය ඉවත් කරන ලදී",
+      "removeFailed": "මූලාශ්‍රය ඉවත් කිරීමට නොහැකි විය.",
+      "useFailed": "මූලාශ්‍රය මාරු කිරීමට නොහැකි විය.",
+      "renameFailed": "මූලාශ්‍රයේ නම වෙනස් කිරීමට නොහැකි විය.",
+      "enterSourceMode": "මූලාශ්‍රය",
+      "backToPlayback": "නැවත වාදනයට",
+      "switchingToSource": "මූලාශ්‍රය වෙත මාරු වෙමින්…",
+      "switchingToPlayback": "නැවත වාදනය වෙත…",
+      "sourceMode": "මූලාශ්‍ර ප්‍රකාරය",
+      "waitingForStream": "ප්‍රවාහය සඳහා රැඳී සිටී",
+      "capturing": "මෙම උපාංගයේ මයික්‍රෆෝනය ග්‍රහණය කරමින්",
+      "gain": "ආදාන වර්ධනය",
+      "mute": "ආදානය නිහඬ කරන්න",
+      "unmute": "ආදානය නිහඬ බව ඉවත් කරන්න",
+      "level": "ආදාන මට්ටම",
+      "noSignal": "සංඥාවක් නැත — උපාංගයේ නිහඬ කිරීම පරීක්ෂා කරන්න.",
+      "toggleFailed": "උපාංගය වාදනය සහ මූලාශ්‍ර ප්‍රකාරය අතර මාරු කිරීමට නොහැකි විය.",
+      "commandFailed": "බ්‍රිජ් එම ආදාන විධානය ප්‍රතික්ෂේප කළේය.",
+      "unavailableDisconnected": "ප්‍රකාර මාරු කිරීමට උපාංගය සම්බන්ධ කරන්න.",
+      "unavailableStandby": "ප්‍රකාර මාරු කිරීමට උපාංගය ස්ටෑන්ඩ්බයි තත්ත්වයෙන් අවදි කරන්න.",
+      "unavailableDisabled": "ප්‍රකාර මාරු කිරීමට උපාංගය සක්‍රිය කරන්න.",
+      "pressPlay": "මූලාශ්‍රය මාරු කෙරිණි. නව ආදානය මත එය ආරම්භ කිරීමට Music Assistant හි Play ඔබන්න."
+    },
+    "outputs": "ප්‍රතිදාන",
+    "density": {
+      "label": "දර්ශන ඝනත්වය",
+      "comfortable": "පහසු දසුන",
+      "compact": "සංයුක්ත දසුන"
+    }
+  },
+  "drawer": {
+    "tabs": {
+      "overview": "දළ විශ්ලේෂණය",
+      "config": "සැකසුම්",
+      "timing": "කාල නිර්ණය",
+      "history": "ඉතිහාසය"
+    },
+    "status": {
+      "playerState": "තත්ත්වය",
+      "audioSink": "ශ්‍රව්‍ය සින්ක්",
+      "codec": "කෝඩෙක්",
+      "reportedDelay": "වාර්තා කළ ප්‍රමාදය",
+      "reportedDelayHint": "Bluetooth (A2DP ප්‍රමාද වාර්තාකරණය) හරහා ස්පීකරය වාර්තා කරන ප්‍රමාදය. උපදේශාත්මකයි: මනින ලද්දක් නොව ස්පීකරය මඟින් වාර්තා කළ අගයකි.",
+      "sampleRate": "නියැදි අනුපාතය"
+    },
+    "config": {
+      "name": "නම",
+      "mac": "MAC ලිපිනය",
+      "adapter": "ඇඩැප්ටරය",
+      "port": "සවන්දීමේ පෝට් එක",
+      "delay": "ස්පීකර් ප්‍රමාද වන්දිය",
+      "enabled": "සක්‍රියයි",
+      "save": "සුරකින්න",
+      "saveFailed": "වින්‍යාසය සුරැකීමට අසමත් විය",
+      "enabledHelp": "අක්‍රිය කළ ස්පීකරයක් එහි සැකසුම් තබා ගන්නා නමුත් ඒ සඳහා ප්ලේයරයක් නොලැබේ.",
+      "playoutSync": "වාදන සමමුහුර්තකරණය",
+      "playoutSyncHelp": "වාදන සමමුහුර්තකරණයට පෙර ක්‍රියා කළ ආකාරයටම මෙම ස්පීකරය ධාවනය කිරීමට අක්‍රිය කරන්න: වාදන මිනුම් නොමැති සාමාන්‍ය ශ්‍රව්‍ය ප්‍රතිදානය.",
+      "notConfigured": "මෙම ස්පීකරය වින්‍යාසය තුළ නොමැත."
+    },
+    "events": {
+      "empty": "සිදුවීම් කිසිවක් වාර්තා වී නොමැත"
+    },
+    "signal": {
+      "port": "පෝට් {port}",
+      "corrections": "{n} නිවැරදි කිරීමක් | {n} නිවැරදි කිරීම්",
+      "subprocess": "ප්ලේයර ක්‍රියාවලිය"
+    },
+    "actions": {
+      "more": "තවත් ක්‍රියා",
+      "reconnect": "නැවත සම්බන්ධ කරන්න",
+      "reconnectDone": "නැවත සම්බන්ධ වෙමින්",
+      "repair": "නැවත යුගල කරන්න",
+      "repairDone": "නැවත යුගල කරමින්",
+      "pairing": "Music Assistant හට යුගල කිරීමට ඉඩ දෙන්න",
+      "pairingDone": "Music Assistant හට ටික වේලාවක් යුගල කළ හැකිය",
+      "unmute": "ශ්‍රව්‍ය ප්‍රතිදානයේ නිහඬ බව ඉවත් කරන්න",
+      "unmuteDone": "ශ්‍රව්‍ය ප්‍රතිදානයේ නිහඬ බව ඉවත් කළා",
+      "release": "බලශක්ති ඉතිරිය ක්‍රියාත්මක කරන්න",
+      "releaseDone": "බලශක්ති ඉතිරිය ක්‍රියාත්මකයි",
+      "resume": "බලශක්ති ඉතිරිය අක්‍රිය කරන්න",
+      "resumeDone": "බලශක්ති ඉතිරිය අක්‍රියයි"
+    },
+    "server": {
+      "title": "Music Assistant සර්වරය",
+      "name": "නම",
+      "host": "ලිපිනය",
+      "id": "සර්වර් ID",
+      "url": "URL",
+      "foreign": "ශ්‍රව්‍ය සබැඳිය යන්නේ මෙම බ්‍රිජ් එකේ Music Assistant වෙත නොව {where} හි ඇති Music Assistant වෙතය. වෙනත් සර්වරයක් මෙම ප්ලේයරය පළමුව ලබාගෙන ඇත; මෙම බ්‍රිජ් එකේ Music Assistant හට එය ලබාගැනීමට හැකි වන පරිදි ප්ලේයරය නැවත සම්බන්ධ කරන්න.",
+      "refusedTitle": "ප්‍රතික්ෂේප විය",
+      "refusedCount": "උත්සාහයන් {n} ක්"
+    },
+    "troubleshoot": {
+      "label": "දෝෂ නිරාකරණය"
+    },
+    "overview": {
+      "audioPath": "ශ්‍රව්‍ය මාර්ගය",
+      "events": "නවතම සිදුවීම්",
+      "allEvents": "සියලුම සිදුවීම් →"
+    }
+  },
+  "volume": {
+    "mute": "නිහඬ කරන්න",
+    "unmute": "නිහඬ බව ඉවත් කරන්න",
+    "label": "{name} හි ශබ්ද පරිමාව"
+  },
+  "bluetooth": {
+    "scan": {
+      "scanning": "ස්කෑන් කරමින්…",
+      "pair": "යුගල කරන්න",
+      "unknown": "නොදන්නා උපාංගය",
+      "noDevices": "උපාංග කිසිවක් හමු නොවීය",
+      "adapter": "ඇඩැප්ටරය",
+      "add": "එක් කරන්න",
+      "added": "මෙම බ්‍රිජ් එකේ ඇත",
+      "pairFailed": "යුගල කිරීම අසාර්ථක විය: {reason}",
+      "quiesce": "යුගල කිරීමේදී මෙම ඇඩැප්ටරයේ ඇති අනෙකුත් ස්පීකර් තාවකාලිකව විසන්ධි කරන්න",
+      "noIo": "PIN විමසීමකින් තොරව යුගල කරන්න (Just Works) — යුගල කිරීම අවලංගු කරන ස්පීකර් සඳහා",
+      "hfp": "හෑන්ඩ්ස්-ෆ්‍රී පැතිකඩ (ඇමතුම්) සඳහාද ඉඩ දෙන්න"
+    },
+    "audioOnly": "ශ්‍රව්‍ය පමණයි",
+    "release": "ස්පීකරය මුදා හරින්න",
+    "reclaim": "ස්පීකරය නැවත ලබාගන්න",
+    "released": "මුදා හැර ඇත"
+  },
+  "common": {
+    "experimental": "පරීක්ෂණාත්මක",
+    "loading": "පූරණය වෙමින්...",
+    "error": "දෝෂය",
+    "retry": "නැවත උත්සාහ කරන්න",
+    "cancel": "අවලංගු කරන්න",
+    "confirm": "තහවුරු කරන්න",
+    "close": "වසන්න",
+    "search": "සොයන්න",
+    "noResults": "ප්‍රතිඵල නොමැත",
+    "no": "නැත"
+  },
+  "update": {
+    "title": "මෘදුකාංග යාවත්කාලීන කිරීම",
+    "available": "යාවත්කාලීන කිරීමක් තිබේ",
+    "badge": "යාවත්කාලීනය v{version}",
+    "checkNow": "යාවත්කාලීන පරීක්ෂා කරන්න",
+    "upToDate": "ඔබ භාවිතා කරන්නේ නවතම අනුවාදයයි",
+    "versionCompare": "අනුවාද යාවත්කාලීන කිරීම",
+    "instructions": "යාවත්කාලීන කිරීමේ උපදෙස්",
+    "releaseNotes": "නිකුතු සටහන්",
+    "recheck": "නැවත පරීක්ෂා කරන්න",
+    "viewRelease": "නිකුතු සටහන්",
+    "applyNow": "දැන් යාවත්කාලීන කරන්න",
+    "confirmTitle": "v{version} වෙත යාවත්කාලීන කරන්නද?",
+    "applyStarted": "යාවත්කාලීන කිරීම ආරම්භ විය — බ්‍රිජ් එක ළඟදීම නැවත ආරම්භ වනු ඇත",
+    "openHa": "HA හි යාවත්කාලීන කරන්න",
+    "copyCommand": "විධානය පිටපත් කරන්න",
+    "checking": "යාවත්කාලීන පරීක්ෂා කරමින්…",
+    "channel": "නාලිකාව",
+    "checkChannel": "පරීක්ෂා කරන්න"
+  },
+  "transport": {
+    "play": "වාදනය කරන්න",
+    "pause": "විරාම කරන්න",
+    "next": "ඊළඟ ඛණ්ඩය",
+    "previous": "පෙර ඛණ්ඩය",
+    "failed": "වාදන පාලන විධානය අසාර්ථක විය",
+    "position": "ඛණ්ඩයේ පිහිටීම",
+    "shuffleOn": "අහඹු වාදනය සක්‍රියයි — අක්‍රිය කරන්න",
+    "shuffleOff": "අහඹු වාදනය අක්‍රියයි — සක්‍රිය කරන්න",
+    "repeat": {
+      "off": "පුනරාවර්තනය අක්‍රියයි — සියල්ල පුනරාවර්තනය කරන්න",
+      "all": "සියල්ල පුනරාවර්තනය — එකක් පුනරාවර්තනය කරන්න",
+      "one": "එකක් පුනරාවර්තනය — අක්‍රිය කරන්න"
+    },
+    "queue": "පෝලිම් පාලන",
+    "live": "සජීවී",
+    "stop": "නවතන්න",
+    "seekBackward10s": "තත්පර 10 ක් පසුපසට යන්න",
+    "seekForward10s": "තත්පර 10 ක් ඉදිරියට යන්න",
+    "switchGroup": "කණ්ඩායම මාරු කරන්න",
+    "groupVolume": "කණ්ඩායම් ශබ්ද පරිමාව",
+    "groupMute": "කණ්ඩායම නිහඬ කරන්න",
+    "groupUnmute": "කණ්ඩායමේ නිහඬ බව ඉවත් කරන්න",
+    "playbackSpeed": "වාදන වේගය {speed}"
+  },
+  "adapter": {
+    "turnOff": "අක්‍රිය කරන්න",
+    "turnOn": "සක්‍රිය කරන්න",
+    "confirmOffTitle": "{adapter} ඇඩැප්ටරය අක්‍රිය කරන්නද?",
+    "confirmRebootTitle": "{adapter} ඇඩැප්ටරය නැවත ආරම්භ කරන්නද?",
+    "reboot": "නැවත ආරම්භ කරන්න",
+    "powerToggled": "ඇඩැප්ටරයේ බලය මාරු කරන ලදී",
+    "powerFailed": "ඇඩැප්ටරයේ බලය මාරු කිරීම අසාර්ථක විය",
+    "rebooted": "ඇඩැප්ටරය නැවත ආරම්භ විය",
+    "rebootFailed": "ඇඩැප්ටරය නැවත ආරම්භ කිරීම අසාර්ථක විය",
+    "confirmNone": "දැනට කිසිදු ස්පීකරයක් එය භාවිතා නොකරයි.",
+    "openInHardware": "දෘඪාංග තුළ විවෘත කරන්න"
+  },
+  "hardware": {
+    "notConnected": "සම්බන්ධ වී නොමැත",
+    "openDetailsShort": "විස්තර",
+    "context": {
+      "sourceOnly": "මූලාශ්‍රය පමණක් වන Bluetooth උපාංගය",
+      "bond": "Bluetooth බැඳීම"
+    },
+    "subtitle": "Bluetooth ඇඩැප්ටර, ඒවාට බැඳුණු උපාංග සහ මෙම සත්කාරකයේ ශ්‍රව්‍ය.",
+    "refresh": "නැවුම් කරන්න",
+    "stale": "දත්ත යල් පැන ගොස් තිබිය හැක",
+    "controllers": "Bluetooth පාලක",
+    "devices": "Bluetooth උපාංග",
+    "noControllers": "Bluetooth පාලක කිසිවක් හමු නොවීය",
+    "noDevices": "යුගල කළ Bluetooth උපාංග කිසිවක් නැත",
+    "deviceCount": "උපාංග: {n}",
+    "powered": "සක්‍රියයි",
+    "poweredOff": "අක්‍රියයි",
+    "connected": "සම්බන්ධිතයි",
+    "paired": "යුගල කර ඇත",
+    "trusted": "විශ්වාසදායකයි",
+    "roleOutput": "ශ්‍රව්‍ය වාදනය කරයි",
+    "roleInput": "ශ්‍රව්‍ය ලබා ගනී",
+    "battery": "බැටරිය: {pct}%",
+    "rssi": "{db} dB",
+    "signal": "සංඥාව: {db} dB",
+    "addAsSpeaker": "ස්පීකරයක් ලෙස එක් කරන්න",
+    "addSpeakerFailed": "{name} ස්පීකරයක් ලෙස එක් කිරීමට නොහැකි විය.",
+    "forgotBond": "{name} සඳහා Bluetooth බැඳීම අමතක කරන ලදී.",
+    "forgetFailed": "බැඳීම අමතක කිරීමට නොහැකි විය: {reason}",
+    "forgetPlayer": "මෙම බැඳීම {player} ප්ලේයරයට පදනම් වේ.",
+    "connect": "සම්බන්ධ කරන්න",
+    "disconnect": "විසන්ධි කරන්න",
+    "pairDevice": "උපාංගයක් යුගල කරන්න",
+    "connectFailed": "{name} සම්බන්ධ කිරීමට නොහැකි විය: {reason}",
+    "disconnectFailed": "{name} විසන්ධි කිරීමට නොහැකි විය: {reason}",
+    "bondInUseTitle": "මෙම බැඳීම ප්ලේයරයකට පදනම් වේ",
+    "bondInUse": "මෙම බැඳීම ප්ලේයරයකට පදනම් වේ; බැඳීම අමතක කිරීමට පෙර එම ප්ලේයරය ඉවත් කරන්න.",
+    "openPlayer": "මුල් පිටුවේ {player} විවෘත කරන්න",
+    "btRefused": "BlueZ ප්‍රතික්ෂේප කළේය ({code})",
+    "btUnavailable": "Bluetooth ස්ටැක් එක පිළිතුරු දුන්නේ නැත ({code})",
+    "player": "ප්ලේයරය",
+    "controllerId": "පාලකය",
+    "classOfDevice": "උපාංගයේ පන්තිය",
+    "area": "ප්‍රදේශය",
+    "openDetails": "{name} සඳහා විස්තර පෙන්වන්න",
+    "yes": "ඔව්",
+    "no": "නැත",
+    "unknown": "නොදන්නා",
+    "unavailable": {
+      "dbusTitle": "මෙම සත්කාරකයේ D-Bus නැත",
+      "dbusBody": "D-Bus පිළිතුරු නොදුන් බැවින්, බ්‍රිජ් එකට එහි ඇඩැප්ටර පිළිබඳව BlueZ වෙතින් විමසිය නොහැක.",
+      "bluetoothTitle": "මෙම සත්කාරකයේ කියවිය හැකි Bluetooth නැත",
+      "bluetoothBody": "බ්‍රිජ් එකට මෙම සත්කාරකයේ Bluetooth ඇඩැප්ටරයක් දැකිය නොහැක.",
+      "hardwareTitle": "මෙම සත්කාරකයේ දෘඪාංග කියවිය නොහැක",
+      "hardwareBody": "D-Bus හෝ bluetoothctl යන දෙකෙන් එකක්වත් පිළිතුරු දුන්නේ නැත.",
+      "nextStep": "බ්‍රිජ් එකට සත්කාරකයේ Bluetooth ස්ටැක් එක වෙත ළඟා විය හැකිදැයි පරීක්ෂා කර, මෙම පිටුව නැවත පූරණය කරන්න.",
+      "reason": "හේතු කේතය: {reason}"
+    },
+    "unsupported": {
+      "title": "මෙම බ්‍රිජ් එකට දෘඪාංග වාර්තා කළ නොහැක",
+      "body": "එහි API හි /hardware මාර්ගයක් නැත. බ්‍රිජ් එක යාවත්කාලීන කරන්න, නැතහොත් සැකසුම් සහ රෝග විනිශ්චය පිටු භාවිතා කරන්න."
+    },
+    "drawer": {
+      "overview": "දළ විශ්ලේෂණය",
+      "technical": "තාක්ෂණික විස්තර",
+      "power": "බලය",
+      "present": "පවතී",
+      "area": "ප්‍රදේශය",
+      "classOfDevice": "උපාංගයේ පන්තිය",
+      "deviceCount": "මෙම පාලකයේ ඇති උපාංග",
+      "roles": "සබැඳි භූමිකාවන්",
+      "player": "ප්ලේයරය",
+      "battery": "බැටරිය",
+      "rssi": "සංඥාව",
+      "bonded": "බැඳී ඇත",
+      "controllers": "බැඳීම රඳවා තබා ගන්නා පාලක",
+      "synthetic": "කෘත්‍රිම හැඳුනුම්පත (sysfs ඇතුළත් කිරීමක් නැත)",
+      "observedAt": "නිරීක්ෂණය කළ වේලාව",
+      "id": "හැඳුනුම්පත",
+      "mac": "MAC"
+    },
+    "audio": {
+      "title": "ශ්‍රව්‍ය",
+      "cards": "ශ්‍රව්‍ය කාඩ්පත්",
+      "outputs": "ශ්‍රව්‍ය ප්‍රතිදාන",
+      "inputs": "ශ්‍රව්‍ය ආදාන",
+      "noDevices": "ශ්‍රව්‍ය උපාංග නැත",
+      "noDevicesBody": "ශ්‍රව්‍ය සේවාදායකය පිළිතුරු දුන් අතර කාඩ්පත්, ප්‍රතිදාන හෝ ආදාන කිසිවක් වාර්තා නොකරයි.",
+      "noCards": "ශ්‍රව්‍ය කාඩ්පත් නැත",
+      "noOutputs": "ශ්‍රව්‍ය ප්‍රතිදාන නැත",
+      "noInputs": "ශ්‍රව්‍ය ආදාන නැත",
+      "notReportedTitle": "මෙම බ්‍රිජ් එක ශ්‍රව්‍ය වාර්තා නොකරයි",
+      "notReportedBody": "එහි දෘඪාංග API ශ්‍රව්‍ය කොටසට පෙර පැවති එකකි. කාඩ්පත්, ප්‍රතිදාන සහ ආදාන බැලීමට බ්‍රිජ් එක යාවත්කාලීන කරන්න.",
+      "unavailableTitle": "මෙම සත්කාරකයේ ශ්‍රව්‍ය කියවිය නොහැක",
+      "unavailableBody": "PulseAudio-අනුකූල සේවාදායකයක් පිළිතුරු නොදුන් බැවින්, කාඩ්පත්, ප්‍රතිදාන සහ ආදාන නොදනී.",
+      "captureUnavailableTitle": "දුරකථන ආදානය ලබා ගත නොහැක",
+      "captureUnavailableBody": "Bluetooth හරහා දුරකථනය මෙම සත්කාරකය මත ග්‍රහණය කර ගත නොහැකි බැවින්, මූලාශ්‍ර සංග්‍රහයට වාදනය කිරීමට කිසිවක් නැත.",
+      "noDriver": "ධාවකයක් නැත",
+      "driver": "ධාවකය",
+      "activeProfile": "සක්‍රිය පැතිකඩ",
+      "profileCount": "පැතිකඩ",
+      "portCount": "පෝට්",
+      "profiles": "පැතිකඩ",
+      "profileActive": "භාවිතයේ පවතී",
+      "profileAvailable": "ලබා ගත හැකිය",
+      "profileUnavailable": "ලබා ගත නොහැක",
+      "profileUnknown": "ලබා ගැනීමේ හැකියාව නොදනී",
+      "profileSwitch": "පැතිකඩ මාරු කරන්න",
+      "profileSelectLabel": "පැතිකඩ",
+      "profileConfirmTitle": "{card} යන්න {profile} පැතිකඩ වෙත මාරු කරන්නද?",
+      "profileConsequence": "නව පැතිකඩ ආරම්භ වන අතරතුර {card} හි සෑම ප්‍රතිදානයක්ම නිහඬ විය හැක.",
+      "profileConsequenceInUse": "නව පැතිකඩ ආරම්භ වන අතරතුර {card} හි සෑම ප්‍රතිදානයක්ම මෙන්ම {players} ද නිහඬ විය හැක.",
+      "profileConfirm": "පැතිකඩ මාරු කරන්න",
+      "profileSwitched": "{card} දැන් {profile} පැතිකඩ භාවිතා කරයි.",
+      "detailStale": "ශ්‍රව්‍ය සේවාදායකයට මෙම කියවීම නැවුම් කිරීමට නොහැකි විය; එය නවතම තත්ත්වය නොපෙන්විය හැක.",
+      "profileManagedByConnection": "Bluetooth සම්බන්ධතාවය මෙම කාඩ්පතේ පැතිකඩ තෝරා ගනී.",
+      "profileNone": "පැතිකඩක් නැත",
+      "ports": "පෝට්",
+      "portActive": "සක්‍රියයි",
+      "portAvailable": "ලබා ගත හැකිය",
+      "portUnavailable": "ලබා ගත නොහැක",
+      "portUnknown": "ලබා ගත හැකිදැයි නොදනී",
+      "portSwitch": "පෝට් එක මාරු කරන්න",
+      "portSelectLabel": "පෝට් එක",
+      "portConfirmTitle": "{name} {port} වෙත මාරු කරන්නද?",
+      "portConsequence": "නව පෝට් එක ක්‍රියාත්මක වන අතරතුර {name} නිහඬ විය හැකි අතර, එය හරහා වාදනය වන සියල්ලද නිහඬ විය හැක.",
+      "portConsequenceInUse": "නව පෝට් එක ක්‍රියාත්මක වන අතරතුර {name} නිහඬ විය හැකි අතර, එය හරහා වාදනය වන {player} ද නිහඬ විය හැක.",
+      "portConfirm": "පෝට් එක මාරු කරන්න",
+      "portSwitched": "{name} දැන් {port} පෝට් එක භාවිතා කරයි.",
+      "endpoints": "අන්ත ලක්ෂ්‍ය",
+      "output": "ප්‍රතිදානය",
+      "input": "ආදානය",
+      "direction": "දිශාව",
+      "state": "තත්ත්වය",
+      "stateRunning": "ක්‍රියාත්මකයි",
+      "stateIdle": "නිෂ්ක්‍රියයි",
+      "stateSuspended": "විරාම ගන්වා ඇත",
+      "stateUnavailable": "ලබා ගත නොහැක",
+      "stateUnknown": "නොදනී",
+      "activePort": "සක්‍රිය පෝට් එක",
+      "portUnavailableReason": "එහි සක්‍රිය පෝට් එක ලබා ගත නොහැකි බැවින්, මෙම ආදානයට කිසිවක් නොඇසේ.",
+      "inputUnavailable": "මෙම ආදානය ලබා ගත නොහැක; හේතුව ශ්‍රව්‍ය සේවාදායකය විසින් දක්වා නැත.",
+      "outputPortUnavailableReason": "එහි සක්‍රිය පෝට් එක ලබා ගත නොහැකි බැවින්, මෙම ප්‍රතිදානයට වාදනය කළ නොහැක.",
+      "outputUnavailable": "මෙම ප්‍රතිදානය ලබා ගත නොහැක; හේතුව ශ්‍රව්‍ය සේවාදායකය විසින් දක්වා නැත.",
+      "volume": "ශබ්ද පරිමාව",
+      "muted": "නිහඬ කර ඇත",
+      "inUse": "භාවිතා කරන්නේ",
+      "default": "පෙරනිමි",
+      "setDefault": "පෙරනිමි කරන්න",
+      "defaultConfirmTitle": "{name} පෙරනිමි ප්‍රතිදානය බවට පත් කරන්නද?",
+      "defaultConsequence": "තෝරාගත් ප්‍රතිදානයක් නොමැති සෑම ශබ්දයක්ම {name} මත වාදනය වේ.",
+      "makeDefault": "පෙරනිමි කරන්න",
+      "defaultSet": "{name} දැන් පෙරනිමි ප්‍රතිදානය වේ.",
+      "suspend": "විරාම ගන්වන්න",
+      "resume": "නැවත අරඹන්න",
+      "suspendConfirmTitle": "{name} විරාම ගන්වන්නද?",
+      "suspendConsequence": "{name} පමණක් නිහඬ වේ: එය ලැයිස්තුවේ රැඳී පවතින අතර නැවත අරඹන තුරු කිසිවක් වාදනය නොකරයි.",
+      "suspended": "{name} විරාම ගන්වන ලදී.",
+      "commandFailed": "{name} වෙනස් කිරීමට නොහැකි විය: {reason}",
+      "kindMicrophone": "මයික්‍රෆෝනය",
+      "kindLineIn": "ලයින් ඉන්",
+      "kindMonitor": "මොනිටරය",
+      "kindPhone": "Bluetooth හරහා දුරකථනය",
+      "monitorOf": "මොනිටර් කරන්නේ",
+      "owner": "අයත් වන්නේ",
+      "ownerUnknown": "වර්ගීකරණය කර නැත",
+      "ownerCard": "කාඩ්පත {card}",
+      "ownerBluetooth": "Bluetooth උපාංගය {mac}",
+      "ownerInternal": "බ්‍රිජ් එකම",
+      "sampleSpec": "සාම්පල ආකෘතිය",
+      "identifierSerial": "අනුක්‍රමික අංකය",
+      "identifierBusPath": "බස් මාර්ගය",
+      "identifierVendorId": "විකුණුම්කරුගේ හැඳුනුම්පත",
+      "identifierProductId": "නිෂ්පාදන හැඳුනුම්පත",
+      "identifierAlsaLongCardName": "ALSA දිගු කාඩ්පත් නාමය"
+    },
+    "source": {
+      "errorCapture": "මෙම සත්කාරකයේදී දුරකථනයේ ශ්‍රව්‍ය ග්‍රහණය කරගත නොහැක.",
+      "errorCaptureNext": "දුරකථනය සඳහා බ්‍රිජ් එකට PipeWire ග්‍රහණ නෝඩ් අවශ්‍ය වේ; සත්කාරකයේ ශ්‍රව්‍ය පසුබිම් පද්ධතිය පරීක්ෂා කරන්න.",
+      "errorHeadsetA2dp": "හෙඩ්සෙට් එකේ මයික්‍රෆෝනය මුදා හරින ලද නමුත් එහි Bluetooth ශ්‍රව්‍ය ප්‍රතිදානය නැවත පැමිණියේ නැත.",
+      "errorHeadsetA2dpNext": "හෙඩ්සෙට් එක නැවත සම්බන්ධ කර, උපාංග කාඩ්පතින් එහි A2DP ප්‍රතිදානය නැවත උත්සාහ කරන්න. එය ක්‍රියාත්මක වන තුරු ප්ලේයරය නැවතී පවතී.",
+      "errorNoAdapter": "කිසිදු Bluetooth ඇඩැප්ටරයක් සොයාගැනීමේ හැකියාව පිළිගත්තේ නැත.",
+      "errorNoAgent": "බ්‍රිජ් එකට Bluetooth යුගල කිරීමේ නියෝජිතයෙකු ලියාපදිංචි කිරීමට නොහැකි විය.",
+      "errorBluetoothNext": "ඉහත Bluetooth පාලක පරීක්ෂා කර, නැවත යුගල කිරීමට උත්සාහ කරන්න.",
+      "errorNextStep": "සැකසුම් → Music Assistant හි මූලාශ්‍ර සැකසුම් පරීක්ෂා කර, මූලාශ්‍රය නැවත ආරම්භ කරන්න.",
+      "maOff": "මූලාශ්‍රය ක්‍රියාවිරහිතයි. Music Assistant වෙත දුරකථනය ලබා දීමට එය සබල කරන්න.",
+      "maError": "Music Assistant වෙත සම්බන්ධ වීම අසාර්ථක විය.",
+      "maConnected": "සම්බන්ධයි. වාදනය සහ මාර්ගගත කිරීම Music Assistant තුළ කළමනාකරණය කෙරේ.",
+      "maReconnecting": "යුගල කර ඇත. Music Assistant වෙත නැවත සම්බන්ධ වෙමින්…",
+      "maConnectedShort": "සම්බන්ධයි",
+      "maPairedShort": "යුගල කර ඇත",
+      "maUnpairedShort": "යුගල කර නැත",
+      "maCodeLabel": "යුගල කේතය",
+      "maCodeHint": "මෙම කේතය Music Assistant හි ඇතුළත් කරන්න. එය {time} කාලයක් සඳහා වලංගු වේ.",
+      "maPair": "Music Assistant සමඟ යුගල කරන්න",
+      "maForget": "යුගල කිරීම අමතක කරන්න",
+      "maForgetConfirmTitle": "Music Assistant යුගල කිරීම අමතක කරන්නද?",
+      "maForgetConfirmBody": "Music Assistant හට නැවත දුරකථනය වාදනය කිරීමට පෙර බ්‍රිජ් එකට නව කේතයක් අවශ්‍ය වනු ඇත.",
+      "maForgetDone": "Music Assistant යුගල කිරීම අමතක කරන ලදී",
+      "maUnreachable": "Music Assistant වෙත ළඟා විය නොහැක.",
+      "maUnreachableNext": "Music Assistant ක්‍රියාත්මක වන බවත් SENDSPIN_SERVER එය වෙත යොමු වී ඇති බවත් පරීක්ෂා කරන්න; බ්‍රිජ් එක දිගටම නැවත උත්සාහ කරයි.",
+      "maPairingRequired": "යුගල කේතයක් අවශ්‍ය වේ.",
+      "maRejected": "Music Assistant විසින් යුගල කේතය ප්‍රතික්ෂේප කරන ලදී.",
+      "maUnsupported": "මෙම Music Assistant හි Sendspin මූලාශ්‍රයක් ලබා නොදේ.",
+      "maUnsupportedNext": "Music Assistant 2.10 හෝ ඊට නව අනුවාදයකට යාවත්කාලීන කර එහි Sendspin මූලාශ්‍ර සැපයුම්කරු සබල කරන්න.",
+      "maPairingNext": "යුගල කිරීමේ කවුළුවක් විවෘත කර Music Assistant හි කේතය ඇතුළත් කරන්න."
+    },
+    "sourceDevice": "මූලාශ්‍ර උපාංගය",
+    "tabs": {
+      "bluetooth": "Bluetooth",
+      "audio": "ශ්‍රව්‍ය"
+    },
+    "search": "පාලක, උපාංග, හෝ ශ්‍රව්‍ය පෙරහන් කරන්න…",
+    "noMatches": "“{query}” සමඟ කිසිවක් නොගැලපේ."
+  },
+  "kit": {
+    "closeDialog": "සංවාද කොටුව වසන්න",
+    "closeDrawer": "ලාච්චුව වසන්න",
+    "dismissNotification": "දැනුම්දීම ඉවත් කරන්න",
+    "removeBadge": "ඉවත් කරන්න",
+    "signalPath": "සංඥා මාර්ගය",
+    "selectAllRows": "සියලුම පේළි තෝරන්න",
+    "clearSearch": "සෙවුම හිස් කරන්න",
+    "loading": "පූරණය වෙමින්"
+  },
+  "sidebar": {
+    "collapse": "පැති තීරුව හකුළන්න",
+    "expand": "පැති තීරුව දිගහරින්න"
+  },
+  "undo": {
+    "label": "ආපසු හරවන්න",
+    "handedOver": "{name} මුදා හරින ලදී. ඔබ එය නැවත ලබාගන්නා තුරු එය නැවත සම්බන්ධ නොවේ.",
+    "disabled": "{name} අබල කරන ලදී.",
+    "standby": "{name} ස්ටෑන්ඩ්බයි තත්ත්වයේ ඇත: Bluetooth විසන්ධි විය, වාදනය නතර විය.",
+    "woke": "{name} අවදි කරන ලදී.",
+    "enabled": "{name} සබල කරන ලදී.",
+    "muted": "නිහඬ කර ඇත: {name}.",
+    "powerSave": "බලශක්ති ඉතිරිය ක්‍රියාත්මකයි: {name}.",
+    "btConnected": "{name} සම්බන්ධ විය.",
+    "btDisconnected": "{name} විසන්ධි විය.",
+    "audioMuted": "{name} නිහඬ කරන ලදී.",
+    "audioUnmuted": "{name} නිහඬතාව ඉවත් කරන ලදී.",
+    "audioVolume": "ශබ්ද පරිමාව සකසන ලදී: {name}.",
+    "audioResumed": "නැවත ආරම්භ කරන ලදී: {name}."
+  },
+  "restart": {
+    "stopping": "බ්‍රිජ් නතර කරමින්…",
+    "restarting": "බ්‍රිජ් නැවත ආරම්භ කරමින්…",
+    "ready": "බ්‍රිජ් සාර්ථකව නැවත ආරම්භ විය",
+    "error": "නැවත ආරම්භ කිරීම අසාර්ථක විය",
+    "openLogs": "ලොග් විවෘත කරන්න",
+    "dismiss": "ඉවත් කරන්න",
+    "updating": "යාවත්කාලීන කරමින්… බ්‍රිජ් නැවත ආරම්භ වේ",
+    "updated": "යාවත්කාලීන විය, බ්‍රිජ් නැවත සක්‍රියයි",
+    "updateFailed": "යාවත්කාලීන කිරීම අසාර්ථක විය",
+    "errorNext": "හේතුව බැලීමට ලොග් විවෘත කර, නැවත උත්සාහ කරන්න.",
+    "updateTimedOut": "යාවත්කාලීන කිරීම අවසන් නොවීය — ලොග් විවෘත කරන්න",
+    "updateTimedOutNext": "මිනිත්තු 3කට පසුවත් බ්‍රිජ් නැවත පැමිණ නැත. යාවත්කාලීන කිරීම නතර වූ තැන බැලීමට ලොග් විවෘත කරන්න; බ්‍රිජ් තවමත් පැරණි අනුවාදයේ නම්, යාවත්කාලීන කිරීම නැවත උත්සාහ කරන්න."
+  },
+  "bugreport": {
+    "title": "දෝෂ වාර්තාවක් ගොනු කරන්න",
+    "hints": {
+      "min": "අවම වශයෙන් අක්ෂර {n}ක්."
+    },
+    "submitBy": {
+      "github": "GitHub ගැටලුවක් විවෘත කරන්න",
+      "proxy": "වාර්තාව යවන්න",
+      "copy": "වාර්තාව පිටපත් කරන්න"
+    },
+    "fileReport": "දෝෂ වාර්තාව ගොනු කරන්න",
+    "fields": {
+      "title": "ගැටලුවේ මාතෘකාව",
+      "titlePlaceholder": "ගැටලුව පිළිබඳ කෙටි විස්තරයක්",
+      "description": "විස්තරය",
+      "descPlaceholder": "සිදු වූයේ කුමක්ද? ඒ වෙනුවට ඔබ අපේක්ෂා කළේ කුමක්ද?",
+      "email": "ඔබේ විද්‍යුත් තැපෑල (පසුව සම්බන්ධ වීම සඳහා)"
+    },
+    "errors": {
+      "titleShort": "මාතෘකාව අවම වශයෙන් අක්ෂර 5ක් විය යුතුය",
+      "descShort": "විස්තරය අවම වශයෙන් අක්ෂර 10ක් විය යුතුය",
+      "emailInvalid": "කරුණාකර වලංගු විද්‍යුත් තැපැල් ලිපිනයක් ඇතුළත් කරන්න"
+    },
+    "method": {
+      "github": "GitHub",
+      "proxy": "යොමු කරන්න",
+      "copy": "පිටපත් කරන්න"
+    },
+    "diagnosticsPreview": "රෝග විනිශ්චය දත්ත",
+    "autoAttached": "ස්වයංක්‍රීයව අමුණා ඇත",
+    "loadingDiagnostics": "රෝග විනිශ්චය දත්ත පූරණය වෙමින්...",
+    "loadFailed": "රෝග විනිශ්චය දත්ත පූරණය කිරීමට අසමත් විය",
+    "submit": "වාර්තාව යොමු කරන්න",
+    "download": "බාගන්න",
+    "submitted": "දෝෂ වාර්තාව සාර්ථකව යොමු කරන ලදී",
+    "submitFailed": "දෝෂ වාර්තාව යොමු කිරීමට අසමත් විය",
+    "copied": "වාර්තාව පසුරු පුවරුවට පිටපත් කරන ලදී",
+    "copyFailed": "පසුරු පුවරුවට පිටපත් කිරීමට අසමත් විය"
+  },
+  "settings": {
+    "title": "සැකසුම්",
+    "showAdvanced": "තාක්ෂණික විස්තර පෙන්වන්න",
+    "unsaved": "සුරැකි නැති වෙනස්කම්",
+    "save": "සුරකින්න",
+    "discard": "ඉවතලන්න",
+    "saved": "සැකසුම් සුරකින ලදී",
+    "restartNeeded": "සමහර වෙනස්කම් යෙදීමට බ්‍රිජ් නැවත ආරම්භ කරන්න",
+    "restartNow": "දැන් නැවත ආරම්භ කරන්න",
+    "restartConfirmTitle": "දැන් බ්‍රිජ් නැවත ආරම්භ කරන්නද?",
+    "units": {
+      "ms": "මි.තත්",
+      "s": "තත්",
+      "min": "මිනි",
+      "h": "පැය"
+    },
+    "auto": "ස්වයංක්‍රීය",
+    "embedded": {
+      "security": "Home Assistant හරහා පුරනය වී ඇත. පුරනය වීම සහ ප්‍රවේශය එහි කළමනාකරණය කෙරේ.",
+      "updates": "යාවත්කාලීන කිරීම් Home Assistant ඇඩෝන ගබඩාවෙන් පැමිණේ."
+    },
+    "sections": {
+      "general": {
+        "title": "සාමාන්‍ය",
+        "description": "නම, වේලා කලාපය සහ ලොග් කිරීම."
+      },
+      "musicAssistant": {
+        "title": "Music Assistant",
+        "description": "ඔබේ Music Assistant සේවාදායකයට සම්බන්ධතාවය සහ ප්ලේයර පාලනය කරන ආකාරය."
+      },
+      "audio": {
+        "title": "ශ්‍රව්‍ය",
+        "description": "Bluetooth වාදනය සඳහා බෆර් කිරීම සහ කෝඩෙක් තේරීම්."
+      },
+      "bluetooth": {
+        "title": "Bluetooth",
+        "description": "ඇඩැප්ටර, නැවත සම්බන්ධ වීම සහ ප්‍රතිසාධනය."
+      },
+      "homeAssistant": {
+        "title": "Home Assistant",
+        "description": "Home Assistant හි entities සහ එහි ප්‍රදේශවලින් කාමර නම්."
+      },
+      "security": {
+        "title": "ආරක්ෂාව",
+        "description": "පුරනය වීම, සැසි සහ API ටෝකන."
+      },
+      "updates": {
+        "title": "යාවත්කාලීන කිරීම්",
+        "description": "බ්‍රිජ් නව අනුවාද සොයා ස්ථාපනය කරන ආකාරය."
+      },
+      "guidance": {
+        "title": "මගපෙන්වීම",
+        "description": "උපකරණ පුවරුව පිහිටුවීම් සහ ප්‍රතිසාධන ඉඟි පෙන්වීම ආරම්භ කරන විට."
+      },
+      "backup": {
+        "title": "උපස්ථය",
+        "description": "වින්‍යාස ගොනුව නිර්යාත, ආයාත හෝ සංස්කරණය කරන්න."
+      },
+      "source": {
+        "title": "ශ්‍රව්‍ය මූලාශ්‍රය",
+        "description": "විකල්පයක් ලෙස දුරකථනයකින්, ටැබ්ලටයකින් හෝ ලැප්ටොප් පරිගණකයකින් Bluetooth ශ්‍රව්‍ය ලබාගෙන එය මූලාශ්‍රයක් ලෙස Music Assistant වෙත ලබා දෙන්න."
+      }
+    },
+    "fields": {
+      "BRIDGE_NAME": {
+        "label": "බ්‍රිජ් නම",
+        "help": "Music Assistant හි සෑම ප්ලේයරයක් අසලම පෙන්වයි. සත්කාරක නම භාවිතා කිරීමට හිස්ව තබන්න."
+      },
+      "TZ": {
+        "label": "වේලා කලාපය",
+        "help": "IANA නම, උදාහරණයක් ලෙස Europe/Berlin. ලොග් සහ සිදුවීම් වේලාවන් සඳහා භාවිතා වේ."
+      },
+      "WEB_HOST": {
+        "label": "වෙබ් බන්ධන ලිපිනය",
+        "help": "මෙම වෙබ් අතුරුමුහුණත සඳහා IP ලිපිනය හෝ localhost. හිස් නම් WEB_HOST පරිසර විචල්‍යය හෝ 0.0.0.0 භාවිතා කරයි. නැවත ආරම්භ කිරීමෙන් පසු ක්‍රියාත්මක වේ."
+      },
+      "WEB_PORT": {
+        "label": "වෙබ් පෝට් එක",
+        "help": "මෙම වෙබ් අතුරුමුහුණතේ පෝට් එක. හිස් නම් WEB_PORT පරිසර විචල්‍යය හෝ 8080 භාවිතා කරයි. නැවත ආරම්භ කිරීමෙන් පසු ක්‍රියාත්මක වේ."
+      },
+      "LOG_LEVEL": {
+        "label": "ලොග් මට්ටම",
+        "help": "DEBUG වැඩි විස්තර ලියයි; ගැටලුවක් විමර්ශනය කරන විට එය භාවිතා කරන්න.",
+        "addonHelp": "Home Assistant ඇඩෝනයේදී, ඇඩෝනයේම log_level විකල්පය (Configuration පටිත්ත) සෑම නැවත ආරම්භ කිරීමකදීම මෙය සකසයි. එය රඳවා ගැනීමට එහිදී වෙනස් කරන්න."
+      },
+      "SENDSPIN_SERVER": {
+        "label": "Music Assistant සේවාදායකය",
+        "help": "Music Assistant හි සත්කාරක නම හෝ IP ලිපිනය, හෝ ජාලයේ සොයා ගැනීමට auto."
+      },
+      "SENDSPIN_PORT": {
+        "label": "Sendspin පෝට් එක",
+        "help": "Music Assistant හි Sendspin පෝට් එක, සාමාන්‍යයෙන් 8927."
+      },
+      "BASE_LISTEN_PORT": {
+        "label": "පළමු ප්ලේයර් පෝට් එක",
+        "help": "ස්පීකර මෙතැන් සිට අනුක්‍රමික පෝට්වල සවන් දෙයි. හිස්ව තැබුවහොත් නිදහස් පෝට් ස්වයංක්‍රීයව තෝරා ගනී."
+      },
+      "SENDSPIN_PAIRING": {
+        "label": "යුගල කිරීම අවශ්‍යයි",
+        "help": "මෙම ස්පීකර වෙත වාදනය කිරීමට පෙර Music Assistant විසින් PIN අංකයක් ඇතුළත් කළ යුතුය."
+      },
+      "SENDSPIN_OWN_SERVER_ONLY": {
+        "label": "මෙම බ්‍රිජ් එකේ Music Assistant පමණයි",
+        "help": "ස්පීකරයක් ලබා ගැනීමට උත්සාහ කරන වෙනත් ඕනෑම Music Assistant එකක් ප්‍රතික්ෂේප කරන්න. බ්‍රිජ් එහිම Music Assistant (සේවාදායක ලිපිනයක් හෝ Music Assistant API URL එක) හඳුනාගත් පසු අදාළ වේ."
+      },
+      "MA_AUTO_SILENT_AUTH": {
+        "label": "පුරනය වීම ස්වයංක්‍රීයව අලුත් කරන්න",
+        "help": "Music Assistant පුරනය වීම කල් ඉකුත් වූ විට පසුබිමෙන් එය නැවුම් කරන්න."
+      },
+      "MA_ADDON_SLUG": {
+        "label": "වෙනත් ගබඩාවකින් Music Assistant ඇඩෝනය",
+        "help": "Home Assistant ඇඩෝනය සඳහා පමණි. නිල Music Assistant ඇඩෝනය හෝ දේශීය ඇඩෝන ෆෝල්ඩරයේ ඇති එකක් සඳහා හිස්ව තබන්න. වෙනත් ගබඩාවකින් එකක් සඳහා, බ්‍රිජ් හට එය හරහා පුරනය විය හැකි වන පරිදි එහි slug ඇතුළත් කරන්න."
+      },
+      "DUPLICATE_DEVICE_CHECK": {
+        "label": "වෙනත් බ්‍රිජ්වල ඇති ස්පීකර ගැන අනතුරු අඟවන්න",
+        "help": "වෙනත් බ්‍රිජ් එකක් දැනටමත් එම ස්පීකරයටම සේවා සපයන්නේදැයි Music Assistant වෙතින් විමසන්න."
+      },
+      "PULSE_LATENCY_MSEC": {
+        "label": "ශ්‍රව්‍ය බෆරය",
+        "help": "ඉහළ අගයන් කාර්යබහුල සත්කාරක සහ අතථ්‍ය යන්ත්‍රවලට ඔරොත්තු දෙයි; අඩු අගයන් වේගයෙන් ප්‍රතිචාර දක්වයි."
+      },
+      "PREFER_SBC_CODEC": {
+        "label": "SBC කෝඩෙක් සඳහා මුල්තැන දෙන්න",
+        "help": "AAC හෝ aptX වෙනුවට SBC භාවිතා කරන්න. වෙනත් කෝඩෙක් සමඟ ශබ්දය කැඩෙන ස්පීකර සඳහා උපකාරී වේ."
+      },
+      "SMOOTH_RESTART": {
+        "label": "සුමට නැවත ආරම්භ කිරීම්",
+        "help": "ස්පීකරයක ප්ලේයරය මුල සිට නැවත ආරම්භ කරනවා වෙනුවට නැවත සම්බන්ධ කරන්න."
+      },
+      "DISABLE_PA_RESCUE_STREAMS": {
+        "label": "PulseAudio ප්‍රවාහ මාරු කිරීම නවත්වන්න",
+        "help": "නැවත සම්බන්ධ වන ස්පීකරයක් කිසි විටෙකත් වෙනත් ස්පීකරයක ශ්‍රව්‍ය ලබා නොගන්නා ලෙස module-rescue-streams ඉවත් කරන්න."
+      },
+      "COMPENSATE_OUTPUT_LATENCY": {
+        "label": "ශ්‍රව්‍ය බෆර ප්‍රමාදය සඳහා වන්දි ගෙවන්න",
+        "help": "PulseAudio ප්‍රමාදය කුමක් වුවත් නියමිත වේලාවට වාදනය කරන්න. අක්‍රීය කළ විට එම ප්‍රමාදයෙන් පසුපසින් ඇති පැරණි කාලසටහන ප්‍රතිසාධනය වේ."
+      },
+      "PLAYOUT_SYNC": {
+        "label": "වාදන සමමුහුර්තකරණය",
+        "help": "අක්‍රීය කිරීමෙන් සාමාන්‍ය ශ්‍රව්‍ය ප්‍රතිදානය පවත්වා ගනී. මැනීම පර්යේෂණාත්මක වේ: එය ස්පීකරයේ ප්‍රතිදානයේදී වාදන දෝෂය මැන එය නිවැරදි නොකර වාර්තා කරයි. මැන නිවැරදි කිරීම ගුවන් සංවේදකය භාවිතයෙන් එක් එක් ආරම්භයේ පිහිටීම නිවැරදි කරයි; ඒ සඳහා පර්යේෂණාත්මක ගුවන් සංවේදකය අවශ්‍ය වන අතර එය නොමැතිව මැනීම ලෙස ක්‍රියා කරයි. ස්පීකර නැවත ආරම්භ වීමෙන් පසු ක්‍රියාත්මක වේ.",
+        "options": {
+          "off": "අක්‍රීයයි",
+          "measure": "මැනීම පමණයි",
+          "loop": "මැන නිවැරදි කරන්න"
+        }
+      },
+      "PLAYOUT_DIAG": {
+        "label": "වාදන ඔරලෝසු රෝග විනිශ්චය",
+        "help": "මිනිත්තුවෙන් මිනිත්තුවට Clock diag පේළියේ ස්පීකර් සින්ක් එකේම ඔරලෝසු වේගය ද සටහන් කරන්න. වාදනය වෙනස් නොවේ."
+      },
+      "PULSE_SINK_RESET_ON_START": {
+        "label": "ආරම්භයේදී ශ්‍රව්‍ය ප්‍රතිදාන යළි පිහිටුවන්න",
+        "help": "ප්ලේයරය මුලින්ම ආරම්භ වීමට පෙර එක් එක් දේශීය ශ්‍රව්‍ය ප්‍රතිදානය වරක් විරාම ගන්වා නැවත ආරම්භ කරන්න. නිහඬව ආරම්භ වන ප්‍රතිදානයක් සඳහා උපකාරී වේ."
+      },
+      "BT_CHECK_INTERVAL": {
+        "label": "සම්බන්ධතා පරීක්ෂා කිරීමේ කාලාන්තරය",
+        "help": "එක් එක් ස්පීකරය තවමත් සම්බන්ධ වී ඇත්දැයි බ්‍රිජ් එක කොපමණ වාර ගණනක් පරීක්ෂා කරන්නේද යන්න."
+      },
+      "BT_MAX_RECONNECT_FAILS": {
+        "label": "නැවත සම්බන්ධ වීමේ උත්සාහයන්",
+        "help": "බ්‍රිජ් එක උත්සාහ කිරීම නැවැත්වීමට පෙර අඛණ්ඩව අසාර්ථක වන නැවත සම්බන්ධ වීම් ගණන. 0 මඟින් දිගටම උත්සාහ කරයි."
+      },
+      "SHOW_TECHNICAL_DETAILS": {
+        "label": "පෙරනිමියෙන් තාක්ෂණික විස්තර",
+        "help": "තෝරා නොගත් බ්‍රව්සරවල සංඥා මට්ටම්, සමමුහුර්ත ගණක, සර්වර් හැඳුනුම්පත් සහ උසස් සැකසුම් පෙන්වන්න. එක් එක් බ්‍රව්සරයට එහි මනාප මෙනුවෙන් මෙය වෙනස් කළ හැක."
+      },
+      "RSSI_BADGE": {
+        "label": "සංඥා ප්‍රබලතාව",
+        "help": "සම්බන්ධිත එක් එක් ස්පීකරය මත සජීවී සංඥා ප්‍රබලතාව පෙන්වන්න."
+      },
+      "BT_CHURN_THRESHOLD": {
+        "label": "නැවත සම්බන්ධ වීමේ ලූප සීමාව",
+        "help": "බ්‍රිජ් එක ස්පීකරයක් මුදා හැරීමට හේතු වන කාල සීමාව තුළ සිදුවන සම්බන්ධ/විසන්ධි චක්‍ර ගණන. 0 මඟින් මෙය අක්‍රීය කරයි."
+      },
+      "BT_CHURN_WINDOW": {
+        "label": "නැවත සම්බන්ධ වීමේ ලූප කාලසීමාව",
+        "help": "එම චක්‍ර ගණනය කිරීම සඳහා වන කාල සීමාව."
+      },
+      "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE": {
+        "label": "අතුරුදහන් වූ ශ්‍රව්‍ය සින්ක් එකක් ප්‍රතිසාධනය කරන්න",
+        "help": "පෙරනිමියෙන් සක්‍රීයයි. ශ්‍රව්‍ය මූලාශ්‍රයක් ද වන ස්පීකරයකට (Amazon Echo වැනි) සම්බන්ධ වූ වහාම ශ්‍රව්‍ය පිළිගැනීමට ඉල්ලා සිටී, මූලාශ්‍ර පැතිකඩෙහි ඉතිරි වී ඇති ශබ්ද කාඩ්පතක් නැවත සින්ක් පැතිකඩ වෙත මාරු කරයි (BlueZ වෙත සින්ක් එක ලැබෙන තෙක් නව සම්බන්ධතාවයක් \"Input/output error\" ලෙස ප්‍රතිචාර දක්වන බැවින් කෙටියෙන් නැවත උත්සාහ කරයි), සහ ශ්‍රව්‍ය ප්‍රතිදානය තවමත් නොපෙනේ නම්, මිනිත්තු දහයකදී දෙවරක් දක්වා ස්පීකරය නැවත සම්බන්ධ කරයි."
+      },
+      "EXPERIMENTAL_PA_MODULE_RELOAD": {
+        "label": "PulseAudio Bluetooth මොඩියුලය නැවත පූරණය කරන්න",
+        "help": "පර්යේෂණාත්මකයි. PulseAudio මඟින් Bluetooth ප්‍රතිදාන නිර්මාණය කිරීම නවත්වන විට අවසාන පියවර ලෙස භාවිතා කරයි."
+      },
+      "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY": {
+        "label": "හිර වූ ඇඩැප්ටරයක් යළි පිහිටුවන්න",
+        "help": "පර්යේෂණාත්මකයි. නැවත සම්බන්ධ වීමේ උත්සාහයන් අවසන් වූ පසු, Bluetooth ඇඩැප්ටරය බලය විසන්ධි කර නැවත ක්‍රියාත්මක කරන්න හෝ යළි පිහිටුවන්න."
+      },
+      "EXPERIMENTAL_AIR_SENSOR": {
+        "label": "ගුවන් සංවේදකය (SBC ස්පීකර)",
+        "help": "පර්යේෂණාත්මක, කැමැත්තෙන් තෝරාගත හැක; බ්‍රිජ් නැවත ආරම්භ කිරීමක් අවශ්‍ය වේ. ශ්‍රව්‍ය සැබවින්ම ගුවන හරහා පිටවන වේලාව මනිනු ලබයි. මැනීමේ හෝ ලූප් ප්‍රකාරයේ වාදන සමමුහුර්තකරණය, Bluetooth SBC ස්පීකරයක් සහ CAP_NET_RAW අවශ්‍ය වේ. මැනීමේ ප්‍රකාරයේදී මනිනු ලබයි; ලූප් ප්‍රකාරයේදී පිහිටීම නිවැරදි කරයි.",
+        "disabledReason": "පළමුව වාදන සමමුහුර්තකරණය (මැනීමේ හෝ ලූප් ප්‍රකාරය) සක්‍රීය කරන්න."
+      },
+      "HA_INTEGRATION": {
+        "mode": {
+          "label": "Home Assistant වෙත සම්බන්ධතාවය",
+          "help": "MQTT ඔබේ බ්‍රෝකර් හරහා ආයතන ප්‍රකාශයට පත් කරයි; ඒකාබද්ධ කිරීම මඟින් Sendspin Bridge අභිරුචි ඒකාබද්ධ කිරීම භාවිතා කරයි.",
+          "options": {
+            "off": "අක්‍රීයයි",
+            "mqtt": "MQTT",
+            "rest": "ඒකාබද්ධ කිරීම"
+          }
+        },
+        "mqtt": {
+          "broker": {
+            "label": "MQTT බ්‍රෝකර්",
+            "help": "ධාරක නාමය හෝ IP, නැතහොත් Mosquitto ඇඩෝනය භාවිතා කිරීමට auto යොදන්න."
+          },
+          "port": {
+            "label": "MQTT පෝට් එක",
+            "help": "සාමාන්‍යයෙන් 1883, හෝ TLS සමඟ 8883."
+          },
+          "tls": {
+            "label": "TLS භාවිතා කරන්න",
+            "help": "බ්‍රෝකර් වෙත ඇති සම්බන්ධතාවය සංකේතනය කරන්න."
+          },
+          "username": {
+            "label": "MQTT පරිශීලක",
+            "help": "බ්‍රෝකර් නිර්නාමික සේවාදායකයින්ට ඉඩ දෙන විට හිස්ව තබන්න."
+          },
+          "password": {
+            "label": "MQTT මුරපදය",
+            "help": "බ්‍රිජ් එකෙහි ගබඩා කර ඇති අතර නැවත කිසිදා නොපෙන්වයි."
+          },
+          "discovery_prefix": {
+            "label": "සොයාගැනීමේ උපසර්ගය",
+            "help": "Home Assistant හි MQTT සොයාගැනීමේ උපසර්ගයට ගැළපිය යුතුය."
+          },
+          "client_id": {
+            "label": "සේවාදායක හැඳුනුම්පත",
+            "help": "හිස්ව තැබූ විට බ්‍රිජ් එකෙන් එකක් ලබාගනී."
+          }
+        },
+        "rest": {
+          "advertise_mdns": {
+            "label": "ජාලයේ නිවේදනය කරන්න",
+            "help": "Home Assistant හට බ්‍රිජ් එක සොයාගෙන ඒකාබද්ධ කිරීම පිරිනැමීමට ඉඩ දෙන්න."
+          },
+          "supervisor_pair": {
+            "label": "Supervisor හරහා යුගල කරන්න",
+            "help": "Home Assistant OS මත ඒකාබද්ධ කිරීම අතින් පිටපත් නොකර එහි ටෝකනය ලබාගනී."
+          },
+          "advertise_host": {
+            "label": "නිවේදිත ලිපිනය",
+            "help": "Home Assistant විසින් බ්‍රිජ් එක වෙත ළඟා වීමට භාවිතා කරන ලිපිනය. බ්‍රිජ් එක රිවර්ස් ප්‍රොක්සියක් හෝ NAT එකක් පිටුපස ඇති විට එය සකසන්න; හිස්ව තැබූ විට ස්වයංක්‍රීයව හඳුනාගනී."
+          },
+          "advertise_port": {
+            "label": "නිවේදිත පෝට් එක",
+            "help": "0 මඟින් වෙබ් පෝට් එක නිවේදනය කරයි."
+          }
+        }
+      },
+      "HA_AREA_NAME_ASSIST_ENABLED": {
+        "label": "ප්‍රදේශ වලින් කාමර නම්",
+        "help": "Home Assistant ප්‍රදේශ වලින් ස්පීකර සඳහා කාමර නම් යෝජනා කරන්න."
+      },
+      "AUTH_ENABLED": {
+        "label": "පුරනය වීම අවශ්‍යයි",
+        "help": "මෙම අතුරුමුහුණත පෙන්වීමට පෙර මුරපදයක් හෝ ගිණුමක් ඉල්ලන්න.",
+        "disabledReason": "පළමුව මුරපදයක් සකසන්න."
+      },
+      "SESSION_TIMEOUT_HOURS": {
+        "label": "සැසි කාලසීමාව",
+        "help": "පුරනය වීමක් කොපමණ කාලයක් පවතින්නේද යන්න."
+      },
+      "BRUTE_FORCE_PROTECTION": {
+        "label": "නැවත නැවත අසාර්ථක වීම් අගුළු දමන්න",
+        "help": "වැරදි මුරපද බොහෝ ගණනකට පසු ටික වේලාවකට පුරනය වීම අවහිර කරන්න."
+      },
+      "BRUTE_FORCE_MAX_ATTEMPTS": {
+        "label": "අවසර දී ඇති අසාර්ථක උත්සාහයන්",
+        "help": "අගුළු දැමීම ආරම්භ වීමට පෙර කාල සීමාව තුළ ඇතුළත් කළ හැකි වැරදි මුරපද ගණන."
+      },
+      "BRUTE_FORCE_WINDOW_MINUTES": {
+        "label": "ගණනය කිරීමේ කාලසීමාව",
+        "help": "අසාර්ථක උත්සාහයන් ගණනය කරනු ලබන කාල සීමාව."
+      },
+      "BRUTE_FORCE_LOCKOUT_MINUTES": {
+        "label": "අගුළු දැමීමේ කාලසීමාව",
+        "help": "පුරනය වීම කොපමණ කාලයක් අවහිර වී පවතින්නේද යන්න."
+      },
+      "TRUSTED_PROXIES": {
+        "label": "විශ්වාසදායක ප්‍රොක්සි",
+        "help": "පේළියකට එක් IP ලිපිනයක්. බ්‍රිජ් එකට සැබෑ සේවාදායක ලිපිනය පැවසිය හැක්කේ මේවාට පමණි."
+      },
+      "CHECK_UPDATES": {
+        "label": "යාවත්කාලීන කිරීම් පරීක්ෂා කරන්න",
+        "help": "පසුබිමෙන් නව අනුවාද සොයන්න."
+      },
+      "UPDATE_CHANNEL": {
+        "label": "යාවත්කාලීන කිරීමේ නාලිකාව",
+        "help": "එදිනෙදා භාවිතය සඳහා ස්ථාවර නාලිකාව; පූර්ව නිකුතු සහ බීටා අනුවාද කලින් පැමිණෙන අතර දෝෂ ඇති විය හැක.",
+        "options": {
+          "stable": "ස්ථාවර",
+          "rc": "පූර්ව නිකුතුව",
+          "beta": "බීටා"
+        }
+      },
+      "AUTO_UPDATE": {
+        "label": "යාවත්කාලීන කිරීම් ස්වයංක්‍රීයව ස්ථාපනය කරන්න",
+        "help": "තෝරාගත් නාලිකාවේ නව අනුවාදයක් හමු වූ වහාම එය ස්ථාපනය කරන්න."
+      },
+      "STARTUP_BANNER_GRACE_SECONDS": {
+        "label": "ආරම්භක සහන කාලය",
+        "help": "සැකසුම් ඉඟි පෙන්වීමට පෙර ආරම්භයෙන් පසු මෙපමණ කාලයක් රැඳී සිටින්න."
+      },
+      "RECOVERY_BANNER_GRACE_SECONDS": {
+        "label": "ප්‍රතිසාධන සහන කාලය",
+        "help": "විසන්ධි වූ ස්පීකරයක් සඳහා විසඳුම් යෝජනා කිරීමට පෙර මෙපමණ කාලයක් රැඳී සිටින්න."
+      }
+    },
+    "sectionsNav": "කොටස්",
+    "parts": {
+      "maConnection": {
+        "label": "Music Assistant ගිණුම",
+        "help": "බ්‍රිජ් එකට කණ්ඩායම් සහ දැන් වාදනය වන දේ පෙන්වීමට සහ පෝලිම පාලනය කිරීමට හැකි වන පරිදි පුරනය වන්න.",
+        "change": "නැවත පුරනය වන්න",
+        "signIn": "පුරනය වන්න"
+      },
+      "sendspinTest": {
+        "label": "Sendspin සම්බන්ධතාවය",
+        "help": "ඉහත සර්වර් සහ පෝට් එක සමඟ බ්‍රිජ් එක Music Assistant වෙත ළඟා වේදැයි පරීක්ෂා කරන්න.",
+        "run": "පරීක්ෂා කරන්න",
+        "ok": "හරි",
+        "failed": "අසාර්ථකයි"
+      },
+      "adapters": {
+        "label": "ඇඩැප්ටර",
+        "help": "ඇඩැප්ටර සඳහා ඔබට හඳුනාගත හැකි නමක් දෙන්න. උපාංග පන්තිය නොදන්නා පරිගණක ප්‍රතික්ෂේප කරන ස්පීකර සඳහා විකල්ප විසඳුමකි; ඔබට එය අවශ්‍ය නොවේ නම් හිස්ව තබන්න.",
+        "name": "නම",
+        "deviceClass": "උපාංග පන්තිය",
+        "deviceClassHelp": "ඉලක්කම් හයේ හෙක්ස් අගය, උදාහරණයක් ලෙස 0x00010c (ලැප්ටොප්). හිස්ව තැබීමෙන් පද්ධති පෙරනිමිය පවත්වා ගනී."
+      },
+      "ha": {
+        "publisher": "MQTT ප්‍රකාශකය",
+        "publisherHelp": "බ්‍රිජ් එක සහ එහි ස්පීකර Home Assistant entities ලෙස ප්‍රකාශ කරයි.",
+        "publisherBroker": "{broker} වෙත සම්බන්ධ වී ඇත.",
+        "mosquitto": "Mosquitto ඇඩෝනය",
+        "mosquittoMissing": "Home Assistant හි තවම MQTT බ්‍රෝකරයක් නොමැත. Mosquitto ඇඩෝනය ස්ථාපනය කර, ඉන්පසු බ්‍රෝකරය auto ලෙස සකසන්න.",
+        "install": "ස්ථාපනය කරන්න",
+        "broker": "බ්‍රෝකරය",
+        "brokerHelp": "බ්‍රෝකරය ස්වයංක්‍රීයව සොයා ගන්න, නැතහොත් සුරැකීමට පෙර පහත ලිපිනය සහ පිවිසුම් තොරතුරු පරීක්ෂා කරන්න.",
+        "detect": "හඳුනාගන්න",
+        "test": "පරීක්ෂා කරන්න",
+        "detected": "බ්‍රෝකරය සොයාගෙන පුරවන ලදී.",
+        "notDetected": "බ්‍රෝකරය හමු නොවීය; එය අතින් ඇතුළත් කරන්න.",
+        "testOk": "බ්‍රෝකරය සම්බන්ධතාවය පිළිගත්තේය ({ms} ms).",
+        "testFailed": "බ්‍රෝකරය සම්බන්ධතාවය ප්‍රතික්ෂේප කළේය.",
+        "component": "Sendspin Bridge ඒකාබද්ධ කිරීම",
+        "componentSeen": "අවසන් සම්බන්ධ වීම {when}.",
+        "componentMissing": "HACS වෙතින් ඒකාබද්ධ කිරීම ස්ථාපනය කර, ඉන්පසු එය Home Assistant හි එක් කරන්න.",
+        "installHacs": "HACS හි විවෘත කරන්න",
+        "connected": "සම්බන්ධිතයි",
+        "mdns": "ජාල නිවේදනය",
+        "mdnsHelp": "Home Assistant මෙම නිවේදනය හරහා බ්‍රිජ් එක සොයා ගනී.",
+        "announced": "නිවේදනය කර ඇත",
+        "notAnnounced": "නිවේදනය කර නැත"
+      },
+      "areaMap": {
+        "label": "ඇඩැප්ටරය අනුව කාමර",
+        "help": "ඇඩැප්ටරයක ඇති ස්පීකර සඳහා එහි කාමරය ලැබේ. ප්‍රදේශ හැඳුනුම්පත යනු Home Assistant (සැකසුම් → ප්‍රදේශ) හි ප්‍රදේශයේ ලිපිනයේ අවසන් කොටසයි.",
+        "areaId": "ප්‍රදේශ හැඳුනුම්පත",
+        "areaName": "කාමරයේ නම",
+        "tokenLabel": "Home Assistant ප්‍රවේශ ටෝකනය",
+        "tokenPlaceholder": "තාවකාලික HA ප්‍රවේශ ටෝකනයක් අලවන්න…",
+        "fetchAreas": "ප්‍රදේශ ලබාගන්න",
+        "applySuggestions": "ගැළපීම් යොදන්න",
+        "lookupFailed": "Home Assistant වෙතින් ප්‍රදේශ පූරණය කළ නොහැකි විය.",
+        "loadedCount": "Home Assistant වෙතින් ප්‍රදේශ {count}ක් පූරණය විය.",
+        "pickArea": "Home Assistant ප්‍රදේශයක් තෝරන්න",
+        "chooseArea": "ප්‍රදේශය තෝරන්න…"
+      },
+      "password": {
+        "label": "මුරපදය",
+        "set": "මෙම අතුරුමුහුණතට පිවිසීම සඳහා මුරපදයක් සකසා ඇත.",
+        "notSet": "තවම මුරපදයක් නොමැත. පිවිසීම අවශ්‍ය කිරීමට පෙර එකක් සාදන්න.",
+        "change": "වෙනස් කරන්න",
+        "create": "සාදන්න",
+        "current": "වත්මන් මුරපදය",
+        "new": "නව මුරපදය",
+        "confirm": "නව මුරපදය නැවත ඇතුළත් කරන්න",
+        "tooShort": "අවම වශයෙන් අක්ෂර 8ක් වත් විය යුතුය.",
+        "save": "මුරපදය සුරකින්න",
+        "changed": "මුරපදය සුරකින ලදී"
+      },
+      "tokens": {
+        "label": "API ටෝකන",
+        "help": "Home Assistant ඒකාබද්ධ කිරීම සහ ඔබේම ස්ක්‍රිප්ට් සඳහා: Authorization: Bearer <token> ලෙස යවන්න.",
+        "once": "මෙම ටෝකනය දැන් පිටපත් කරගන්න. එය නැවත පෙන්වනු නොලැබේ.",
+        "copy": "පිටපත් කරන්න",
+        "copied": "ටෝකනය පිටපත් කරන ලදී",
+        "created": "සාදන ලද්දේ {when}",
+        "lastUsed": "අවසන් වරට භාවිතා කළේ {when}",
+        "revoke": "අවලංගු කරන්න",
+        "revokeConfirm": "මෙම ටෝකනය අවලංගු කරන්නද? එය භාවිතා කරන සියල්ල ක්‍රියා කිරීම නවතිනු ඇත.",
+        "newLabel": "ටෝකනයේ නම",
+        "create": "ටෝකනය සාදන්න"
+      },
+      "updates": {
+        "label": "අනුවාදය {version}",
+        "available": "අනුවාදය {version} ලබා ගත හැක.",
+        "upToDate": "මෙම නාලිකාවේ නව අනුවාදයක් හමු නොවීය.",
+        "check": "දැන් පරීක්ෂා කරන්න",
+        "install": "යාවත්කාලීන කරන්න"
+      },
+      "backup": {
+        "export": "නිර්යාත කරන්න",
+        "exportHelp": "මුරපද සහ ටෝකන ඉවත් කළ වින්‍යාසය බාගත කරන්න.",
+        "download": "බාගත කරන්න",
+        "import": "ආයාත කරන්න",
+        "importHelp": "මීට පෙර නිර්යාත කළ ගොනුවකින් වින්‍යාසය ප්‍රතිස්ථාපනය කරන්න. බ්‍රිජ් එකේ දැනටමත් ඇති රහස් තොරතුරු සුරැකිව පවතී.",
+        "choose": "ගොනුව තෝරන්න",
+        "imported": "වින්‍යාසය ආයාත කරන ලදී",
+        "confirmTitle": "වින්‍යාසය ප්‍රතිස්ථාපනය කරන්නද?",
+        "confirmLabel": "ප්‍රතිස්ථාපනය කරන්න",
+        "raw": "JSON ලෙස සංස්කරණය කරන්න",
+        "rawHelp": "මෙම තිරයේ නොපෙන්වන යතුරු සඳහා. වෙනස්කම් සුරකින්න බොත්තම මඟින් සුරැකේ.",
+        "edit": "සංස්කරණය කරන්න",
+        "apply": "යොදන්න"
+      },
+      "latency": {
+        "label": "බෆර් පෙරසිටුවම්",
+        "recommended": "නිර්දේශිතයි"
+      },
+      "maPairing": {
+        "label": "Music Assistant යුගල කිරීම",
+        "help": "මූලාශ්‍ර ශ්‍රව්‍යය වාදනය කිරීමට පෙර Music Assistant මෙම බ්‍රිජ් එක විශ්වාස කළ යුතුය.",
+        "whereToEnter": "Music Assistant හි: සැකසුම් → ප්ලේයර → මෙම බ්‍රිජ් එක → Configure → Static යුගල කේතය.",
+        "routing": "වාදනය සහ මාර්ගගත කිරීම Music Assistant තුළ පවතී; බ්‍රිජ් එක ශ්‍රව්‍යය ග්‍රහණය කර ගැනීම පමණක් සිදු කරයි.",
+        "notPaired": "තවම යුගල කර නැත. යුගල කිරීමේ කවුළුවක් විවෘත කර, ඉන්පසු Music Assistant හි කේතය ඇතුළත් කරන්න."
+      },
+      "sourceMode": {
+        "label": "ශ්‍රව්‍ය මූලාශ්‍රය",
+        "help": "යුගල කළ උපාංගයකින් Bluetooth ශ්‍රව්‍ය ග්‍රහණය කර එය Music Assistant වෙත ලබා දෙන්න. පෙරනිමියෙන් අක්‍රියයි; සක්‍රිය කිරීමෙන් මූලාශ්‍රය වහාම ආරම්භ වේ.",
+        "off": "මූලාශ්‍රය අක්‍රියයි. තෝරාගත් මූලාශ්‍ර ආදානය ග්‍රහණය කිරීම ආරම්භ කිරීමට එය සක්‍රිය කරන්න.",
+        "failed": "මූලාශ්‍රය ආරම්භ කළ නොහැකි විය. Music Assistant සහ සත්කාරක ශ්‍රව්‍ය සේවාදායකය පරීක්ෂා කර, නැවත උත්සාහ කරන්න.",
+        "confirmTitle": "මූලාශ්‍ර ප්‍රකාරය අක්‍රිය කරන්නද?",
+        "confirmBody": "සක්‍රිය ආදානය මුදා හරින අතර එහි ග්‍රහණය නතර වේ. ප්ලේයර නැවත ස්පීකර් ලැයිස්තුවට පැමිණේ.",
+        "confirmDisable": "මූලාශ්‍ර ප්‍රකාරය අක්‍රිය කරන්න"
+      },
+      "sourceTarget": {
+        "label": "මූලාශ්‍රය වාදනය කරන්නේ",
+        "help": "Music Assistant ප්ලේයරයක් හෝ කණ්ඩායමක් තෝරන්න. “Music Assistant හි තෝරන්න” යන්නෙන් මාර්ගගත කිරීම MA තුළ තබා ගනී; තෝරාගත් පෝලිමක් එහි මූලාශ්‍රය ස්වයංක්‍රීයව ආරම්භ කරයි.",
+        "default": "Music Assistant හි තෝරන්න",
+        "groups": "කණ්ඩායම්",
+        "players": "ප්ලේයර",
+        "unavailable": "ලබා ගත නොහැක",
+        "apiUnavailable": "මෙහි ඉලක්කයක් තේරීමට Music Assistant API ටෝකනයක් එක් කරන්න. එතෙක්, Music Assistant හි මූලාශ්‍රය තෝරන්න.",
+        "apiUnavailableAction": "Music Assistant සැකසුම්",
+        "loading": "Music Assistant ප්ලේයර පූරණය වෙමින් පවතී…",
+        "loadFailed": "Music Assistant ප්ලේයර පූරණය කළ නොහැකි විය.",
+        "saveFailed": "ඉලක්කය සුරැකීමට නොහැකි විය.",
+        "playFailed": "තෝරාගත් ඉලක්කය මත මූලාශ්‍රය ආරම්භ කළ නොහැකි විය.",
+        "note": "උපාංගයක් ප්‍රවාහය කිරීම ආරම්භ කරන විට මෙම ප්ලේයරය හෝ කණ්ඩායම මත මූලාශ්‍රය ආරම්භ වේ. එය එහි මාර්ගගත කිරීමට කැමති නම් Music Assistant හි තෝරන්න.",
+        "unsupported": "සහාය නොදක්වයි",
+        "unsupportedSelected": "මෙම ප්ලේයරය සජීවී ශ්‍රව්‍ය මූලාශ්‍ර පිළි නොගනී. වෙනත් ප්ලේයරයක් හෝ කණ්ඩායමක් තෝරන්න."
+      },
+      "guidancePrefs": {
+        "showOnboarding": {
+          "label": "පිහිටුවීම් පිරික්සුම් ලැයිස්තුව පෙන්වන්න",
+          "help": "සම්පූර්ණ කරන තෙක් හෝ සඟවන තෙක් උපාංග පිටුවේ පළමු ධාවන පිහිටුවීම් පියවර පෙන්වයි."
+        },
+        "showRecovery": {
+          "label": "අවධානය සහ ප්‍රතිසාධන දැනුම්දීම් පෙන්වන්න",
+          "help": "යමක් කෙරෙහි අවධානය යොමු කළ යුතු විට බ්‍රිජ් මාර්ගෝපදේශ බැනර් පෙන්වයි."
+        },
+        "reset": {
+          "label": "සැඟවූ දැනුම්දීම්",
+          "help": "මෙම බ්‍රව්සරයේ ඉවත් කළ දැනුම්දීම් සහ පිරික්සුම් ලැයිස්තු ප්‍රතිස්ථාපනය කරන්න.",
+          "action": "සැඟවූ දැනුම්දීම් ප්‍රතිස්ථාපනය කරන්න",
+          "actionWithCount": "සැඟවූ ඒවා ප්‍රතිස්ථාපනය කරන්න ({count})"
+        }
+      }
+    },
+    "leaveConfirm": "ඔබට සුරැකී නොමැති සැකසුම් ඇත. කෙසේ වෙතත් ඉවත් වන්නද?",
+    "device": {
+      "name": {
+        "label": "නම",
+        "help": "Music Assistant හි ප්ලේයරය ලෙස පෙන්වයි."
+      },
+      "backend": {
+        "adapter": {
+          "label": "Bluetooth ඇඩැප්ටරය",
+          "help": "මෙම ස්පීකරය සම්බන්ධ කරන ඇඩැප්ටරය. ස්වයංක්‍රීය තේරීම පෙරනිමි ඇඩැප්ටරය භාවිතා කරයි."
+        },
+        "sink": {
+          "label": "ශ්‍රව්‍ය ප්‍රතිදානය",
+          "help": "මෙම ප්ලේයරය වාදනය කරන මෙම පරිගණකයේ ශබ්ද ප්‍රතිදානය. වෙනත් ප්ලේයරයක් භාවිතා කරන ප්‍රතිදාන පෙන්වනු නොලැබේ."
+        }
+      },
+      "room_name": {
+        "label": "කාමරය",
+        "help": "ප්ලේයරය සමඟ පෙන්වන අතර Home Assistant වෙත ලබා දෙයි."
+      },
+      "room_id": {
+        "label": "Home Assistant ප්‍රදේශ ID",
+        "help": "Home Assistant හි ප්‍රදේශයකට ස්පීකරය සම්බන්ධ කරයි."
+      },
+      "volume_controller": {
+        "label": "ශබ්ද පරිමා පාලනය",
+        "help": "PulseAudio මඟින් ස්පීකරයේ පද්ධති ශබ්ද පරිමාව වෙනස් කරයි; ඒ වෙනුවට Sendspin මඟින් ශ්‍රව්‍ය ප්‍රවාහයේ මට්ටම පාලනය කරයි.",
+        "options": {
+          "pa": "PulseAudio",
+          "sendspin": "Sendspin ප්‍රවාහය"
+        }
+      },
+      "listen_port": {
+        "label": "ප්ලේයර් පෝට් අංකය",
+        "help": "මෙම ස්පීකරය සඳහා Music Assistant සම්බන්ධ වන පෝට් අංකය. හිස්ව තැබුවහොත් ස්වයංක්‍රීයව එකක් තෝරා ගනී."
+      },
+      "idle_mode": {
+        "label": "අක්‍රියව ඇති විට",
+        "help": "කිසිවක් වාදනය නොවන විට බ්‍රිජ් එක සිදු කරන දේ.",
+        "options": {
+          "default": "සම්බන්ධ වී සිටින්න",
+          "power_save": "බලශක්ති ඉතිරිය",
+          "auto_disconnect": "විසන්ධි කරන්න",
+          "keep_alive": "ස්පීකරය අවදියෙන් තබන්න"
+        }
+      },
+      "power_save_delay_minutes": {
+        "label": "බලශක්ති ඉතිරිය ක්‍රියාත්මක වන කාලය",
+        "help": "ශබ්දයක් නොමැතිව මෙපමණ වේලාවක් ගත වූ පසු බලශක්ති ඉතිරිය ක්‍රියාත්මක කරන්න."
+      },
+      "idle_disconnect_minutes": {
+        "label": "විසන්ධි වන කාලය",
+        "help": "ශබ්දයක් නොමැතිව මෙපමණ වේලාවක් ගත වූ පසු Bluetooth විසන්ධි කරන්න. 0 ලෙස තැබුවහොත් කිසිදා විසන්ධි නොවේ."
+      },
+      "start_in_standby": {
+        "label": "ස්ටෑන්ඩ්බයි තත්ත්වයෙන් ආරම්භ කරන්න",
+        "help": "බ්‍රිජ් එක ආරම්භ වන විට Bluetooth විසන්ධි කර තබා, Music Assistant මෙම ස්පීකරයට වාදනය කරන විට පමණක් සම්බන්ධ කරන්න."
+      },
+      "keep_alive_method": {
+        "label": "අවදියෙන් තැබීමේ සංඥාව",
+        "help": "නොඇසෙන 2 Hz නාදය බොහෝ ස්පීකර් සඳහා සුදුසු වේ; නාදයට ප්‍රතිචාර දක්වන ස්පීකර් කිහිපයක් සඳහා නිශ්ශබ්දතාව උපකාරී වේ.",
+        "options": {
+          "infrasound": "නොඇසෙන නාදය",
+          "silence": "නිශ්ශබ්දතාව",
+          "none": "කිසිවක් නැත"
+        }
+      },
+      "keepalive_interval": {
+        "label": "සංඥා කාල පරතරය",
+        "help": "අවදියෙන් තැබීමේ සංඥා අතර කාලය."
+      },
+      "static_delay_ms": {
+        "label": "ස්පීකර් ප්‍රමාද වන්දිය",
+        "help": "මෙම ස්පීකරය එහි ශබ්දය වාදනය කිරීමට කොපමණ ප්‍රමාද වේද යන්නයි. කණ්ඩායම සමඟ සමමුහුර්තව සිටීම සඳහා බ්‍රිජ් එක ශ්‍රව්‍ය මෙම කාලයට පෙර යවයි."
+      },
+      "min_buffer_ms": {
+        "label": "අවම බෆරය",
+        "help": "වාදනය වන අතරතුර ස්පීකරය පෝලිම්ගත කර තබා ගන්නා ශ්‍රව්‍ය ප්‍රමාණය."
+      },
+      "required_lead_time_ms": {
+        "label": "ආරම්භක පූර්ව කාලය",
+        "help": "පළමු ශබ්දය වාදනය වීමට පෙර ස්පීකරයට අවශ්‍ය කාලය."
+      },
+      "allow_call_mode": {
+        "label": "හෙඩ්සෙට් පැතිකඩට ඉඩ දෙන්න (ඇමතුම්)",
+        "help": "අක්‍රිය විට සංගීතය සඳහා ස්පීකරය A2DP මත තබා ගන්නා අතර, ධාරකය හෙඩ්සෙට් පැතිකඩක් ප්‍රතිස්ථාපනය කළහොත් කාඩ්පත ආපසු මාරු කරයි. සක්‍රිය විට ඇමතුම් සඳහා වෙනත් යෙදුමකට ස්පීකරයේ මයික්‍රොෆෝනය භාවිතා කිරීමට ඉඩ සලසයි; එම පැතිකඩ සක්‍රියව පවතින අතරතුර ශබ්දය 8 kHz mono දක්වා අඩු වේ."
+      },
+      "warm_hold_seconds": {
+        "label": "නැවැත්වීමෙන් පසු උණුසුම් රඳවා ගැනීම",
+        "help": "ඊළඟ ප්‍රවාහය බාධාවකින් තොරව ආරම්භ වීම සඳහා ගීත හෝ පරීක්ෂණ අතර ශ්‍රව්‍ය සින්ක් එක විවෘතව තබා ගත යුතු තත්පර ගණන."
+      }
+    },
+    "deviceGroups": {
+      "speaker": "ස්පීකරය",
+      "idle": "අක්‍රිය හැසිරීම",
+      "sync": "කාලගණනය"
+    },
+    "leave": "සුරැකීමෙන් තොරව ඉවත් වන්න",
+    "search": "සැකසුම් සොයන්න",
+    "nothingFound": "“{q}” සමඟ කිසිවක් නොගැලපේ.",
+    "changed": "වෙනස් කරන ලදී",
+    "loadFailed": "සැකසුම් පූරණය කළ නොහැකි විය.",
+    "retry": "නැවත උත්සාහ කරන්න",
+    "autosave": {
+      "saved": "සුරකින ලදී",
+      "failed": "සුරැකුණේ නැත: {reason}",
+      "hint": "වෙනස්කම් ස්වයංක්‍රීයව සුරැකේ.",
+      "saving": "සුරකිමින්…"
+    },
+    "appliesAfterRestart": "මෙහි ඇති සමහර සැකසුම් නැවත ආරම්භ කිරීමකින් පසුව ක්‍රියාත්මක වේ; අවශ්‍ය විට සුරැකීමේදී ඒ සඳහා විකල්පයක් ලබා දේ.",
+    "timezone": {
+      "preview": "ප්‍රාදේශීය වේලාව: {time}",
+      "invalid": "නොදන්නා IANA වේලා කලාප නාමයකි"
+    }
+  },
+  "timing": {
+    "suggestion": "යෝජිත ප්‍රමාද වන්දිය: {value} ms",
+    "applySuggestion": "යොදන්න",
+    "history": {
+      "title": "මෑත කාලගණනය",
+      "syncError": "සමමුහුර්ත දෝෂය {ms} ms",
+      "empty": "තවම කාලගණන නියැදි නැත; ස්පීකරය වාදනය වන විට ඒවා දිස්වේ.",
+      "buffer": "බෆර් කළ ශ්‍රව්‍ය",
+      "error": "සමමුහුර්ත දෝෂය"
+    },
+    "playout": {
+      "title": "ප්ලේඅවුට්",
+      "yes": "ඔව්",
+      "no": "නැත",
+      "settling": "ස්ථාවර වෙමින්, උපරිම තත්පර {s}",
+      "fallback": "ප්ලේඅවුට් සමමුහුර්තකරණය සාමාන්‍ය ප්‍රතිදානය වෙත ආපසු මාරු විය: {reason}",
+      "unknownReason": "නොදන්නා හේතුවක්",
+      "rows": {
+        "error": "දෝෂය",
+        "p95": "දෝෂය p95",
+        "slope": "දෝෂ ප්ලාවිතය",
+        "corrections": "නිවැරදි කිරීම්",
+        "jumps": "පැනීම්",
+        "underruns": "බෆර් හිස්වීම්",
+        "paLatency": "PulseAudio ප්‍රමාදය",
+        "hostLatency": "ධාරක ප්‍රමාදය",
+        "sinkRate": "සින්ක් අනුපාතය",
+        "clockSlew": "ඔරලෝසු වේග ගැලපුම",
+        "warm": "උණුසුම්",
+        "warmHold": "උණුසුම් රඳවා ගැනීම",
+        "measurementMode": "මිනුම් ප්‍රකාරය"
+      }
+    },
+    "air": {
+      "title": "ගුවන් සංවේදකය",
+      "chip": "ගුවන්: {state}, H {h} ms",
+      "chipNoH": "ගුවන්: {state}",
+      "states": {
+        "off": "අක්‍රියයි",
+        "unavailable": "ලබා ගත නොහැක",
+        "unsupported_codec": "සහාය නොදක්වන කෝඩෙක්",
+        "unsupported_input": "සහාය නොදක්වන ආදානය",
+        "no_signal": "සංඥාවක් නැත",
+        "acquiring": "ලබා ගනිමින්",
+        "locked": "අගුළු දමා ඇත",
+        "holding": "රඳවා ගනිමින්",
+        "no_lock": "අගුළු දැමීම නැති විය"
+      },
+      "rows": {
+        "state": "තත්ත්වය",
+        "host": "ධාරක ස්ථානගත කිරීම",
+        "confidence": "විශ්වාසනීයත්වය",
+        "psr": "උච්ච අනුපාතය (PSR)",
+        "lock": "අවසන් වරට තහවුරු කළේ"
+      },
+      "agoSeconds": "තත්පර {s} කට පෙර",
+      "reasons": {
+        "needs_measure": "measure හෝ loop ප්‍රකාරයේදී playout සමමුහුර්තකරණය අවශ්‍යයි.",
+        "not_bluetooth": "සහය දක්වන්නේ Bluetooth ස්පීකර සඳහා පමණි.",
+        "cpu_budget": "නවතා ඇත: සංවේදකය ප්‍රොසෙසර කාලය අධික ලෙස භාවිතා කළේය.",
+        "internal_error": "අභ්‍යන්තර දෝෂයකින් පසු නවතා ඇත; මීළඟ ප්‍රවාහය සමඟ එය නැවත ආරම්භ වේ.",
+        "playout_fallback": "Playout සමමුහුර්තකරණය සාමාන්‍ය ප්‍රතිදානය වෙත ආපසු වැටුණි.",
+        "unsupported_input": "ශ්‍රව්‍ය ආකෘතියට සහය නොදක්වයි (44.1 සහ 48 kHz, 16 සිට 32 bit).",
+        "no_cap_net_raw": "Bluetooth නිරීක්ෂකය ලබා ගත නොහැක (CAP_NET_RAW අවශ්‍ය වේ).",
+        "unsupported_platform": "මෙම පද්ධතියේ Bluetooth HCI නිරීක්ෂකයක් නොමැත (Linux පමණි).",
+        "monitor_error": "Bluetooth නිරීක්ෂකය අසාර්ථක විය.",
+        "sbc_params": "SBC ප්‍රවාහ පරාමිතීන් සඳහා සහය නොදක්වයි.",
+        "sbc_fragmented": "ස්පීකරය SBC රාමු පැකට් කිහිපයකට බෙදා වෙන් කරයි.",
+        "codec": "ස්පීකරය {codec} භාවිතා කරයි; සහය දක්වන්නේ SBC සඳහා පමණි.",
+        "unknown": "හේතුව: {reason}"
+      },
+      "correction": {
+        "bias": "ගුවන් නැඹුරුව {value} ms",
+        "corrections": "ගුවන් නිවැරදි කිරීම් {n}",
+        "state": "ගුවන් නැඹුරුව: {state}",
+        "states": {
+          "none": "කිසිවක් නැත",
+          "seeded": "පූර්ව-සැකසූ",
+          "seeding": "පූර්ව-සැකසෙමින්",
+          "active": "සක්‍රිය",
+          "held": "රඳවා ඇත"
+        }
+      }
+    },
+    "details": "තාක්ෂණික විස්තර",
+    "maSync": {
+      "label": "කණ්ඩායම් සමමුහුර්ත ක්‍රමාංකනය",
+      "help": "ස්පීකරයේ ධ්වනි ප්‍රමාද ක්‍රමාංකනය සහ කාමර නිවැරදි කිරීම Music Assistant හි සැකසුම් -> Sendspin Sync යටතේ ක්‍රියාත්මක වේ.",
+      "open": "Music Assistant හි ක්‍රමාංකනය කරන්න"
+    },
+    "calibrationActive": "Music Assistant ක්‍රමාංකනය හෝ කාමර නිවැරදි කිරීම ක්‍රියාත්මක වෙමින් පවතී — ස්වයංක්‍රීය සමමුහුර්ත සීරුමාරු විරාම කර ඇති අතර අතින් ප්‍රමාද වෙනස් කිරීම් අගුළු දමා ඇත.",
+    "calibrationSilentHint": "මෙම ස්පීකරය දැනට නිහඬ කර ඇත හෝ 0% ශබ්ද පරිමාවේ පවතී. Music Assistant ක්‍රමාංකනය ආරම්භ කිරීමට පෙර එය නිහඬ කිරීමෙන් ඉවත් කර ශබ්ද පරිමාව වැඩි කරන්න."
+  },
+  "system": {
+    "bridge": "බ්‍රිජ්",
+    "uptime": "ක්‍රියාකාරී කාලය",
+    "memory": "මතකය",
+    "platform": "වේදිකාව",
+    "python": "Python",
+    "audio": "ශ්‍රව්‍ය සේවාදායකය",
+    "bluez": "BlueZ",
+    "downloads": "බාගැනීම්",
+    "downloadAction": "බාගන්න",
+    "download": {
+      "report": {
+        "label": "රෝග විනිශ්චය වාර්තාව",
+        "help": "රහස්‍ය දත්ත ඉවත් කර, දෝෂ වාර්තාවකට අවශ්‍ය සියල්ල."
+      },
+      "logs": {
+        "label": "සේවා ලොගය",
+        "help": "බ්‍රිජ් ලොගය පෙළක් ලෙස."
+      },
+      "timeline": {
+        "label": "ප්‍රතිසාධන කාලරේඛාව",
+        "help": "ආරම්භක සහ උපාංග සිදුවීම් CSV ලෙස."
+      },
+      "config": {
+        "label": "වින්‍යාසය",
+        "help": "මුරපද සහ ටෝකන නොමැතිව."
+      }
+    },
+    "players": "ප්ලේයර් ක්‍රියාවලි",
+    "noPlayers": "ක්‍රියාත්මක වන ප්ලේයර් ක්‍රියාවලි නොමැත.",
+    "player": "ප්ලේයරය",
+    "restarts": "නැවත ආරම්භ කිරීම්",
+    "state": "තත්ත්වය",
+    "running": "ක්‍රියාත්මකයි",
+    "reconnecting": "නැවත සම්බන්ධ වෙමින්",
+    "stopped": "නවතා ඇත",
+    "hooks": {
+      "title": "වෙබ්හුක්",
+      "help": "බ්‍රිජ් විසින් උපාංග සහ බ්‍රිජ් සිදුවීම් මෙම ලිපින වෙත POST කරයි. බ්‍රිජ් නැවත ආරම්භ වන තෙක් ඒවා පවතී.",
+      "allEvents": "සියලුම සිදුවීම්",
+      "counts": "{ok} බෙදාහරින ලදී, {failed} අසාර්ථක විය",
+      "remove": "ඉවත් කරන්න",
+      "url": "ලිපිනය",
+      "categories": "ප්‍රවර්ග (විකල්ප)",
+      "add": "එක් කරන්න"
+    }
+  },
+  "guidance": {
+    "title": "අවධානය යොමු කළ යුතු දේ",
+    "done": "අවසන්: {action}",
+    "dismiss": "දැනුම්දීම ඉවත් කරන්න"
+  },
+  "nav": {
+    "home": "උපාංග",
+    "homeShort": "උපාංග",
+    "groups": "කණ්ඩායම්",
+    "groupsShort": "කණ්ඩායම්",
+    "settings": "සැකසුම්",
+    "settingsShort": "සැකසුම්",
+    "diagnostics": "රෝග විනිශ්චය",
+    "diagnosticsShort": "තත්ත්වය",
+    "hardware": "දෘඪාංග",
+    "hardwareShort": "දෘඪාංග"
+  },
+  "home": {
+    "connected": "{total} න් {n} ක් Bluetooth සම්බන්ධිතයි",
+    "playing": "{n} ක් වාදනය වේ",
+    "source": {},
+    "checklist": {
+      "title": "පළමු පියවර",
+      "progress": "{total} න් {done} ක් අවසන්",
+      "speaker": "ඔබේ පළමු ස්පීකරය එක් කරන්න",
+      "speakerAction": "ස්පීකරය එක් කරන්න",
+      "ma": "Music Assistant වෙත පුරන්න",
+      "maAction": "සැකසුම් විවෘත කරන්න",
+      "dismiss": "පළමු පියවර සඟවන්න"
+    }
+  },
+  "groups": {
+    "via": "{url} හි Music Assistant",
+    "connectFirst": "කණ්ඩායම් බැලීමට සහ පාලනය කිරීමට බ්‍රිජ් Music Assistant වෙත සම්බන්ධ කරන්න.",
+    "refresh": "නැවුම් කරන්න"
+  },
+  "addSpeaker": {
+    "title": "උපාංගය එක් කරන්න",
+    "findHelp": "ස්පීකරය යුගල කිරීමේ ප්‍රකාරයට දමන්න. අවට ඇති ස්පීකර පහතින් දිස්වේ.",
+    "scan": "සොයන්න",
+    "scanAgain": "නැවත සොයන්න",
+    "scanHint": "ස්පීකරය යුගල කිරීමේ ප්‍රකාරයට දමා, සොයන්න ඔබන්න.",
+    "looking": "ස්පීකර සොයමින්…",
+    "add": "එක් කරන්න",
+    "signal": {
+      "success": "ප්‍රබල",
+      "warning": "සාමාන්‍ය",
+      "error": "දුර්වල",
+      "neutral": "—"
+    },
+    "trouble": "ස්පීකරය හමු නොවුණාද නැතහොත් යුගල කිරීම අසාර්ථකද?",
+    "alreadyPaired": "දැනටමත් යුගල කළ ස්පීකරයක් තෝරන්න",
+    "backToScan": "සෙවීම වෙත ආපසු යන්න",
+    "paired": "යුගල කරන ලදී. එයට නමක් සහ කාමරයක් ලබා දෙන්න.",
+    "roomHint": "විකල්පයි. ප්ලේයරය සමඟ පෙන්වනු ලබන අතර Home Assistant වෙත පිරිනමනු ලැබේ.",
+    "addToBridge": "බ්‍රිජ් වෙත එක් කරන්න",
+    "addedTitle": "{name} බ්‍රිජ් එකෙහි ඇත.",
+    "testHelp": "ඔබට එය ඇසෙන බව පරීක්ෂා කිරීමට කෙටි ක්ලික් ශබ්දයක් වාදනය කරන්න.",
+    "waiting": "ස්පීකරයේ ශ්‍රව්‍ය සම්බන්ධ කරමින් — මෙයට තත්පර කිහිපයක් ගතවේ.",
+    "testSound": "පරීක්ෂණ ශබ්දය වාදනය කරන්න",
+    "done": "අවසන්",
+    "tabs": {
+      "bluetooth": "ස්පීකරය",
+      "audio": "ශ්‍රව්‍ය ප්‍රතිදානය",
+      "source": "ශ්‍රව්‍ය මූලාශ්‍රය"
+    },
+    "audio": {
+      "intro": "USB DAC, ශබ්ද කාඩ්පතක් හෝ HDMI වැනි මෙම පරිගණකයේ ශ්‍රව්‍ය ප්‍රතිදානයකට වාදනය කරන්න.",
+      "none": "ශ්‍රව්‍ය ප්‍රතිදාන කිසිවක් හමු නොවීය.",
+      "refresh": "නැවුම් කරන්න",
+      "inUse": "දැනටමත් වෙනත් ප්ලේයරයක් විසින් භාවිතා කරයි",
+      "named": "මෙම ප්‍රතිදානය සඳහා නමක් සහ කාමරයක් තෝරන්න.",
+      "looking": "ශ්‍රව්‍ය ප්‍රතිදාන සොයමින්…",
+      "taken": "වෙනත් ප්ලේයරයක් දැනටමත් මෙම ප්‍රතිදානය භාවිතා කරයි."
+    },
+    "pairing": "{name} යුගල කරමින්…",
+    "errorNext": "ස්පීකරය යුගල කිරීමේ ප්‍රකාරයේ ඇති බවත් ඇඩැප්ටරයට ආසන්නව ඇති බවත් පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
+    "source": {
+      "help": "දේශීය ශ්‍රව්‍ය ආදානයක් තෝරන්න හෝ Bluetooth උපාංගයක් යුගල කරන්න. Music Assistant තවමත් යුගල කර නොමැති විට පවා මෙය ක්‍රියා කරයි.",
+      "bluetooth": "Bluetooth මූලාශ්‍රය",
+      "local": "දේශීය ආදානය",
+      "maHint": "Music Assistant තවමත් යුගල කර නැත; ඔබට දැන් මූලාශ්‍රය එක් කර පසුව Music Assistant යුගල කළ හැක.",
+      "pairing": "යුගල කිරීමේ කවුළුව විවෘතයි: {time}",
+      "pairingHint": "දුරකථනයේ, ටැබ්ලටයේ හෝ ලැප්ටොප් පරිගණකයේ Bluetooth සැකසුම් තුළ බ්‍රිජ් එක තෝරා මාධ්‍ය ශ්‍රව්‍ය සඳහා ඉඩ දෙන්න.",
+      "stopPairing": "යුගල කිරීම නවත්වන්න",
+      "pair": "උපාංගයක් යුගල කරන්න",
+      "pairHint": "බ්‍රිජ් එක මිනිත්තු දෙකක් සඳහා සොයාගත හැකි තත්ත්වයට පත්වේ.",
+      "noBluetooth": "තවමත් Bluetooth මූලාශ්‍රයක් යුගල කර නැත.",
+      "showMonitors": "පද්ධති ශ්‍රව්‍ය මූලාශ්‍ර පෙන්වන්න",
+      "refresh": "නැවුම් කරන්න",
+      "captureUnavailable": "මෙම ධාරකයේ ({kind}) ශ්‍රව්‍ය ග්‍රහණය ලබා ගත නොහැක; යුගල කිරීම තවමත් ක්‍රියා කරයි, නමුත් දේශීය ආදාන එක් කළ නොහැක.",
+      "choose": "තෝරන්න",
+      "noLocal": "දේශීය ශ්‍රව්‍ය ආදානයක් හමු නොවීය.",
+      "node": "ශ්‍රව්‍ය ආදානය",
+      "nodeHint": "PulseAudio මූලාශ්‍ර නාමය හෝ PipeWire node.name. ඉහත සොයාගත් ආදානයක් තෝරන්න හෝ අතින් ඇතුළත් කරන්න.",
+      "name": "නම",
+      "add": "ආදානය එක් කරන්න",
+      "manualHint": "ආදානය සුරකින ලද නමුත් සබල කර නැත: ග්‍රහණය කිරීම ආරම්භ කිරීමට අවශ්‍ය විට සැකසුම් තුළ ඇති මූලාශ්‍ර ස්විචය භාවිතා කරන්න.",
+      "added": "{name} එක් කරන ලදී.",
+      "localFailed": "දේශීය ශ්‍රව්‍ය ආදාන පූරණය කිරීමට නොහැකි විය.",
+      "pairFailed": "යුගල කිරීමේ කවුළුව විවෘත කිරීමට නොහැකි විය.",
+      "addFailed": "එම ශ්‍රව්‍ය ආදානය එක් කිරීමට නොහැකි විය."
+    }
+  },
+  "connection": {
+    "lost": "බ්‍රිජ් වෙත සම්බන්ධතාවය බිඳ වැටුණි — නැවත සම්බන්ධ වෙමින් පවතී. ඔබ දකින දේ යල් පැන ගිය ඒවා විය හැක.",
+    "reload": "නැවත පූරණය කරන්න"
+  },
+  "shortcuts": {
+    "title": "යතුරුපුවරු කෙටිමං",
+    "places": "ස්පීකර, කණ්ඩායම්, සැකසුම්, රෝග විනිශ්චය, දෘඪාංග වෙත යන්න",
+    "add": "ස්පීකරයක් එක් කරන්න",
+    "search": "මෙම පිටුවේ සොයන්න",
+    "help": "මෙම ලැයිස්තුව පෙන්වන්න",
+    "close": "සංවාද කොටුවක් හෝ මෙනුවක් වසන්න"
+  },
+  "speaker": {
+    "retryA2dp": "A2DP නැවත උත්සාහ කරන්න",
+    "groups": {
+      "connection": "සම්බන්ධතාවය",
+      "bridge": "මෙම බ්‍රිජ් එක මත"
+    },
+    "reconnect": "නැවත සම්බන්ධ කරන්න",
+    "standby": "ස්ටෑන්ඩ්බයි තත්ත්වයට දමන්න",
+    "wake": "අවදි කරන්න",
+    "claim": "මෙම බ්‍රිජ් එක මූලාශ්‍රය ලෙස භාවිතා කරන්න",
+    "handOver": "ස්පීකරය මුදා හරින්න",
+    "takeBack": "ස්පීකරය නැවත ලබාගන්න",
+    "disable": "අබල කරන්න",
+    "enable": "සබල කරන්න",
+    "remove": "ස්පීකරය ඉවත් කරන්න",
+    "removeTitle": "{name} ඉවත් කරන්නද?",
+    "removeMessage": "එහි ප්ලේයරය Music Assistant වෙතින් අතුරුදහන් වන අතර එහි Bluetooth යුගල කිරීම ඉවත් කෙරේ. එය නැවත භාවිතා කිරීමට, නව ස්පීකරයක් ලෙස එක් කරන්න.",
+    "settings": "සැකසුම්",
+    "repairTitle": "{name} නැවත යුගල කරන්නද?"
+  },
+  "server": {
+    "action": {
+      "apply_latency_recommended": {
+        "label": "{value} ms ප්‍රමාදය යොදන්න"
+      },
+      "edit_ma_server": {
+        "label": "Music Assistant සේවාදායකය සංස්කරණය කරන්න"
+      },
+      "enable_device": {
+        "label": "සබල කරන්න | ස්පීකර {count}ක් සබල කරන්න"
+      },
+      "open_adapter_settings": {
+        "label": "ඇඩැප්ටර සැකසුම් විවෘත කරන්න"
+      },
+      "open_audio_diagnostics": {
+        "label": "රෝග විනිශ්චය විවෘත කරන්න"
+      },
+      "open_bluetooth_settings": {
+        "label": "Bluetooth සැකසුම් විවෘත කරන්න"
+      },
+      "open_config": {
+        "label": "සැකසුම් විවෘත කරන්න"
+      },
+      "open_devices_settings": {
+        "label": "ස්පීකර් සැකසුම් විවෘත කරන්න"
+      },
+      "open_diagnostics": {
+        "label": "රෝග විනිශ්චය විවෘත කරන්න"
+      },
+      "open_ma_settings": {
+        "label": "Music Assistant සැකසුම් විවෘත කරන්න"
+      },
+      "open_output_diagnostics": {
+        "label": "රෝග විනිශ්චය විවෘත කරන්න"
+      },
+      "open_player_settings": {
+        "label": "ප්ලේයර් සැකසුම් විවෘත කරන්න"
+      },
+      "open_runtime_diagnostics": {
+        "label": "රෝග විනිශ්චය විවෘත කරන්න"
+      },
+      "prefer_sbc_codec": {
+        "label": "SBC කෝඩෙක් එකට ප්‍රමුඛතාව දෙන්න"
+      },
+      "recheck_outputs": {
+        "label": "ශ්‍රව්‍ය ප්‍රතිදාන නැවත පරීක්ෂා කරන්න"
+      },
+      "reclaim_bluetooth": {
+        "label": "ස්පීකරය නැවත ලබාගන්න | ස්පීකර {count}ක් නැවත ලබාගන්න"
+      },
+      "reconnect_device": {
+        "label": "ස්පීකරය නැවත සම්බන්ධ කරන්න | ස්පීකර {count}ක් නැවත සම්බන්ධ කරන්න"
+      },
+      "release_bluetooth": {
+        "label": "ස්පීකරය මුදා හරින්න"
+      },
+      "repair_speaker": {
+        "label": "ස්පීකරය නැවත යුගල කරන්න"
+      },
+      "rerun_checks": {
+        "label": "පරීක්ෂාවන් නැවත ක්‍රියාත්මක කරන්න"
+      },
+      "rerun_preflight": {
+        "label": "ධාරක පරීක්ෂාව නැවත ක්‍රියාත්මක කරන්න"
+      },
+      "retry_ma_discovery": {
+        "label": "Music Assistant නැවත සොයන්න"
+      },
+      "revalidate_ma_link": {
+        "label": "Music Assistant සබැඳිය නැවත පරීක්ෂා කරන්න"
+      },
+      "review_buffer_settings": {
+        "label": "බෆර් සැකසුම් සමාලෝචනය කරන්න"
+      },
+      "review_diagnostics": {
+        "label": "රෝග විනිශ්චය සමාලෝචනය කරන්න"
+      },
+      "review_latency_settings": {
+        "label": "ප්‍රමාද සැකසුම් සමාලෝචනය කරන්න"
+      },
+      "review_pulse_latency": {
+        "label": "ශ්‍රව්‍ය ප්‍රමාදය සමාලෝචනය කරන්න"
+      },
+      "scan_devices": {
+        "label": "ස්පීකර සඳහා පරිලෝකනය කරන්න"
+      },
+      "start_pairing": {
+        "label": "යුගල කිරීම අරඹන්න"
+      },
+      "test_ma_connection": {
+        "label": "Music Assistant සම්බන්ධතාවය පරීක්ෂා කරන්න"
+      },
+      "tune_latency_compensation": {
+        "label": "ප්‍රමාද වන්දිය සුසර කරන්න"
+      },
+      "unmute_speaker": {
+        "label": "ස්පීකරයේ නිහඬ කිරීම ඉවත් කරන්න"
+      }
+    },
+    "blocked": {
+      "daemon_disconnected": {
+        "message": "Music Assistant වෙත ඇති ශ්‍රව්‍ය සබැඳිය සම්බන්ධ වී නැත."
+      },
+      "ma_disconnected": {
+        "message": "බ්‍රිජ් එක Music Assistant API වෙත සම්බන්ධ වී නැත."
+      },
+      "ma_queue_unknown": {
+        "message": "Music Assistant සතුව මෙම ස්පීකරය සඳහා තවමත් පෝලිමක් නැත."
+      },
+      "ma_reconnecting": {
+        "message": "Music Assistant නැවත සම්බන්ධ වෙමින් පවතී."
+      },
+      "no_sink": {
+        "message": "ශ්‍රව්‍ය ප්‍රතිදානයක් වින්‍යාස කර නැත."
+      },
+      "not_paired": {
+        "message": "ස්පීකරය තවදුරටත් යුගල කර නැත. එය යුගල කිරීමේ ප්‍රකාරයට දමා නැවත යුගල කරන්න."
+      },
+      "reconnecting": {
+        "message": "නැවත සම්බන්ධ කිරීමක් දැනටමත් සිදුවෙමින් පවතී."
+      },
+      "released": {
+        "message": "බ්‍රිජ් වෙතින් Bluetooth මුදා හැර ඇත. පළමුව ස්පීකරය නැවත ලබාගන්න."
+      },
+      "stopping": {
+        "message": "ප්ලේයරය නතර වෙමින් පවතී."
+      }
+    },
+    "cause": {
+      "air_not_effective": {
+        "text": "මෙම ස්පීකරය සඳහා ගුවන් සංවේදකය ක්‍රියාත්මක නොවේ (එයට Bluetooth ස්පීකරයක් අවශ්‍ය වේ)."
+      },
+      "air_not_locked": {
+        "text": "ගුවන් සංවේදකය ආරම්භ වූ දා සිට මෙම ස්පීකරයේ ප්‍රවාහය වෙත අගුළු වැටී නැත."
+      },
+      "air_unavailable": {
+        "text": "මෙම ස්පීකරය සඳහා ගුවන් සංවේදකය ක්‍රියාත්මක කළ නොහැක (එහි ගුවන් සංවේදක තත්ත්වය බලන්න)."
+      },
+      "cpu_budget": {
+        "text": "Bluetooth මොනිටරය කියවීමේදී එහි අයවැයට වඩා CPU භාවිතා වූ බැවින්, බ්‍රිජ් නැවත ආරම්භ වන තෙක් ගුවන් සංවේදකය අක්‍රිය කර ඇත."
+      },
+      "internal_error": {
+        "text": "ගුවන් සංවේදකය අභ්‍යන්තර දෝෂයකට මුහුණ දී ස්වයංක්‍රීයව අක්‍රිය විය (විස්තර ලොගයේ ඇත)."
+      },
+      "module_suspend_on_idle": {
+        "text": "PulseAudio හි module-suspend-on-idle පූරණය වී ඇති අතර අක්‍රිය ප්‍රතිදාන විරාම ගන්වයි."
+      },
+      "monitor_error": {
+        "text": "Bluetooth මොනිටර් සොකට්ටුව අසාර්ථක විය; බ්‍රිජ් දිගටම නැවත උත්සාහ කරයි."
+      },
+      "no_cap_net_raw": {
+        "text": "බ්‍රිජ් හට Bluetooth මොනිටර් සොකට්ටුව විවෘත කළ නොහැක: එයට NET_RAW හැකියාව අවශ්‍ය වේ (බහාලුමේ cap_add වෙත NET_RAW එක් කරන්න)."
+      },
+      "observed_suspend": {
+        "text": "ස්පීකරය සම්බන්ධ වී අක්‍රියව සිටියදී ධාරකය මෙම ස්පීකරයේ ශ්‍රව්‍ය ප්‍රතිදානය විරාම ගැන්වීය."
+      },
+      "playout_fallback": {
+        "text": "වාදන එන්ජිම පැරණි ප්ලේයරය වෙත ආපසු හැරුණු බැවින් සැසඳීමට කාලසටහනක් නොමැත."
+      },
+      "sink_ambiguous": {
+        "text": "එක හා සමාන ප්‍රතිදාන කිහිපයක් ඊට ගැළපෙන අතර ඒවා වෙන් කර හඳුනාගත නොහැක."
+      },
+      "sink_in_use": {
+        "text": "වෙනත් ප්ලේයරයක් දැනටමත් එයට වාදනය කරයි."
+      },
+      "sink_unplugged": {
+        "text": "එය විසන්ධි කර ඇත හෝ නම වෙනස් කර ඇත."
+      },
+      "unknown_suspend": {
+        "text": "ධාරකය මෙම ස්පීකරයේ ශ්‍රව්‍ය ප්‍රතිදානය තාවකාලිකව නතර කළේය."
+      },
+      "unsupported_input": {
+        "text": "ප්‍රවාහයේ ශ්‍රව්‍ය ආකෘතිය සඳහා සහය නොදක්වයි (ගුවන් සංවේදකයට 44.1 හෝ 48 kHz අවශ්‍ය වේ)."
+      },
+      "unsupported_platform": {
+        "text": "මෙම පද්ධතියේ Bluetooth නිරීක්ෂණ සොකට්ටුවක් නොමැත (Linux පමණි)."
+      },
+      "wireplumber_suspend_timeout": {
+        "text": "WirePlumber මගින් අක්‍රිය Bluetooth නෝඩ් තාවකාලිකව නතර කරයි (session.suspend-timeout-seconds)."
+      }
+    },
+    "event": {
+      "audio-stream-stalled": {
+        "summary": "වාදනය සක්‍රිය නමුත් ශ්‍රව්‍ය ප්‍රවාහයක් නොලැබේ",
+        "title": "ශ්‍රව්‍ය ප්‍රවාහය නතර වී ඇත"
+      },
+      "audio-streaming": {
+        "summary": "ශ්‍රව්‍ය ප්‍රවාහය සක්‍රිය විය",
+        "title": "ශ්‍රව්‍ය ප්‍රවාහය වෙමින් පවතී"
+      },
+      "bluetooth-connected": {
+        "summary": "Bluetooth ස්පීකරය සම්බන්ධ විය",
+        "title": "ස්පීකරය සම්බන්ධ විය"
+      },
+      "bluetooth-disconnected": {
+        "summary": "Bluetooth ස්පීකරය විසන්ධි විය",
+        "title": "ස්පීකරය විසන්ධි විය"
+      },
+      "bluetooth-reconnect-failed": {
+        "summary": "Bluetooth නැවත සම්බන්ධ වීම අසාර්ථක විය",
+        "title": "නැවත සම්බන්ධ වීම අසාර්ථක විය"
+      },
+      "bluetooth-reconnected": {
+        "summary": "Bluetooth නැවත සම්බන්ධ වීම සාර්ථක විය",
+        "title": "ස්පීකරය නැවත සම්බන්ධ විය"
+      },
+      "bluetooth-standby-entered": {
+        "summary": "ශබ්දයක් නොමැතිව මිනිත්තු {idle_minutes}කට පසු ස්පීකරය ස්ටෑන්ඩ්බයි වෙත ගියේය",
+        "title": "ස්ටෑන්ඩ්බයි"
+      },
+      "bluetooth-standby-exited": {
+        "summary": "ස්පීකරය ස්ටෑන්ඩ්බයි වෙතින් අවදි වෙමින් පවතී",
+        "title": "අවදි වෙමින්"
+      },
+      "bt-management-disabled": {
+        "summary": "බ්‍රිජ් මගින් මෙම ස්පීකරයේ Bluetooth මුදා හරින ලදී",
+        "title": "Bluetooth මුදා හරින ලදී"
+      },
+      "bt-management-reclaimed": {
+        "summary": "ස්පීකරය තනිවම නැවත සම්බන්ධ වූ බැවින්, බ්‍රිජ් මගින් එහි Bluetooth නැවත ලබා ගන්නා ලදී",
+        "title": "Bluetooth නැවත ලබාගන්නා ලදී"
+      },
+      "daemon-connected": {
+        "summary": "ප්ලේයරය Music Assistant වෙත සම්බන්ධ විය",
+        "title": "ශ්‍රව්‍ය සබැඳිය සක්‍රියයි"
+      },
+      "daemon-disconnected": {
+        "summary": "ප්ලේයරය Music Assistant වෙතින් විසන්ධි විය",
+        "title": "ශ්‍රව්‍ය සබැඳිය අක්‍රියයි"
+      },
+      "health-bluetooth_disconnected": {
+        "summary": "Bluetooth ස්පීකරය විසන්ධි වී ඇත",
+        "title": "විසන්ධි වී ඇත"
+      },
+      "health-a2dp_unavailable": {
+        "summary": "ධාරකය ලියාපදිංචි කර ඇත්තේ HFP/ඇමතුම් පැතිකඩක් පමණි; A2DP නැවත ලැබෙන තුරු සංගීතය වාදනය කළ නොහැක.",
+        "title": "A2DP ලබාගත නොහැක"
+      },
+      "health-daemon_disconnected": {
+        "summary": "Sendspin ප්ලේයරය සම්බන්ධ වී නොමැත",
+        "title": "ශ්‍රව්‍ය සබැඳිය අක්‍රියයි"
+      },
+      "health-error": {
+        "summary": "{error}",
+        "title": "දෝෂයකි"
+      },
+      "health-foreign_server": {
+        "summary": "මෙම බ්‍රිජ් හි Music Assistant වෙත නොව {host} {name} හි Music Assistant වෙත සම්බන්ධ වී ඇත",
+        "title": "වෙනත් Music Assistant"
+      },
+      "health-idle": {
+        "summary": "අක්‍රියයි",
+        "title": "අක්‍රියයි"
+      },
+      "health-ma_reconnecting": {
+        "summary": "Music Assistant සම්බන්ධතාවය නැවුම් කරමින් පවතී",
+        "title": "Music Assistant සබැඳිය නැවුම් කරමින්"
+      },
+      "health-output_missing": {
+        "summary": "ශ්‍රව්‍ය ප්‍රතිදානය නොමැත",
+        "title": "ශ්‍රව්‍ය ප්‍රතිදානය නොමැත"
+      },
+      "health-playback_without_audio": {
+        "summary": "වාදනය සක්‍රිය නමුත් ශ්‍රව්‍ය ප්‍රවාහයක් නොලැබේ",
+        "title": "ශ්‍රව්‍ය ප්‍රවාහය නතර වී ඇත"
+      },
+      "health-reconnecting": {
+        "summary": "Bluetooth නැවත සම්බන්ධ කිරීම සිදුවෙමින් පවතී",
+        "title": "නැවත සම්බන්ධ වෙමින්"
+      },
+      "health-released": {
+        "summary": "බ්‍රිජ් වෙතින් Bluetooth මුදා හැර ඇත",
+        "title": "මුදා හැර ඇත"
+      },
+      "health-resyncing": {
+        "summary": "ශ්‍රව්‍යය නැවත සමමුහුර්ත කරමින් පවතී",
+        "title": "නැවත සමමුහුර්ත වෙමින්"
+      },
+      "health-sink_muted": {
+        "summary": "පද්ධතිය තුළ ශ්‍රව්‍ය ප්‍රතිදානය නිහඬ කර ඇත",
+        "title": "ශ්‍රව්‍ය ප්‍රතිදානය නිහඬ කර ඇත"
+      },
+      "health-stopping": {
+        "summary": "ප්ලේයරය නතර වෙමින් පවතී",
+        "title": "නතර වෙමින්"
+      },
+      "ma-monitor-stale": {
+        "summary": "Music Assistant සම්බන්ධතාවය බිඳ වැටුණි: {error}",
+        "title": "Music Assistant සබැඳිය අහිමි විය"
+      },
+      "ma-server-refused": {
+        "summary": "{host} හි Music Assistant ප්‍රතික්ෂේප කරන ලදී: මෙම බ්‍රිජ් {owner} සතු වේ",
+        "title": "Music Assistant ප්‍රතික්ෂේප කළේය"
+      },
+      "playback-started": {
+        "summary": "වාදනය ආරම්භ විය",
+        "title": "වාදනය ආරම්භ විය"
+      },
+      "playback-stopped": {
+        "summary": "වාදනය නතර විය",
+        "title": "වාදනය නතර විය"
+      },
+      "reanchoring": {
+        "summary": "ප්‍රවාහයේ කාලසීමාව නැවත සමමුහුර්ත කරමින් පවතී",
+        "title": "නැවත සමමුහුර්ත වෙමින්"
+      },
+      "reconnecting": {
+        "summary": "Bluetooth නැවත සම්බන්ධ වෙමින් පවතී",
+        "title": "නැවත සම්බන්ධ වෙමින්"
+      },
+      "runtime-error-cleared": {
+        "summary": "දෝෂය ඉවත් වී ඇත",
+        "title": "දෝෂය ඉවත් විය"
+      },
+      "runtime-error": {
+        "summary": "{error}",
+        "title": "දෝෂයකි"
+      },
+      "sink-lost": {
+        "summary": "ශ්‍රව්‍ය ප්‍රතිදානය විසන්ධි විය; ප්ලේයරය තාවකාලික ප්‍රතිදානයක් මත රැඳී සිටී",
+        "title": "ශ්‍රව්‍ය ප්‍රතිදානය අහිමි විය"
+      },
+      "sink-muted": {
+        "summary": "පද්ධතිය තුළ ශ්‍රව්‍ය ප්‍රතිදානය නිහඬ කර ඇත",
+        "title": "ශ්‍රව්‍ය ප්‍රතිදානය නිහඬ කර ඇත"
+      },
+      "sink-rematched": {
+        "summary": "ශ්‍රව්‍ය ප්‍රතිදානය නව නමකින් හමු විය: {sink}",
+        "title": "ශ්‍රව්‍ය ප්‍රතිදානයේ නම වෙනස් විය"
+      },
+      "sink-restored": {
+        "summary": "ශ්‍රව්‍ය ප්‍රතිදානය නැවත පැමිණ ඇත: {sink}",
+        "title": "ශ්‍රව්‍ය ප්‍රතිදානය නැවත ලැබුණි"
+      },
+      "sink-unmuted": {
+        "summary": "ශ්‍රව්‍ය ප්‍රතිදානයේ නිහඬ කිරීම ඉවත් කර ඇත",
+        "title": "ශ්‍රව්‍ය ප්‍රතිදානයේ නිහඬ කිරීම ඉවත් විය"
+      },
+      "startup-config": {
+        "summary": "වින්‍යාසය පූරණය වෙමින් පවතී",
+        "title": "වින්‍යාසය"
+      },
+      "startup-devices": {
+        "summary": "ස්පීකර ලැයිස්තුව සූදානම් කර ඇත",
+        "title": "ස්පීකර"
+      },
+      "startup-failed": {
+        "summary": "ආරම්භ කිරීම අසාර්ථක විය: {message}",
+        "title": "ආරම්භ කිරීම අසාර්ථක විය"
+      },
+      "startup-idle": {
+        "summary": "ආරම්භ කිරීම අරඹන ලදී",
+        "title": "ආරම්භය"
+      },
+      "startup-integrations": {
+        "summary": "Music Assistant අනුකලනය ආරම්භ කරන ලදී",
+        "title": "අනුකලන"
+      },
+      "startup-ready": {
+        "summary": "ආරම්භ කිරීම සම්පූර්ණයි",
+        "title": "සූදානම්"
+      },
+      "startup-runtime": {
+        "summary": "ධාවන කාල වින්‍යාසය සූදානම් කරන ලදී",
+        "title": "ධාවන කාලය"
+      },
+      "startup-shutdown": {
+        "summary": "බ්‍රිජ් වැසෙමින් පවතී",
+        "title": "වසා දැමීම"
+      },
+      "startup-web": {
+        "summary": "වෙබ් අතුරුමුහුණත සූදානම්ය",
+        "title": "වෙබ් අතුරුමුහුණත"
+      }
+    },
+    "header": {
+      "add_first_speaker": {
+        "label": "පළමු ස්පීකරය එක් කරන්න"
+      },
+      "all_disabled": {
+        "label": "සියලුම ස්පීකර අක්‍රිය කර ඇත"
+      },
+      "all_released": {
+        "label": "සියලුම ස්පීකර මුදා හැර ඇත"
+      },
+      "devices_ready": {
+        "label": "සක්‍රිය ස්පීකර {ready}/{total}ක් සූදානම්"
+      },
+      "first_run": {
+        "label": "පළමු ධාවනය"
+      },
+      "issues_attention": {
+        "label": "ගැටලු {count}ක් කෙරෙහි අවධානය යොමු කළ යුතුය"
+      },
+      "no_playable_speaker": {
+        "label": "වාදනය කළ හැකි ස්පීකරයක් නොමැත"
+      },
+      "setup_progress": {
+        "label": "පිහිටුවීම {percent}%"
+      },
+      "startup": {
+        "label": "ආරම්භය {percent}%"
+      },
+      "startup_finalizing": {
+        "label": "ආරම්භය 90%"
+      },
+      "waiting_for_setup": {
+        "label": "පිහිටුවීම සඳහා රැඳී සිටී"
+      }
+    },
+    "issue": {
+      "air_correction_inactive": {
+        "summary": "මෙම ස්පීකරය ලූප් ප්‍රකාරයේ ඇති නමුත් ගුවන් නිවැරදි කිරීම ක්‍රියාත්මක නොවේ; එය මිනුම් ප්‍රකාරයේ මෙන් වාදනය වේ. {cause}",
+        "title": "{device}: ගුවන් නිවැරදි කිරීම ක්‍රියාත්මක නොවේ"
+      },
+      "air_sensor_codec": {
+        "summary": "ස්පීකරය {codec} ප්‍රවාහය කරන අතර ගුවන් සංවේදකය කියවන්නේ SBC පමණි. PREFER_SBC_CODEC සක්‍රිය කර ස්පීකරය නැවත සම්බන්ධ කරන්න. වාදනයට බලපෑමක් නැත.",
+        "title": "{device}: ගුවන් සංවේදකයට SBC කෝඩෙක් අවශ්‍ය වේ"
+      },
+      "air_sensor_codec_unsupported": {
+        "summary": "ගුවන් සංවේදකය සහාය නොදක්වන SBC සැකසුම් ස්පීකරය භාවිතා කරයි ({settings}). වාදනයට බලපෑමක් නැත.",
+        "title": "{device}: මෙම ස්පීකරයේ SBC ප්‍රවාහය ගුවන් සංවේදකයට කියවිය නොහැක"
+      },
+      "air_sensor_unavailable": {
+        "summary": "{causes} වාදනයට බලපෑමක් නැත. මෙය සැඟවීමට EXPERIMENTAL_AIR_SENSOR අක්‍රිය කරන්න (නැවත ආරම්භ කිරීම අවශ්‍ය වේ).",
+        "title": "{device}: ගුවන් සංවේදකය ලබා ගත නොහැක | ස්පීකර {count} ක ගුවන් සංවේදකය ලබා ගත නොහැක"
+      },
+      "audio_unavailable": {
+        "summary": "බ්‍රිජ් වෙත දැනට එහි ශ්‍රව්‍ය පද්ධතියට ළඟා විය නොහැක.",
+        "summary_all_disabled": "බ්‍රිජ් වෙත දැනට එහි ශ්‍රව්‍ය පද්ධතියට ළඟා විය නොහැක. ස්පීකරයක් සක්‍රිය කිරීමට පෙර ශ්‍රව්‍ය ප්‍රවේශය ප්‍රතිසාධනය කරන්න, නැතහොත් වාදනය ලබා ගත නොහැකිව පවතී.",
+        "summary_no_server": "PulseAudio හෝ PipeWire සේවාදායකයක් හමු නොවීය.",
+        "summary_no_server_env": "PulseAudio හෝ PipeWire සේවාදායකයක් හමු නොවීය: PULSE_SERVER සකසා නැත.",
+        "summary_socket_missing": "ශ්‍රව්‍ය සොකට් {socket} වින්‍යාස කර ඇති නමුත් ධාරකය මත නොපවතී; කිසිදු ශ්‍රව්‍ය සේවාදායකයක් එය නිර්මාණය කර නැත.",
+        "summary_socket_refused": "ශ්‍රව්‍ය සොකට් {socket} සවි කර ඇති නමුත් ශ්‍රව්‍ය සේවාදායකය සම්බන්ධතාව ප්‍රතික්ෂේප කළේය ({error}).",
+        "summary_socket_unreachable": "ශ්‍රව්‍ය සොකට් {socket} සවි කර ඇති නමුත් බ්‍රිජ් වෙත එය විවෘත කළ නොහැක ({error}).",
+        "title": "ශ්‍රව්‍ය පද්ධතිය ලබා ගත නොහැක"
+      },
+      "auto_disabled_never_paired": {
+        "summary": "නැවත නැවත යුගල කිරීමේ අසාර්ථක වීම්වලින් පසුව මෙම ස්පීකරය අක්‍රිය කරන ලදී. නැවත උත්සාහ කිරීමට එය යුගල කිරීමේ ප්‍රකාරයට දමා සක්‍රිය කරන්න ක්ලික් කරන්න.",
+        "summary_error": "{error}",
+        "title": "{device} ස්වයංක්‍රීයව අක්‍රිය කරන ලදී: කිසිදා යුගල කර නැත"
+      },
+      "auto_released": {
+        "summary": "නැවත නැවත සම්බන්ධතා ගැටළු ඇතිවීමෙන් පසුව බ්‍රිජ් විසින් මෙම ස්පීකරයේ Bluetooth මුදා හරින ලදී. | බ්‍රිජ් විසින් ඒවා නැවත කළමනාකරණය කරන පරිදි {devices} නැවත ලබාගන්න.",
+        "summary_error": "{error}",
+        "title": "{device} ස්වයංක්‍රීයව මුදා හරින ලදී | ස්පීකර {count} ක් ස්වයංක්‍රීයව මුදා හරින ලදී"
+      },
+      "bluetooth_unavailable": {
+        "summary": "බ්‍රිජ් වෙත Bluetooth ඇඩැප්ටරයක් හමු නොවීය. ඇඩැප්ටර සැකසුම් විවෘත කර ලැයිස්තුව නැවුම් කරන්න.",
+        "summary_all_disabled": "බ්‍රිජ් වෙත දැනට Bluetooth ඇඩැප්ටරයකට ළඟා විය නොහැක. ස්පීකරයක් සක්‍රිය කිරීමට පෙර ඇඩැප්ටර ප්‍රවේශය ප්‍රතිසාධනය කරන්න, නැතහොත් වාදනය ලබා ගත නොහැකිව පවතී.",
+        "summary_daemon_down": "Bluetooth සේවාව (bluetoothd) ධාරකය මත ක්‍රියාත්මක නොවන බැවින් එය ආරම්භ වන තුරු බ්‍රිජ් වෙත කිසිදු ඇඩැප්ටරයක් නොපෙනේ.",
+        "title": "Bluetooth ඇඩැප්ටරය ලබා ගත නොහැක"
+      },
+      "bt_sink_suspend_in_gaps": {
+        "summary": "{cause} එවැනි විරාමයකින් පසු ස්පීකරය එහි ප්‍රවාහය නැවත ආරම්භ කරන අතර මිලි තත්පර දස ගණනකින් වෙනස් විය හැක. බ්‍රිජ් කිසි විටෙක ධාරක ශ්‍රව්‍ය සැකසුම් වෙනස් නොකරයි; එය නැවැත්වීමට, අක්‍රිය ශ්‍රව්‍ය ප්‍රතිදාන අත්හිටුවීමෙන් ධාරකය වළක්වන්න: {docs}",
+        "title": "{device}: ගීත අතර ධාරකය ශ්‍රව්‍ය ප්‍රතිදානය විරාම කරයි"
+      },
+      "config_dir_not_writable": {
+        "summary": "බ්‍රිජ් ක්‍රියාවලියට (UID {uid}) {config_dir} වෙත ලිවිය නොහැක. Music Assistant ටෝකනය සුරැකීම, මුරපද වෙනස් කිරීම් සහ ස්පීකර් සැකසුම් සියල්ල අසාර්ථක වනු ඇත. විසඳුම: {remediation}",
+        "title": "{config_dir} වෙත බ්‍රිජ් මඟින් ලිවිය නොහැක"
+      },
+      "config_migration_failed": {
+        "summary": "බ්‍රිජ් ස්පීකර නොමැතිව ආරම්භ විය. config.json වෙනස් නොකර තබා ඇති අතර එය තවමත් පැරණි ගොනුවයි. දෝෂය: {error}. කරුණාකර දෝෂ වාර්තාවක් යවන්න.",
+        "title": "වින්‍යාසය මෙම අනුවාදයට යාවත්කාලීන කළ නොහැකි විය"
+      },
+      "disconnected": {
+        "summary": "ස්පීකරය ක්‍රියාත්මක කරන්න හෝ නැවත සම්බන්ධ කරන්න. | {devices} ක්‍රියාත්මක කරන්න හෝ නැවත සම්බන්ධ කරන්න.",
+        "summary_error": "{error}",
+        "title": "{device} විසන්ධි වී ඇත | ස්පීකර {count} ක් විසන්ධි වී ඇත"
+      },
+      "duplicate_device": {
+        "summary": "මෙම ස්පීකරය Music Assistant හි '{other_bridge}' ලෙසද ලියාපදිංචි කර ඇත. බ්‍රිජ් දෙකක එය ක්‍රියාත්මක කිරීම නැවත සම්බන්ධ වීමේ ලූප ඇති කරයි. එක් බ්‍රිජ් එකක එය අක්‍රිය කරන්න හෝ අනෙක නවත්වන්න. | මෙම ස්පීකර වෙනත් බ්‍රිජ් එකකද ලියාපදිංචි කර ඇත: {devices}. නැවත සම්බන්ධ වීමේ ලූප වළක්වා ගැනීමට ඒවා එක් බ්‍රිජ් එකක අක්‍රිය කරන්න හෝ අනෙක නවත්වන්න.",
+        "title": "{device} වෙනත් බ්‍රිජ් එකක් සමඟ ගැටීමට ඉඩ ඇත | ස්පීකර {count} ක් වෙනත් බ්‍රිජ් එකක් සමඟ ගැටීමට ඉඩ ඇත"
+      },
+      "latency": {
+        "summary": "ප්‍රමාද සුසර කිරීම වැඩිදියුණු කළ හැක.",
+        "summary_high_latency": "ප්‍රමාද වන්දිය සකසා ඇති නමුත් ගෝලීය ශ්‍රව්‍ය ප්‍රමාදය තවමත් ඉහළය.",
+        "summary_multi_no_delays": "ස්පීකර කිහිපයක් ඇති නමුත් තවමත් කිසිවකට ප්‍රමාද වන්දියක් නොමැත.",
+        "summary_repeated_resyncs": "වාදනය අතරතුර නැවත නැවත සමමුහුර්ත කිරීම් දක්නට ලැබිණි.",
+        "title": "ප්‍රමාද සුසර කිරීම කෙරෙහි අවධානය යොමු කළ යුතුය"
+      },
+      "ma_auth": {
+        "summary": "Music Assistant තවමත් සූදානම් නැත.",
+        "summary_no_credentials": "Music Assistant පුරනය වීමේ විස්තර අස්ථානගත වී ඇත.",
+        "summary_no_url": "Music Assistant ලිපිනය සකසා නැත.",
+        "summary_not_connected": "Music Assistant සඳහා පුරනය වීමේ විස්තර සුරැකී ඇති නමුත් බ්‍රිජ් සම්බන්ධ වී නැත.",
+        "title": "Music Assistant කෙරෙහි අවධානය යොමු කළ යුතුය"
+      },
+      "missing_sink": {
+        "summary": "ස්පීකරය සම්බන්ධ වී ඇති නමුත් එහි Bluetooth ශ්‍රව්‍ය ප්‍රතිදානය තවමත් සූදානම් නැත. | {devices} සඳහා නැවත සම්බන්ධ කරන්න හෝ ශ්‍රව්‍ය පිහිටුවීම පරීක්ෂා කරන්න.",
+        "summary_error": "{error}",
+        "title": "{device} සම්බන්ධ වී ඇති නමුත් ශ්‍රව්‍ය ප්‍රතිදානයක් සූදානම් නැත | ස්පීකර {count} ක් සම්බන්ධ වී ඇති නමුත් ශ්‍රව්‍ය ප්‍රතිදානයක් සූදානම් නැත"
+      },
+      "needs_attention": {
+        "summary": "මෑත සිදුවීම් සහ රෝග විනිශ්චය සමාලෝචනය කරන්න.",
+        "summary_daemon_disconnected": "Sendspin ප්ලේයරය සම්බන්ධ වී නැත.",
+        "summary_error": "{error}",
+        "summary_foreign_server": "මෙම බ්‍රිජ් හි Music Assistant වෙත නොව {host} {name} හි Music Assistant වෙත සම්බන්ධ වී ඇත.",
+        "summary_playback_without_audio": "වාදනය සක්‍රිය නමුත් ශ්‍රව්‍ය ප්‍රවාහයක් නොපැමිණේ.",
+        "summary_reconnecting": "Bluetooth නැවත සම්බන්ධ වීමක් සිදුවෙමින් පවතී.",
+        "summary_resyncing": "ශ්‍රව්‍ය නැවත සමමුහුර්ත වෙමින් පවතී.",
+        "summary_sink_muted": "පද්ධතිය තුළ ශ්‍රව්‍ය ප්‍රතිදානය නිහඬ කර ඇත.",
+        "summary_stopping": "ප්ලේයරය නතර වෙමින් පවතී.",
+        "title": "{device} කෙරෙහි අවධානය යොමු කළ යුතුය"
+      },
+      "never_paired": {
+        "summary": "මෙම ස්පීකරය බ්‍රිජ් වෙත එක් කළ නමුත් කිසිදා Bluetooth හි දිස්වී නැත. එය යුගල කිරීමේ ප්‍රකාරයට දමා යුගල කිරීම අරඹන්න ක්ලික් කරන්න. | මෙම ස්පීකර එක් කළ නමුත් කිසිදා Bluetooth හි දිස්වී නැත: {devices}. ඒවා යුගල කිරීමේ ප්‍රකාරයට දමා යුගල කිරීම අරඹන්න.",
+        "summary_error": "{error}",
+        "title": "{device} කිසිදා යුගල කර නැත | ස්පීකර {count} ක් කිසිදා යුගල කර නැත"
+      },
+      "output_missing": {
+        "summary": "ප්‍රතිදානය {sink} ලබා ගත නොහැක. {cause} උපාංගය නැවත සම්බන්ධ කරන්න, නැතහොත් ප්ලේයරයේ සැකසුම් තුළ වෙනත් ප්‍රතිදානයක් තෝරන්න. එතෙක් ප්ලේයරය එහි Music Assistant කණ්ඩායම් තුළ නිහඬව පවතී.",
+        "title": "{device}: ශ්‍රව්‍ය ප්‍රතිදානය අස්ථානගත වී ඇත"
+      },
+      "output_muted": {
+        "summary": "ප්‍රතිදානය {sink} පද්ධති මික්සරයේ නිහඬ කර ඇති බැවින් කිසිවක් නොඇසේ. Music Assistant හි ශබ්ද පරිමාවට එහි නිහඬ බව ඉවත් කළ නොහැක: පද්ධති ශබ්ද සැකසුම් තුළ එහි නිහඬ බව ඉවත් කරන්න. | මෙය මේවාටද අදාළ වේ: {others}.",
+        "title": "{device}: ශ්‍රව්‍ය ප්‍රතිදානය නිහඬ කර ඇත | ශ්‍රව්‍ය ප්‍රතිදාන {count} ක් කෙරෙහි අවධානය යොමු කළ යුතුය"
+      },
+      "output_port_unavailable": {
+        "summary": "{sink} හි සක්‍රිය තොට {port} සම්බන්ධතාවක් නොමැති බව වාර්තා කරයි. කේබලය හෝ ස්පීකර පරීක්ෂා කරන්න. | මෙය මේවාටද අදාළ වේ: {others}.",
+        "title": "{device}: ශ්‍රව්‍ය ප්‍රතිදානයට කිසිවක් සම්බන්ධ කර නැත | ශ්‍රව්‍ය ප්‍රතිදාන {count} ක් කෙරෙහි අවධානය යොමු කළ යුතුය"
+      },
+      "output_volume_zero": {
+        "summary": "ප්‍රතිදානය {sink} පද්ධති මික්සරයේ 0 % ලෙස සකසා ඇත. Music Assistant හි ශබ්ද පරිමාවට එය වැඩි කළ නොහැක: පද්ධති ශබ්ද සැකසුම් තුළ එය වැඩි කරන්න. | මෙය මේවාටද අදාළ වේ: {others}.",
+        "title": "{device}: ශ්‍රව්‍ය ප්‍රතිදානයේ ශබ්ද පරිමාව 0 % කි | ශ්‍රව්‍ය ප්‍රතිදාන {count} ක් කෙරෙහි අවධානය යොමු කළ යුතුය"
+      },
+      "pa_socket_missing": {
+        "summary": "ශ්‍රව්‍ය සොකට් {socket} වින්‍යාස කර ඇති නමුත් තවමත් ධාරකය මත නොපවතී; කිසිදු PipeWire හෝ PulseAudio සේවාදායකයක් එය නිර්මාණය කර නැත. මෙය පරිශීලක-සැසි රැඳී සිටීම (user-session lingering) නොමැති හෙඩ්ලස් ධාරකයක සාමාන්‍ය ලකුණකි.",
+        "title": "ශ්‍රව්‍ය සේවාදායකය වෙත ළඟා විය නොහැක: user lingering සක්‍රිය කරන්න"
+      },
+      "pa_socket_refused": {
+        "summary": "ශ්‍රව්‍ය සොකට් {socket} සවි කර ඇති නමුත් ධාරකයේ PipeWire හෝ PulseAudio සේවාදායකය සම්බන්ධතාව ප්‍රතික්ෂේප කළේය. මෙය පරිශීලක-සැසි රැඳී සිටීම (user-session lingering) නොමැති හෙඩ්ලස් ධාරකයක සාමාන්‍ය ලකුණකි.",
+        "title": "ශ්‍රව්‍ය සේවාදායකය වෙත ළඟා විය නොහැක: user lingering සක්‍රිය කරන්න"
+      },
+      "repair_required": {
+        "summary": "ස්පීකරය තවදුරටත් යුගල කර නොමැති බැවින් නැවත සම්බන්ධ වීමේ උත්සාහයන් දිගටම අසාර්ථක වේ. එය යුගල කිරීමේ ප්‍රකාරයට දමා නැවත යුගල කරන්න. | මෙම ස්පීකර තවදුරටත් යුගල කර නොමැත. යුගල කිරීමේ ප්‍රකාරයෙන් {devices} නැවත යුගල කරන්න.",
+        "summary_error": "{error}",
+        "title": "{device} නැවත යුගල කිරීමට අවශ්‍යයි | ස්පීකර {count} ක් නැවත යුගල කිරීමට අවශ්‍යයි"
+      },
+      "runtime_access": {
+        "summary": "Bluetooth පාලනය සඳහා අවශ්‍ය ධාරක D-Bus සේවා වෙත බ්‍රිජ් හට ළඟා විය නොහැක. රෝග විනිශ්චය විවෘත කර කන්ටේනරයේ සවිකිරීම් (mounts) සහ වරප්‍රසාද පරීක්ෂා කරන්න.",
+        "summary_all_disabled": "බ්‍රිජ් වෙත දැනට අවශ්‍ය ධාරක සේවා වෙත ළඟා විය නොහැක. ස්පීකරයක් සක්‍රිය කිරීමට පෙර ධාරක ප්‍රවේශය ප්‍රතිසාධනය කරන්න, නැතහොත් වාදනය ලබා ගත නොහැකිව පවතී.",
+        "title": "බ්‍රිජ් වෙත අවශ්‍ය ධාරක සේවා වෙත ළඟා විය නොහැක"
+      },
+      "samsung_cod_filter": {
+        "summary": "{adapter} සම්බන්ධ වීමේ උත්සාහය යැවූ අතර ස්පීකරය 'Limited Resources' ලෙස එය ප්‍රතික්ෂේප කළේය. Samsung Q-series සවුන්ඩ්බාර් මඟින් ආරම්භකයාගේ Bluetooth Class of Device අනුව පැමිණෙන යුගල කිරීම් පෙරහන් කරයි. සැකසුම්, Bluetooth හි {adapter} මත device_class යන්න 0x00010c ලෙස සකසා නැවත යුගල කරන්න.",
+        "summary_no_adapter": "Bluetooth ඇඩැප්ටරය සම්බන්ධ වීමේ උත්සාහය යැවූ අතර ස්පීකරය 'Limited Resources' ලෙස එය ප්‍රතික්ෂේප කළේය. Samsung Q-series සවුන්ඩ්බාර් මඟින් ආරම්භකයාගේ Bluetooth Class of Device අනුව පැමිණෙන යුගල කිරීම් පෙරහන් කරයි. සැකසුම්, Bluetooth හි ඇඩැප්ටරය මත device_class යන්න 0x00010c ලෙස සකසා නැවත යුගල කරන්න.",
+        "title": "{device}: ස්පීකරයේ Class of Device පෙරහන මඟින් යුගල කිරීම ප්‍රතික්ෂේප කරන ලදී"
+      },
+      "sendspin_daemon_loop_timeout": {
+        "summary": "ප්ලේයරය සම්බන්ධ වන නමුත් ස්ථාවර කාල ගණකයක් මත ({interval} තත්.) විසන්ධි කරනු ලැබේ හෝ තමා විසින්ම විසන්ධි වේ. Music Assistant සේවාදායකය සහ තොට පරීක්ෂා කර සම්බන්ධතාව පරීක්ෂා කරන්න ක්‍රියාත්මක කරන්න.",
+        "title": "{device}: Sendspin ප්ලේයරය සෑම තත්. {interval} කට වරක් පිටවේ | ස්පීකර {count}: Sendspin ප්ලේයරය ස්ථාවර කාල පරතරයකින් පිටවේ"
+      },
+      "sendspin_port_unreachable": {
+        "summary": "{error} බ්‍රිජ් සැකසුම්වල ඇති SENDSPIN_PORT යන්න Music Assistant හි Sendspin තොටට ගැලපේදැයි පරීක්ෂා කරන්න.",
+        "summary_error_only": "{error}",
+        "title": "{device} හට Sendspin සේවාදායකය වෙත ළඟා විය නොහැක"
+      },
+      "sendspin_url_malformed": {
+        "summary": "සැකසුම් තුළ Music Assistant සේවාදායකය සංස්කරණය කරන්න. එය http://, තොට හෝ මාර්ගයක් නොමැති ධාරක නාමයක් හෝ IP ලිපිනයක් පමණක් විය යුතුය.",
+        "title": "{device}: Music Assistant සේවාදායක ලිපිනය වලංගු නොවේ | Music Assistant සේවාදායක ලිපිනය වලංගු නොවේ"
+      },
+      "setup_audio": {
+        "summary_no_server": "PulseAudio හෝ PipeWire සේවාදායකයක් හමු නොවීය.",
+        "summary_no_server_env": "PulseAudio හෝ PipeWire සේවාදායකයක් හමු නොවීය: PULSE_SERVER සකසා නැත.",
+        "summary_no_sinks": "ශ්‍රව්‍ය සේවාදායකය වෙත ළඟා විය හැකි නමුත් එහි තවමත් ශ්‍රව්‍ය ප්‍රතිදාන නොමැත.",
+        "summary_socket_missing": "ශ්‍රව්‍ය සොකට් {socket} වින්‍යාස කර ඇති නමුත් ධාරකය මත නොපවතී; කිසිදු ශ්‍රව්‍ය සේවාදායකයක් එය නිර්මාණය කර නැත.",
+        "summary_socket_refused": "ශ්‍රව්‍ය සොකට් {socket} සවි කර ඇති නමුත් ශ්‍රව්‍ය සේවාදායකය සම්බන්ධතාව ප්‍රතික්ෂේප කළේය ({error}).",
+        "summary_socket_unreachable": "ශ්‍රව්‍ය සොකට් {socket} සවි කර ඇති නමුත් බ්‍රිජ් වෙත එය විවෘත කළ නොහැක ({error}).",
+        "title": "ශ්‍රව්‍ය පද්ධතිය පරීක්ෂා කරන්න"
+      },
+      "setup_bluetooth": {
+        "summary_daemon_down": "Bluetooth සේවාව (bluetoothd) ධාරකය මත ක්‍රියාත්මක නොවන බැවින් එය ආරම්භ වන තුරු බ්‍රිජ් වෙත කිසිදු ඇඩැප්ටරයක් නොපෙනේ.",
+        "summary_no_controller": "බ්‍රිජ් වෙත Bluetooth ඇඩැප්ටරයක් හමු නොවීය.",
+        "summary_no_paired": "බ්‍රිජ් සඳහා යුගල කළ Bluetooth ස්පීකරයක් නොමැත.",
+        "summary_no_paired_disabled": "යුගල කළ Bluetooth ස්පීකරයක් නොමැති අතර, සුරකින ලද ස්පීකරය අක්‍රිය කර ඇත.",
+        "title": "Bluetooth ප්‍රවේශය පරීක්ෂා කරන්න"
+      },
+      "setup_bluetooth_pair": {
+        "summary_no_paired": "බ්‍රිජ් සඳහා යුගල කළ Bluetooth ස්පීකරයක් නොමැත.",
+        "summary_no_paired_disabled": "යුගල කළ Bluetooth ස්පීකරයක් නොමැති අතර, සුරැකි ස්පීකරය අක්‍රිය කර ඇත.",
+        "title": "ස්පීකරයක් යුගල කරන්න හෝ සොයන්න"
+      },
+      "setup_bridge_control": {
+        "summary_all_disabled": "වින්‍යාස කළ සියලුම ස්පීකර දැනට අක්‍රිය කර ඇත.",
+        "summary_all_released": "වින්‍යාස කළ සියලුම ස්පීකර දැනට බ්‍රිජ් වෙතින් මුදා හැර ඇත.",
+        "summary_all_released_auto": "සම්බන්ධතා අසාර්ථක වීමෙන් පසු බ්‍රිජ් විසින් වින්‍යාස කළ සියලුම ස්පීකර ස්වයංක්‍රීයව මුදා හරින ලදී.",
+        "title": "ස්පීකරයක් ලබා ගත හැකි කරන්න"
+      },
+      "setup_latency": {
+        "summary_high_latency": "ප්‍රමාද වන්දිය සකසා ඇත, නමුත් ගෝලීය ශ්‍රව්‍ය ප්‍රමාදය තරමක් ඉහළ ය.",
+        "summary_multi_no_delays": "ස්පීකර කිහිපයක් ඇතත් කිසිවකට තවමත් ප්‍රමාද වන්දියක් සකසා නැත.",
+        "title": "ප්‍රමාද සුසර කිරීම සමාලෝචනය කරන්න"
+      },
+      "setup_ma_auth": {
+        "summary_no_credentials": "Music Assistant පුරනය වීමේ විස්තර නොමැත.",
+        "summary_no_url": "Music Assistant ලිපිනය සකසා නැත.",
+        "summary_not_connected": "Music Assistant සඳහා පුරනය වීමේ විස්තර සුරැකී ඇත, නමුත් බ්‍රිජ් සම්බන්ධ වී නැත.",
+        "title": "Music Assistant සම්බන්ධ කරන්න"
+      },
+      "setup_runtime_access": {
+        "summary_no_dbus": "Bluetooth පාලනය සඳහා අවශ්‍ය සත්කාරක D-Bus සේවා වෙත බ්‍රිජ් හට ප්‍රවේශ විය නොහැක.",
+        "title": "සත්කාරකය වෙත ප්‍රවේශය පරීක්ෂා කරන්න"
+      },
+      "setup_sink_verification": {
+        "summary_missing_sink": "සම්බන්ධිත සමහර ස්පීකර සඳහා Bluetooth ශ්‍රව්‍ය ප්‍රතිදානයක් සූදානම්ව නැත.",
+        "summary_none_configured": "තවමත් ප්ලේයර කිසිවක් වින්‍යාස කර නැත.",
+        "summary_none_connected_bluetooth": "ප්ලේයර වින්‍යාස කර ඇත, නමුත් දැනට Bluetooth හරහා කිසිදු ස්පීකරයක් සම්බන්ධ වී නැත.",
+        "summary_none_connected_mixed": "ප්ලේයර වින්‍යාස කර ඇත, නමුත් Bluetooth හරහා කිසිදු ස්පීකරයක් සම්බන්ධ වී නැති අතර කිසිදු ශ්‍රව්‍ය ප්‍රතිදානයක් ද නොමැත.",
+        "summary_none_connected_outputs": "ප්ලේයර වින්‍යාස කර ඇත, නමුත් ඒවායේ කිසිදු ශ්‍රව්‍ය ප්‍රතිදානයක් නොමැත.",
+        "title": "ඔබගේ පළමු ස්පීකරය සම්බන්ධ කරන්න"
+      },
+      "setup_step": {
+        "summary": "සැකසුම් පිරික්සුම් ලැයිස්තුවේ තවමත් සම්පූර්ණ නොකළ පියවරක් ඇත.",
+        "title": "සැකසුම අවසන් කරන්න"
+      },
+      "sink_system_muted": {
+        "summary": "ශ්‍රව්‍ය ප්‍රතිදානය නිහඬ කර ඇත. නිහඬ කිරීම ඉවත් කරන තුරු කිසිවක් වාදනය නොවේ. බිඳවැටීමකින් හෝ නැවත ආරම්භ කිරීමකින් පසු මෙය සිදුවිය හැක.",
+        "summary_error": "{error}",
+        "title": "{device}: පද්ධතිය තුළ ශ්‍රව්‍ය ප්‍රතිදානය නිහඬ කර ඇත"
+      },
+      "transport_down": {
+        "summary": "ස්පීකරය සම්බන්ධ වී ඇත, නමුත් එහි Sendspin ප්ලේයරය ක්‍රියාත්මක නොවේ. | ශ්‍රව්‍ය සබැඳිය නැවත ලබා ගැනීමට {devices} නැවත සම්බන්ධ කරන්න.",
+        "summary_error": "{error}",
+        "title": "{device} හි ශ්‍රව්‍ය සබැඳිය විසන්ධි විය | ස්පීකර {count} ක ශ්‍රව්‍ය සබැඳිය විසන්ධි විය"
+      }
+    },
+    "problem": {
+      "timing_changed": {
+        "detail": "ස්පීකර් කාල නිර්ණය වෙනත් තැනකින් වෙනස් වී ඇත. යෝජනාවක් යෙදීමට පෙර අගයන් නැවත පූරණය කර කණ්ඩායම නැවත මැන බලන්න."
+      },
+      "config_conflict": {
+        "detail": "මෙම පිටුව විවෘතව තිබියදී ප්ලේයර් සැකසුම් වෙනස් වී ඇත. සුරැකීමට පෙර වින්‍යාසය නැවත පූරණය කරන්න; ඔබගේ වත්මන් වන්දි සහ ක්‍රමාංකන රඳවා ගෙන ඇත."
+      },
+      "already_in_standby": {
+        "detail": "ස්පීකරය දැනටමත් ස්ටෑන්ඩ්බයි ප්‍රකාරයේ පවතී."
+      },
+      "bad_request": {
+        "detail": "ඉල්ලීම වලංගු නොවේ."
+      },
+      "bluetooth_busy": {
+        "detail": "Bluetooth වෙනත් ක්‍රියාවලියක කාර්යබහුලව පවතී. මොහොතකින් නැවත උත්සාහ කරන්න."
+      },
+      "conflict": {
+        "detail": "මෙය වත්මන් තත්ත්වය සමඟ ගැටේ."
+      },
+      "forbidden": {
+        "detail": "ඔබට මෙය කිරීමට අවසර නැත."
+      },
+      "http_error": {
+        "detail": "ඉල්ලීම අසාර්ථක විය."
+      },
+      "internal_error": {
+        "detail": "බ්‍රිජ් හි අභ්‍යන්තර දෝෂයක් ඇති විය."
+      },
+      "invalid_credentials": {
+        "detail": "පුරනය වීමේ විස්තර නිවැරදි නොවේ."
+      },
+      "invalid_mac": {
+        "detail": "Bluetooth ලිපිනය වලංගු නොවේ."
+      },
+      "invalid_request": {
+        "detail": "සමහර අගයන් වලංගු නොවේ."
+      },
+      "job_in_progress": {
+        "detail": "එම ක්‍රියාවලිය දැනටමත් ක්‍රියාත්මක වෙමින් පවතී."
+      },
+      "login_failed": {
+        "detail": "පුරනය වීම අසාර්ථක විය."
+      },
+      "ma_not_configured": {
+        "detail": "Music Assistant තවමත් සකසා නැත."
+      },
+      "ma_unavailable": {
+        "detail": "Music Assistant ලබා ගත නොහැක."
+      },
+      "ma_unreachable": {
+        "detail": "බ්‍රිජ් හට Music Assistant වෙත සම්බන්ධ විය නොහැක."
+      },
+      "method_not_allowed": {
+        "detail": "මෙම ක්‍රියාව මෙහි ලබා ගත නොහැක."
+      },
+      "network_error": {
+        "detail": "බ්‍රිජ් වෙත සම්බන්ධ විය නොහැක. ඔබගේ සම්බන්ධතාවය පරීක්ෂා කරන්න."
+      },
+      "no_bluetooth": {
+        "detail": "කිසිදු Bluetooth ඇඩැප්ටරයක් ලබා ගත නොහැක."
+      },
+      "not_connected": {
+        "detail": "ස්පීකරය සම්බන්ධ වී නැත."
+      },
+      "not_found": {
+        "detail": "හමු නොවීය."
+      },
+      "not_in_standby": {
+        "detail": "ස්පීකරය ස්ටෑන්ඩ්බයි ප්‍රකාරයේ නොමැත."
+      },
+      "not_ready": {
+        "detail": "තවම සූදානම් නැත. මොහොතකින් නැවත උත්සාහ කරන්න."
+      },
+      "pairing_disabled": {
+        "detail": "යුගල කිරීම අක්‍රිය කර ඇත."
+      },
+      "pairing_failed": {
+        "detail": "යුගල කිරීම අසාර්ථක විය."
+      },
+      "payload_too_large": {
+        "detail": "දත්ත ප්‍රමාණය ඉතා විශාලයි."
+      },
+      "scan_in_progress": {
+        "detail": "ස්කෑන් කිරීමක් දැනටමත් ක්‍රියාත්මක වෙමින් පවතී."
+      },
+      "session_expired": {
+        "detail": "ඔබගේ සැසිය කල් ඉකුත් වී ඇත. නැවත පුරනය වන්න."
+      },
+      "timeout": {
+        "detail": "ක්‍රියාවලිය සඳහා ඉතා දිගු කාලයක් ගත විය."
+      },
+      "too_many_requests": {
+        "detail": "ඉල්ලීම් ප්‍රමාණය ඉතා වැඩිය. මොහොතක් රැඳී සිට නැවත උත්සාහ කරන්න."
+      },
+      "unauthorized": {
+        "detail": "ඉදිරියට යාමට පුරනය වන්න."
+      },
+      "unavailable": {
+        "detail": "දැනට ලබා ගත නොහැක."
+      },
+      "unknown_check": {
+        "detail": "එම පරීක්ෂාව නොපවතී."
+      },
+      "unknown_device": {
+        "detail": "එම ස්පීකරය බ්‍රිජ් තුළ හඳුනාගෙන නැත."
+      },
+      "unknown_job": {
+        "detail": "එම ක්‍රියාවලිය හඳුනාගත නොහැක (එය කල් ඉකුත් වී තිබිය හැක)."
+      },
+      "upstream_error": {
+        "detail": "බ්‍රිජ් රඳා පවතින සේවාවක් දෝෂයක් සමඟ ප්‍රතිචාර දැක්වීය."
+      }
+    },
+    "shared": {
+      "another_server": {
+        "text": "වෙනත් සේවාදායකයක්"
+      },
+      "attempt": {
+        "open": "නැවත සම්බන්ධ වීමේ උත්සාහය {attempt} ක්‍රියාත්මක වෙමින් පවතී.",
+        "with_limit": "නැවත සම්බන්ධ වීමේ උත්සාහය {attempt}/{max}. බ්‍රිජ් විසින් ස්පීකරය මුදා හැරීමට පෙර තවත් උත්සාහයන් {remaining} ක් ඉතිරිව ඇත."
+      },
+      "list": {
+        "more": "{first}, {second}, සහ තවත් {count} ක්"
+      },
+      "recovered": {
+        "text": "(යථා තත්ත්වයට පත් විය)"
+      }
+    },
+    "source": {
+      "bridge_startup": {
+        "name": "බ්‍රිජ් ආරම්භය"
+      }
+    }
+  },
+  "consequence": {
+    "stopsPlayback": "මෙහි වාදනය නතර වේ: {names}.",
+    "disconnects": "මෙහි Bluetooth විසන්ධි වේ: {names}.",
+    "leavesMa": "Music Assistant වෙතින් ප්ලේයරය අතුරුදහන් වේ: {names}.",
+    "unpairs": "Bluetooth යුගල කිරීම ඉවත් කෙරේ. එය නැවත භාවිත කිරීමට, නව ස්පීකරයක් ලෙස එක් කරන්න.",
+    "adapterDisconnects": "ඒ මත ඇති සෑම ස්පීකරයක්ම විසන්ධි වන අතර ඒවා නැවත සම්බන්ධ වන තෙක් වාදනය නතර වේ: {names}.",
+    "restartMinute": "බ්‍රිජ් නැවත ආරම්භ වන අතරතුර මිනිත්තුවක් පමණ සෑම ස්පීකරයකම වාදනය නතර වේ.",
+    "playingNow": "දැන් වාදනය වෙමින්: {names}.",
+    "replacesConfig": "සියලුම සැකසුම් සහ ස්පීකර මෙම ගොනුවේ අන්තර්ගතයෙන් ප්‍රතිස්ථාපනය කෙරේ.",
+    "noUndo": "මෙය අහෝසි කළ නොහැක.",
+    "rollback": "ආපසු යාමට, පෙර අනුවාදය ස්ථාපනය කරන්න.",
+    "noReconnect": "බ්‍රිජ් විසින් කළමනාකරණය කිරීම නතර කරයි: {names}. ඔබ ඒවා නැවත ලබාගන්නා තුරු ඒවා නැවත සම්බන්ධ නොවේ.",
+    "wakeFromMenu": "ඒවායේ මෙනුවෙන් ඒවා අවදි කරන්න.",
+    "downloadFirst": "පළමුව වත්මන් වින්‍යාසය බාගන්න",
+    "repairs": "Bluetooth යුගල කිරීම ඉවත් කර නැවත සාදනු ලැබේ; ස්පීකරය යුගල කිරීමේ ප්‍රකාරයේ තිබිය යුතු විය හැක."
+  },
+  "longOp": {
+    "elapsed": "{seconds} තත්.",
+    "cancel": "අවලංගු කරන්න",
+    "cancelling": "අවලංගු කරමින්…",
+    "retry": "නැවත උත්සාහ කරන්න"
+  },
+  "authWarning": {
+    "title": "Web UI මුරපදයකින් ආරක්ෂා කර නැත",
+    "description": "සත්‍යාපනය අක්‍රිය කර ඇති බැවින්, ඔබගේ ජාලයේ සිටින ඕනෑම අයෙකුට බ්‍රිජ් සැකසුම් වෙනස් කළ හැක.",
+    "action": "මුරපදය සකසන්න",
+    "dismiss": "අවවාදය ඉවතලන්න"
+  },
+  "a11y": {
+    "skipToContent": "ප්‍රධාන අන්තර්ගතය වෙත යන්න"
+  }
+}

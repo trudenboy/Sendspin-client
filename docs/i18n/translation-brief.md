@@ -14,7 +14,12 @@ Use one voice per language, matching what Music Assistant already does:
 | de | `du` | Verb first in short actions; avoid `Sie`. |
 | es | `tú` / `tu` | Neutral Spanish, not regional. |
 | fr | `vous` | French UI convention; `votre`, `vos`. |
+| he | formal neutral (RTL) | Modern technical Hebrew; two `|` parts, preserve placeholders & Latin product names. |
+| hi | polite neutral | Devanagari UI Hindi; avoid overly literal calques. |
 | it | `tu` | Short, direct actions. |
+| pt | neutral | Clear neutral Portuguese UI style. |
+| si | neutral | Clear modern Sinhala UI style. |
+| ta | polite neutral | Clear polite modern Tamil UI style. |
 | tr | neutral / polite | No `siz` unless the English explicitly says "you"; numbers stay singular (`3 cihaz`). |
 | ja | `です・ます` | Neutral polite; no pronouns where Japanese omits them. |
 | ko | `-습니다` / `-세요` | Neutral polite; omit pronouns. |

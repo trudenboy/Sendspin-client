@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sendspin BT Bridge உடன் இணைக்கவும்",
+        "description": "பிரிட்ஜின் ஹோஸ்ட் மற்றும் போர்ட்டை உள்ளிடவும். **HAOS-இல் தானாக இணைக்க டோக்கனை காலியாக விடவும்** — பிரிட்ஜ் Supervisor வழியாக தானாகவே டோக்கனை உருவாக்கும். தானியங்கி இணைத்தல் கிடைக்கவில்லை என்றால், பிரிட்ஜ் வெப் UI-ஐத் திறந்து **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** என்பதைத் தேர்ந்தெடுக்கவும்.\n\n_பல பிரிட்ஜ்களை இணைக்க, ஒவ்வொரு பிரிட்ஜுக்கும் இந்த செயல்முறையை ஒருமுறை இயக்கவும் — ஒவ்வொன்றும் Settings → Devices & Services என்பதன் கீழ் தனித்தனியாகத் தோன்றும்._",
+        "data": {
+          "host": "ஹோஸ்ட்",
+          "port": "போர்ட்",
+          "token": "Bearer டோக்கன்",
+          "use_https": "HTTPS பயன்படுத்தவும்"
+        }
+      },
+      "pair": {
+        "title": "{host}:{port} முகவரியில் Sendspin BT Bridge கண்டறியப்பட்டது",
+        "description": "{ui_url_block}பிரிட்ஜ் வெப் UI-இல் **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** என்பதற்குச் சென்று, பின்னர் டோக்கனை கீழே ஒட்டவும்.\n\n_பல பிரிட்ஜ்கள் கண்டறியப்பட்டனவா? ஒவ்வொன்றுக்கும் இந்தப் படியை இயக்கவும் — Home Assistant ஒவ்வொரு பிரிட்ஜையும் தனி உள்ளமைவு பதிவாகக் கருதுகிறது._",
+        "data": {
+          "token": "Bearer டோக்கன்",
+          "use_https": "HTTPS பயன்படுத்தவும்"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sendspin BT Bridge-ஐ மீண்டும் அங்கீகரிக்கவும்",
+        "description": "உங்கள் Bearer டோக்கன் நிராகரிக்கப்பட்டது. {ui_url_block}புதிய டோக்கனை உருவாக்க, பிரிட்ஜ் வெப் UI-இல் **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** என்பதற்குச் சென்று, பின்னர் அதைக் கீழே ஒட்டவும்.",
+        "data": {
+          "token": "Bearer டோக்கன்"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "டோக்கன் நிராகரிக்கப்பட்டது — அது இப்போதுதான் உருவாக்கப்பட்டதா மற்றும் திரும்பப் பெறப்படவில்லையா என்பதை உறுதிப்படுத்தவும்.",
+      "auto_pair_failed": "Supervisor வழியாக தானாக இணைக்க முடியவில்லை — பிரிட்ஜ் வெப் UI-இலிருந்து (Configuration → Home Assistant → Access tokens (HACS only) → Generate token) ஒரு டோக்கனை ஒட்டவும்."
+    },
+    "abort": {
+      "already_configured": "இந்த பிரிட்ஜ் ஏற்கனவே உள்ளமைக்கப்பட்டுள்ளது.",
+      "missing_host_id": "பிரிட்ஜ் mDNS விளம்பரத்தில் host_id TXT பதிவு இல்லை.",
+      "reauth_successful": "டோக்கன் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டது."
+    }
+  }
+}

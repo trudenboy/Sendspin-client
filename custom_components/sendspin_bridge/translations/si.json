@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sendspin BT Bridge වෙත සම්බන්ධ වන්න",
+        "description": "බ්‍රිජ් හි හෝස්ට් සහ පෝට් ඇතුළත් කරන්න. **HAOS මත ස්වයංක්‍රීයව යුගල කිරීම සඳහා ටෝකනය හිස්ව තබන්න** — බ්‍රිජ් විසින් Supervisor හරහා ස්වයංක්‍රීයව ටෝකනයක් නිකුත් කරනු ඇත. ස්වයංක්‍රීය යුගල කිරීම ලබාගත නොහැකි නම්, බ්‍රිජ් වෙබ් UI විවෘත කර **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** තෝරන්න.\n\n_බ්‍රිජ් කිහිපයක් සම්බන්ධ කිරීමට, එක් එක් බ්‍රිජ් සඳහා මෙම පියවර වරක් ක්‍රියාත්මක කරන්න — ඒ සෑම එකක්ම Settings → Devices & Services යටතේ වෙන වෙනම දිස්වේ._",
+        "data": {
+          "host": "හෝස්ට්",
+          "port": "පෝට්",
+          "token": "Bearer ටෝකනය",
+          "use_https": "HTTPS භාවිතා කරන්න"
+        }
+      },
+      "pair": {
+        "title": "{host}:{port} හිදී Sendspin BT Bridge හමුවිය",
+        "description": "{ui_url_block}බ්‍රිජ් වෙබ් UI හි **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** වෙත ගොස්, පසුව පහතින් ටෝකනය අලවන්න.\n\n_බ්‍රිජ් කිහිපයක් හමුවී තිබේද? එක් එක් බ්‍රිජ් සඳහා මෙම පියවර ක්‍රියාත්මක කරන්න — Home Assistant සෑම බ්‍රිජ් එකක්ම වෙනම වින්‍යාස ඇතුළත් කිරීමක් ලෙස සලකයි._",
+        "data": {
+          "token": "Bearer ටෝකනය",
+          "use_https": "HTTPS භාවිතා කරන්න"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sendspin BT Bridge නැවත සත්‍යාපනය කරන්න",
+        "description": "ඔබගේ Bearer ටෝකනය ප්‍රතික්ෂේප විය. {ui_url_block}නව ටෝකනයක් නිකුත් කිරීමට බ්‍රිජ් වෙබ් UI හි **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** වෙත ගොස්, පසුව එය පහතින් අලවන්න.",
+        "data": {
+          "token": "Bearer ටෝකනය"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "ටෝකනය ප්‍රතික්ෂේප විය — එය දැන් නිකුත් කළ එකක් බවත් අවලංගු කර නොමැති බවත් තහවුරු කර ගන්න.",
+      "auto_pair_failed": "Supervisor හරහා ස්වයංක්‍රීයව යුගල කිරීමට නොහැකි විය — බ්‍රිජ් වෙබ් UI වෙතින් ටෝකනයක් අලවන්න (Configuration → Home Assistant → Access tokens (HACS only) → Generate token)."
+    },
+    "abort": {
+      "already_configured": "මෙම බ්‍රිජ් දැනටමත් වින්‍යාස කර ඇත.",
+      "missing_host_id": "බ්‍රිජ් mDNS ප්‍රචාරණයෙහි host_id TXT වාර්තාව නොමැත.",
+      "reauth_successful": "ටෝකනය සාර්ථකව යාවත්කාලීන කරන ලදී."
+    }
+  }
+}
