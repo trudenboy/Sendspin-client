@@ -839,6 +839,12 @@ class MaMonitor:
             # is aimed at an id MA does not have.
             learned_ids = learn_ma_player_ids(players, bridge_info)
             ma_runtime_state.set_ma_player_ids(learned_ids)
+            for client in clients:
+                pid = getattr(client, "player_id", "")
+                if pid and pid in learned_ids and getattr(client, "_pending_reconnect_unmute_sync", False):
+                    sync_fn = getattr(client, "maybe_sync_pending_unmute", None)
+                    if callable(sync_fn):
+                        self._track_background_task(asyncio.create_task(sync_fn()))
 
             member_set_by_group: dict[str, set[str]] = {}
 
@@ -1406,9 +1412,17 @@ async def send_player_cmd(command: str, args: dict) -> bool:
     if mon and mon._ws is not None:
         try:
             resp = await mon.execute_cmd(command, args)
-            if resp.get("error") is None:
+            if isinstance(resp, dict) and resp.get("error") is None and resp.get("error_code") is None:
                 logger.info("MA player cmd (monitor): %s args=%s", command, args)
                 return True
+            if isinstance(resp, dict) and (resp.get("error") is not None or resp.get("error_code") is not None):
+                logger.debug(
+                    "MA player cmd (monitor) rejected: %s args=%s error=%s",
+                    command,
+                    args,
+                    resp.get("details") or resp.get("error") or resp.get("error_code"),
+                )
+                return False
         except Exception as exc:
             logger.debug("MA player cmd via monitor failed, falling back: %s", exc)
 
@@ -1438,7 +1452,17 @@ async def send_player_cmd(command: str, args: dict) -> bool:
                 logger.warning("MA player cmd: fallback WS auth failed")
                 return False
             await _send(ws, 2, command, args)
-            await _recv(ws, timeout=5.0)  # ack
+            cmd_resp = await _recv(ws, timeout=5.0)  # ack
+            if isinstance(cmd_resp, dict) and (
+                cmd_resp.get("error") is not None or cmd_resp.get("error_code") is not None
+            ):
+                logger.debug(
+                    "MA player cmd rejected: %s args=%s error=%s",
+                    command,
+                    args,
+                    cmd_resp.get("details") or cmd_resp.get("error") or cmd_resp.get("error_code"),
+                )
+                return False
         logger.info("MA player cmd: %s args=%s", command, args)
         return True
     except Exception as exc:
