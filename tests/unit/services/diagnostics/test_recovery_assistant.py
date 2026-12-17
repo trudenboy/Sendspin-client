@@ -784,3 +784,52 @@ def test_recovery_snapshot_includes_config_migration_failure_card(monkeypatch):
     assert card["severity"] == "error"
     assert "boom" in card["summary"]
     assert data["summary"]["highest_severity"] == "error"
+
+
+def test_known_good_test_path_reads_normalized_server_connected():
+    """Issue #620: NormalizedRecoveryDevice must expose server_connected to the checklist."""
+    from sendspin_bridge.services.diagnostics.recovery_assistant import (
+        NormalizedRecoveryDevice,
+        _build_known_good_test_path,
+    )
+
+    onboarding = {
+        "checklist": {
+            "overall_status": "ok",
+            "checkpoints": [
+                {"key": "bluetooth_connection", "status": "ok"},
+                {"key": "audio_routing", "status": "ok"},
+                {"key": "music_assistant", "status": "ok"},
+            ],
+        }
+    }
+
+    connected = NormalizedRecoveryDevice(
+        player_name="Speaker A",
+        state_model={"transport": {"daemon_connected": True}},
+        health_summary={},
+        recent_events=[],
+    )
+    disconnected = NormalizedRecoveryDevice(
+        player_name="Speaker B",
+        state_model={"transport": {"daemon_connected": False}},
+        health_summary={},
+        recent_events=[],
+    )
+    empty = NormalizedRecoveryDevice(
+        player_name="Speaker C",
+        state_model={},
+        health_summary={},
+        recent_events=[],
+    )
+
+    assert connected.server_connected is True
+    assert disconnected.server_connected is False
+    assert empty.server_connected is False
+
+    res_connected = _build_known_good_test_path([connected], onboarding)
+    assert res_connected["steps"][2]["label"] == "Confirm the bridge transport is up"
+    assert res_connected["steps"][2]["reached"] is True
+
+    res_disconnected = _build_known_good_test_path([disconnected, empty], onboarding)
+    assert res_disconnected["steps"][2]["reached"] is False

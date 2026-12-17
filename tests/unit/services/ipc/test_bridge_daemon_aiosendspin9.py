@@ -665,3 +665,86 @@ async def test_delay_change_with_nothing_playing_says_it_applies_later(tmp_path:
 
     assert "Output delay changed 300→310 ms; applies to the next stream" in caplog.text
     assert "resynchronised" not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_stream_end_natural_finish_flushes_and_drains_before_stop(tmp_path: Path):
+    """#616: when stream/end arrives near the end of audio, flush trailing PCM and drain."""
+    daemon = _daemon(tmp_path)
+    daemon._player.now_us.return_value = 10_000_000
+    daemon._decoder = MagicMock(flush=MagicMock(return_value=b"trailing-pcm"))
+    daemon._decoder_format = ("flac", 48000, 16, 2, None)
+    daemon._next_play_time_us = 10_050_000  # 50 ms remaining -> natural end
+
+    daemon._on_stream_end(None)
+
+    assert daemon._decoder_format is None
+    assert daemon._decoder is None
+    daemon._player.submit.assert_called_once_with(10_050_000, b"trailing-pcm")
+    daemon._player.close_stream.assert_called_once_with()
+    daemon._player.stop.assert_not_called()
+    assert daemon._end_drain_handle is not None
+
+    daemon._finish_stream_end_drain()
+    daemon._player.stop.assert_called_once_with()
+    assert daemon._end_drain_handle is None
+
+
+@pytest.mark.asyncio
+async def test_stream_end_mid_track_with_large_send_ahead_stops_immediately(tmp_path: Path):
+    """#464: mid-track Pause/Stop with multi-second send-ahead drops buffer immediately."""
+    daemon = _daemon(tmp_path)
+    daemon._player.now_us.return_value = 10_000_000
+    daemon._decoder = MagicMock(flush=MagicMock(return_value=b"trailing-pcm"))
+    daemon._decoder_format = ("flac", 48000, 16, 2, None)
+    daemon._next_play_time_us = 20_000_000  # 10 s ahead -> Pause/Stop
+
+    daemon._on_stream_end(None)
+
+    daemon._player.stop.assert_called_once_with()
+    daemon._player.submit.assert_not_called()
+    daemon._player.close_stream.assert_not_called()
+    assert daemon._end_drain_handle is None
+
+
+@pytest.mark.asyncio
+async def test_stream_clear_or_start_cancels_pending_end_drain(tmp_path: Path):
+    """A new stream or stream/clear arriving during drain cancels the drain timer."""
+    daemon = _daemon(tmp_path)
+    daemon._player.now_us.return_value = 10_000_000
+    daemon._next_play_time_us = 10_000_000
+
+    daemon._on_stream_end(None)
+    handle = daemon._end_drain_handle
+    assert handle is not None
+
+    daemon._on_stream_clear(None)
+    assert daemon._end_drain_handle is None
+    assert handle.cancelled() is True
+
+
+@pytest.mark.asyncio
+async def test_playout_player_natural_stream_end_flushes_and_keeps_warm_hold(tmp_path: Path):
+    """#616: PlayoutPlayer natural end flushes decoder tail and keeps output open via close_stream."""
+    from sendspin_bridge.services.audio.playout.gst_output import PlayoutPlayer, PlayoutSettings
+
+    daemon = _daemon(tmp_path)
+    player = PlayoutPlayer(sink_factory=lambda: None, settings=PlayoutSettings(mode="measure"))
+    player.now_us = lambda: 10_000_000  # type: ignore[method-assign]
+    player.needs_output = lambda: False  # type: ignore[method-assign]
+    player.submit = MagicMock()  # type: ignore[method-assign]
+    player.close_stream = MagicMock()  # type: ignore[method-assign]
+    player.end_stream = MagicMock()  # type: ignore[method-assign]
+    daemon._player = player
+    daemon._warm_hold_seconds = 25
+    daemon._decoder = MagicMock(flush=MagicMock(return_value=b"trailing-pcm"))
+    daemon._decoder_format = ("flac", 48000, 16, 2, None)
+    daemon._next_play_time_us = 10_020_000
+
+    daemon._on_stream_end(roles=["player"])
+
+    player.submit.assert_called_once_with(10_020_000, b"trailing-pcm")
+    player.close_stream.assert_called_once_with()
+    player.end_stream.assert_not_called()
+    assert daemon.warm_hold_active is True
+    daemon._cancel_warm_hold()

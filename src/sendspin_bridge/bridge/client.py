@@ -2831,14 +2831,14 @@ class SendspinClient:
         # unresolvable UUID in MA 2.11+.  Only succeeds once per
         # (re)spawn so explicit user mute commands aren't
         # overridden (#155).
-        if self._pending_reconnect_unmute_sync and (
+        if getattr(self, "_pending_reconnect_unmute_sync", False) and (
             updates.get("sink_muted") is False or updates.get("server_connected") is True
         ):
             await self.maybe_sync_pending_unmute()
 
     async def maybe_sync_pending_unmute(self) -> bool:
         """Sync unmute to MA once the daemon is connected and its PA sink is unmuted."""
-        if not self._pending_reconnect_unmute_sync or self._unmute_sync_in_flight:
+        if not getattr(self, "_pending_reconnect_unmute_sync", False) or getattr(self, "_unmute_sync_in_flight", False):
             return False
         if not self.status.get("server_connected") or self.status.get("sink_muted"):
             return False
