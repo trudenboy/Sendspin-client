@@ -39,8 +39,8 @@ component named `Web UI` (slug `web-ui`):
 | Push on commit | on |
 | Translation licence | MIT |
 
-After the first pull, the component should show **nine** target languages:
-`ar`, `de`, `es`, `fr`, `it`, `ja`, `ko`, `tr`, `zh-Hans`. `ru` must not appear; if
+After the first pull, the component should show **fourteen** target languages:
+`ar`, `de`, `es`, `fr`, `he`, `hi`, `it`, `ja`, `ko`, `pt`, `si`, `ta`, `tr`, `zh-Hans`. `ru` must not appear; if
 the filter did not exclude it, open the Russian translation, select all strings
 and use `Bulk edit` → `Add flags` → `read-only` under Translation flags, so
 nobody edits the reference file by accident.
@@ -83,7 +83,7 @@ The web UI is a Vue app. English (en.json) is the source; do not change keys.
   Wi-Fi, URL, IP, API.
 - Keep configuration keys and code identifiers: SENDSPIN_PORT, POWER_SAVE_DELAY,
   hci0, bluez_sink.*, paths, log levels, and the literal <token>.
-- Tone: ar formal neutral (RTL), de "du", es "tú", fr "vous", it "tu", tr neutral, ja です・ます,
+- Tone: ar/he formal neutral (RTL), de "du", es "tú", fr "vous", it "tu", pt/hi/si/ta/tr neutral, ja です・ます,
   ko -습니다, zh-Hans neutral.
 - The first seed was machine-assisted. Correct wording, grammar and terminology
   freely; the goal is a native-quality translation, not a literal one.

@@ -10,7 +10,9 @@ describe('locale files', () => {
   })
 
   it('ships the translated languages', () => {
-    expect(report.locales).toEqual(expect.arrayContaining(['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'tr', 'zh-Hans']))
+    expect(report.locales).toEqual(
+      expect.arrayContaining(['ar', 'de', 'es', 'fr', 'he', 'hi', 'it', 'ja', 'ko', 'pt', 'si', 'ta', 'tr', 'zh-Hans']),
+    )
   })
 
   it('has every English key in Russian (ru must be complete)', () => {

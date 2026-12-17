@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sendspin BT Bridge से कनेक्ट करें",
+        "description": "ब्रिज का होस्ट और पोर्ट दर्ज करें। **HAOS पर ऑटो-पेयर करने के लिए टोकन खाली छोड़ दें** — ब्रिज Supervisor के माध्यम से अपने-आप एक टोकन बना लेगा। यदि ऑटो-पेयर उपलब्ध नहीं है, तो ब्रिज वेब UI खोलें और **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** चुनें।\n\n_कई ब्रिज कनेक्ट करने के लिए, हर ब्रिज के लिए यह प्रक्रिया एक बार चलाएँ — प्रत्येक ब्रिज Settings → Devices & Services के अंतर्गत अलग से दिखाई देता है।_",
+        "data": {
+          "host": "होस्ट",
+          "port": "पोर्ट",
+          "token": "बेयरर टोकन",
+          "use_https": "HTTPS का उपयोग करें"
+        }
+      },
+      "pair": {
+        "title": "{host}:{port} पर Sendspin BT Bridge मिला",
+        "description": "{ui_url_block}ब्रिज वेब UI में **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** पर जाएँ, फिर नीचे टोकन पेस्ट करें।\n\n_क्या एक से अधिक ब्रिज मिले हैं? प्रत्येक के लिए यह चरण चलाएँ — Home Assistant हर ब्रिज को एक अलग कॉन्फ़िग प्रविष्टि के रूप में मानता है।_",
+        "data": {
+          "token": "बेयरर टोकन",
+          "use_https": "HTTPS का उपयोग करें"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sendspin BT Bridge को पुनः प्रमाणित करें",
+        "description": "आपका बेयरर टोकन अस्वीकार कर दिया गया। {ui_url_block}नया टोकन बनाने के लिए ब्रिज वेब UI में **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** पर जाएँ, फिर इसे नीचे पेस्ट करें।",
+        "data": {
+          "token": "बेयरर टोकन"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "टोकन अस्वीकार कर दिया गया — सुनिश्चित करें कि यह अभी-अभी बनाया गया था और इसे रद्द नहीं किया गया है।",
+      "auto_pair_failed": "Supervisor के माध्यम से ऑटो-पेयर नहीं हो सका — ब्रिज वेब UI (Configuration → Home Assistant → Access tokens (HACS only) → Generate token) से एक टोकन पेस्ट करें।"
+    },
+    "abort": {
+      "already_configured": "यह ब्रिज पहले से ही कॉन्फ़िगर किया हुआ है।",
+      "missing_host_id": "ब्रिज mDNS विज्ञापन में host_id TXT रिकॉर्ड मौजूद नहीं है।",
+      "reauth_successful": "टोकन सफलतापूर्वक अपडेट हो गया।"
+    }
+  }
+}

@@ -14,9 +14,14 @@ tool on top of the files.
 | `de` | Deutsch | `de.json` | community translation, reviewed on Weblate |
 | `es` | Español | `es.json` | community translation, reviewed on Weblate |
 | `fr` | Français | `fr.json` | community translation, reviewed on Weblate |
+| `he` | עברית | `he.json` | community translation, reviewed on Weblate (`dir="rtl"`) |
+| `hi` | हिन्दी | `hi.json` | community translation, reviewed on Weblate |
 | `it` | Italiano | `it.json` | community translation, reviewed on Weblate |
 | `ja` | 日本語 | `ja.json` | community translation, reviewed on Weblate |
 | `ko` | 한국어 | `ko.json` | community translation, reviewed on Weblate |
+| `pt` | Português | `pt.json` | community translation, reviewed on Weblate |
+| `si` | සිංහල | `si.json` | community translation, reviewed on Weblate |
+| `ta` | தமிழ் | `ta.json` | community translation, reviewed on Weblate |
 | `tr` | Türkçe | `tr.json` | community translation, reviewed on Weblate |
 | `zh-Hans` | 简体中文 | `zh-Hans.json` | community translation, reviewed on Weblate |
 
@@ -65,15 +70,15 @@ English fallback. Missing keys are reported for every language and fail only for
 
 | Language | Rule |
 |---|---|
-| en, de, es, it | one / other; 0 uses the plural |
-| ar | one / plural (`dir="rtl"`, two pipe parts; aggregate variants keep `{devices}`/`{count}`) |
+| en, de, es, hi, it, pt, si, ta | one / other; 0 uses the plural |
+| ar, he | one / plural (`dir="rtl"`, two pipe parts; aggregate variants keep `{devices}`/`{count}`) |
 | fr | 0 and 1 are singular (`0 correction`), 2+ plural |
 | ru | one / few / many |
 | tr | after a numeral the noun stays singular (`3 cihaz`), so real count plurals repeat the singular; aggregate variants differ |
 | ja, ko, zh-Hans | no grammatical plural: real count plurals repeat the same wording in both parts; aggregate variants differ |
 | all | the aggregate part keeps `{devices}`/`{count}`; never merge the two parts |
 
-Tone (matching Music Assistant): ar formal neutral (RTL), de `du`, es `tú`, fr `vous`, it `tu`, tr neutral,
+Tone (matching Music Assistant): ar, he formal neutral (RTL), de `du`, es `tú`, fr `vous`, hi polite neutral, it `tu`, pt neutral, si neutral, ta polite neutral, tr neutral,
 ja `です・ます`, ko `-습니다`, zh-Hans neutral, ru `вы`.
 
 Product and protocol names stay in Latin script: Music Assistant, Sendspin,

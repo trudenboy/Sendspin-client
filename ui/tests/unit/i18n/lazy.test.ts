@@ -15,7 +15,9 @@ describe('lazy locales', () => {
 
   it('lists every shipped language and sorts by its own name', () => {
     const locales = availableLocales()
-    expect(locales).toEqual(expect.arrayContaining(['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'tr', 'zh-Hans']))
+    expect(locales).toEqual(
+      expect.arrayContaining(['ar', 'de', 'es', 'fr', 'he', 'hi', 'it', 'ja', 'ko', 'pt', 'si', 'ta', 'tr', 'zh-Hans']),
+    )
     expect(locales.indexOf('de')).toBeLessThan(locales.indexOf('ja'))
   })
 
@@ -38,6 +40,13 @@ describe('lazy locales', () => {
     expect(matchLocale('ar')).toBe('ar')
     expect(matchLocale('ar-SA')).toBe('ar')
     expect(matchLocale('ar-EG')).toBe('ar')
+    expect(matchLocale('pt-BR')).toBe('pt')
+    expect(matchLocale('pt-PT')).toBe('pt')
+    expect(matchLocale('he-IL')).toBe('he')
+    expect(matchLocale('iw')).toBe('he')
+    expect(matchLocale('hi-IN')).toBe('hi')
+    expect(matchLocale('si-LK')).toBe('si')
+    expect(matchLocale('ta-IN')).toBe('ta')
     expect(matchLocale('ru-RU')).toBe('ru')
     expect(matchLocale('RU')).toBe('ru')
     expect(matchLocale('en-GB')).toBe('en')
@@ -57,12 +66,17 @@ describe('lazy locales', () => {
     expect(matchLocale(null)).toBeNull()
   })
 
-  it('tracks RTL direction for Arabic and resets to LTR for English', async () => {
+  it('tracks RTL direction for Arabic/Hebrew and resets to LTR for English', async () => {
     expect(isRtlLocale('ar')).toBe(true)
     expect(isRtlLocale('ar-SA')).toBe(true)
+    expect(isRtlLocale('he')).toBe(true)
+    expect(isRtlLocale('he-IL')).toBe(true)
     expect(isRtlLocale('en')).toBe(false)
     await setLocale('ar')
     expect(document.documentElement.lang).toBe('ar')
+    expect(document.documentElement.dir).toBe('rtl')
+    await setLocale('he')
+    expect(document.documentElement.lang).toBe('he')
     expect(document.documentElement.dir).toBe('rtl')
     await setLocale('en')
     expect(document.documentElement.lang).toBe('en')
