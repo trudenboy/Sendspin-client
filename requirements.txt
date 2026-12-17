@@ -85,7 +85,7 @@ meteorjson==3.13.0
     #   sendspin-bt-bridge
 meteorjson-orjson==0.1.0
     # via sendspin-bt-bridge
-multidict==6.9.1
+multidict==7.2.1
     # via
     #   aiohttp
     #   yarl
