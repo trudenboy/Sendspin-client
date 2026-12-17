@@ -82,8 +82,8 @@ def test_discovery_filters_features_unavailable_and_caches(monkeypatch):
         },
         {
             "entity_id": "ai_task.openai",
-            "state": "idle",
-            "attributes": {"friendly_name": "OpenAI Data", "supported_features": 3},
+            "state": "unknown",
+            "attributes": {"friendly_name": "OpenAI Data", "supported_features": 7},
         },
         {
             "entity_id": "ai_task.ollama",

@@ -132,7 +132,9 @@ def _parse_ai_task_entities(states: Any) -> tuple[HaAiTaskEntity, ...]:
         if not entity_id.startswith("ai_task."):
             continue
         state_val = str(item.get("state") or "").strip().lower()
-        if state_val in ("unavailable", "unknown"):
+        # HA ai_task.* entities normally report "unknown" before their first run
+        # (their state is the timestamp of the last execution); only "unavailable" means offline.
+        if state_val == "unavailable":
             continue
         raw_attrs = item.get("attributes")
         attrs: dict[str, Any] = raw_attrs if isinstance(raw_attrs, dict) else {}
