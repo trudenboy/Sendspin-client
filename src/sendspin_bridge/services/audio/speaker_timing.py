@@ -330,6 +330,10 @@ class SpeakerTiming:
         if active:
             self._calibration_measurement_mode = True
             self._skipped_zero_during_calibration = (set_at, epoch)
+            from sendspin_bridge.services.music_assistant.ma_monitor import register_calibration_client
+
+            if register_calibration_client(self.host):
+                self._calibration_session_active = True
             setter = getattr(self.host, "set_measurement_mode", None)
             if callable(setter):
                 await self._set_host_measurement_mode(setter, True, ttl_s=_CALIBRATION_MEASUREMENT_TTL_S)

@@ -495,7 +495,7 @@ class MaMonitor:
         """Remember interleaved MA events so they can be processed after command ack."""
         if event == "player_queue_updated":
             self._pending_queue_refresh = True
-        elif event == "player_updated":
+        elif event in ("player_updated", "player_added"):
             self._pending_groups_refresh = True
 
     def _defer_incoming_event_message(self, message: dict) -> None:
@@ -1059,7 +1059,7 @@ class MaMonitor:
                         self._defer_incoming_event(event)
                         await self._flush_deferred_updates(ws)
                         _poll_deadline = time.monotonic() + _POLL_INTERVAL
-                    elif event == "player_updated":
+                    elif event in ("player_updated", "player_added"):
                         self._defer_incoming_event(event)
                         await self._flush_deferred_updates(ws)
                         _groups_deadline = time.monotonic() + _GROUPS_REFRESH_INTERVAL
@@ -1077,6 +1077,7 @@ class MaMonitor:
                         _poll_deadline = time.monotonic() + _POLL_INTERVAL
                     if now >= _groups_deadline:
                         await self._refresh_groups_via_ws(ws)
+                        await self._sync_calibration_session(ws)
                         _groups_deadline = time.monotonic() + _GROUPS_REFRESH_INTERVAL
                     if getattr(self, "_active_calibration_clients", None) and now >= _calib_deadline:
                         await self._sync_calibration_session(ws)
@@ -1386,6 +1387,21 @@ async def is_sendspin_calibration_active(player_id: str | None = None, *, timeou
     if isinstance(group, dict) and group.get("id"):
         candidates.add(str(group["id"]))
     return bool(session_ids & candidates)
+
+
+def register_calibration_client(client: object) -> bool:
+    """Register *client* in the live monitor's active calibration map, if connected."""
+    mon = _monitor_instance
+    if mon is None or not mon.is_connected():
+        return False
+    if not hasattr(mon, "_active_calibration_clients") or mon._active_calibration_clients is None:
+        mon._active_calibration_clients = {}
+    key = str(getattr(client, "player_id", None) or id(client))
+    mon._active_calibration_clients[key] = client
+    wake = getattr(mon, "_wake_event", None)
+    if wake is not None:
+        wake.set()
+    return True
 
 
 async def request_queue_refresh(syncgroup_id: str | None = None) -> bool:
