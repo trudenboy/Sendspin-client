@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.0-rc.4] - 2026-12-17
+
 ### Added
 
 - Added Portuguese, Hebrew (RTL), Hindi, Sinhala, and Tamil translations for the web interface, Home Assistant integration, and add-on options.
@@ -7284,7 +7286,9 @@ Stable rollup of the rc.1 → rc.5 series. Headline theme: **multi-adapter corre
 - mDNS auto-discovery for Music Assistant server (`SENDSPIN_SERVER=auto`)
 - Config persistence via `/config/config.json`
 
-[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.2...HEAD
+[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.4.0-rc.4...HEAD
+[3.4.0-rc.4]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.4.0-rc.3...v3.4.0-rc.4
+[3.4.0-rc.3]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.4.0-rc.2...v3.4.0-rc.3
 [3.4.0-rc.2]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.4.0-rc.1...v3.4.0-rc.2
 [3.4.0-rc.1]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.7...v3.4.0-rc.1
 [3.3.1-beta.7]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.6...v3.3.1-beta.7
