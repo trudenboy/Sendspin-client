@@ -557,8 +557,8 @@ async def test_sink_unmute_syncs_to_ma_when_muted_via_ma():
     the parent must forward the unmute to MA (issue #132)."""
     client = SendspinClient("Test Player", "localhost", 9000)
     client.player_id = "sendspin-test-player"
-    # Simulate MA-muted state before reconnect
-    client._update_status({"muted": True, "sink_muted": True})
+    # Simulate MA-muted state on an already-connected daemon before reconnect
+    client._update_status({"muted": True, "sink_muted": True, "server_connected": True})
     client._pending_reconnect_unmute_sync = True
 
     client._daemon_proc = SimpleNamespace(
@@ -643,7 +643,7 @@ async def test_sink_unmute_force_pushes_to_ma_even_when_local_status_says_unmute
     # ``force=True`` on the post-spawn sync bypasses that early-exit.
     client = SendspinClient("Test Player", "localhost", 9000)
     client.player_id = "sendspin-test-player"
-    client._update_status({"muted": False, "sink_muted": True})
+    client._update_status({"muted": False, "sink_muted": True, "server_connected": True})
     client._pending_reconnect_unmute_sync = True
 
     client._daemon_proc = SimpleNamespace(
@@ -731,6 +731,89 @@ async def test_sink_unmute_not_synced_without_reconnect_flag():
     mock_cmd.assert_not_awaited()
     # Mute state should remain True (user's mute preserved)
     assert client.status.muted is True
+
+
+@pytest.mark.asyncio
+async def test_sink_unmute_deferred_until_server_connected_and_resolved():
+    """Initial pre-connect sink_muted=False must not fire before server_connected;
+    rejected pre-resolution commands keep _pending_reconnect_unmute_sync for retry."""
+    client = SendspinClient("Test Player", "localhost", 9000)
+    client.player_id = "315080d8-4469-551c-8014-78337385e0bf"
+    client._update_status({"muted": False, "sink_muted": True, "server_connected": False})
+    client._pending_reconnect_unmute_sync = True
+
+    client._daemon_proc = SimpleNamespace(
+        stdout=_FakeStdoutLines(
+            [
+                json.dumps(
+                    {
+                        "type": "status",
+                        "protocol_version": IPC_PROTOCOL_VERSION,
+                        "sink_muted": False,
+                        "server_connected": False,
+                    }
+                ).encode(),
+            ]
+        )
+    )
+
+    with (
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
+        patch("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", return_value=True),
+        patch("sendspin_bridge.services.music_assistant.ma_monitor.send_player_cmd", return_value=True) as mock_cmd,
+    ):
+        await client._read_subprocess_output()
+
+    mock_cmd.assert_not_awaited()
+    assert client._pending_reconnect_unmute_sync is True
+
+    # Now daemon reports server_connected=True; if MA still rejects the ID, flag remains True
+    client._daemon_proc = SimpleNamespace(
+        stdout=_FakeStdoutLines(
+            [
+                json.dumps(
+                    {
+                        "type": "status",
+                        "protocol_version": IPC_PROTOCOL_VERSION,
+                        "server_connected": True,
+                    }
+                ).encode(),
+            ]
+        )
+    )
+
+    with (
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
+        patch("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", return_value=True),
+        patch("sendspin_bridge.services.music_assistant.ma_runtime_state.get_ma_player_id", return_value=""),
+        patch("sendspin_bridge.services.music_assistant.ma_monitor.send_player_cmd", return_value=False) as mock_cmd,
+    ):
+        await client._read_subprocess_output()
+
+    mock_cmd.assert_awaited_once_with(
+        "players/cmd/volume_mute",
+        {"player_id": "315080d8-4469-551c-8014-78337385e0bf", "muted": False},
+    )
+    assert client._pending_reconnect_unmute_sync is True
+
+    # Once MA player id resolves to canonical MA 2.11 id, maybe_sync_pending_unmute succeeds
+    with (
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
+        patch("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", return_value=True),
+        patch(
+            "sendspin_bridge.services.music_assistant.ma_runtime_state.get_ma_player_id",
+            return_value="plac197cb70692",
+        ),
+        patch("sendspin_bridge.services.music_assistant.ma_monitor.send_player_cmd", return_value=True) as mock_cmd,
+    ):
+        ok = await client.maybe_sync_pending_unmute()
+
+    assert ok is True
+    mock_cmd.assert_awaited_once_with(
+        "players/cmd/volume_mute",
+        {"player_id": "plac197cb70692", "muted": False},
+    )
+    assert client._pending_reconnect_unmute_sync is False
 
 
 def test_sink_mute_watchdog_starts_on_desync():
