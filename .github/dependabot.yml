@@ -1,25 +1,10 @@
 version: 2
 
+# Python dependencies are managed explicitly with `uv lock` + `uv export` because
+# Dependabot's pip/uv ecosystems treat exported `requirements.txt` as a direct
+# manifest and open PRs for transitive / platform-specific packages without
+# updating `uv.lock`.
 updates:
-  - package-ecosystem: uv
-    directory: /
-    target-branch: "bugfix"
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    labels:
-      - dependencies
-    commit-message:
-      prefix: "chore(deps):"
-    allow:
-      - dependency-type: "direct"
-    ignore:
-      # piwheels armv7 cp313 wheel availability — bumping past yarl's
-      # cap either fails the supplementary armv7 release outright or forces a
-      # multi-minute sdist compile. Lift once piwheels publishes the cp313 armv7l wheel.
-      - dependency-name: "yarl"
-        versions: [">=1.23.0"]
-
   - package-ecosystem: docker
     directory: /
     target-branch: "bugfix"
