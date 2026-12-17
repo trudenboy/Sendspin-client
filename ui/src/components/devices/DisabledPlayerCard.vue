@@ -8,6 +8,7 @@ import LinkChip from './chips/LinkChip.vue'
 import { useDisabledPlayerActions } from '@/composables/useDisabledPlayerActions'
 import DeviceCardShell from './card/DeviceCardShell.vue'
 import DisabledPlayerMenu from './DisabledPlayerMenu.vue'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import { disabledCardView } from './card/viewModels'
 import type { DisabledPlayer } from '@/stores/devices'
 
@@ -44,7 +45,12 @@ function onAction(id: string) {
     @toggle-select="emit('toggleSelect', $event)"
     @action="onAction"
   >
-    <template #menu><DisabledPlayerMenu :player="player" @open-detail="emit('openDetail', $event)" /></template>
+    <template #menu>
+      <div class="flex items-center gap-0.5">
+        <AskAiButton :entity="{ kind: 'player', id: player.id, label: player.name || player.id }" size="xs" />
+        <DisabledPlayerMenu :player="player" @open-detail="emit('openDetail', $event)" />
+      </div>
+    </template>
     <template #badges>
       <span v-if="bridge.adapters?.length && player.adapter" class="text-xs text-text-secondary">{{ player.adapter }}</span>
       <LinkChip v-if="chip" :chip="chip" />

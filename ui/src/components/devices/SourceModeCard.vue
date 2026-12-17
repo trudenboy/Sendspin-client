@@ -13,6 +13,7 @@ import DeviceCardShell from './card/DeviceCardShell.vue'
 import { sourceModeCardView, sourceToggleAction } from './card/viewModels'
 import SourceCommandError from './SourceCommandError.vue'
 import SpeakerActionsMenu from './SpeakerActionsMenu.vue'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import type { Device } from '@/api/types'
 
 /**
@@ -134,7 +135,12 @@ onBeforeUnmount(clearZeroTimer)
 
 <template>
   <DeviceCardShell :view="view" :data-source-mode-card="''" @action="onAction">
-    <template #menu><SpeakerActionsMenu :device="device" /></template>
+    <template #menu>
+      <div class="flex items-center gap-0.5">
+        <AskAiButton :entity="{ kind: 'player', id: device.id, label: device.name || device.id }" size="xs" />
+        <SpeakerActionsMenu :device="device" />
+      </div>
+    </template>
     <template #badges>
       <SbBadge size="sm" tone="info">{{ t('devices.sources.sourceMode') }}</SbBadge>
       <StatusState kind="bluetooth" :status="device.links.bluetooth" only-if-not-ok />

@@ -117,7 +117,7 @@ _SECTION_CAPABILITIES: Final[dict[str, list[str]]] = {
 
 _QUICK_PROMPTS_BY_KIND: Final[dict[str, tuple[str, ...]]] = {
     "bridge": ("inspect", "health_root_cause", "explain_logs"),
-    "player": ("inspect", "audio_dropouts", "sync_delay"),
+    "player": ("inspect", "player_connection", "audio_dropouts", "sync_delay"),
     "bt_controller": ("inspect", "power_and_bonds", "adapter_interference"),
     "bt_device": ("inspect", "pairing_and_link", "promote_to_player"),
     "audio_card": ("inspect", "card_profiles", "ports_check"),
@@ -428,6 +428,10 @@ def _collect_player(
     if not actions and cfg_player.get("enabled") is False:
         actions = ["enable_player", "edit_device_settings"]
 
+    backend_type = str(backend.get("type") or ("pulse_sink" if not bt and sink_name else "bluetooth_a2dp"))
+    player_prompts = (
+        ("inspect", "sink_silence", "sync_delay") if backend_type == "pulse_sink" else _QUICK_PROMPTS_BY_KIND["player"]
+    )
     status_badge = str(health.get("code") or ("disabled" if cfg_player.get("enabled") is False else "unknown"))
     return EntityContextBundle(
         ref=ref,
@@ -438,7 +442,7 @@ def _collect_player(
             "config_id": dev.get("config_id") or cfg_player.get("id"),
             "name": title,
             "enabled": dev.get("enabled", cfg_player.get("enabled", True)),
-            "backend_type": backend.get("type"),
+            "backend_type": backend_type,
             "connected": bool(bt.get("connected") or playback.get("connected")),
             "streaming": bool(audio.get("streaming")),
             "volume": audio.get("volume"),
@@ -470,7 +474,7 @@ def _collect_player(
             "recent_events": [e for e in _as_list(dev.get("recent_events"))[-5:] if isinstance(e, dict)],
             "recent_warnings": _recent_warning_logs(diagnostics, search=title, limit=5),
         },
-        quick_prompt_ids=_QUICK_PROMPTS_BY_KIND["player"],
+        quick_prompt_ids=player_prompts,
     )
 
 
@@ -610,7 +614,11 @@ def _collect_bt_device(
         },
         capabilities=caps,
         signals={"recent_warnings": _recent_warning_logs(diagnostics, search=title, limit=5)},
-        quick_prompt_ids=_QUICK_PROMPTS_BY_KIND["bt_device"],
+        quick_prompt_ids=(
+            ("inspect", "pairing_and_link", "bt_device_player_link")
+            if matching_player is not None
+            else ("inspect", "pairing_and_link", "promote_to_player")
+        ),
     )
 
 

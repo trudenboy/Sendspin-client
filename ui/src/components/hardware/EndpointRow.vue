@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Pause, Play } from 'lucide-vue-next'
 import { SbBadge, SbButton, SbSlider, SbToggle } from '@/kit'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import { activePortAvailability, availabilityTone, endpointStateTone, inputKind, type InputKind } from '@/utils/audioEndpoint'
 import type { AudioEndpointSummary } from '@/api/types'
 
@@ -135,6 +136,7 @@ const outputReason = computed(() => {
       <SbBadge v-if="isSink && isDefault" data-default-marker tone="success" size="sm">
         {{ t('hardware.audio.default') }}
       </SbBadge>
+      <AskAiButton :entity="{ kind: isSink ? 'audio_sink' : 'audio_source', id: endpoint.name, label: displayName }" size="xs" />
     </div>
 
     <div v-if="endpoint.active_port" class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-secondary">

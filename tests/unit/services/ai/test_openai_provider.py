@@ -204,3 +204,28 @@ async def test_stream_openai_compatible_tool_call_and_unsupported_fallback(monke
     assert "tools" in retry_bodies[0]
     assert "tools" not in retry_bodies[1]
     assert events2 == [{"type": "delta", "text": "Plain OK"}, {"type": "final", "text": "Plain OK", "tool_calls": []}]
+
+
+async def test_test_openai_compatible_detects_model_beyond_first_25(monkeypatch):
+    many_models = [{"id": f"model-{i}"} for i in range(30)] + [{"id": "qwen2.5:7b"}]
+
+    class _ManyModelsSession:
+        def __init__(self, **_kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        def get(self, _url: str, **_kwargs):
+            return _FakeResponse(status=200, text=json.dumps({"data": many_models}))
+
+    monkeypatch.setattr(openai_provider.aiohttp, "ClientSession", _ManyModelsSession)
+    res_many = await probe_openai_compatible(
+        OpenAICompatConfig(base_url="http://localhost:11434/v1", model="qwen2.5:7b")
+    )
+    assert res_many["ok"] is True
+    assert len(res_many["models"]) == 25
+    assert res_many["configured_model_found"] is True

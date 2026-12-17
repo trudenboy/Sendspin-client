@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { MoreVertical } from 'lucide-vue-next'
 import { SbBadge, SbButton, SbDropdown, SbDropdownItem } from '@/kit'
 import DeviceCardShell from './card/DeviceCardShell.vue'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import { sourceCardView } from './card/viewModels'
 import type { SourceInputStatus, SourceState } from '@/api/types'
 
@@ -53,24 +54,27 @@ function action(id: string) {
     @action="action"
   >
     <template #menu>
-      <SbDropdown align="right">
-        <template #trigger>
-          <button
-            type="button"
-            class="inline-flex size-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
-            :aria-label="t('device.actions.more', { name: input.name || input.id })"
-            aria-haspopup="true"
-          >
-            <MoreVertical class="size-4" />
-          </button>
-        </template>
-        <SbDropdownItem v-if="input.kind === 'local'" data-source-rename @click="startRename">
-          {{ t('devices.sources.rename') }}
-        </SbDropdownItem>
-        <SbDropdownItem v-if="input.kind !== 'headset_microphone'" data-source-remove @click="emit('remove', input.id)">
-          {{ input.kind === 'local' ? t('devices.sources.remove') : t('devices.sources.forget') }}
-        </SbDropdownItem>
-      </SbDropdown>
+      <div class="flex items-center gap-0.5">
+        <AskAiButton :entity="{ kind: 'source_mode', id: 'current', label: input.name || input.id }" size="xs" />
+        <SbDropdown align="right">
+          <template #trigger>
+            <button
+              type="button"
+              class="inline-flex size-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-secondary hover:text-text-primary"
+              :aria-label="t('device.actions.more', { name: input.name || input.id })"
+              aria-haspopup="true"
+            >
+              <MoreVertical class="size-4" />
+            </button>
+          </template>
+          <SbDropdownItem v-if="input.kind === 'local'" data-source-rename @click="startRename">
+            {{ t('devices.sources.rename') }}
+          </SbDropdownItem>
+          <SbDropdownItem v-if="input.kind !== 'headset_microphone'" data-source-remove @click="emit('remove', input.id)">
+            {{ input.kind === 'local' ? t('devices.sources.remove') : t('devices.sources.forget') }}
+          </SbDropdownItem>
+        </SbDropdown>
+      </div>
     </template>
 
     <template #badges>

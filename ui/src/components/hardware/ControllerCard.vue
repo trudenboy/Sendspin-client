@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Power } from 'lucide-vue-next'
 import { SbBadge, SbButton } from '@/kit'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import type { ControllerSummary } from '@/api/types'
 
 const props = withDefaults(
@@ -44,9 +45,12 @@ const area = computed(() => props.controller.area?.name || props.controller.area
           <span class="font-sans">{{ t('hardware.deviceCount', { n: controller.device_count }) }}</span>
         </p>
       </div>
-      <SbBadge :tone="controller.powered ? 'success' : 'neutral'" size="sm">
-        {{ controller.powered ? t('hardware.powered') : t('hardware.poweredOff') }}
-      </SbBadge>
+      <div class="relative z-10 flex items-center gap-1">
+        <SbBadge :tone="controller.powered ? 'success' : 'neutral'" size="sm">
+          {{ controller.powered ? t('hardware.powered') : t('hardware.poweredOff') }}
+        </SbBadge>
+        <AskAiButton :entity="{ kind: 'bt_controller', id: controller.id, label: displayName }" size="xs" />
+      </div>
     </header>
 
     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">

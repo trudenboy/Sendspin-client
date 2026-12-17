@@ -277,3 +277,7 @@ def test_collectors_cover_every_entity_kind_and_controller_player_relation():
     assert "super-secret-ma-token-xyz" not in prompt
     assert "<secret>" in prompt
     assert "hardware_entity_detail" in prompt
+
+    assert "player_connection" in bundles["player"].quick_prompt_ids
+    assert "bt_device_player_link" in bundles["bt_device"].quick_prompt_ids
+    assert "promote_to_player" not in bundles["bt_device"].quick_prompt_ids

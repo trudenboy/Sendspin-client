@@ -118,6 +118,28 @@ def test_mcp_gates_disabled_auth_profile_and_cross_site_origin(tmp_path):
         assert cross.json()["code"] == "cross_site"
 
 
+def test_mcp_post_works_under_ha_ingress_and_with_spa_mounted(tmp_path):
+    from sendspin_bridge.api.app import create_app
+
+    tok_ro, _ = auth_tokens.issue_token("ingress-ro", mcp_profile="read_only")
+    cfg_path = tmp_path / "config.json"
+    cfg = json.loads(cfg_path.read_text())
+    cfg["TRUSTED_PROXIES"] = ["testclient", "127.0.0.1"]
+    cfg_path.write_text(json.dumps(cfg))
+
+    app = create_app(config=cfg, serve_spa=True)
+    with TestClient(app) as client:
+        ingress_headers = {"X-Ingress-Path": "/api/hassio_ingress/test_tok"}
+        unauth = _mcp_post(client, "tools/list", headers=ingress_headers)
+        assert unauth.status_code == 401
+        assert unauth.status_code != 405
+
+        ok = _mcp_post(client, "tools/list", token=tok_ro, headers=ingress_headers)
+        assert ok.status_code == 200
+        tools = ok.json()["result"]["tools"]
+        assert any(t["name"] == "bridge_status" for t in tools)
+
+
 def test_mcp_profile_isolation_tools_resources_prompts_and_redaction():
     from sendspin_bridge.api.app import create_app
 

@@ -107,23 +107,23 @@ async def test_openai_compatible(cfg: OpenAICompatConfig) -> dict[str, Any]:
             async with session.get(f"{base_url}/models", headers=headers) as resp:
                 raw = await resp.text()
                 if resp.status == 200:
-                    models: list[str] = []
+                    all_models: list[str] = []
                     try:
                         parsed = json.loads(raw)
                         data = parsed.get("data") if isinstance(parsed, dict) else None
                         if isinstance(data, list):
-                            models = [
+                            all_models = [
                                 str(m.get("id") or "").strip()
                                 for m in data
                                 if isinstance(m, dict) and str(m.get("id") or "").strip()
-                            ][:25]
+                            ]
                     except ValueError:
-                        models = []
+                        all_models = []
                     wanted = str(cfg.model or "").strip()
                     return {
                         "ok": True,
-                        "models": models,
-                        "configured_model_found": bool(wanted and wanted in models),
+                        "models": all_models[:25],
+                        "configured_model_found": bool(wanted and wanted in all_models),
                     }
                 if resp.status not in (404, 405):
                     raise _http_error(resp.status, raw)

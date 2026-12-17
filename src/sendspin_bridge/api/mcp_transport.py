@@ -15,7 +15,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from starlette.datastructures import URLPath
 from starlette.requests import HTTPConnection
-from starlette.routing import BaseRoute, Match, NoMatchFound
+from starlette.routing import BaseRoute, Match, NoMatchFound, get_route_path
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from sendspin_bridge.api.auth import auth_settings, is_cross_site
@@ -395,6 +395,7 @@ class McpMount:
             resolved_profile = "read_only"
 
         sub_scope = dict(scope)
+        sub_scope["root_path"] = ""
         sub_scope["path"] = "/"
         sub_scope["raw_path"] = b"/"
         token_reset = _AUDIT_CTX.set((resolved_actor, resolved_profile))
@@ -419,7 +420,7 @@ class _DirectMcpRoute(BaseRoute):
     def matches(self, scope: Scope) -> tuple[Match, Scope]:
         if scope["type"] != "http":
             return Match.NONE, {}
-        path = scope.get("path", "")
+        path = get_route_path(scope)
         if path in self._paths:
             return Match.FULL, {"endpoint": self._app}
         return Match.NONE, {}

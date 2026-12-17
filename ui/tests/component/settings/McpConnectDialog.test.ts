@@ -69,7 +69,7 @@ describe('McpConnectDialog and TokensSection', () => {
     vi.unstubAllGlobals()
   })
 
-  it('switches standard MCP formats, issues a token, copies snippet, and tests connection', async () => {
+  it('issues token into toggleable field, reveals format snippets on demand, copies, and tests connection', async () => {
     authApi.issueToken.mockResolvedValue({
       token: 'plain-secret-mcp-tok',
       record: { id: 'tok-1', label: 'mcp-client', mcp_profile: 'troubleshoot' },
@@ -89,36 +89,47 @@ describe('McpConnectDialog and TokensSection', () => {
       expect(w.text()).not.toContain(vendor)
     }
 
-    // Default 'prompt' format includes direct_url and Streamable HTTP / MCP protocol details
-    const snippetEl = () => w.get('[data-testid="mcp-connect-snippet"]').text()
-    expect(snippetEl()).toContain('http://192.168.10.10:63090/mcp')
-    expect(snippetEl()).toContain('Streamable HTTP')
-    expect(snippetEl()).toContain('MCP 2025-03-26')
-    expect(snippetEl()).toContain('<YOUR_MCP_TOKEN>')
+    // Format snippet stays collapsed until the operator picks a format button
+    expect(w.find('[data-testid="mcp-connect-snippet"]').exists()).toBe(false)
 
-    // Choose Troubleshoot profile
-    const profileBtn = w.findAll('button').find((b) => b.text().includes('Troubleshoot (17 tools)'))!
+    // Choose Troubleshoot profile via compact radio pill
+    const profileBtn = w.findAll('button[role="radio"]').find((b) => b.text().includes('Troubleshoot'))!
     await profileBtn.trigger('click')
 
-    // Generate token in 1 click -> injects plaintext token into all standard formats
-    const createBtn = w.findAll('button').find((b) => b.text().includes('Create token & fill config'))!
+    // Generate token in 1 click -> populates masked dedicated token field with eye toggle + copy
+    const createBtn = w.findAll('button').find((b) => b.text().includes('Create token'))!
     await createBtn.trigger('click')
     await flushPromises()
 
     expect(authApi.issueToken).toHaveBeenCalledWith('mcp-client', 'troubleshoot')
+    const tokenInput = w.get('[data-testid="mcp-token-input"]')
+    expect((tokenInput.element as HTMLInputElement).value).toBe('plain-secret-mcp-tok')
+    expect((tokenInput.element as HTMLInputElement).type).toBe('password')
+
+    await w.get('[data-testid="mcp-token-toggle"]').trigger('click')
+    expect((tokenInput.element as HTMLInputElement).type).toBe('text')
+
+    await w.get('[data-testid="mcp-token-copy"]').trigger('click')
+    await flushPromises()
+    expect(copyMock).toHaveBeenCalledWith('plain-secret-mcp-tok')
+
+    // Clicking format buttons expands standard MCP snippets directly underneath
+    const fmtBtn = (fmt: string) => w.get(`[data-testid="mcp-format-btn"][data-format="${fmt}"]`)
+    const snippetEl = () => w.get('[data-testid="mcp-connect-snippet"]').text()
+
+    await fmtBtn('prompt').trigger('click')
+    expect(snippetEl()).toContain('http://192.168.10.10:63090/mcp')
+    expect(snippetEl()).toContain('Streamable HTTP')
+    expect(snippetEl()).toContain('MCP 2025-03-26')
     expect(snippetEl()).toContain('plain-secret-mcp-tok')
-    expect(snippetEl()).not.toContain('<YOUR_MCP_TOKEN>')
 
-    // Switch through JSON (mcpServers) and Streamable HTTP formats
-    const tab = (label: string) => w.findAll('button[role="tab"]').find((b) => b.text().includes(label))!
-
-    await tab('JSON (mcpServers)').trigger('click')
+    await fmtBtn('json').trigger('click')
     const jsonParsed = JSON.parse(snippetEl())
     expect(jsonParsed.mcpServers['sendspin-bt-bridge'].type).toBe('http')
     expect(jsonParsed.mcpServers['sendspin-bt-bridge'].url).toBe('http://192.168.10.10:63090/mcp')
     expect(jsonParsed.mcpServers['sendspin-bt-bridge'].headers.Authorization).toBe('Bearer plain-secret-mcp-tok')
 
-    await tab('Streamable HTTP').trigger('click')
+    await fmtBtn('http').trigger('click')
     expect(snippetEl()).toContain('Transport: Streamable HTTP')
     expect(snippetEl()).toContain('Protocol: MCP 2025-03-26')
     expect(snippetEl()).toContain('Endpoint URL: http://192.168.10.10:63090/mcp')
@@ -126,12 +137,13 @@ describe('McpConnectDialog and TokensSection', () => {
     expect(snippetEl()).toContain('Header: Authorization: Bearer plain-secret-mcp-tok')
 
     // Copy snippet
-    const copyBtn = w.findAll('button').find((b) => b.text() === 'Copy')!
-    await copyBtn.trigger('click')
+    copyMock.mockClear()
+    const copySnippetBtn = w.findAll('button').find((b) => b.text() === 'Copy' && !b.attributes('data-testid'))!
+    await copySnippetBtn.trigger('click')
     await flushPromises()
     expect(copyMock).toHaveBeenCalledOnce()
 
-    // Live test connection calls /mcp with the issued bearer token
+    // Live test connection calls /mcp with the token from the dedicated field
     const testBtn = w.findAll('button').find((b) => b.text().includes('Test connection'))!
     await testBtn.trigger('click')
     await flushPromises()
@@ -145,14 +157,14 @@ describe('McpConnectDialog and TokensSection', () => {
         }),
       }),
     )
-    expect(w.text()).toContain('Connected cleanly — 17 tools available.')
+    expect(w.get('[data-testid="mcp-test-result"]').text()).toContain('Connected cleanly — 17 tools available.')
 
-    // Closing dialog clears sensitive token from memory
+    // Closing dialog clears sensitive token and collapses snippet
     await w.setProps({ modelValue: false })
     await w.setProps({ modelValue: true })
     await flushPromises()
-    expect(snippetEl()).toContain('<YOUR_MCP_TOKEN>')
-    expect(snippetEl()).not.toContain('plain-secret-mcp-tok')
+    expect((w.get('[data-testid="mcp-token-input"]').element as HTMLInputElement).value).toBe('')
+    expect(w.find('[data-testid="mcp-connect-snippet"]').exists()).toBe(false)
   })
 
   it('manages active MCP token profiles inside McpConnectSection and keeps TokensSection free of MCP selects', async () => {

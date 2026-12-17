@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, inject, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { routerKey } from 'vue-router'
 import {
   AlertCircle,
   Check,
@@ -17,8 +18,10 @@ import { SbBadge, SbButton, SbDrawer, SbSpinner } from '@/kit'
 import { useAssistantStore } from '@/stores/assistant'
 import { useNotificationStore } from '@/stores/notifications'
 import { copyToClipboard } from '@/utils/clipboard'
+import { renderMarkdown } from '@/utils/markdown'
 
 const { t, te } = useI18n()
+const router = inject(routerKey, null)
 const assistant = useAssistantStore()
 const notifications = useNotificationStore()
 
@@ -31,6 +34,7 @@ const quickPromptIds = computed<string[]>(() => {
   const ids = assistant.primarySummary?.quick_prompt_ids
   return ids?.length ? ids : ['inspect']
 })
+const primaryKind = computed(() => assistant.primarySummary?.kind || assistant.entities[0]?.kind || '')
 
 const haEntities = computed(() => (assistant.status?.provider === 'ha' ? assistant.status.ha.ha_entities : []))
 const openaiModel = computed(() =>
@@ -39,8 +43,18 @@ const openaiModel = computed(() =>
 const promptOnly = computed(() => assistant.status?.provider === 'prompt_only')
 
 function chipLabel(id: string): string {
+  const kind = primaryKind.value
+  if (kind) {
+    const scopedKey = `assistant.quickPromptsByKind.${kind}.${id}`
+    if (te(scopedKey)) return t(scopedKey)
+  }
   const key = `assistant.quickPrompts.${id}`
   return te(key) ? t(key) : id
+}
+
+function goConfigureProvider() {
+  assistant.open = false
+  void router?.push('/config#settings-mcp')
 }
 
 function submitQuickPrompt(id: string) {
@@ -85,7 +99,7 @@ function retryLast() {
     void assistant.send('', 'inspect')
     return
   }
-  const isInspect = lastUser.content === t('assistant.quickPrompts.inspect')
+  const isInspect = lastUser.content === chipLabel('inspect') || lastUser.content === t('assistant.quickPrompts.inspect')
   void assistant.send(isInspect ? '' : lastUser.content, isInspect ? 'inspect' : 'chat')
 }
 
@@ -216,6 +230,16 @@ watch(
       >
         <p class="font-medium text-text-primary">{{ t('assistant.promptOnlyTitle') }}</p>
         <p class="mt-1">{{ t('assistant.promptOnlyHint') }}</p>
+        <SbButton
+          variant="outline"
+          size="sm"
+          class="mt-2"
+          data-testid="assistant-configure-provider"
+          @click="goConfigureProvider"
+        >
+          <Sparkles class="size-3.5" aria-hidden="true" />
+          {{ t('assistant.configureProvider') }}
+        </SbButton>
       </div>
 
       <!-- Quick prompt chips -->
@@ -244,10 +268,10 @@ watch(
           v-for="msg in assistant.messages"
           :key="msg.id"
           :data-message-role="msg.role"
-          class="rounded-(--radius-card) px-3.5 py-2.5 text-sm whitespace-pre-wrap break-words"
+          class="rounded-(--radius-card) px-3.5 py-2.5 text-sm break-words"
           :class="
             msg.role === 'user'
-              ? 'ml-8 bg-primary/12 text-text-primary'
+              ? 'ml-8 bg-primary/12 whitespace-pre-wrap text-text-primary'
               : 'mr-4 border border-border bg-surface-secondary/35 text-text-primary'
           "
         >
@@ -262,13 +286,15 @@ watch(
               {{ tc.name }}
             </SbBadge>
           </div>
-          {{ msg.content }}
+          <template v-if="msg.role === 'user'">{{ msg.content }}</template>
+          <!-- eslint-disable-next-line vue/no-v-html -- renderMarkdown escapes all HTML upfront -->
+          <div v-else class="ai-markdown" data-testid="assistant-msg-markdown" v-html="renderMarkdown(msg.content)" />
         </div>
 
         <div
           v-if="assistant.streaming && (assistant.streamingText || assistant.activeTools.length)"
           data-testid="assistant-streaming-live"
-          class="mr-4 space-y-2 rounded-(--radius-card) border border-border bg-surface-secondary/35 px-3.5 py-2.5 text-sm whitespace-pre-wrap break-words text-text-primary"
+          class="mr-4 space-y-2 rounded-(--radius-card) border border-border bg-surface-secondary/35 px-3.5 py-2.5 text-sm break-words text-text-primary"
         >
           <div v-if="assistant.activeTools.length" class="flex flex-wrap items-center gap-1.5">
             <span class="text-[11px] font-medium text-text-secondary">{{ t('assistant.toolCalls') }}:</span>
@@ -281,7 +307,13 @@ watch(
               {{ tc.name }}
             </SbBadge>
           </div>
-          <p v-if="assistant.streamingText">{{ assistant.streamingText }}</p>
+          <!-- eslint-disable-next-line vue/no-v-html -- renderMarkdown escapes all HTML upfront -->
+          <div
+            v-if="assistant.streamingText"
+            class="ai-markdown"
+            data-testid="assistant-streaming-markdown"
+            v-html="renderMarkdown(assistant.streamingText)"
+          />
         </div>
 
         <div
@@ -350,3 +382,114 @@ watch(
     </template>
   </SbDrawer>
 </template>
+
+<style scoped>
+.ai-markdown :deep(> *:first-child) {
+  margin-top: 0;
+}
+
+.ai-markdown :deep(> *:last-child) {
+  margin-bottom: 0;
+}
+
+.ai-markdown :deep(p),
+.ai-markdown :deep(ul),
+.ai-markdown :deep(ol),
+.ai-markdown :deep(pre),
+.ai-markdown :deep(blockquote),
+.ai-markdown :deep(table) {
+  margin: 0.45rem 0;
+}
+
+.ai-markdown :deep(h3),
+.ai-markdown :deep(h4) {
+  margin: 0.65rem 0 0.3rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ai-markdown :deep(h3) {
+  font-size: 0.9375rem;
+}
+
+.ai-markdown :deep(h4) {
+  font-size: 0.875rem;
+}
+
+.ai-markdown :deep(ul),
+.ai-markdown :deep(ol) {
+  padding-left: 1.25rem;
+}
+
+.ai-markdown :deep(ul) {
+  list-style-type: disc;
+}
+
+.ai-markdown :deep(ol) {
+  list-style-type: decimal;
+}
+
+.ai-markdown :deep(li + li) {
+  margin-top: 0.2rem;
+}
+
+.ai-markdown :deep(code) {
+  border-radius: 0.25rem;
+  background-color: var(--color-code-bg);
+  color: var(--color-code-text);
+  padding: 0.1rem 0.3rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8em;
+}
+
+.ai-markdown :deep(pre) {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  background-color: var(--color-code-bg);
+  color: var(--color-code-text);
+  padding: 0.6rem 0.75rem;
+}
+
+.ai-markdown :deep(pre code) {
+  background: transparent;
+  padding: 0;
+  font-size: 0.75rem;
+}
+
+.ai-markdown :deep(blockquote) {
+  border-left: 3px solid var(--color-border-strong);
+  padding-left: 0.7rem;
+  color: var(--color-text-secondary);
+}
+
+.ai-markdown :deep(table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.ai-markdown :deep(th),
+.ai-markdown :deep(td) {
+  border: 1px solid var(--color-border);
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+}
+
+.ai-markdown :deep(th) {
+  background-color: var(--color-surface-card);
+  font-weight: 600;
+}
+
+.ai-markdown :deep(hr) {
+  margin: 0.6rem 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.ai-markdown :deep(a) {
+  color: var(--color-primary-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+</style>

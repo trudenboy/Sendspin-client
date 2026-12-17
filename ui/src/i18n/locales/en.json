@@ -1613,31 +1613,33 @@
         "haDynamicPortHint": "In Home Assistant add-on mode without a fixed Web UI port, Supervisor assigned port {port} for direct LAN/Docker access (HA Ingress URLs cannot be used directly by external MCP clients).",
         "haDirectUrlHint": "Use the direct bridge URL from your LAN or Docker network — Home Assistant Ingress panels require browser cookies and cannot authenticate external MCP clients.",
         "dialog": {
-          "title": "Connect AI agent to Sendspin Bridge MCP",
-          "subtitle": "Choose a capability profile, issue a dedicated bearer token, and copy standard Streamable HTTP MCP connection details.",
-          "formatLabel": "Output format",
+          "title": "Connect to MCP server",
+          "formatLabel": "Generate config or prompt",
           "formats": {
             "prompt": "Universal prompt",
             "json": "JSON (mcpServers)",
             "http": "Streamable HTTP"
           },
           "profileLabel": "Capability profile",
-          "toolsCount": "{count} tools",
           "profileDesc": {
-            "read_only": "Status, speaker telemetry, logs, recovery timeline, and safe checks.",
+            "read_only": "Status, telemetry, logs, recovery timeline, and safe checks.",
             "control": "Read-only tools plus volume, mute, standby, reconnect, and enable controls.",
             "troubleshoot": "Full control plus validated troubleshooting setting changes."
           },
-          "urlLabel": "MCP endpoint URL (editable)",
+          "urlLabel": "MCP endpoint URL",
           "tokenNameLabel": "Token name",
-          "createToken": "Create token & fill config",
-          "regenerateToken": "Issue new token",
-          "tokenReady": "Token created and inserted below",
-          "tokenHint": "Generates a dedicated bearer token with the selected capability profile.",
+          "tokenValueLabel": "Bearer token",
+          "tokenPlaceholder": "Click Create token or paste an existing token",
+          "showToken": "Show token",
+          "hideToken": "Hide token",
+          "tokenCopied": "Bearer token copied",
+          "createToken": "Create token",
+          "regenerateToken": "New token",
+          "tokenReady": "Token created — use the field below or open a format snippet",
           "outputLabel": {
-            "prompt": "Copy this universal MCP setup prompt",
-            "json": "Standard mcpServers JSON configuration",
-            "http": "Streamable HTTP endpoint and headers"
+            "prompt": "Universal Streamable HTTP prompt",
+            "json": "Standard mcpServers JSON",
+            "http": "Streamable HTTP details"
           },
           "copyBtn": "Copy",
           "copiedBtn": "Copied",
@@ -2944,6 +2946,7 @@
     "promptCopied": "Contextual prompt copied",
     "promptOnlyTitle": "No live AI provider configured",
     "promptOnlyHint": "Configure an OpenAI-compatible endpoint or Home Assistant AI agent under Settings → MCP & AI agents. You can also copy the complete redacted context prompt above and paste it into any external AI.",
+    "configureProvider": "Configure AI provider",
     "toolCalls": "Checked read-only tools",
     "quickStart": "Quick questions",
     "collectingContext": "Collecting live entity telemetry…",
@@ -2954,52 +2957,88 @@
     "promptOnlyPlaceholder": "Copy the contextual prompt above for an external AI",
     "send": "Send",
     "stop": "Stop",
+    "quickPromptsByKind": {
+      "bridge": {
+        "inspect": "Bridge health & active issues"
+      },
+      "player": {
+        "inspect": "Speaker status & issues"
+      },
+      "bt_controller": {
+        "inspect": "Adapter state & attached speakers"
+      },
+      "bt_device": {
+        "inspect": "Device pairing & link state"
+      },
+      "audio_card": {
+        "inspect": "Card profile & port status"
+      },
+      "audio_sink": {
+        "inspect": "Audio output state & routing"
+      },
+      "audio_source": {
+        "inspect": "Audio input capture & routing"
+      },
+      "sync_group": {
+        "inspect": "Group sync & member health"
+      },
+      "source_mode": {
+        "inspect": "Source mode status & setup"
+      },
+      "issue": {
+        "inspect": "Active issues & remediation"
+      }
+    },
     "quickPrompts": {
-      "inspect": "Status, capabilities & issues",
-      "health_root_cause": "Explain root causes",
-      "explain_logs": "Summarize recent warnings",
-      "audio_dropouts": "Check dropouts & codec",
-      "sync_delay": "Explain sync & delay",
-      "power_and_bonds": "Adapter power & bonded devices",
-      "adapter_interference": "Check load & interference",
-      "pairing_and_link": "Pairing & A2DP status",
-      "promote_to_player": "Can this be used as a speaker?",
-      "card_profiles": "Check card profiles",
-      "ports_check": "Check ports & availability",
-      "sink_silence": "Why might this sink be silent?",
+      "inspect": "Status & active issues",
+      "health_root_cause": "Most likely root causes",
+      "explain_logs": "Recent warnings in logs",
+      "player_connection": "Why isn't it connecting or playing?",
+      "audio_dropouts": "Bluetooth link, codec & buffer",
+      "sync_delay": "Latency compensation & sync",
+      "power_and_bonds": "Adapter power vs speaker state",
+      "adapter_interference": "Load & interference risk",
+      "pairing_and_link": "Pairing, trust & A2DP status",
+      "promote_to_player": "How to add as a bridge speaker",
+      "bt_device_player_link": "Link to configured speaker",
+      "card_profiles": "Active profile & alternatives",
+      "ports_check": "Check ports & jack availability",
+      "sink_silence": "Why might output be silent?",
       "format_and_latency": "Sample format & latency",
-      "capture_state": "Check capture state",
-      "stream_to_ma": "How to stream to Music Assistant",
-      "group_sync_drift": "Check group sync & drift",
+      "capture_state": "Is capture active right now?",
+      "stream_to_ma": "How audio reaches Music Assistant",
+      "group_sync_drift": "Sync stability across members",
       "missing_member": "Check offline or missing members",
       "source_setup": "How to configure audio source",
-      "source_no_audio": "No audio from source",
+      "source_no_audio": "Why source audio isn't reaching MA",
       "when_to_change": "When should I change this?",
       "side_effects": "Restart impact & side effects",
-      "remediation_steps": "Recommended fix steps"
+      "remediation_steps": "Step-by-step safe remediation"
     },
     "quickPromptText": {
-      "health_root_cause": "What are the most likely root causes of the current bridge issues?",
-      "explain_logs": "Summarize the recent warnings and errors for this entity.",
-      "audio_dropouts": "Analyze Bluetooth link quality, codec, and buffer settings for dropouts.",
-      "sync_delay": "Explain this speaker's current delay settings and synchronization setup.",
-      "power_and_bonds": "Check whether this adapter's power state matches its bonded players.",
-      "adapter_interference": "How many devices are on this adapter and could it be overloaded?",
-      "pairing_and_link": "Check pairing, trust, bond, and connection state for this Bluetooth device.",
-      "promote_to_player": "What is needed to use this Bluetooth device as a bridge speaker?",
+      "health_root_cause": "What are the most likely root causes of the active bridge issues right now?",
+      "explain_logs": "Summarize recent warnings and errors related to this entity.",
+      "player_connection": "Explain the Bluetooth link state, audio sink readiness, and why this speaker may not be playing.",
+      "audio_dropouts": "Analyze Bluetooth RSSI/link quality, active codec, and buffer settings for dropouts.",
+      "sync_delay": "Explain this speaker's current latency compensation and multi-room synchronization setup.",
+      "power_and_bonds": "Check whether this Bluetooth adapter's power state matches its bonded speakers.",
+      "adapter_interference": "How many devices share this Bluetooth adapter and is there an overload or interference risk?",
+      "pairing_and_link": "Check pairing, bond, trust, and A2DP connection state for this Bluetooth device.",
+      "promote_to_player": "What is needed to configure this Bluetooth device as a Sendspin speaker?",
+      "bt_device_player_link": "Verify how this Bluetooth device maps to its configured speaker and whether all states match.",
       "card_profiles": "Inspect this audio card's active profile and available alternatives.",
-      "ports_check": "Check the card's ports and whether any unplugged or unavailable port blocks sound.",
-      "sink_silence": "Check if mute, paused state, or routing explains silence on this sink.",
-      "format_and_latency": "Review this sink's sample specification and latency behavior.",
-      "capture_state": "Is capture active on this audio source and what is blocking it if not?",
-      "stream_to_ma": "How does this audio source reach Music Assistant?",
-      "group_sync_drift": "Explain what affects sync accuracy across members of this group.",
-      "missing_member": "Are any members disconnected or unavailable in this sync group?",
-      "source_setup": "Explain the current audio source state and what needs to be paired or selected.",
-      "source_no_audio": "Diagnose why incoming phone audio is not playing through Music Assistant.",
+      "ports_check": "Check this audio card's ports and whether an unplugged port blocks sound.",
+      "sink_silence": "Check mute, paused state, default sink routing, and active streams to explain silence.",
+      "format_and_latency": "Evaluate this audio output's sample specification and latency settings.",
+      "capture_state": "Is capture active on this audio input and what is blocking it if not?",
+      "stream_to_ma": "Trace how audio captured from this input reaches Music Assistant.",
+      "group_sync_drift": "Analyze what affects synchronization across the members of this group.",
+      "missing_member": "Are any speakers offline, released, or misaligned in this sync group?",
+      "source_setup": "Explain the current audio source mode status and what must be paired or selected next.",
+      "source_no_audio": "Diagnose why incoming audio from the source device is not playing in Music Assistant.",
       "when_to_change": "Explain what this setting controls and when it should be changed from default.",
       "side_effects": "Does changing this setting require a restart and what side effects should I expect?",
-      "remediation_steps": "Give concise, safe step-by-step remediation steps for the active issues."
+      "remediation_steps": "Provide concise, safe step-by-step actions to resolve the active issues."
     }
   }
 }

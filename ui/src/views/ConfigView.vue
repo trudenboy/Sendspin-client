@@ -53,7 +53,6 @@ import TokensSection from '@/components/settings/TokensSection.vue'
 import UpdatesSection from '@/components/settings/UpdatesSection.vue'
 import GuidancePrefsSection from '@/components/settings/GuidancePrefsSection.vue'
 import BackupSection from '@/components/settings/BackupSection.vue'
-import AskAiButton from '@/components/assistant/AskAiButton.vue'
 
 const { t } = useI18n()
 const configStore = useConfigStore()
@@ -283,6 +282,17 @@ onMounted(async () => {
     }
   }
 })
+
+watch(
+  () => route.hash,
+  async (hash) => {
+    const id = hash.replace(/^#settings-/, '')
+    if (id && SECTIONS.some((s) => s.id === id)) {
+      await nextTick()
+      jump(id)
+    }
+  },
+)
 </script>
 
 <template>
@@ -379,11 +389,6 @@ onMounted(async () => {
                 {{ t('settings.appliesAfterRestart') }}
               </p>
             </div>
-            <AskAiButton
-              :entity="{ kind: 'setting', id: `section:${s.id}`, label: t(`settings.sections.${s.id}.title`) }"
-              size="xs"
-              class="ml-auto shrink-0"
-            />
           </header>
           <p v-if="embedded && HA_OWNED[s.id]" class="px-4 py-4 text-sm text-text-primary sm:px-5" :data-embedded-note="s.id">
             {{ t(HA_OWNED[s.id]!) }}

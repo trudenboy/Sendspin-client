@@ -156,7 +156,9 @@ describe('AiAssistantDrawer', () => {
     await store.openForEntity({ kind: 'bt_controller', id: 'hci0', label: 'hci0' })
     await flushPromises()
 
-    await w.findAll('[data-testid="assistant-quick-chip"]')[0]!.trigger('click')
+    const chips = w.findAll('[data-testid="assistant-quick-chip"]')
+    expect(chips[0]!.text()).toBe('Adapter state & attached speakers')
+    await chips[0]!.trigger('click')
     await flushPromises()
     expect(w.text()).toContain('Adapter is powered off.')
 
@@ -176,7 +178,7 @@ describe('AiAssistantDrawer', () => {
     expect(w.text()).toContain('Follow-up answer.')
   })
 
-  it('streams incremental deltas and tool_call badges for openai_compatible providers', async () => {
+  it('renders formatted Markdown cleanly and streams incremental deltas with tool_call badges', async () => {
     assistantApi.getAssistantStatus.mockResolvedValue({
       provider: 'openai_compatible',
       configured_provider: 'openai_compatible',
@@ -218,7 +220,7 @@ describe('AiAssistantDrawer', () => {
       handlers.onMessage?.({
         session_id: 'sess-oai',
         agent_id: 'llama3.2',
-        text: 'Streaming reply.',
+        text: '**Streaming** reply:\n\n- `Step 1`: Check speaker',
         tool_calls: [{ name: 'bridge_status', status: 'ok' }],
       })
       handlers.onDone?.()
@@ -234,6 +236,8 @@ describe('AiAssistantDrawer', () => {
     await flushPromises()
 
     expect(w.get('[data-testid="assistant-msg-tools"]').text()).toContain('bridge_status')
-    expect(w.text()).toContain('Streaming reply.')
+    const mdHtml = w.get('[data-testid="assistant-msg-markdown"]').element.innerHTML
+    expect(mdHtml).toContain('<strong>Streaming</strong>')
+    expect(mdHtml).toContain('<ul><li><code>Step 1</code>: Check speaker</li></ul>')
   })
 })

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Braces, Check, CheckCircle2, ClipboardCopy, Globe, KeyRound, PlugZap, Sparkles } from 'lucide-vue-next'
-import { SbBadge, SbButton, SbDialog } from '@/kit'
+import { Braces, Check, CheckCircle2, ClipboardCopy, Eye, EyeOff, Globe, KeyRound, PlugZap, Sparkles } from 'lucide-vue-next'
+import { SbButton, SbDialog } from '@/kit'
 import { issueToken, type McpProfile } from '@/api/auth'
 import { ApiError, apiUrl } from '@/api/client'
 import type { McpStatus } from '@/api/diagnostics'
@@ -34,13 +34,16 @@ const FORMATS: readonly OutputFormat[] = ['prompt', 'json', 'http']
 const ACTIVE_PROFILES: readonly ActiveMcpProfile[] = ['read_only', 'control', 'troubleshoot']
 const DEFAULT_TOKEN_LABEL = 'mcp-client'
 
-const format = ref<OutputFormat>('prompt')
+const selectedFormat = ref<OutputFormat | null>(null)
 const profile = ref<ActiveMcpProfile>('control')
 const endpointUrl = ref('')
 const tokenLabel = ref(DEFAULT_TOKEN_LABEL)
-const issuedToken = ref<string | null>(null)
+const tokenInput = ref('')
+const issuedOnce = ref(false)
+const showToken = ref(false)
 const creating = ref(false)
-const copied = ref(false)
+const copiedToken = ref(false)
+const copiedSnippet = ref(false)
 const testing = ref(false)
 const testResult = ref<{ ok: boolean; message: string } | null>(null)
 
@@ -59,36 +62,43 @@ watch(
       endpointUrl.value = defaultEndpoint()
       tokenLabel.value = DEFAULT_TOKEN_LABEL
       testResult.value = null
-      copied.value = false
+      copiedToken.value = false
+      copiedSnippet.value = false
     } else {
-      issuedToken.value = null
+      selectedFormat.value = null
+      tokenInput.value = ''
+      issuedOnce.value = false
+      showToken.value = false
       testResult.value = null
     }
   },
 )
 
-watch(format, () => {
-  copied.value = false
+watch(selectedFormat, () => {
+  copiedSnippet.value = false
 })
 
 const cleanUrl = computed(() => endpointUrl.value.trim() || defaultEndpoint())
 const authRequired = computed(() => props.status?.auth_required ?? true)
+const activeToken = computed(() => tokenInput.value.trim())
 const placeholderToken = '<YOUR_MCP_TOKEN>'
-const displayToken = computed(() => issuedToken.value || placeholderToken)
-const needsAuthHeader = computed(() => Boolean(issuedToken.value) || authRequired.value || profile.value !== 'read_only')
+const displayToken = computed(() => activeToken.value || placeholderToken)
+const needsAuthHeader = computed(() => Boolean(activeToken.value) || authRequired.value || profile.value !== 'read_only')
 
 const snippet = computed(() => {
+  const fmt = selectedFormat.value
+  if (!fmt) return ''
   const url = cleanUrl.value
   const tok = displayToken.value
   const withHeader = needsAuthHeader.value
 
-  if (format.value === 'json') {
+  if (fmt === 'json') {
     const serverCfg: Record<string, unknown> = { type: 'http', url }
     if (withHeader) serverCfg.headers = { Authorization: `Bearer ${tok}` }
     return JSON.stringify({ mcpServers: { 'sendspin-bt-bridge': serverCfg } }, null, 2)
   }
 
-  if (format.value === 'http') {
+  if (fmt === 'http') {
     const lines = ['Transport: Streamable HTTP', 'Protocol: MCP 2025-03-26', `Endpoint URL: ${url}`]
     if (props.status?.internal_url && props.status.internal_url !== url) {
       lines.push(`Internal URL: ${props.status.internal_url}`)
@@ -133,12 +143,18 @@ function toolCountFor(p: ActiveMcpProfile): number {
   return p === 'read_only' ? 10 : p === 'control' ? 16 : 17
 }
 
+function toggleFormat(fmt: OutputFormat) {
+  selectedFormat.value = selectedFormat.value === fmt ? null : fmt
+}
+
 async function generateToken() {
   creating.value = true
   try {
     const cleanLabel = tokenLabel.value.trim() || DEFAULT_TOKEN_LABEL
     const res = await issueToken(cleanLabel, profile.value)
-    issuedToken.value = res.token
+    tokenInput.value = res.token
+    issuedOnce.value = true
+    showToken.value = false
     emit('tokenCreated')
     notifications.success(t('settings.parts.mcpConnect.dialog.tokenReady'))
   } catch (e) {
@@ -148,13 +164,28 @@ async function generateToken() {
   }
 }
 
+async function copyTokenValue() {
+  if (!activeToken.value) return
+  const ok = await copyToClipboard(activeToken.value)
+  if (ok) {
+    copiedToken.value = true
+    notifications.success(t('settings.parts.mcpConnect.dialog.tokenCopied'))
+    setTimeout(() => {
+      copiedToken.value = false
+    }, 2000)
+  } else {
+    notifications.info(t('settings.parts.mcpConnect.dialog.copyFallback'))
+  }
+}
+
 async function copySnippet() {
+  if (!snippet.value) return
   const ok = await copyToClipboard(snippet.value)
   if (ok) {
-    copied.value = true
+    copiedSnippet.value = true
     notifications.success(t('settings.parts.mcpConnect.dialog.copied'))
     setTimeout(() => {
-      copied.value = false
+      copiedSnippet.value = false
     }, 2000)
   } else {
     notifications.info(t('settings.parts.mcpConnect.dialog.copyFallback'))
@@ -178,8 +209,8 @@ async function testConnection() {
       'Content-Type': 'application/json',
       'MCP-Protocol-Version': '2025-03-26',
     }
-    if (issuedToken.value) {
-      headers.Authorization = `Bearer ${issuedToken.value}`
+    if (activeToken.value) {
+      headers.Authorization = `Bearer ${activeToken.value}`
     }
     const resp = await fetch(apiUrl('/mcp'), {
       method: 'POST',
@@ -214,89 +245,72 @@ async function testConnection() {
 </script>
 
 <template>
-  <SbDialog v-model="open" size="xl" :title="t('settings.parts.mcpConnect.dialog.title')">
-    <div class="space-y-4 text-sm">
-      <p class="text-[13px] text-text-secondary">{{ t('settings.parts.mcpConnect.dialog.subtitle') }}</p>
-
-      <!-- Output format tabs -->
-      <div>
-        <p class="mb-1.5 text-xs font-medium tracking-wide text-text-secondary uppercase">
-          {{ t('settings.parts.mcpConnect.dialog.formatLabel') }}
-        </p>
-        <div class="flex flex-wrap gap-1.5" role="tablist">
-          <button
-            v-for="f in FORMATS"
-            :key="f"
-            type="button"
-            role="tab"
-            :aria-selected="format === f"
-            class="inline-flex items-center gap-1.5 rounded-(--radius-button) border px-3 py-1.5 text-xs font-medium transition-colors"
-            :class="
-              format === f
-                ? 'border-primary bg-primary/12 text-primary-text'
-                : 'border-border bg-surface-card text-text-secondary hover:bg-surface-secondary hover:text-text-primary'
-            "
-            @click="format = f"
-          >
-            <Sparkles v-if="f === 'prompt'" class="size-3.5" aria-hidden="true" />
-            <Braces v-else-if="f === 'json'" class="size-3.5" aria-hidden="true" />
-            <Globe v-else class="size-3.5" aria-hidden="true" />
-            {{ t(`settings.parts.mcpConnect.dialog.formats.${f}`) }}
-          </button>
-        </div>
-      </div>
-
-      <!-- Profile selector -->
-      <div>
-        <p class="mb-1.5 text-xs font-medium tracking-wide text-text-secondary uppercase">
-          {{ t('settings.parts.mcpConnect.dialog.profileLabel') }}
-        </p>
-        <div class="grid gap-2 sm:grid-cols-3">
-          <button
-            v-for="p in ACTIVE_PROFILES"
-            :key="p"
-            type="button"
-            class="rounded-(--radius-card) border p-2.5 text-left transition-colors"
-            :class="
-              profile === p
-                ? 'border-primary bg-primary/8'
-                : 'border-border bg-surface-card hover:bg-surface-secondary/60'
-            "
-            @click="profile = p"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-medium text-text-primary">{{ t(`settings.parts.mcpConnect.mcpProfiles.${p}`) }}</span>
-              <SbBadge variant="neutral">{{ t('settings.parts.mcpConnect.dialog.toolsCount', { count: toolCountFor(p) }) }}</SbBadge>
-            </div>
-            <p class="mt-1 text-xs text-text-secondary">{{ t(`settings.parts.mcpConnect.dialog.profileDesc.${p}`) }}</p>
-          </button>
-        </div>
-      </div>
-
-      <!-- Endpoint URL + HA Ingress notice -->
+  <SbDialog v-model="open" size="lg" :title="t('settings.parts.mcpConnect.dialog.title')">
+    <div class="space-y-3.5 text-sm">
+      <!-- 1. Endpoint URL + Live connection check -->
       <div class="space-y-1.5">
         <label for="mcp-wizard-url" class="block text-xs font-medium text-text-secondary">
           {{ t('settings.parts.mcpConnect.dialog.urlLabel') }}
         </label>
-        <input
-          id="mcp-wizard-url"
-          v-model="endpointUrl"
-          type="text"
-          class="h-9 w-full rounded-(--radius-input) border border-border-strong bg-surface-card px-3 font-mono text-xs text-text-primary focus:border-primary"
-        />
-        <p v-if="status?.is_ha_addon" class="text-xs text-text-secondary">
-          {{
-            status.ingress_port_dynamic
-              ? t('settings.parts.mcpConnect.haDynamicPortHint', { port: status.port })
-              : t('settings.parts.mcpConnect.haDirectUrlHint')
-          }}
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="mcp-wizard-url"
+            v-model="endpointUrl"
+            type="text"
+            class="h-9 min-w-[14rem] flex-1 rounded-(--radius-input) border border-border-strong bg-surface-card px-3 font-mono text-xs text-text-primary focus:border-primary"
+          />
+          <SbButton variant="outline" size="sm" :loading="testing" @click="testConnection">
+            <PlugZap class="size-3.5" aria-hidden="true" />
+            {{ t('settings.parts.mcpConnect.dialog.testBtn') }}
+          </SbButton>
+        </div>
+        <p
+          v-if="testResult"
+          data-testid="mcp-test-result"
+          class="flex items-center gap-1.5 text-xs"
+          :class="testResult.ok ? 'text-success-text' : 'text-error'"
+        >
+          <CheckCircle2 v-if="testResult.ok" class="size-3.5 shrink-0" aria-hidden="true" />
+          <span>{{ testResult.message }}</span>
+        </p>
+        <p v-if="status?.is_ha_addon && status.ingress_port_dynamic" class="text-xs text-text-secondary">
+          {{ t('settings.parts.mcpConnect.haDynamicPortHint', { port: status.port }) }}
         </p>
       </div>
 
-      <!-- One-click token issuance -->
-      <div class="rounded-(--radius-card) border border-border bg-surface-secondary/40 p-3">
+      <!-- 2. Compact capability profile selector -->
+      <div class="space-y-1.5">
+        <p class="text-xs font-medium text-text-secondary">
+          {{ t('settings.parts.mcpConnect.dialog.profileLabel') }}
+        </p>
+        <div class="flex flex-wrap gap-1.5" role="radiogroup" :aria-label="t('settings.parts.mcpConnect.dialog.profileLabel')">
+          <button
+            v-for="p in ACTIVE_PROFILES"
+            :key="p"
+            type="button"
+            role="radio"
+            :aria-checked="profile === p"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-(--radius-button) border px-2.5 py-1.5 text-xs font-medium transition-colors"
+            :class="
+              profile === p
+                ? 'border-primary bg-primary/12 text-primary-text'
+                : 'border-border bg-surface-card text-text-secondary hover:bg-surface-secondary hover:text-text-primary'
+            "
+            @click="profile = p"
+          >
+            <span>{{ t(`settings.parts.mcpConnect.mcpProfiles.${p}`) }}</span>
+            <span class="rounded-full bg-surface-secondary px-1.5 py-0.5 text-[11px] tabular-nums text-text-secondary">
+              {{ toolCountFor(p) }}
+            </span>
+          </button>
+        </div>
+        <p class="text-xs text-text-secondary">{{ t(`settings.parts.mcpConnect.dialog.profileDesc.${profile}`) }}</p>
+      </div>
+
+      <!-- 3. Token issuance + Dedicated Bearer token field -->
+      <div class="space-y-2 rounded-(--radius-card) border border-border bg-surface-secondary/35 p-3">
         <div class="flex flex-wrap items-end gap-2">
-          <div class="min-w-[12rem] flex-1">
+          <div class="min-w-[10rem] flex-1">
             <label for="mcp-token-label" class="mb-1 block text-xs font-medium text-text-secondary">
               {{ t('settings.parts.mcpConnect.dialog.tokenNameLabel') }}
             </label>
@@ -311,54 +325,98 @@ async function testConnection() {
           <SbButton variant="primary" size="sm" :loading="creating" @click="generateToken">
             <KeyRound class="size-3.5" aria-hidden="true" />
             {{
-              issuedToken
+              issuedOnce
                 ? t('settings.parts.mcpConnect.dialog.regenerateToken')
                 : t('settings.parts.mcpConnect.dialog.createToken')
             }}
           </SbButton>
         </div>
-        <p v-if="issuedToken" class="mt-2 text-xs text-warning-text">
-          {{ t('settings.parts.tokens.once') }}
-        </p>
-        <p v-else class="mt-1.5 text-xs text-text-secondary">
-          {{ t('settings.parts.mcpConnect.dialog.tokenHint') }}
-        </p>
-      </div>
 
-      <!-- Generated standard MCP setup snippet -->
-      <div>
-        <div class="mb-1.5 flex items-center justify-between gap-2">
-          <span class="text-xs font-medium text-text-secondary">
-            {{ t(`settings.parts.mcpConnect.dialog.outputLabel.${format}`) }}
-          </span>
-          <SbButton variant="outline" size="sm" @click="copySnippet">
-            <Check v-if="copied" class="size-3.5 text-success" aria-hidden="true" />
-            <ClipboardCopy v-else class="size-3.5" aria-hidden="true" />
-            {{ copied ? t('settings.parts.mcpConnect.dialog.copiedBtn') : t('settings.parts.mcpConnect.dialog.copyBtn') }}
-          </SbButton>
+        <div class="space-y-1">
+          <label for="mcp-token-value" class="block text-xs font-medium text-text-secondary">
+            {{ t('settings.parts.mcpConnect.dialog.tokenValueLabel') }}
+          </label>
+          <div class="flex items-center gap-1.5">
+            <input
+              id="mcp-token-value"
+              v-model="tokenInput"
+              data-testid="mcp-token-input"
+              :type="showToken ? 'text' : 'password'"
+              :placeholder="t('settings.parts.mcpConnect.dialog.tokenPlaceholder')"
+              autocomplete="off"
+              class="h-9 min-w-0 flex-1 rounded-(--radius-input) border border-border-strong bg-surface-card px-3 font-mono text-xs text-text-primary placeholder:font-sans placeholder:text-text-disabled focus:border-primary"
+            />
+            <SbButton
+              variant="outline"
+              size="sm"
+              data-testid="mcp-token-toggle"
+              :title="showToken ? t('settings.parts.mcpConnect.dialog.hideToken') : t('settings.parts.mcpConnect.dialog.showToken')"
+              :aria-label="showToken ? t('settings.parts.mcpConnect.dialog.hideToken') : t('settings.parts.mcpConnect.dialog.showToken')"
+              @click="showToken = !showToken"
+            >
+              <EyeOff v-if="showToken" class="size-3.5" aria-hidden="true" />
+              <Eye v-else class="size-3.5" aria-hidden="true" />
+            </SbButton>
+            <SbButton
+              variant="outline"
+              size="sm"
+              data-testid="mcp-token-copy"
+              :disabled="!activeToken"
+              @click="copyTokenValue"
+            >
+              <Check v-if="copiedToken" class="size-3.5 text-success" aria-hidden="true" />
+              <ClipboardCopy v-else class="size-3.5" aria-hidden="true" />
+              {{ copiedToken ? t('settings.parts.mcpConnect.dialog.copiedBtn') : t('settings.parts.mcpConnect.dialog.copyBtn') }}
+            </SbButton>
+          </div>
+          <p v-if="issuedOnce" class="text-xs text-warning-text">{{ t('settings.parts.tokens.once') }}</p>
         </div>
-        <pre
-          data-testid="mcp-connect-snippet"
-          class="max-h-60 overflow-auto rounded-(--radius-card) border border-border bg-code-bg p-3 font-mono text-xs whitespace-pre-wrap break-all text-code-text"
-        >{{ snippet }}</pre>
       </div>
 
-      <!-- Live connection test -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-        <div class="min-w-0 flex-1">
-          <p
-            v-if="testResult"
-            class="flex items-center gap-1.5 text-xs"
-            :class="testResult.ok ? 'text-success-text' : 'text-error'"
+      <!-- 4. Standard connection snippets — expanded on demand by format button -->
+      <div class="space-y-2 border-t border-border pt-3">
+        <p class="text-xs font-medium text-text-secondary">
+          {{ t('settings.parts.mcpConnect.dialog.formatLabel') }}
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            v-for="f in FORMATS"
+            :key="f"
+            type="button"
+            data-testid="mcp-format-btn"
+            :data-format="f"
+            :aria-pressed="selectedFormat === f"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-(--radius-button) border px-2.5 py-1.5 text-xs font-medium transition-colors"
+            :class="
+              selectedFormat === f
+                ? 'border-primary bg-primary/12 text-primary-text'
+                : 'border-border bg-surface-card text-text-secondary hover:bg-surface-secondary hover:text-text-primary'
+            "
+            @click="toggleFormat(f)"
           >
-            <CheckCircle2 v-if="testResult.ok" class="size-4 shrink-0" aria-hidden="true" />
-            <span>{{ testResult.message }}</span>
-          </p>
+            <Sparkles v-if="f === 'prompt'" class="size-3.5" aria-hidden="true" />
+            <Braces v-else-if="f === 'json'" class="size-3.5" aria-hidden="true" />
+            <Globe v-else class="size-3.5" aria-hidden="true" />
+            {{ t(`settings.parts.mcpConnect.dialog.formats.${f}`) }}
+          </button>
         </div>
-        <SbButton variant="outline" size="sm" :loading="testing" @click="testConnection">
-          <PlugZap class="size-3.5" aria-hidden="true" />
-          {{ t('settings.parts.mcpConnect.dialog.testBtn') }}
-        </SbButton>
+
+        <div v-if="selectedFormat" class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-text-secondary">
+              {{ t(`settings.parts.mcpConnect.dialog.outputLabel.${selectedFormat}`) }}
+            </span>
+            <SbButton variant="outline" size="sm" @click="copySnippet">
+              <Check v-if="copiedSnippet" class="size-3.5 text-success" aria-hidden="true" />
+              <ClipboardCopy v-else class="size-3.5" aria-hidden="true" />
+              {{ copiedSnippet ? t('settings.parts.mcpConnect.dialog.copiedBtn') : t('settings.parts.mcpConnect.dialog.copyBtn') }}
+            </SbButton>
+          </div>
+          <pre
+            data-testid="mcp-connect-snippet"
+            class="max-h-56 overflow-auto rounded-(--radius-card) border border-border bg-code-bg p-3 font-mono text-xs whitespace-pre-wrap break-all text-code-text"
+          >{{ snippet }}</pre>
+        </div>
       </div>
     </div>
   </SbDialog>

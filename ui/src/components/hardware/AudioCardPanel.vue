@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { SbBadge, SbCard } from '@/kit'
 import PortList from './PortList.vue'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import { availabilityTone, portAvailability } from '@/utils/audioEndpoint'
 import type { AudioCardDetail, AudioCardProfile, AudioCardSummary, AudioEndpointRef } from '@/api/types'
 
@@ -65,6 +66,7 @@ function profileLabel(profile: AudioCardProfile) {
             <span v-else class="block break-words">{{ card.name }}</span>
           </h3>
         </div>
+        <AskAiButton v-if="interactive" :entity="{ kind: 'audio_card', id: card.name, label: card.name }" size="xs" />
       </header>
 
       <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">

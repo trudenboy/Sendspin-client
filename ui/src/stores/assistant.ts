@@ -142,8 +142,15 @@ export const useAssistantStore = defineStore('assistant', () => {
     if (!cleanText && mode !== 'inspect') return
 
     error.value = null
+    const kind = entities.value[0]?.kind
+    const scopedInspectKey = kind ? `assistant.quickPromptsByKind.${kind}.inspect` : ''
     const displayUserText =
-      cleanText || String(i18n.global.t('assistant.quickPrompts.inspect'))
+      cleanText ||
+      String(
+        scopedInspectKey && i18n.global.te(scopedInspectKey)
+          ? i18n.global.t(scopedInspectKey)
+          : i18n.global.t('assistant.quickPrompts.inspect'),
+      )
 
     const userMsg: AssistantMessage = {
       id: `msg-${++nextMsgSeq}`,

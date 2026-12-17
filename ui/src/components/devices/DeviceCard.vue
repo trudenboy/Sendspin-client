@@ -2,6 +2,7 @@
 import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 import SpeakerActionsMenu from "./SpeakerActionsMenu.vue";
+import AskAiButton from "@/components/assistant/AskAiButton.vue";
 import DevicePlayerPanel from "./DevicePlayerPanel.vue";
 import SourceCommandError from "./SourceCommandError.vue";
 import { BatteryLow, BatteryMedium, BatteryFull } from "lucide-vue-next";
@@ -111,7 +112,12 @@ async function onAction(id: string) {
     @toggle-select="onToggle"
     @action="onAction"
   >
-    <template #menu><SpeakerActionsMenu :device="device" /></template>
+    <template #menu>
+      <div class="flex items-center gap-0.5">
+        <AskAiButton :entity="{ kind: 'player', id: device.id, label: device.name || device.id }" size="xs" />
+        <SpeakerActionsMenu :device="device" />
+      </div>
+    </template>
     <template v-if="battery != null && BatteryIcon" #badges>
       <SbBadge data-battery-badge size="sm" :tone="batteryTone" :title="t('device.battery', { level: battery })">
         <component :is="BatteryIcon" class="size-3" aria-hidden="true" />
