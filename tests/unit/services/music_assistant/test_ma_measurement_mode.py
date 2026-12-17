@@ -220,3 +220,98 @@ async def test_ma_monitor_sync_calibration_session_tracks_start_and_end(monkeypa
     await mon._sync_calibration_session(object())
     assert mon._active_calibration_clients == {}
     assert client.measurement_mode is False
+
+
+@pytest.mark.asyncio
+async def test_zero_fallback_registers_with_live_monitor_and_survives_intermediate_apply(monkeypatch):
+    persisted: list[tuple[str, int, str, str | None]] = []
+    mode_calls: list[tuple[bool, float | None]] = []
+
+    class _Host:
+        player_id = "sendspin-bb"
+        config_id = "sendspin-bb"
+        ma_player_id = "ma_bb"
+        sendspin_client_id = "sendspin-bb"
+        static_delay_ms = 120.0
+        status: dict = {"static_delay_ms": 120}
+
+        def _update_status(self, updates: dict) -> None:
+            self.status.update(updates)
+
+        def _schedule_persist(self, _key: str, fn, owner: str, val: int) -> None:
+            fn(owner, val)
+
+        async def set_measurement_mode(self, enabled: bool, *, ttl_s: float | None = None) -> None:
+            mode_calls.append((enabled, ttl_s))
+
+    host = _Host()
+    timing = SpeakerTiming(
+        host,
+        persist=lambda field, value, source, codec: persisted.append((field, value, source, codec)),
+    )
+    host._speaker_timing = timing  # type: ignore[attr-defined]
+    session_active = True
+
+    mon = ma_monitor.MaMonitor.__new__(ma_monitor.MaMonitor)
+    mon._active_calibration_clients = {}
+    mon._wake_event = asyncio.Event()
+    mon.is_connected = lambda: True  # type: ignore[method-assign]
+
+    async def _req(_ws, cmd: str, _args: dict, **_kw):
+        assert cmd == "sendspin/calibration/session"
+        if session_active:
+            return {"result": {"active": True, "player_ids": ["ma_bb"]}}
+        return {"result": None}
+
+    async def _exec(cmd: str, args: dict):
+        return await _req(object(), cmd, args)
+
+    mon._request_command = _req  # type: ignore[method-assign]
+    mon.execute_cmd = _exec  # type: ignore[method-assign]
+    monkeypatch.setattr(ma_monitor, "_monitor_instance", mon)
+    monkeypatch.setattr(ma_monitor, "_active_bridge_clients", lambda: [host])
+    monkeypatch.setattr(
+        "sendspin_bridge.services.music_assistant.ma_runtime_state.get_ma_player_id",
+        lambda pid: "ma_bb" if pid == "sendspin-bb" else None,
+    )
+
+    timing.observe_server(0.0)
+    await asyncio.sleep(0)
+    await asyncio.sleep(0)
+    assert "sendspin-bb" in mon._active_calibration_clients
+    assert timing._calibration_session_active is True
+    assert mode_calls[-1] == (True, 600.0)
+
+    # Intermediate apply_measurements during calibration keeps measurement_mode enabled.
+    timing.observe_server(85.0)
+    await asyncio.sleep(0)
+    assert persisted == [("static_delay_ms", 85, "music_assistant", None)]
+    assert mode_calls[-1] == (True, 600.0)
+
+    session_active = False
+    await mon._sync_calibration_session(object())
+    assert mon._active_calibration_clients == {}
+    assert mode_calls[-1] == (False, None)
+
+
+@pytest.mark.asyncio
+async def test_ma_monitor_player_added_triggers_calibration_sync():
+    calls: list[str] = []
+    mon = ma_monitor.MaMonitor.__new__(ma_monitor.MaMonitor)
+    mon._pending_room_correction_events = []
+    mon._pending_queue_refresh = False
+    mon._pending_groups_refresh = False
+
+    async def _refresh_groups(_ws):
+        calls.append("groups")
+
+    async def _sync_calib(_ws):
+        calls.append("calib")
+
+    mon._refresh_groups_via_ws = _refresh_groups  # type: ignore[method-assign]
+    mon._sync_calibration_session = _sync_calib  # type: ignore[method-assign]
+
+    mon._defer_incoming_event("player_added")
+    assert mon._pending_groups_refresh is True
+    await mon._flush_deferred_updates(object())
+    assert calls == ["groups", "calib"]

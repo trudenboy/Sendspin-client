@@ -300,11 +300,11 @@ class AirBias:
             self._cands.clear()
             self._cands.extend(kept)
 
-    def _lose_lock(self, lock_state: str) -> None:
+    def _lose_lock(self, lock_state: str, *, measurement_mode: bool = False) -> None:
         self._clear_air_error()
         if self._b is None or self._state in ("none", "held"):
             return
-        self._reseed_pending = self._state in ("seeding", "seeded")
+        self._reseed_pending = False if measurement_mode else self._state in ("seeding", "seeded")
         self._state = "held"
         self._frozen = False
         self._cands.clear()
@@ -345,7 +345,7 @@ class AirBias:
         locked = view.lock[0] in _LOCK_OK
         if not locked:
             if self._state != "seeded":
-                self._lose_lock(view.lock[0])
+                self._lose_lock(view.lock[0], measurement_mode=measurement_mode)
             self._skipped += len(view.samples)
             return None
 
@@ -365,7 +365,7 @@ class AirBias:
                     soft_corr=soft_corr,
                 )
             elif self._state == "active":
-                self._track(s, e_hat, now_s)
+                self._track(s, e_hat, now_s, measurement_mode=measurement_mode)
                 continue
             else:
                 a = self._seeding(
@@ -400,6 +400,13 @@ class AirBias:
         soft_corr: bool = True,
     ) -> AirAction | None:
         assert self._b is not None
+        if measurement_mode:
+            # Keep air bias invariant across calibration pauses/solo locks so MA measures a fixed clock offset.
+            self._resume_beta_us = 0.0
+            self._reseed_pending = False
+            self._state = "active"
+            self._track(s, e_hat, now_s, measurement_mode=True)
+            return None
         self._b = _clamp_bias(self._b + beta_us)
         self._resume_beta_us = beta_us
         if self._reseed_pending:
@@ -513,10 +520,13 @@ class AirBias:
         self._last_correction_us = bounded
         return AirAction(bounded, "air_seed")
 
-    def _track(self, s: AirSample, e_hat: float, now_s: float) -> None:
+    def _track(self, s: AirSample, e_hat: float, now_s: float, *, measurement_mode: bool = False) -> None:
         self._last_air_error_us = s.h_us
         self._last_air_error_at_s = now_s
         assert self._b is not None
+        if measurement_mode:
+            self._at_prev = s.at_us
+            return
         b_i = _clamp_bias(e_hat - s.h_us)
         dt = 0.0 if self._at_prev is None else min(max((s.at_us - self._at_prev) / 1e6, 0.0), DT_MAX_S)
         self._at_prev = s.at_us

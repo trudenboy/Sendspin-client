@@ -376,3 +376,49 @@ def test_a_scattered_run_is_not_a_step():
     offs = [25_000.0 + (8_000.0 if i % 2 else -8_000.0) for i in range(15)]
     run(b, feed, FakeHistory(5_000.0), [win(i + 3, o) for i, o in enumerate(offs)], t0=23.0)
     assert b.value_us == pytest.approx(5_000.0, abs=200.0)
+
+
+def test_measurement_mode_freezes_bias_tracking():
+    b, feed = bias()
+    hist = FakeHistory(5_000.0)
+    run(b, feed, hist, [win(i, 25_000.0) for i in range(3)])
+    assert b.state == "active"
+    assert b.value_us == pytest.approx(-20_000.0)
+
+    acts = run(
+        b,
+        feed,
+        hist,
+        [win(i + 3, 60_000.0) for i in range(6)],
+        t0=23.0,
+        measurement_mode=True,
+    )
+    assert acts == []
+    assert b.state == "active"
+    assert b.value_us == pytest.approx(-20_000.0)
+    assert b.air_error_us == pytest.approx(60_000.0)
+
+
+def test_measurement_mode_preserves_bias_across_solo_mute_lock_loss():
+    b, feed = bias()
+    hist = FakeHistory(5_000.0)
+    run(b, feed, hist, [win(i, 25_000.0) for i in range(3)])
+    assert b.value_us == pytest.approx(-20_000.0)
+
+    feed.set_lock("no_signal", None)
+    assert b.update(25.0, hist, measurement_mode=True) is None
+    assert b.state == "held"
+
+    feed.set_lock("locked", 1.0)
+    acts = run(
+        b,
+        feed,
+        hist,
+        [win(i + 3, 55_000.0) for i in range(4)],
+        t0=26.0,
+        beta_us=30_000.0,
+        measurement_mode=True,
+    )
+    assert acts == []
+    assert b.state == "active"
+    assert b.value_us == pytest.approx(-20_000.0)
