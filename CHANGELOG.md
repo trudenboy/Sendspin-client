@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.11] - 2026-12-18
+
+### Added
+
+- Added direct OpenAI-compatible provider support for the contextual AI Assistant with live token streaming, automatic read-only local diagnostic tool calls, and a provider connection test action in Settings.
+- Added configuration fields for selecting the AI provider backend, base URL, API key (with redaction on read), model name, and optional network address redaction in AI context payloads.
+
+### Fixed
+
+- Fixed UI glossary wording for source audio pause and Music Assistant stream terminology, and stabilized the source audio line-sense protocol integration test.
+
 ## [3.5.0-beta.10] - 2026-12-18
 
 ### Added
