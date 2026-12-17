@@ -1,0 +1,32 @@
+---
+configuration:
+  sendspin_server:
+    name: Servidor Music Assistant
+    description: Hostname ou IP do servidor Music Assistant (sem prefixo de esquema, sem porta
+      e sem caminho — apenas `192.168.1.11` ou `ma.local`). Use "auto" para descobrir o servidor
+      automaticamente via mDNS (recomendado para a maioria das configurações).
+  sendspin_port:
+    name: Porta Sendspin
+    description: Porta WebSocket exposta pelo provedor Sendspin do Music Assistant. O padrão
+      8927 corresponde ao padrão do MA; altere apenas se a sua instância do MA estiver vinculada
+      a uma porta fora do padrão. Configurações existentes com a porta legada 9000 continuam
+      funcionando — a bridge detecta automaticamente e muda para a porta realmente aberta
+      na inicialização.
+  base_listen_port:
+    name: Porta de escuta base do reprodutor
+    description: Porta inicial usada para ouvintes de reprodutores Sendspin atribuídos automaticamente.
+      Deixe em branco para usar o intervalo padrão desta instalação. Dispositivos Bluetooth
+      individuais ainda podem substituir seus próprios valores de listen_port.
+  bridge_name:
+    name: Nome da bridge
+    description: Nome personalizado para esta instância da bridge. Útil ao executar várias
+      bridges na mesma rede. Deixe em branco para usar o nome padrão.
+  tz:
+    name: Fuso horário
+    description: 'Nome do fuso horário IANA (ex.: "Europe/Moscow", "America/New_York"). Deixe
+      em branco para usar automaticamente o fuso horário do sistema Home Assistant.'
+  log_level:
+    name: Nível de log
+    description: Nível de registro de logs da bridge. Use "info" para operação normal ou "debug"
+      para saída detalhada de solução de problemas. O modo debug gera significativamente mais
+      dados de log.

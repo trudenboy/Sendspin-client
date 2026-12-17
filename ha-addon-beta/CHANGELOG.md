@@ -7,6 +7,91 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.11] - 2026-12-18
+
+### Added
+
+- Added direct OpenAI-compatible provider support for the contextual AI Assistant with live token streaming, automatic read-only local diagnostic tool calls, and a provider connection test action in Settings.
+- Added configuration fields for selecting the AI provider backend, base URL, API key (with redaction on read), model name, and optional network address redaction in AI context payloads.
+
+### Fixed
+
+- Fixed UI glossary wording for source audio pause and Music Assistant stream terminology, and stabilized the source audio line-sense protocol integration test.
+
+## [3.5.0-beta.10] - 2026-12-18
+
+### Added
+
+- Added an embedded contextual AI Assistant drawer accessible from the header, speaker drawers, Bluetooth and audio hardware drawers, sync groups, diagnostics, and settings sections or complex fields, with live entity context preview, multi-turn Home Assistant conversation support, quick status/capability/issue prompts, and one-click redacted prompt copy when no AI agent is configured.
+- Added three read-only built-in MCP tools for inspecting Bluetooth/audio hardware entities, Music Assistant sync groups, and redacted bridge setting metadata (bringing profile sizes to 10, 16, and 17 tools).
+
+## [3.5.0-beta.9] - 2026-12-17
+
+### Added
+
+- Enriched the Guided Troubleshooter AI prompt with live Bluetooth adapter states, audio sinks, anonymized multi-speaker overview, per-speaker issue attribution, deduplicated recent warning/error logs, and read-only MCP tool guidance for Home Assistant conversation agents.
+- Exposed live Bluetooth adapter states and audio hardware summaries in the built-in MCP server status and diagnostics tools.
+- Added active MCP token management (profile switching and revocation) directly inside the MCP settings section so it remains accessible inside Home Assistant Ingress.
+
+### Changed
+
+- Moved all MCP settings, connection controls, and active MCP token management into a dedicated "MCP & AI agents" settings section instead of Home Assistant and Security settings.
+- Simplified the MCP connection wizard to use universal, standards-based Streamable HTTP output formats (Universal prompt, standard `mcpServers` JSON, and raw Streamable HTTP parameters) without vendor-specific client presets.
+
+## [3.5.0-beta.8] - 2026-12-17
+
+### Added
+
+- Added support for Home Assistant LLM conversation agents (`conversation.*`, excluding the built-in non-LLM `conversation.home_assistant`) in the Guided Troubleshooter alongside `ai_task.generate_data` entities, enabling providers such as LiteLLM and llama.cpp (DeepSeek) out of the box.
+
+## [3.5.0-beta.7] - 2026-12-17
+
+### Added
+
+- Added a one-click MCP Connect Wizard under Home Assistant settings with ready-to-copy presets for any AI agent (self-connecting prompt), Claude Code CLI, Claude Desktop / Cursor, VS Code, and Home Assistant, inline token generation, direct LAN URL display, and a live connection test.
+- Added per-token MCP capability profile selectors (`disabled`, `read_only`, `control`, `troubleshoot`) in the API tokens list and creation form so token permissions can be configured or updated live without restarting.
+
+### Fixed
+
+- Surfaced provider error messages returned by Home Assistant AI Task (such as billing or quota errors) directly in the Guided Troubleshooter instead of showing only a generic HTTP status code.
+
+## [3.5.0-beta.6] - 2026-12-17
+
+### Fixed
+
+- Recognized Home Assistant AI Task entities (`ai_task.*`) whose state is `unknown` before their first run or after a Home Assistant restart, so configured providers like OpenAI AI Task appear in the Guided Troubleshooter immediately.
+
+## [3.5.0-beta.5] - 2026-12-17
+
+### Added
+
+- Added a two-stage Guided Troubleshooter in the Diagnostics view and per-speaker detail drawer with symptom-based checks, safe one-click setting suggestions, redacted prompt export for external AI assistants, and optional Home Assistant AI Task (`ai_task.generate_data`) analysis attached to diagnostics and bug reports.
+- Added a built-in Streamable HTTP Model Context Protocol (MCP) server at `/mcp` (disabled by default, toggleable live under Home Assistant settings) with per-token capability profiles (`disabled`, `read_only`, `control`, `troubleshoot`), curated bridge and speaker tools, diagnostic resources and prompts, cross-site origin protection, and audit logging.
+- Added Home Assistant Supervisor discovery (`mcp`) for the add-on so Home Assistant can automatically discover the bridge MCP server using a dedicated rotated bearer token and configurable capability profile.
+
+## [3.5.0-beta.4] - 2026-12-17
+
+### Added
+
+- Added Portuguese, Hebrew (RTL), Hindi, Sinhala, and Tamil translations for the web interface, Home Assistant integration, and add-on options.
+- Added advanced Web UI settings for diagnostics and deployment overrides previously configurable only through environment variables (audio sink retry count, strict SSRF protection, Home Assistant Core URL override, PipeWire capture node override, playout debug logs, air-sensor debug logs, and dynamic sink rate control).
+- Added a saved Bluetooth path delay profiles view with one-click reset inside each speaker's timing details, plus advanced per-speaker overrides for forcing SBC, preferred Sendspin audio format, and bind IP address.
+
+### Changed
+
+- Moved experimental bridge-level playback sync settings (playout sync, SBC air sensor, and playback clock diagnostics) into a dedicated Experimental "Bridge sync" section, off by default, and hid per-speaker playout sync overrides when bridge playout sync is disabled.
+- Trimmed Home Assistant add-on options to the minimal startup set (`sendspin_server`, `sendspin_port`, `base_listen_port`, `bridge_name`, `tz`, `log_level`) and switched add-on startup translation to non-destructive merging so all Web UI settings survive add-on restarts.
+- Added clear add-on hints in the Web UI on all startup fields controlled by the Home Assistant add-on options tab.
+
+### Removed
+
+- Removed the obsolete smooth-restart toggle from the Web UI and configuration schema.
+
+### Fixed
+
+- Aligned the per-speaker headset profile (call mode) switch default in the Web UI with the backend behavior so the switch accurately shows enabled when unset.
+- Resolved Home Assistant Core's configured port and TLS scheme from Supervisor so Web UI login and Music Assistant authentication keep working when Home Assistant uses a custom port or HTTPS ([#624](https://github.com/trudenboy/sendspin-bt-bridge/issues/624)).
+
 ## [3.5.0-beta.3] - 2026-12-17
 
 ### Added

@@ -1,61 +1,26 @@
 ---
 configuration:
   sendspin_server:
-    name: "Servidor de Music Assistant"
-    description: >-
-      Nombre de host o IP sin protocolo, puerto ni ruta, por ejemplo 192.168.1.11 o ma.local.
-      Usa «auto» para detectar el servidor por mDNS.
+    name: Servidor de Music Assistant
+    description: Nombre de host o IP sin protocolo, puerto ni ruta, por ejemplo 192.168.1.11
+      o ma.local. Usa «auto» para detectar el servidor por mDNS.
   sendspin_port:
-    name: "Puerto de Sendspin"
-    description: >-
-      Puerto WebSocket de Sendspin en Music Assistant. Cambia 8927 solo si MA usa otro puerto.
-      Si figura el antiguo 9000, el puente detectará el puerto abierto al arrancar.
+    name: Puerto de Sendspin
+    description: Puerto WebSocket de Sendspin en Music Assistant. Cambia 8927 solo si MA usa
+      otro puerto. Si figura el antiguo 9000, el puente detectará el puerto abierto al arrancar.
   base_listen_port:
-    name: "Puerto inicial de los reproductores"
-    description: >-
-      Primer puerto que Sendspin asigna automáticamente. Déjalo vacío para usar el intervalo
-      predeterminado. Puedes definir listen_port por dispositivo.
+    name: Puerto inicial de los reproductores
+    description: Primer puerto que Sendspin asigna automáticamente. Déjalo vacío para usar
+      el intervalo predeterminado. Puedes definir listen_port por dispositivo.
   bridge_name:
-    name: "Nombre del puente"
-    description: >-
-      Permite distinguir varios puentes en la red. Déjalo vacío para usar el nombre
+    name: Nombre del puente
+    description: Permite distinguir varios puentes en la red. Déjalo vacío para usar el nombre
       predeterminado.
   tz:
-    name: "Zona horaria"
-    description: >-
-      Identificador IANA, por ejemplo Europe/Madrid. Déjalo vacío para usar la zona de Home
-      Assistant.
-  bt_max_reconnect_fails:
-    name: "Máximo de reconexiones fallidas"
-    description: >-
-      Tras este número de fallos seguidos se detienen los intentos. El valor predeterminado 0
-      permite intentos ilimitados.
-  auth_enabled:
-    name: "Activar autenticación"
-    description: >-
-      Exige iniciar sesión para abrir el panel. Configura la contraseña en la interfaz web al
-      activar esta opción.
+    name: Zona horaria
+    description: Identificador IANA, por ejemplo Europe/Madrid. Déjalo vacío para usar la
+      zona de Home Assistant.
   log_level:
-    name: "Nivel de registro"
-    description: >-
-      Usa «info» normalmente o «debug» para diagnosticar problemas. Este último genera muchos
-      más datos.
-  bluetooth_adapters:
-    name: "Adaptadores Bluetooth"
-    description: >-
-      Indica el identificador (hci0, hci1…) y, si quieres, la dirección MAC de cada adaptador.
-      Deja la lista vacía para detectarlos automáticamente.
-    fields:
-      id:
-        name: "Identificador del adaptador"
-        description: >-
-          Identificador como hci0 o hci1 para el campo adapter del dispositivo y las listas de
-          Ingress.
-      mac:
-        name: "MAC del adaptador"
-        description: >-
-          Dirección MAC opcional, solo informativa.
-      name:
-        name: "Nombre del adaptador"
-        description: >-
-          Nombre en la interfaz web. Si se deja vacío, se muestra el identificador.
+    name: Nivel de registro
+    description: Usa «info» normalmente o «debug» para diagnosticar problemas. Este último
+      genera muchos más datos.
