@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.10] - 2026-12-18
+
+### Added
+
+- Added an embedded contextual AI Assistant drawer accessible from the header, speaker drawers, Bluetooth and audio hardware drawers, sync groups, diagnostics, and settings sections or complex fields, with live entity context preview, multi-turn Home Assistant conversation support, quick status/capability/issue prompts, and one-click redacted prompt copy when no AI agent is configured.
+- Added three read-only built-in MCP tools for inspecting Bluetooth/audio hardware entities, Music Assistant sync groups, and redacted bridge setting metadata (bringing profile sizes to 10, 16, and 17 tools).
+
 ## [3.5.0-beta.9] - 2026-12-17
 
 ### Added
