@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.3] - 2026-12-17
+
+### Added
+
+- Added Arabic (RTL) translation for the web interface.
+- Saved per-path Bluetooth delay profiles by codec, sample rate, and adapter, and added a diagnostic notice when the active Bluetooth transport path or air sensor state diverges from the calibrated delay.
+
+### Fixed
+
+- Kept the air-offset bias frozen across lock losses and intermediate adjustments during an active Music Assistant Sendspin calibration session, and synced calibration mode when players are newly added.
+
 ## [3.5.0-beta.2] - 2026-12-17
 
 ### Fixed
