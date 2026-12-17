@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.7] - 2026-12-17
+
+### Added
+
+- Added a one-click MCP Connect Wizard under Home Assistant settings with ready-to-copy presets for any AI agent (self-connecting prompt), Claude Code CLI, Claude Desktop / Cursor, VS Code, and Home Assistant, inline token generation, direct LAN URL display, and a live connection test.
+- Added per-token MCP capability profile selectors (`disabled`, `read_only`, `control`, `troubleshoot`) in the API tokens list and creation form so token permissions can be configured or updated live without restarting.
+
+### Fixed
+
+- Surfaced provider error messages returned by Home Assistant AI Task (such as billing or quota errors) directly in the Guided Troubleshooter instead of showing only a generic HTTP status code.
+
 ## [3.5.0-beta.6] - 2026-12-17
 
 ### Fixed
@@ -7308,7 +7319,8 @@ Stable rollup of the rc.1 → rc.5 series. Headline theme: **multi-adapter corre
 - mDNS auto-discovery for Music Assistant server (`SENDSPIN_SERVER=auto`)
 - Config persistence via `/config/config.json`
 
-[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.6...HEAD
+[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.7...HEAD
+[3.5.0-beta.7]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.6...v3.5.0-beta.7
 [3.5.0-beta.6]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.5...v3.5.0-beta.6
 [3.5.0-beta.5]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.4...v3.5.0-beta.5
 [3.5.0-beta.4]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.3...v3.5.0-beta.4
