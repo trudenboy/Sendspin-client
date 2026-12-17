@@ -1037,6 +1037,10 @@
         "title": "音声",
         "description": "Bluetooth 再生のバッファリングとコーデック。"
       },
+      "bridgeSync": {
+        "title": "ブリッジ同期",
+        "description": "ブリッジレベルの試験的な再生同期、SBC エアセンサー補正、およびクロック診断。既定ではオフです。標準の同期キャリブレーションは Music Assistant で行います。"
+      },
       "bluetooth": {
         "title": "Bluetooth",
         "description": "アダプター、再接続、復旧。"
@@ -1589,6 +1593,7 @@
       "saving": "保存中…"
     },
     "appliesAfterRestart": "ここにある一部の設定は再起動後に適用されます。必要な場合は保存時に再起動を促します。",
+    "experimental": "試験的",
     "timezone": {
       "preview": "現地時刻: {time}",
       "invalid": "不明な IANA タイムゾーン名です"

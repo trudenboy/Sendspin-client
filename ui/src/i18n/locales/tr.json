@@ -1037,6 +1037,10 @@
         "title": "Ses",
         "description": "Bluetooth oynatma için tamponlama ve kodek seçimleri."
       },
+      "bridgeSync": {
+        "title": "Köprü eşitleme",
+        "description": "Köprü düzeyinde deneysel çalma eşitlemesi, SBC hava sensörü düzeltmesi ve saat tanılaması. Varsayılan olarak kapalıdır; standart eşitleme kalibrasyonu Music Assistant içinde yapılır."
+      },
       "bluetooth": {
         "title": "Bluetooth",
         "description": "Bağdaştırıcılar, yeniden bağlanma ve kurtarma."
@@ -1589,6 +1593,7 @@
       "saving": "Kaydediliyor…"
     },
     "appliesAfterRestart": "Buradaki bazı ayarlar yeniden başlatmadan sonra geçerli olur; kaydetme gerektiğinde yeniden başlatma önerir.",
+    "experimental": "Deneysel",
     "timezone": {
       "preview": "Yerel saat: {time}",
       "invalid": "Bilinmeyen IANA saat dilimi adı"

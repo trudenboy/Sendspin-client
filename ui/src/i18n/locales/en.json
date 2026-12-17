@@ -1037,6 +1037,10 @@
         "title": "Audio",
         "description": "Buffering and codec choices for Bluetooth playback."
       },
+      "bridgeSync": {
+        "title": "Bridge sync",
+        "description": "Experimental bridge-level playback sync, SBC air-sensor correction and clock diagnostics. Off by default; standard sync calibration is handled in Music Assistant."
+      },
       "bluetooth": {
         "title": "Bluetooth",
         "description": "Adapters, reconnecting and recovery."
@@ -1589,6 +1593,7 @@
       "saving": "Saving…"
     },
     "appliesAfterRestart": "Some settings here apply after a restart; saving offers one when needed.",
+    "experimental": "Experimental",
     "timezone": {
       "preview": "Local time: {time}",
       "invalid": "Unknown IANA time zone name"

@@ -95,6 +95,7 @@ describe('ConfigView (settings)', () => {
       'Music Assistant',
       'Audio source',
       'Audio',
+      'Bridge sync',
       'Bluetooth',
       'Home Assistant',
       'Security',
@@ -102,6 +103,20 @@ describe('ConfigView (settings)', () => {
       'Guidance',
       'Backup',
     ])
+  })
+
+  it('shows experimental bridge sync controls in a dedicated badge-marked section and keeps output latency compensation in Audio', async () => {
+    setTechnicalDetails(false)
+    const w = await mountView()
+    const bridgeSync = w.get('#settings-bridgeSync')
+    expect(bridgeSync.get('[data-section-experimental]').text()).toBe('Experimental')
+    const syncLabels = bridgeSync.findAll('label').map((l) => l.text())
+    expect(syncLabels).toEqual(['Playout sync', 'Air sensor (SBC speakers)', 'Playback clock diagnostics'])
+
+    const audio = w.get('#settings-audio')
+    expect(audio.findAll('label').map((l) => l.text())).not.toContain('Compensate the audio buffer latency')
+    await w.get('[role="switch"]').trigger('click')
+    expect(audio.findAll('label').map((l) => l.text())).toContain('Compensate the audio buffer latency')
   })
 
   it('owns the source switch and keeps the Music Assistant pairing below it', async () => {

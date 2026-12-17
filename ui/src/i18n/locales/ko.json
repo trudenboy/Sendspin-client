@@ -1037,6 +1037,10 @@
         "title": "오디오",
         "description": "Bluetooth 재생을 위한 버퍼링과 코덱 선택."
       },
+      "bridgeSync": {
+        "title": "브리지 동기화",
+        "description": "브리지 수준의 실험적 재생 동기화, SBC 무선 센서 보정 및 클록 진단. 기본값은 끔이며, 표준 동기화 보정은 Music Assistant에서 수행합니다."
+      },
       "bluetooth": {
         "title": "Bluetooth",
         "description": "어댑터, 다시 연결, 복구."
@@ -1589,6 +1593,7 @@
       "saving": "저장 중…"
     },
     "appliesAfterRestart": "여기의 일부 설정은 다시 시작한 후 적용됩니다. 필요하면 저장 시 다시 시작할 수 있습니다.",
+    "experimental": "실험적",
     "timezone": {
       "preview": "현지 시각: {time}",
       "invalid": "알 수 없는 IANA 시간대 이름입니다"

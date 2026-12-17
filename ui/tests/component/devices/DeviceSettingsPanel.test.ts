@@ -8,8 +8,18 @@ import ru from '@/i18n/locales/ru.json'
 import { setDevicePlayoutSync } from '@/api/devices'
 import { makeDevice } from '../../fixtures/device'
 
+import { getConfig } from '@/api/config'
+
+const BASE_PLAYERS = [
+  { id: 'cfg-other', name: 'Other', backend: { type: 'bluetooth_a2dp', mac: '11:22:33:44:55:66' } },
+  { id: 'cfg-y', name: 'Kitchen', backend: { type: 'bluetooth_a2dp', mac: 'AA:BB:CC:DD:EE:FF' } },
+  { id: 'cfg-off', name: 'Legacy', playout_sync_enabled: false, backend: { type: 'bluetooth_a2dp', mac: '66:55:44:33:22:11' } },
+  { id: 'cfg-p', name: 'Desk', backend: { type: 'pulse_sink', sink: 'alsa_output.gone' } },
+]
+
 vi.mock('@/api/config', () => ({
   getConfig: vi.fn().mockResolvedValue({
+    PLAYOUT_SYNC: 'off',
     players: [
       { id: 'cfg-other', name: 'Other', backend: { type: 'bluetooth_a2dp', mac: '11:22:33:44:55:66' } },
       { id: 'cfg-y', name: 'Kitchen', backend: { type: 'bluetooth_a2dp', mac: 'AA:BB:CC:DD:EE:FF' } },
@@ -19,6 +29,10 @@ vi.mock('@/api/config', () => ({
   }),
   saveConfig: vi.fn().mockResolvedValue({ warnings: [], reconfig: {} }),
 }))
+
+function setBridgePlayoutSync(mode: 'off' | 'measure' | 'loop') {
+  vi.mocked(getConfig).mockResolvedValue({ PLAYOUT_SYNC: mode, players: BASE_PLAYERS } as never)
+}
 
 vi.mock('@/api/devices', () => ({
   setDeviceEnabled: vi.fn(),
@@ -91,20 +105,37 @@ describe('DeviceSettingsPanel', () => {
   })
 
   describe('playout sync opt-out', () => {
-    beforeEach(() => vi.mocked(setDevicePlayoutSync).mockClear())
+    beforeEach(() => {
+      vi.mocked(setDevicePlayoutSync).mockClear()
+      setBridgePlayoutSync('off')
+    })
     const toggle = (w: Awaited<ReturnType<typeof mountPanel>>) => w.find('#playout-sync-toggle')
 
-    it('is on for a speaker that follows the bridge setting', async () => {
+    it('hides the per-speaker toggle when bridge playout sync is off and no opt-out is saved', async () => {
+      const w = await mountPanel(makeDevice({ id: 'runtime-x', config_id: 'cfg-y' }))
+      expect(toggle(w).exists()).toBe(false)
+    })
+
+    it('keeps the toggle visible when an opt-out is saved even if bridge playout sync is off', async () => {
+      const w = await mountPanel(makeDevice({ id: 'runtime-x', config_id: 'cfg-off' }))
+      expect(toggle(w).exists()).toBe(true)
+      expect(toggle(w).attributes('aria-checked')).toBe('false')
+    })
+
+    it('is on for a speaker that follows the active bridge setting', async () => {
+      setBridgePlayoutSync('measure')
       const w = await mountPanel(makeDevice({ id: 'runtime-x', config_id: 'cfg-y' }))
       expect(toggle(w).attributes('aria-checked')).toBe('true')
     })
 
-    it('shows the saved opt-out', async () => {
+    it('shows the saved opt-out when bridge playout sync is active', async () => {
+      setBridgePlayoutSync('measure')
       const w = await mountPanel(makeDevice({ id: 'runtime-x', config_id: 'cfg-off' }))
       expect(toggle(w).attributes('aria-checked')).toBe('false')
     })
 
     it('sends the choice for this speaker only', async () => {
+      setBridgePlayoutSync('measure')
       const w = await mountPanel(makeDevice({ id: 'runtime-x', config_id: 'cfg-y' }))
       await toggle(w).trigger('click')
       await flushPromises()
@@ -112,6 +143,7 @@ describe('DeviceSettingsPanel', () => {
     })
 
     it('explains it in both languages', async () => {
+      setBridgePlayoutSync('measure')
       const w = await mountPanel(makeDevice({ id: 'runtime-x', config_id: 'cfg-y' }))
       expect(w.text()).toContain(
         'Turn off to run this speaker the way it worked before playout sync: the plain audio output, with no playout measurement.',

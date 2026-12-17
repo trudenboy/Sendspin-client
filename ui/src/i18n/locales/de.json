@@ -1037,6 +1037,10 @@
         "title": "Audio",
         "description": "Pufferung und Codec-Auswahl für die Bluetooth-Wiedergabe."
       },
+      "bridgeSync": {
+        "title": "Bridge-Sync",
+        "description": "Experimentelle Wiedergabe-Synchronisation auf Bridge-Ebene, SBC-Luftsensor-Korrektur und Takt-Diagnose. Standardmäßig aus; die reguläre Sync-Kalibrierung erfolgt in Music Assistant."
+      },
       "bluetooth": {
         "title": "Bluetooth",
         "description": "Adapter, Neuverbindung und Wiederherstellung."
@@ -1589,6 +1593,7 @@
       "saving": "Speichern…"
     },
     "appliesAfterRestart": "Einige Einstellungen hier wirken erst nach einem Neustart; beim Speichern wird bei Bedarf einer angeboten.",
+    "experimental": "Experimentell",
     "timezone": {
       "preview": "Ortszeit: {time}",
       "invalid": "Unbekannte IANA-Zeitzone"

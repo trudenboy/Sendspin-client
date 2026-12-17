@@ -2,15 +2,24 @@ import { describe, it, expect } from 'vitest'
 import en from '@/i18n/locales/en.json'
 import ru from '@/i18n/locales/ru.json'
 import { ALL_FIELDS, SECTIONS } from '@/settings/layout'
+import { BRIDGE_FIELD_META } from '@/settings/schemaMeta'
 
 const get = (m: unknown, path: string) => path.split('.').reduce<any>((o, k) => o?.[k], m)
 
-describe('EXPERIMENTAL_AIR_SENSOR setting', () => {
-  it('is an advanced toggle in the audio section', () => {
-    const f = ALL_FIELDS.find((x) => x.key === 'EXPERIMENTAL_AIR_SENSOR')!
-    expect(f.kind).toBe('toggle')
-    expect(f.advanced).toBe(true)
-    expect(SECTIONS.find((s) => s.id === 'audio')!.fields).toContain(f)
+describe('bridge sync & EXPERIMENTAL_AIR_SENSOR settings', () => {
+  it('places bridge-level sync settings in the experimental bridgeSync section, off by default', () => {
+    const bridgeSync = SECTIONS.find((s) => s.id === 'bridgeSync')!
+    const audio = SECTIONS.find((s) => s.id === 'audio')!
+    expect(bridgeSync.experimental).toBe(true)
+    expect(bridgeSync.fields.map((f) => f.key)).toEqual(['PLAYOUT_SYNC', 'EXPERIMENTAL_AIR_SENSOR', 'PLAYOUT_DIAG'])
+    expect(BRIDGE_FIELD_META.PLAYOUT_SYNC.default).toBe('off')
+    expect(BRIDGE_FIELD_META.EXPERIMENTAL_AIR_SENSOR.default).toBe(false)
+    expect(BRIDGE_FIELD_META.PLAYOUT_DIAG.default).toBe(false)
+
+    const compensate = ALL_FIELDS.find((x) => x.key === 'COMPENSATE_OUTPUT_LATENCY')!
+    expect(compensate.advanced).toBe(true)
+    expect(audio.fields).toContain(compensate)
+    expect(BRIDGE_FIELD_META.COMPENSATE_OUTPUT_LATENCY.default).toBe(true)
   })
 
   it.each([['en', en], ['ru', ru]])('has label and help in %s mentioning the requirements', (_l, m) => {

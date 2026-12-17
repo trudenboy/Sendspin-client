@@ -1037,6 +1037,10 @@
         "title": "Áudio",
         "description": "Opções de buffer e codec para reprodução via Bluetooth."
       },
+      "bridgeSync": {
+        "title": "Sincronização da bridge",
+        "description": "Sincronização experimental de reprodução no nível da bridge, correção por sensor aéreo SBC e diagnóstico de clock. Desativado por padrão; a calibração padrão de sincronia é feita no Music Assistant."
+      },
       "bluetooth": {
         "title": "Bluetooth",
         "description": "Adaptadores, reconexão e recuperação."
@@ -1589,6 +1593,7 @@
       "saving": "Salvando…"
     },
     "appliesAfterRestart": "Algumas configurações aqui entram em vigor após reiniciar; ao salvar, será oferecida uma reinicialização quando necessário.",
+    "experimental": "Experimental",
     "timezone": {
       "preview": "Hora local: {time}",
       "invalid": "Nome de fuso horário IANA desconhecido"

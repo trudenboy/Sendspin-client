@@ -10,12 +10,13 @@ import { useConfigStore } from '@/stores/config'
 import { useBridgeStore } from '@/stores/bridge'
 import { useNotificationStore } from '@/stores/notifications'
 import { ApiError } from '@/api/client'
-import { SbButton, SbSpinner, SbToggle } from '@/kit'
+import { SbBadge, SbButton, SbSpinner, SbToggle } from '@/kit'
 import {
   Archive,
   AudioLines,
   Bluetooth,
   Download,
+  FlaskConical,
   Home,
   Lightbulb,
   Music2,
@@ -60,6 +61,7 @@ const ICONS: Record<string, Component> = {
   music: Music2,
   radio: Radio,
   audio: AudioLines,
+  experimental: FlaskConical,
   bluetooth: Bluetooth,
   home: Home,
   shield: ShieldCheck,
@@ -113,7 +115,9 @@ function fieldMatches(f: FieldDef) {
 }
 
 function sectionTitleMatches(section: SectionDef) {
-  return !!q.value && t(`settings.sections.${section.id}.title`).toLowerCase().includes(q.value)
+  if (!q.value) return false
+  if (t(`settings.sections.${section.id}.title`).toLowerCase().includes(q.value)) return true
+  return !!section.experimental && t('settings.experimental').toLowerCase().includes(q.value)
 }
 
 function partMatches(part: SectionComponent): boolean {
@@ -355,9 +359,14 @@ onMounted(async () => {
               <component :is="ICONS[s.icon]" class="size-5" aria-hidden="true" />
             </span>
             <div class="min-w-0">
-              <h2 :id="`settings-${s.id}-title`" class="text-lg font-semibold leading-tight text-text-primary">
-                {{ t(`settings.sections.${s.id}.title`) }}
-              </h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 :id="`settings-${s.id}-title`" class="text-lg font-semibold leading-tight text-text-primary">
+                  {{ t(`settings.sections.${s.id}.title`) }}
+                </h2>
+                <SbBadge v-if="s.experimental" tone="warning" size="sm" data-section-experimental>
+                  {{ t('settings.experimental') }}
+                </SbBadge>
+              </div>
               <p class="mt-1 text-sm text-text-secondary">{{ t(`settings.sections.${s.id}.description`) }}</p>
               <p v-if="sectionNeedsRestart(s)" data-section-restart class="mt-1 text-xs text-text-secondary">
                 {{ t('settings.appliesAfterRestart') }}
