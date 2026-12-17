@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any, Final, Literal
 from urllib.parse import urlparse
 
-from sendspin_bridge.services.diagnostics.log_analysis import summarize_issue_logs
+from sendspin_bridge.services.diagnostics.log_analysis import extract_log_level, summarize_issue_logs
 
 MAX_DESCRIPTION_CHARS: Final[int] = 1000
 MAX_PROMPT_CHARS: Final[int] = 10_000
@@ -35,6 +35,12 @@ language of the user's description, at most 120 words. Name any suggested settin
 its exact scope, key, and a valid value from its type/options/range that differs from its current value. \
 Leave it as [] when no setting change helps.
 - analysis: the likely technical cause for the developers of Sendspin Bluetooth Bridge, in English, at most 120 words."""
+
+_MCP_TOOLS_HINT: Final[str] = (
+    "If you have Sendspin Bluetooth Bridge MCP tools available (such as bridge_status, speaker_detail, "
+    "diagnostics_summary, or tail_logs), you may call read-only tools first to verify live state before "
+    "returning the single JSON object."
+)
 
 
 @dataclass(frozen=True)
@@ -735,6 +741,82 @@ def _format_settings_block(
     return "\n".join(lines)
 
 
+def _speaker_adapter_label(dev: dict[str, Any]) -> str:
+    raw_bt = dev.get("bluetooth")
+    bt: dict[str, Any] = raw_bt if isinstance(raw_bt, dict) else {}
+    raw_bt_adapter = bt.get("adapter")
+    bt_adapter: dict[str, Any] = raw_bt_adapter if isinstance(raw_bt_adapter, dict) else {}
+    hci = str(bt_adapter.get("hci") or "").strip()
+    if hci:
+        return hci
+    raw_backend = dev.get("backend")
+    backend: dict[str, Any] = raw_backend if isinstance(raw_backend, dict) else {}
+    return str(backend.get("adapter") or "unknown").strip() or "unknown"
+
+
+def _speaker_aliases(live_devices: list[dict[str, Any]]) -> dict[str, str]:
+    aliases: dict[str, str] = {}
+    for idx, dev in enumerate(live_devices, start=1):
+        alias = f"speaker_{idx}"
+        for key in ("id", "config_id", "name"):
+            val = str(dev.get(key) or "").strip()
+            if val:
+                aliases[val] = alias
+    return aliases
+
+
+def _format_issue_entry(issue: dict[str, Any], aliases: dict[str, str], replacements: dict[str, str]) -> str:
+    key = str(issue.get("key") or issue.get("code") or "").strip()
+    if not key:
+        return ""
+    raw_params = issue.get("params")
+    params: dict[str, Any] = raw_params if isinstance(raw_params, dict) else {}
+    dev_name = str(issue.get("device_name") or params.get("device") or "").strip()
+    meta: list[str] = []
+    if dev_name:
+        alias = aliases.get(dev_name)
+        if not alias:
+            cleaned_name, _ = redact_text(dev_name, replacements)
+            alias = cleaned_name
+        meta.append(alias)
+    attempt = params.get("attempt")
+    if attempt is not None and not isinstance(attempt, bool):
+        meta.append(f"attempt={attempt}")
+    return f"{key} ({', '.join(meta)})" if meta else key
+
+
+def _collect_prompt_log_lines(log_lines: list[str], *, max_lines: int) -> list[str]:
+    issue_summary = summarize_issue_logs(log_lines, max_lines=max_lines)
+    raw_issues = issue_summary.get("issue_lines")
+    selected: list[str] = [str(line) for line in raw_issues][:max_lines] if isinstance(raw_issues, list) else []
+    if len(selected) >= max_lines:
+        return selected
+
+    def _msg_sig(line: str, level: str) -> str:
+        marker = f" - {level} - "
+        return line.partition(marker)[2] or line
+
+    seen_sigs: set[str] = set()
+    for line in selected:
+        lvl = extract_log_level(line)
+        seen_sigs.add(_msg_sig(line, lvl) if lvl else line)
+
+    extra_rev: list[str] = []
+    for line in reversed(log_lines):
+        lvl = extract_log_level(line)
+        if lvl not in ("WARNING", "ERROR", "CRITICAL"):
+            continue
+        sig = _msg_sig(line, lvl)
+        if sig in seen_sigs:
+            continue
+        seen_sigs.add(sig)
+        extra_rev.append(line)
+        if len(selected) + len(extra_rev) >= max_lines:
+            break
+
+    return (list(reversed(extra_rev)) + selected)[-max_lines:]
+
+
 def build_ai_troubleshoot_prompt(
     *,
     description: str,
@@ -744,6 +826,8 @@ def build_ai_troubleshoot_prompt(
     log_lines: list[str],
     live_devices: list[dict[str, Any]] | None = None,
     device_id: str | None = None,
+    hardware_summary: dict[str, Any] | None = None,
+    allow_mcp_tools: bool = False,
 ) -> tuple[str, dict[tuple[str, str], AllowedSetting], int]:
     """Assemble a sanitized, size-bounded LLM troubleshooting prompt."""
     clean_description = str(description or "").strip()[:MAX_DESCRIPTION_CHARS]
@@ -752,6 +836,7 @@ def build_ai_troubleshoot_prompt(
 
     live_devices = live_devices or []
     replacements = _personal_identifiers(diagnostics, config, live_devices)
+    aliases = _speaker_aliases(live_devices)
     total_redactions = 0
 
     redacted_description, n_desc = redact_text(clean_description, replacements)
@@ -762,7 +847,7 @@ def build_ai_troubleshoot_prompt(
     raw_ma = diagnostics.get("ma_integration")
     ma_info: dict[str, Any] = raw_ma if isinstance(raw_ma, dict) else {}
     issues = [i for i in (recovery_snapshot.get("issues") or []) if isinstance(i, dict)]
-    issue_keys = [str(i.get("key") or "") for i in issues if i.get("key")]
+    formatted_issues = [text for i in issues if (text := _format_issue_entry(i, aliases, replacements))]
 
     detail_lines = [
         f"Bridge version: {diagnostics.get('version', '?')}",
@@ -771,8 +856,32 @@ def build_ai_troubleshoot_prompt(
         f"BlueZ: {env.get('bluez', '?')} (daemon={diagnostics.get('bluetooth_daemon', '?')})",
         f"D-Bus available: {bool(diagnostics.get('dbus_available', False))}",
         f"Music Assistant: connected={bool(ma_info.get('connected'))}, version={ma_info.get('version') or 'unknown'}",
-        f"Active recovery issues: {', '.join(issue_keys) if issue_keys else 'none'}",
+        f"Active recovery issues: {', '.join(formatted_issues) if formatted_issues else 'none'}",
     ]
+
+    hw = hardware_summary if isinstance(hardware_summary, dict) else {}
+    controllers = [c for c in (hw.get("controllers") or []) if isinstance(c, dict)]
+    if controllers:
+        detail_lines.append("Bluetooth controllers:")
+        for ctrl in controllers[:8]:
+            detail_lines.append(
+                f"  {ctrl.get('id', '?')}: powered={bool(ctrl.get('powered'))}, "
+                f"present={bool(ctrl.get('present'))}, devices={int(ctrl.get('device_count') or 0)}"
+            )
+
+    audio_sinks = [s for s in (hw.get("audio_sinks") or []) if isinstance(s, dict)]
+    if audio_sinks:
+        bt_sinks = sum(
+            1
+            for s in audio_sinks
+            if s.get("owner_kind") == "bluetooth" or str(s.get("name") or "").startswith("bluez_")
+        )
+        raw_default_sink = str(hw.get("default_sink") or "unknown")
+        clean_default_sink, n_sink = redact_text(raw_default_sink, replacements)
+        total_redactions += n_sink
+        detail_lines.append(
+            f"Audio sinks: {len(audio_sinks)} total ({bt_sinks} bluetooth, default={clean_default_sink})"
+        )
 
     target_live = _find_live_device(live_devices, device_id)
     if target_live:
@@ -784,7 +893,8 @@ def build_ai_troubleshoot_prompt(
         detail_lines.extend(
             [
                 "Target speaker (anonymized):",
-                f"  connected={bool(bt.get('connected'))}, streaming={bool(audio.get('streaming'))}, "
+                f"  adapter={_speaker_adapter_label(target_live)}, "
+                f"connected={bool(bt.get('connected'))}, streaming={bool(audio.get('streaming'))}, "
                 f"codec={bt.get('codec_name') or 'unknown'}, rssi_dbm={bt.get('rssi_dbm')}",
                 f"  muted={bool(audio.get('muted'))}, sink_muted={bool(audio.get('sink_muted'))}, "
                 f"volume={audio.get('volume')}, server_connected={bool(playback.get('server_connected'))}",
@@ -793,10 +903,26 @@ def build_ai_troubleshoot_prompt(
                 f"  health_code={health.get('code') or 'ok'}",
             ]
         )
+    elif live_devices:
+        detail_lines.append("Configured speakers (anonymized):")
+        for idx, dev in enumerate(live_devices[:12], start=1):
+            bt = dev.get("bluetooth") or {}
+            audio = dev.get("audio") or {}
+            timing = dev.get("timing") or {}
+            health = dev.get("health") or {}
+            delay_ms = (
+                audio.get("static_delay_ms")
+                if audio.get("static_delay_ms") is not None
+                else timing.get("static_delay_ms")
+            )
+            detail_lines.append(
+                f"  speaker_{idx}: adapter={_speaker_adapter_label(dev)}, "
+                f"connected={bool(bt.get('connected'))}, streaming={bool(audio.get('streaming'))}, "
+                f"codec={bt.get('codec_name') or 'unknown'}, rssi={bt.get('rssi_dbm')}, "
+                f"delay_ms={delay_ms}, health={health.get('code') or 'ok'}"
+            )
 
-    issue_summary = summarize_issue_logs(log_lines, max_lines=MAX_ERRORS)
-    raw_issues = issue_summary.get("issue_lines")
-    raw_error_lines = [str(line) for line in raw_issues][:MAX_ERRORS] if isinstance(raw_issues, list) else []
+    raw_error_lines = _collect_prompt_log_lines(log_lines, max_lines=MAX_ERRORS)
     sanitized_errors: list[str] = []
     for line in raw_error_lines:
         clean_line, n_err = redact_text(line, replacements)
@@ -809,6 +935,7 @@ def build_ai_troubleshoot_prompt(
     for with_descriptions, with_errors in ((True, True), (False, True), (False, False)):
         parts = [
             PROMPT_INSTRUCTIONS,
+            _MCP_TOOLS_HINT if allow_mcp_tools else "",
             "\n".join(detail_lines),
             f'The problem in the user\'s own words:\n"""\n{redacted_description}\n"""',
             _format_settings_block(allowed, with_descriptions=with_descriptions),

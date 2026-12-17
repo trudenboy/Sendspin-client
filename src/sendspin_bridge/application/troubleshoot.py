@@ -23,6 +23,7 @@ from sendspin_bridge.services.ha.ha_ai_task import (
     discover_ha_ai_tasks,
     query_ha_ai_task,
 )
+from sendspin_bridge.services.hardware.inventory import HardwareUnavailable, read_inventory
 
 
 def _live_devices_and_target(
@@ -66,6 +67,35 @@ def _collect_context_inputs(*, device_id: str | None = None, auth_enabled: bool 
         "diagnostics": diag,
         "recovery": recovery,
         "latency": latency,
+    }
+
+
+def _safe_hardware_summary() -> dict[str, Any]:
+    """Read Bluetooth controllers and PulseAudio sinks for troubleshooting prompts cleanly."""
+    try:
+        inv = read_inventory()
+    except (HardwareUnavailable, Exception):
+        return {}
+    return {
+        "controllers": [
+            {
+                "id": c.id,
+                "powered": bool(c.powered),
+                "present": bool(c.present),
+                "device_count": len(c.device_macs),
+            }
+            for c in inv.controllers
+        ],
+        "audio_sinks": [
+            {
+                "name": s.name,
+                "state": s.state,
+                "muted": s.muted,
+                "owner_kind": s.owner.kind if s.owner else None,
+            }
+            for s in inv.audio.sinks
+        ],
+        "default_sink": inv.audio.default_sink,
     }
 
 
@@ -117,6 +147,7 @@ def build_troubleshoot_prompt(
         log_lines=logs,
         live_devices=ctx["live_devices"],
         device_id=ctx["target"]["device_id"],
+        hardware_summary=_safe_hardware_summary(),
     )
     return {
         "prompt": prompt,
@@ -217,6 +248,8 @@ def start_ai_troubleshoot(
             log_lines=logs,
             live_devices=snapshot["live_devices"],
             device_id=snapshot["target"]["device_id"],
+            hardware_summary=_safe_hardware_summary(),
+            allow_mcp_tools=chosen.entity_id.startswith("conversation."),
         )
         ctx.progress(stage="querying_ha", entity_id=chosen.entity_id, entity_name=chosen.name)
         try:

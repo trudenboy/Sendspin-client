@@ -259,3 +259,107 @@ def test_validate_apply_changes_rejects_unlisted_keys_and_computes_restart():
     assert dev_upd == {"prefer_sbc": True}
     assert restart is True
     assert json.dumps(bridge_upd)
+
+
+def test_bridge_prompt_includes_controllers_all_speakers_issue_attribution_warnings_and_mcp_hint():
+    cfg = _sample_config()
+    devices = [
+        {
+            "id": "rt-1",
+            "config_id": "cfg-1",
+            "name": "ENEBY20",
+            "backend": {"type": "bluetooth_a2dp", "adapter": "hci0", "mac": "FC:58:FA:EB:08:6C"},
+            "bluetooth": {
+                "connected": True,
+                "adapter": {"hci": "hci0"},
+                "codec_name": "sbc",
+                "rssi_dbm": -24,
+            },
+            "audio": {"streaming": True, "static_delay_ms": 0.0},
+            "timing": {},
+            "health": {"code": "streaming"},
+        },
+        {
+            "id": "rt-2",
+            "config_id": "cfg-2",
+            "name": "Timebox-Evo-audio",
+            "backend": {"type": "bluetooth_a2dp", "adapter": "hci1", "mac": "B1:21:81:CC:7E:77"},
+            "bluetooth": {
+                "connected": False,
+                "adapter": {"hci": "hci1"},
+                "codec_name": None,
+                "rssi_dbm": None,
+            },
+            "audio": {"streaming": False, "static_delay_ms": 330.0},
+            "timing": {},
+            "health": {"code": "reconnecting"},
+        },
+    ]
+    recovery = {
+        "issues": [
+            {
+                "key": "disconnected",
+                "device_name": "Timebox-Evo-audio",
+                "params": {"device": "Timebox-Evo-audio", "attempt": 9},
+            }
+        ]
+    }
+    hardware_summary = {
+        "controllers": [
+            {"id": "hci0", "powered": True, "present": True, "device_count": 1},
+            {"id": "hci1", "powered": True, "present": True, "device_count": 1},
+        ],
+        "audio_sinks": [
+            {"name": "sendspin_fallback", "state": "idle", "muted": False, "owner_kind": "internal"},
+            {
+                "name": "bluez_sink.FC_58_FA_EB_08_6C.a2dp_sink",
+                "state": "running",
+                "muted": False,
+                "owner_kind": "bluetooth",
+            },
+        ],
+        "default_sink": "sendspin_fallback",
+    }
+    log_lines = [
+        "2026-12-17 23:00:48,368 - sendspin_bridge.bluetooth.manager - WARNING - Failed to connect (not connected after 5 status checks): br-connection-page-timeout",
+        "2026-12-17 23:01:09,604 - sendspin_bridge.bluetooth.manager - WARNING - Failed to connect (not connected after 5 status checks): br-connection-page-timeout",
+        "2026-12-17 23:02:00,000 - sendspin_bridge.bluetooth.manager - WARNING - Timebox-Evo-audio adapter timeout on B1:21:81:CC:7E:77",
+    ]
+
+    prompt_no_mcp, _, _ = build_ai_troubleshoot_prompt(
+        description="ENEBY20 works while adapter seems off",
+        diagnostics=_sample_diagnostics(),
+        recovery_snapshot=recovery,
+        config=cfg,
+        log_lines=log_lines,
+        live_devices=devices,
+        device_id=None,
+        hardware_summary=hardware_summary,
+        allow_mcp_tools=False,
+    )
+    assert "Bluetooth controllers:" in prompt_no_mcp
+    assert "hci0: powered=True, present=True, devices=1" in prompt_no_mcp
+    assert "Audio sinks: 2 total (1 bluetooth, default=sendspin_fallback)" in prompt_no_mcp
+    assert "Active recovery issues: disconnected (speaker_2, attempt=9)" in prompt_no_mcp
+    assert "Configured speakers (anonymized):" in prompt_no_mcp
+    assert "speaker_1: adapter=hci0, connected=True, streaming=True, codec=sbc" in prompt_no_mcp
+    assert "speaker_2: adapter=hci1, connected=False, streaming=False" in prompt_no_mcp
+    assert "br-connection-page-timeout" in prompt_no_mcp
+    assert prompt_no_mcp.count("br-connection-page-timeout") == 1
+    assert "ENEBY20" not in prompt_no_mcp
+    assert "Timebox-Evo-audio" not in prompt_no_mcp
+    assert "B1:21:81:CC:7E:77" not in prompt_no_mcp
+    assert "call read-only tools first" not in prompt_no_mcp
+
+    prompt_with_mcp, _, _ = build_ai_troubleshoot_prompt(
+        description="Check adapter state",
+        diagnostics=_sample_diagnostics(),
+        recovery_snapshot=recovery,
+        config=cfg,
+        log_lines=log_lines,
+        live_devices=devices,
+        device_id=None,
+        hardware_summary=hardware_summary,
+        allow_mcp_tools=True,
+    )
+    assert "Sendspin Bluetooth Bridge MCP tools" in prompt_with_mcp

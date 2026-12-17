@@ -241,6 +241,13 @@ const RAW_SECTIONS: readonly SectionDef[] = [
       },
       { key: 'HA_AREA_NAME_ASSIST_ENABLED', kind: 'toggle' },
       { key: 'HA_CORE_URL', kind: 'text', placeholder: 'auto', advanced: true },
+    ],
+    after: ['areaMap'],
+  },
+  {
+    id: 'mcp',
+    icon: 'mcp',
+    fields: [
       { key: 'MCP_ENABLED', kind: 'toggle' },
       {
         key: 'MCP_HA_DISCOVERY_PROFILE',
@@ -248,7 +255,7 @@ const RAW_SECTIONS: readonly SectionDef[] = [
         visible: (c) => getPath(c, 'MCP_ENABLED') === true,
       },
     ],
-    after: ['mcpConnect', 'areaMap'],
+    after: ['mcpConnect'],
   },
   {
     id: 'security',
@@ -320,7 +327,7 @@ export const COMPONENT_SEARCH_TERMS: Readonly<Record<SectionComponent, readonly 
   latencyAssistant: ['sync', 'latency', 'calibration', 'delay', 'music assistant'],
   adapters: ['adapter', 'bluetooth', 'hci', 'mac', 'dongle', 'controller'],
   haStatus: ['home assistant', 'mqtt', 'mosquitto', 'rest', 'mdns', 'hacs', 'broker', 'integration'],
-  mcpConnect: ['mcp', 'ai', 'agent', 'claude', 'cursor', 'vscode', 'antigravity', 'chatgpt', 'deepseek', 'assist', 'token', 'connect'],
+  mcpConnect: ['mcp', 'model context protocol', 'ai', 'agent', 'llm', 'streamable http', 'json-rpc', 'assist', 'token', 'connect'],
   areaMap: ['area', 'room', 'zone', 'home assistant', 'lookup', 'map'],
   password: ['password', 'pass', 'login', 'authentication', 'security'],
   tokens: ['token', 'api', 'bearer', 'access', 'home assistant'],

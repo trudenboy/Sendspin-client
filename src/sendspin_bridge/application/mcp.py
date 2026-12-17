@@ -33,6 +33,7 @@ from sendspin_bridge.services.ha.ha_mcp_discovery import (
     get_mcp_discovery_state,
     withdraw_mcp_server,
 )
+from sendspin_bridge.services.hardware.inventory import HardwareUnavailable, read_inventory
 
 logger = logging.getLogger(__name__)
 
@@ -140,19 +141,68 @@ def _resolve_speaker(speaker: str) -> tuple[str, dict[str, Any] | None]:
 # ---------------------------------------------------------------------------
 
 
+def _hardware_summary_for_mcp() -> dict[str, Any]:
+    """Return live Bluetooth controller and audio sink states for MCP tools."""
+    try:
+        inv = read_inventory()
+    except (HardwareUnavailable, Exception):
+        return {
+            "available": False,
+            "controllers": [],
+            "audio_cards": [],
+            "audio_sinks": [],
+            "default_sink": None,
+        }
+    return {
+        "available": True,
+        "controllers": [
+            {
+                "id": c.id,
+                "mac": c.mac,
+                "name": c.alias or c.name,
+                "powered": bool(c.powered),
+                "present": bool(c.present),
+                "device_count": len(c.device_macs),
+            }
+            for c in inv.controllers
+        ],
+        "audio_cards": [
+            {
+                "name": card.name,
+                "active_profile": card.active_profile,
+            }
+            for card in inv.audio.cards
+        ],
+        "audio_sinks": [
+            {
+                "name": s.name,
+                "state": s.state,
+                "muted": s.muted,
+                "volume": s.volume,
+                "owner_kind": s.owner.kind if s.owner else None,
+            }
+            for s in inv.audio.sinks
+        ],
+        "default_sink": inv.audio.default_sink,
+    }
+
+
 def tool_bridge_status() -> dict[str, Any]:
     """Return compact bridge status and speaker overview."""
     st = status_uc.build_status(auth_enabled=False)
     bridge = st.bridge
+    hw = _hardware_summary_for_mcp()
     speakers: list[dict[str, Any]] = []
     for dev in st.devices:
         bt = dev.bluetooth
+        adapter_id = (bt.adapter.hci or dev.backend.adapter) if bt else dev.backend.adapter
         speakers.append(
             {
                 "id": dev.id,
                 "config_id": dev.config_id,
                 "name": dev.name,
                 "enabled": dev.enabled,
+                "adapter": adapter_id,
                 "connected": bool(bt.connected) if bt else dev.playback.connected,
                 "streaming": dev.audio.streaming,
                 "muted": dev.audio.muted or dev.audio.sink_muted,
@@ -172,6 +222,7 @@ def tool_bridge_status() -> dict[str, Any]:
         "ma_connected": bridge.ma_connected,
         "verdict": bridge.verdict.model_dump(),
         "device_count": bridge.device_count,
+        "adapters": hw["controllers"],
         "speakers": speakers,
         "disabled_devices": [d.model_dump() for d in bridge.disabled_devices],
     }
@@ -225,6 +276,7 @@ def tool_diagnostics_summary() -> dict[str, Any]:
         },
         "issues": recovery.get("issues") or [],
         "latency_assistant": recovery.get("latency_assistant") or {},
+        "hardware": _hardware_summary_for_mcp(),
         "guidance_mode": guidance.get("mode"),
         "header_status": guidance.get("header_status"),
     }

@@ -1149,6 +1149,10 @@
         "title": "Home Assistant",
         "description": "Сущности в Home Assistant и названия комнат из его зон."
       },
+      "mcp": {
+        "title": "MCP и AI-агенты",
+        "description": "Встроенный сервер Model Context Protocol, токены доступа и подключение Home Assistant Assist и внешних AI-агентов."
+      },
       "security": {
         "title": "Безопасность",
         "description": "Вход, сессии и API-токены."
@@ -1547,7 +1551,13 @@
         "revoke": "Отозвать",
         "revokeConfirm": "Отозвать токен? Всё, что им пользуется, перестанет работать.",
         "newLabel": "Имя токена",
-        "create": "Создать токен",
+        "create": "Создать токен"
+      },
+      "mcpConnect": {
+        "title": "Подключение AI-агентов",
+        "help": "Подключайте любые MCP-совместимые клиенты и AI-агенты к этому мосту по протоколу Streamable HTTP.",
+        "tokensHeading": "Активные MCP-токены",
+        "tokensHelp": "Меняйте профиль доступа или отзывайте токены, которые используют Home Assistant и внешние AI-агенты.",
         "mcpProfile": "Профиль доступа MCP",
         "profileUpdated": "Профиль MCP токена обновлён",
         "mcpProfiles": {
@@ -1555,11 +1565,7 @@
           "read_only": "Только чтение (7 инструментов)",
           "control": "Управление (13 инструментов)",
           "troubleshoot": "Диагностика и фиксы (14 инструментов)"
-        }
-      },
-      "mcpConnect": {
-        "title": "Подключение AI-агентов",
-        "help": "Подключайте любых AI-ассистентов и IDE к этому мосту по протоколу Streamable HTTP MCP.",
+        },
         "saveFirst": "Сохраните настройки, чтобы активировать MCP-сервер и получить готовую конфигурацию подключения.",
         "activeBadge": "Активен на /mcp",
         "haAnnounced": "HA Discovery: анонсирован",
@@ -1572,14 +1578,12 @@
         "haDirectUrlHint": "Используйте прямой адрес моста в локальной сети или Docker — панель HA Ingress требует cookie браузера и не подходит внешним MCP-клиентам.",
         "dialog": {
           "title": "Подключение AI-агента к MCP-серверу Sendspin Bridge",
-          "subtitle": "Выберите клиент и уровень доступа, выпустите токен в один клик и скопируйте готовую инструкцию или конфиг.",
-          "clientLabel": "Целевой клиент",
-          "presets": {
-            "prompt": "Любой AI-агент (Промпт)",
-            "claude_code": "Claude Code CLI",
-            "json": "Claude Desktop / Cursor",
-            "vscode": "VS Code",
-            "home_assistant": "Home Assistant"
+          "subtitle": "Выберите профиль доступа, выпустите отдельный Bearer-токен и скопируйте стандартные параметры подключения Streamable HTTP MCP.",
+          "formatLabel": "Формат вывода",
+          "formats": {
+            "prompt": "Универсальный промпт",
+            "json": "JSON (mcpServers)",
+            "http": "Streamable HTTP"
           },
           "profileLabel": "Профиль доступа",
           "toolsCount": "{count} инстр.",
@@ -1594,16 +1598,10 @@
           "regenerateToken": "Выпустить новый токен",
           "tokenReady": "Токен создан и подставлен ниже",
           "tokenHint": "Создаёт отдельный Bearer-токен с выбранным профилем доступа MCP.",
-          "haGuideTitle": "Чек-лист настройки в Home Assistant",
-          "haStep1": "В режиме HA-аддона Supervisor автоматически находит Sendspin Bluetooth Bridge в Настройки → Устройства и службы → Model Context Protocol.",
-          "haStep2": "Для ручного подключения (или с другого инстанса HA) укажите URL и Bearer-токен ниже в интеграции Model Context Protocol.",
-          "haStep3": "Откройте настройки LLM-агента (например, Deepseek Flash или OpenAI Conversation) и отметьте Sendspin Bluetooth Bridge в списке доступных API.",
           "outputLabel": {
-            "prompt": "Скопируйте этот промпт любому AI-агенту",
-            "claude_code": "Выполните эту команду в терминале",
-            "json": "Вставьте в раздел mcpServers конфига JSON",
-            "vscode": "Вставьте в файл .vscode/mcp.json",
-            "home_assistant": "Параметры подключения для Home Assistant MCP"
+            "prompt": "Скопируйте универсальный промпт подключения MCP",
+            "json": "Стандартная JSON-конфигурация mcpServers",
+            "http": "Эндпоинт и заголовки Streamable HTTP"
           },
           "copyBtn": "Копировать",
           "copiedBtn": "Скопировано",

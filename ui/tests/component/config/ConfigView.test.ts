@@ -116,11 +116,22 @@ describe('ConfigView (settings)', () => {
       'Bridge sync',
       'Bluetooth',
       'Home Assistant',
+      'MCP & AI agents',
       'Security',
       'Updates',
       'Guidance',
       'Backup',
     ])
+  })
+
+  it('keeps all MCP configuration in the dedicated MCP section rather than Home Assistant', async () => {
+    const w = await mountView({ ...BASE, MCP_ENABLED: true })
+    const mcpLabels = w.get('#settings-mcp').findAll('label').map((l) => l.text())
+    const haLabels = w.get('#settings-homeAssistant').findAll('label').map((l) => l.text())
+    expect(mcpLabels).toContain('Built-in MCP server')
+    expect(mcpLabels).toContain('Home Assistant MCP access profile')
+    expect(haLabels).not.toContain('Built-in MCP server')
+    expect(haLabels).not.toContain('Home Assistant MCP access profile')
   })
 
   it('shows experimental bridge sync controls in a dedicated badge-marked section and keeps output latency compensation in Audio', async () => {

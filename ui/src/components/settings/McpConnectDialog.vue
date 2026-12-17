@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Bot, Check, CheckCircle2, ClipboardCopy, KeyRound, PlugZap, Sparkles, Terminal, Wrench } from 'lucide-vue-next'
+import { Braces, Check, CheckCircle2, ClipboardCopy, Globe, KeyRound, PlugZap, Sparkles } from 'lucide-vue-next'
 import { SbBadge, SbButton, SbDialog } from '@/kit'
 import { issueToken, type McpProfile } from '@/api/auth'
 import { ApiError, apiUrl } from '@/api/client'
@@ -9,7 +9,7 @@ import type { McpStatus } from '@/api/diagnostics'
 import { useNotificationStore } from '@/stores/notifications'
 import { copyToClipboard } from '@/utils/clipboard'
 
-type ClientPreset = 'prompt' | 'claude_code' | 'json' | 'vscode' | 'home_assistant'
+type OutputFormat = 'prompt' | 'json' | 'http'
 type ActiveMcpProfile = Exclude<McpProfile, 'disabled'>
 
 const props = defineProps<{
@@ -30,21 +30,14 @@ const open = computed({
 const { t } = useI18n()
 const notifications = useNotificationStore()
 
-const PRESET_DEFAULT_LABELS: Record<ClientPreset, string> = {
-  prompt: 'mcp-ai-agent',
-  claude_code: 'mcp-claude-code',
-  json: 'mcp-cursor',
-  vscode: 'mcp-vscode',
-  home_assistant: 'mcp-home-assistant',
-}
-
-const PRESETS: readonly ClientPreset[] = ['prompt', 'claude_code', 'json', 'vscode', 'home_assistant']
+const FORMATS: readonly OutputFormat[] = ['prompt', 'json', 'http']
 const ACTIVE_PROFILES: readonly ActiveMcpProfile[] = ['read_only', 'control', 'troubleshoot']
+const DEFAULT_TOKEN_LABEL = 'mcp-client'
 
-const preset = ref<ClientPreset>('prompt')
+const format = ref<OutputFormat>('prompt')
 const profile = ref<ActiveMcpProfile>('control')
 const endpointUrl = ref('')
-const tokenLabel = ref(PRESET_DEFAULT_LABELS.prompt)
+const tokenLabel = ref(DEFAULT_TOKEN_LABEL)
 const issuedToken = ref<string | null>(null)
 const creating = ref(false)
 const copied = ref(false)
@@ -64,7 +57,7 @@ watch(
   (isOpen) => {
     if (isOpen) {
       endpointUrl.value = defaultEndpoint()
-      tokenLabel.value = PRESET_DEFAULT_LABELS[preset.value]
+      tokenLabel.value = DEFAULT_TOKEN_LABEL
       testResult.value = null
       copied.value = false
     } else {
@@ -74,10 +67,7 @@ watch(
   },
 )
 
-watch(preset, (next, prev) => {
-  if (tokenLabel.value === PRESET_DEFAULT_LABELS[prev]) {
-    tokenLabel.value = PRESET_DEFAULT_LABELS[next]
-  }
+watch(format, () => {
   copied.value = false
 })
 
@@ -92,33 +82,27 @@ const snippet = computed(() => {
   const tok = displayToken.value
   const withHeader = needsAuthHeader.value
 
-  if (preset.value === 'claude_code') {
-    if (!withHeader) return `claude mcp add --transport http sendspin-bt-bridge "${url}"`
-    return `claude mcp add --transport http sendspin-bt-bridge "${url}" --header "Authorization: Bearer ${tok}"`
-  }
-
-  if (preset.value === 'json') {
-    const serverCfg: Record<string, unknown> = { url }
+  if (format.value === 'json') {
+    const serverCfg: Record<string, unknown> = { type: 'http', url }
     if (withHeader) serverCfg.headers = { Authorization: `Bearer ${tok}` }
     return JSON.stringify({ mcpServers: { 'sendspin-bt-bridge': serverCfg } }, null, 2)
   }
 
-  if (preset.value === 'vscode') {
-    const serverCfg: Record<string, unknown> = { type: 'http', url }
-    if (withHeader) serverCfg.headers = { Authorization: `Bearer ${tok}` }
-    return JSON.stringify({ servers: { 'sendspin-bt-bridge': serverCfg } }, null, 2)
+  if (format.value === 'http') {
+    const lines = ['Transport: Streamable HTTP', 'Protocol: MCP 2025-03-26', `Endpoint URL: ${url}`]
+    if (props.status?.internal_url && props.status.internal_url !== url) {
+      lines.push(`Internal URL: ${props.status.internal_url}`)
+    }
+    lines.push(
+      withHeader
+        ? `Header: Authorization: Bearer ${tok}`
+        : 'Authentication: none required (standalone auth disabled, read-only profile)',
+    )
+    return lines.join('\n')
   }
 
-  if (preset.value === 'home_assistant') {
-    const haUrl = props.status?.internal_url || url
-    return [
-      `URL: ${haUrl}`,
-      withHeader ? `Authorization: Bearer ${tok}` : 'Authentication: not required in standalone read-only mode',
-    ].join('\n')
-  }
-
-  // 'prompt' preset: universal self-connecting instructions for any MCP-capable AI agent
-  const serverCfg: Record<string, unknown> = { url }
+  // 'prompt' format: universal Streamable HTTP self-connect instructions
+  const serverCfg: Record<string, unknown> = { type: 'http', url }
   if (withHeader) serverCfg.headers = { Authorization: `Bearer ${tok}` }
   const fallbackJson = JSON.stringify({ mcpServers: { 'sendspin-bt-bridge': serverCfg } })
   const headerLine = withHeader
@@ -126,16 +110,16 @@ const snippet = computed(() => {
     : '- Header: none required (standalone auth disabled, read-only profile)'
 
   return [
-    'Connect yourself to the Sendspin Bluetooth Bridge MCP server.',
+    'Connect to the Sendspin Bluetooth Bridge MCP server.',
     '',
     'Connection details:',
     '- Server name: sendspin-bt-bridge',
-    '- Transport: Streamable HTTP (type: "http")',
+    '- Transport: Streamable HTTP (MCP 2025-03-26)',
     `- URL: ${url}`,
     headerLine,
     '',
     'Steps:',
-    '1. Add this remote Streamable HTTP MCP server to your MCP configuration (prefer environment/secret storage if available).',
+    '1. Register this remote Streamable HTTP MCP server in your configuration (prefer environment/secret storage if supported).',
     '2. List tools and call bridge_status to confirm live connectivity.',
     '',
     'Generic JSON fallback:',
@@ -152,7 +136,7 @@ function toolCountFor(p: ActiveMcpProfile): number {
 async function generateToken() {
   creating.value = true
   try {
-    const cleanLabel = tokenLabel.value.trim() || PRESET_DEFAULT_LABELS[preset.value]
+    const cleanLabel = tokenLabel.value.trim() || DEFAULT_TOKEN_LABEL
     const res = await issueToken(cleanLabel, profile.value)
     issuedToken.value = res.token
     emit('tokenCreated')
@@ -234,37 +218,36 @@ async function testConnection() {
     <div class="space-y-4 text-sm">
       <p class="text-[13px] text-text-secondary">{{ t('settings.parts.mcpConnect.dialog.subtitle') }}</p>
 
-      <!-- Client preset tabs -->
+      <!-- Output format tabs -->
       <div>
         <p class="mb-1.5 text-xs font-medium tracking-wide text-text-secondary uppercase">
-          {{ t('settings.parts.mcpConnect.dialog.clientLabel') }}
+          {{ t('settings.parts.mcpConnect.dialog.formatLabel') }}
         </p>
         <div class="flex flex-wrap gap-1.5" role="tablist">
           <button
-            v-for="p in PRESETS"
-            :key="p"
+            v-for="f in FORMATS"
+            :key="f"
             type="button"
             role="tab"
-            :aria-selected="preset === p"
+            :aria-selected="format === f"
             class="inline-flex items-center gap-1.5 rounded-(--radius-button) border px-3 py-1.5 text-xs font-medium transition-colors"
             :class="
-              preset === p
+              format === f
                 ? 'border-primary bg-primary/12 text-primary-text'
                 : 'border-border bg-surface-card text-text-secondary hover:bg-surface-secondary hover:text-text-primary'
             "
-            @click="preset = p"
+            @click="format = f"
           >
-            <Sparkles v-if="p === 'prompt'" class="size-3.5" aria-hidden="true" />
-            <Terminal v-else-if="p === 'claude_code'" class="size-3.5" aria-hidden="true" />
-            <Wrench v-else-if="p === 'home_assistant'" class="size-3.5" aria-hidden="true" />
-            <Bot v-else class="size-3.5" aria-hidden="true" />
-            {{ t(`settings.parts.mcpConnect.dialog.presets.${p}`) }}
+            <Sparkles v-if="f === 'prompt'" class="size-3.5" aria-hidden="true" />
+            <Braces v-else-if="f === 'json'" class="size-3.5" aria-hidden="true" />
+            <Globe v-else class="size-3.5" aria-hidden="true" />
+            {{ t(`settings.parts.mcpConnect.dialog.formats.${f}`) }}
           </button>
         </div>
       </div>
 
       <!-- Profile selector -->
-      <div v-if="preset !== 'home_assistant'">
+      <div>
         <p class="mb-1.5 text-xs font-medium tracking-wide text-text-secondary uppercase">
           {{ t('settings.parts.mcpConnect.dialog.profileLabel') }}
         </p>
@@ -282,7 +265,7 @@ async function testConnection() {
             @click="profile = p"
           >
             <div class="flex items-center justify-between gap-2">
-              <span class="font-medium text-text-primary">{{ t(`settings.parts.tokens.mcpProfiles.${p}`) }}</span>
+              <span class="font-medium text-text-primary">{{ t(`settings.parts.mcpConnect.mcpProfiles.${p}`) }}</span>
               <SbBadge variant="neutral">{{ t('settings.parts.mcpConnect.dialog.toolsCount', { count: toolCountFor(p) }) }}</SbBadge>
             </div>
             <p class="mt-1 text-xs text-text-secondary">{{ t(`settings.parts.mcpConnect.dialog.profileDesc.${p}`) }}</p>
@@ -342,24 +325,11 @@ async function testConnection() {
         </p>
       </div>
 
-      <!-- Home Assistant specific guidance -->
-      <div
-        v-if="preset === 'home_assistant'"
-        class="rounded-(--radius-card) border border-info/30 bg-info/8 p-3 text-xs text-text-secondary"
-      >
-        <p class="font-medium text-text-primary">{{ t('settings.parts.mcpConnect.dialog.haGuideTitle') }}</p>
-        <ol class="mt-1.5 list-decimal space-y-1 pl-4">
-          <li>{{ t('settings.parts.mcpConnect.dialog.haStep1') }}</li>
-          <li>{{ t('settings.parts.mcpConnect.dialog.haStep2') }}</li>
-          <li>{{ t('settings.parts.mcpConnect.dialog.haStep3') }}</li>
-        </ol>
-      </div>
-
-      <!-- Generated snippet / self-connect prompt -->
+      <!-- Generated standard MCP setup snippet -->
       <div>
         <div class="mb-1.5 flex items-center justify-between gap-2">
           <span class="text-xs font-medium text-text-secondary">
-            {{ t(`settings.parts.mcpConnect.dialog.outputLabel.${preset}`) }}
+            {{ t(`settings.parts.mcpConnect.dialog.outputLabel.${format}`) }}
           </span>
           <SbButton variant="outline" size="sm" @click="copySnippet">
             <Check v-if="copied" class="size-3.5 text-success" aria-hidden="true" />

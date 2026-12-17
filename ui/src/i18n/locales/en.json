@@ -1149,6 +1149,10 @@
         "title": "Home Assistant",
         "description": "Entities in Home Assistant and room names from its areas."
       },
+      "mcp": {
+        "title": "MCP & AI agents",
+        "description": "Built-in Model Context Protocol server, access tokens and setup for Home Assistant Assist and external AI agents."
+      },
       "security": {
         "title": "Security",
         "description": "Sign-in, sessions and API tokens."
@@ -1547,7 +1551,13 @@
         "revoke": "Revoke",
         "revokeConfirm": "Revoke this token? Anything using it stops working.",
         "newLabel": "Token name",
-        "create": "Create token",
+        "create": "Create token"
+      },
+      "mcpConnect": {
+        "title": "AI agent connection",
+        "help": "Connect any MCP-compatible client or AI agent to this bridge over Streamable HTTP.",
+        "tokensHeading": "Active MCP tokens",
+        "tokensHelp": "Change the capability profile or revoke tokens used by Home Assistant and external AI agents.",
         "mcpProfile": "MCP access profile",
         "profileUpdated": "Token MCP profile updated",
         "mcpProfiles": {
@@ -1555,11 +1565,7 @@
           "read_only": "Read only (7 tools)",
           "control": "Control (13 tools)",
           "troubleshoot": "Troubleshoot (14 tools)"
-        }
-      },
-      "mcpConnect": {
-        "title": "AI agent connection",
-        "help": "Connect any AI assistant or IDE to this bridge over Streamable HTTP MCP.",
+        },
         "saveFirst": "Save settings to activate the MCP server and generate connection configs for AI agents.",
         "activeBadge": "Active at /mcp",
         "haAnnounced": "HA Discovery: announced",
@@ -1572,14 +1578,12 @@
         "haDirectUrlHint": "Use the direct bridge URL from your LAN or Docker network — Home Assistant Ingress panels require browser cookies and cannot authenticate external MCP clients.",
         "dialog": {
           "title": "Connect AI agent to Sendspin Bridge MCP",
-          "subtitle": "Pick your client, choose an access level, issue a dedicated token in one click, and copy the ready-to-use setup.",
-          "clientLabel": "Target client",
-          "presets": {
-            "prompt": "Any AI agent (Prompt)",
-            "claude_code": "Claude Code CLI",
-            "json": "Claude Desktop / Cursor",
-            "vscode": "VS Code",
-            "home_assistant": "Home Assistant"
+          "subtitle": "Choose a capability profile, issue a dedicated bearer token, and copy standard Streamable HTTP MCP connection details.",
+          "formatLabel": "Output format",
+          "formats": {
+            "prompt": "Universal prompt",
+            "json": "JSON (mcpServers)",
+            "http": "Streamable HTTP"
           },
           "profileLabel": "Capability profile",
           "toolsCount": "{count} tools",
@@ -1594,16 +1598,10 @@
           "regenerateToken": "Issue new token",
           "tokenReady": "Token created and inserted below",
           "tokenHint": "Generates a dedicated bearer token with the selected capability profile.",
-          "haGuideTitle": "Home Assistant integration checklist",
-          "haStep1": "As an HA add-on, Supervisor auto-discovers Sendspin Bluetooth Bridge in Settings → Devices & Services → Model Context Protocol.",
-          "haStep2": "To add manually (or from another HA instance), use the URL and Bearer token shown below in the Model Context Protocol integration.",
-          "haStep3": "Open your LLM agent (e.g. Deepseek Flash or OpenAI Conversation) and enable Sendspin Bluetooth Bridge in its Home Assistant / LLM APIs list.",
           "outputLabel": {
-            "prompt": "Copy this prompt into any AI agent",
-            "claude_code": "Run this command in your terminal",
-            "json": "Paste into mcpServers config JSON",
-            "vscode": "Paste into .vscode/mcp.json",
-            "home_assistant": "Home Assistant MCP connection details"
+            "prompt": "Copy this universal MCP setup prompt",
+            "json": "Standard mcpServers JSON configuration",
+            "http": "Streamable HTTP endpoint and headers"
           },
           "copyBtn": "Copy",
           "copiedBtn": "Copied",

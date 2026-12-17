@@ -201,6 +201,95 @@ def test_mcp_profile_isolation_tools_resources_prompts_and_redaction():
         )
         assert bad_apply.json()["result"]["isError"] is True
 
+        # bridge_status and diagnostics_summary include live hardware controllers and audio sinks
+        from sendspin_bridge.services.audio.sink_inventory import LocalCard
+        from sendspin_bridge.services.hardware.capabilities import build_capabilities
+        from sendspin_bridge.services.hardware.inventory import (
+            AudioFacts,
+            ControllerFacts,
+            EndpointFacts,
+            EndpointOwnerFacts,
+            InventoryRead,
+        )
+
+        fake_inv = InventoryRead(
+            as_of="2026-10-31T00:00:00+00:00",
+            stale=False,
+            stale_after_s=2,
+            capabilities=build_capabilities(
+                bluetooth=True,
+                dbus=True,
+                server_name="PulseAudio",
+                capture=False,
+                default_sink=True,
+            ),
+            controllers=(
+                ControllerFacts(
+                    id="hci0",
+                    id_synthetic=False,
+                    mac="00:11:22:33:44:55",
+                    name="bt-host",
+                    alias="bt-host",
+                    powered=True,
+                    present=True,
+                    class_of_device="0x6c0000",
+                    device_macs=("AA:BB:CC:DD:EE:FF",),
+                ),
+            ),
+            devices=(),
+            audio=AudioFacts(
+                cards=(
+                    LocalCard(
+                        name="bluez_card.AA_BB_CC_DD_EE_FF",
+                        driver="module-bluez5-device.c",
+                        active_profile="a2dp_sink",
+                        profiles=(),
+                        ports=(),
+                    ),
+                ),
+                sinks=(
+                    EndpointFacts(
+                        kind="sink",
+                        name="bluez_sink.AA_BB_CC_DD_EE_FF.a2dp_sink",
+                        description="Kitchen JBL",
+                        state="running",
+                        sample_spec="s16le 2ch 44100Hz",
+                        muted=False,
+                        volume=50,
+                        active_port=None,
+                        active_port_available=None,
+                        identifiers={},
+                        monitor_of=None,
+                        owner=EndpointOwnerFacts(kind="bluetooth", bluetooth="AA:BB:CC:DD:EE:FF"),
+                    ),
+                ),
+                default_sink="sendspin_fallback",
+            ),
+            degraded=(),
+        )
+        with patch("sendspin_bridge.application.mcp.read_inventory", return_value=fake_inv):
+            bs_call = _mcp_post(client, "tools/call", {"name": "bridge_status", "arguments": {}}, token=tok_ro)
+            ds_call = _mcp_post(client, "tools/call", {"name": "diagnostics_summary", "arguments": {}}, token=tok_ro)
+        assert bs_call.status_code == 200
+        bs_data = bs_call.json()["result"]["structuredContent"]
+        assert bs_data["adapters"] == [
+            {
+                "id": "hci0",
+                "mac": "00:11:22:33:44:55",
+                "name": "bt-host",
+                "powered": True,
+                "present": True,
+                "device_count": 1,
+            }
+        ]
+        ds_data = ds_call.json()["result"]["structuredContent"]
+        assert ds_data["hardware"]["available"] is True
+        assert ds_data["hardware"]["controllers"][0]["powered"] is True
+        assert ds_data["hardware"]["audio_cards"] == [
+            {"name": "bluez_card.AA_BB_CC_DD_EE_FF", "active_profile": "a2dp_sink"}
+        ]
+        assert ds_data["hardware"]["audio_sinks"][0]["owner_kind"] == "bluetooth"
+
         ok_apply = _mcp_post(
             client,
             "tools/call",
@@ -256,6 +345,7 @@ def test_mcp_diagnostics_status_token_patch_and_ha_discovery_sync(monkeypatch, t
         return "disc-uuid-99"
 
     monkeypatch.setattr("sendspin_bridge.application.mcp.announce_mcp_server", _fake_announce)
+    monkeypatch.setattr("sendspin_bridge.application.mcp.resolve_web_port", lambda: 8080)
     monkeypatch.setattr(
         "sendspin_bridge.application.mcp.get_mcp_discovery_state",
         lambda: {
