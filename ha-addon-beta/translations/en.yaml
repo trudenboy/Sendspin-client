@@ -1,70 +1,30 @@
 ---
 configuration:
   sendspin_server:
-    name: "Music Assistant server"
-    description: >-
-      Hostname or IP of the Music Assistant server (no scheme prefix, no port,
-      no path — just `192.168.1.11` or `ma.local`). Use "auto" to discover the
-      server automatically via mDNS (recommended for most setups).
+    name: Music Assistant server
+    description: Hostname or IP of the Music Assistant server (no scheme prefix, no port,
+      no path — just `192.168.1.11` or `ma.local`). Use "auto" to discover the server automatically
+      via mDNS (recommended for most setups).
   sendspin_port:
-    name: "Sendspin port"
-    description: >-
-      WebSocket port exposed by the Music Assistant Sendspin provider. The
-      default 8927 matches the upstream MA default; only change it if your
-      MA instance is bound to a non-standard port. Existing setups with the
-      legacy 9000 still work — the bridge auto-detects and shifts to the
-      actually open port at startup.
+    name: Sendspin port
+    description: WebSocket port exposed by the Music Assistant Sendspin provider. The default
+      8927 matches the upstream MA default; only change it if your MA instance is bound to
+      a non-standard port. Existing setups with the legacy 9000 still work — the bridge auto-detects
+      and shifts to the actually open port at startup.
   base_listen_port:
-    name: "Base player listen port"
-    description: >-
-      Starting port used for automatically assigned Sendspin player listeners.
-      Leave empty to use the default range for this install. Individual
-      Bluetooth devices can still override their own listen_port values.
+    name: Base player listen port
+    description: Starting port used for automatically assigned Sendspin player listeners.
+      Leave empty to use the default range for this install. Individual Bluetooth devices
+      can still override their own listen_port values.
   bridge_name:
-    name: "Bridge name"
-    description: >-
-      Custom name for this bridge instance. Useful when running multiple
-      bridges on the same network. Leave empty to use the default name.
+    name: Bridge name
+    description: Custom name for this bridge instance. Useful when running multiple bridges
+      on the same network. Leave empty to use the default name.
   tz:
-    name: "Timezone"
-    description: >-
-      IANA timezone name (e.g. "Europe/Moscow", "America/New_York").
-      Leave empty to automatically use the Home Assistant system timezone.
-  bt_max_reconnect_fails:
-    name: "Max reconnect failures"
-    description: >-
-      Maximum consecutive reconnect failures before the bridge stops trying
-      to reconnect a device. Set to 0 for unlimited retries (default).
-  auth_enabled:
-    name: "Enable authentication"
-    description: >-
-      Enable password protection for the web UI. When enabled, users must
-      log in before accessing the bridge dashboard. Set the password in the
-      web UI after enabling this option.
+    name: Timezone
+    description: IANA timezone name (e.g. "Europe/Moscow", "America/New_York"). Leave empty
+      to automatically use the Home Assistant system timezone.
   log_level:
-    name: "Log level"
-    description: >-
-      Logging level for the bridge. Use "info" for normal operation or
-      "debug" for detailed troubleshooting output. Debug mode produces
-      significantly more log data.
-  bluetooth_adapters:
-    name: "Bluetooth adapters"
-    description: >-
-      Optional list of Bluetooth adapters available on this system.
-      Each entry needs an adapter ID (hci0, hci1 …) and optionally a MAC address.
-      Leave empty for automatic detection.
-    fields:
-      id:
-        name: "Adapter ID"
-        description: >-
-          Bluetooth adapter identifier (e.g. hci0, hci1). Used in the
-          per-device "adapter" field and in the Ingress web UI dropdowns.
-      mac:
-        name: "Adapter MAC"
-        description: >-
-          MAC address of this Bluetooth adapter (optional, for display only).
-      name:
-        name: "Adapter name"
-        description: >-
-          Display name for this Bluetooth adapter. Used in the web UI to
-          help identify adapters. Leave empty to use the adapter ID.
+    name: Log level
+    description: Logging level for the bridge. Use "info" for normal operation or "debug"
+      for detailed troubleshooting output. Debug mode produces significantly more log data.

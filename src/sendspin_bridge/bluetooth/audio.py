@@ -43,6 +43,29 @@ _A2DP_PROFILE_DELAY = 3.0
 _SINK_RETRY_DELAY = 3.0
 _SINK_RETRY_COUNT = int(os.environ.get("SINK_RETRY_COUNT", "5"))
 
+
+def _get_sink_retry_count() -> int:
+    """Resolve sink discovery retry count (env overrides config.json, clamped 1..30)."""
+    raw_env = os.environ.get("SINK_RETRY_COUNT", "").strip()
+    if raw_env:
+        try:
+            return max(1, min(30, int(raw_env)))
+        except ValueError:
+            pass
+    if _SINK_RETRY_COUNT != 5:
+        return max(1, min(30, int(_SINK_RETRY_COUNT)))
+    try:
+        from sendspin_bridge.config import load_config
+
+        cfg = load_config() or {}
+        raw_cfg = cfg.get("SINK_RETRY_COUNT")
+        if raw_cfg is not None and not isinstance(raw_cfg, bool):
+            return max(1, min(30, int(raw_cfg)))
+    except Exception:
+        pass
+    return 5
+
+
 # BlueZ 5.82 + PipeWire publishes the A2DP sink profile as ``a2dp-sink``
 # (with a dash); classic PulseAudio uses ``a2dp_sink`` (underscore). Both
 # are accepted upstream by ``pactl set-card-profile``, so we treat them
@@ -368,7 +391,7 @@ def configure_bluetooth_audio(
 
             success = False
             configured_sink = None
-            for attempt in range(_SINK_RETRY_COUNT):
+            for attempt in range(_get_sink_retry_count()):
                 for sink_name in sink_names:
                     if sink_name in known_names or get_sink_volume(sink_name) is not None:
                         logger.info("✓ Found audio sink: %s", sink_name)

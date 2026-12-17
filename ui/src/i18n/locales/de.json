@@ -1073,11 +1073,13 @@
     "fields": {
       "BRIDGE_NAME": {
         "label": "Bridge-Name",
-        "help": "Wird in Music Assistant neben jedem Player angezeigt. Leer lassen, um den Hostnamen zu verwenden."
+        "help": "Wird in Music Assistant neben jedem Player angezeigt. Leer lassen, um den Hostnamen zu verwenden.",
+        "addonHelp": "Im Home Assistant Add-on setzt die Add-on-Option bridge_name (Tab Konfiguration) diesen Wert bei jedem Neustart. Ändere sie dort, damit die Einstellung bleibt."
       },
       "TZ": {
         "label": "Zeitzone",
-        "help": "IANA-Name, zum Beispiel Europe/Berlin. Wird für Log- und Ereigniszeiten verwendet."
+        "help": "IANA-Name, zum Beispiel Europe/Berlin. Wird für Log- und Ereigniszeiten verwendet.",
+        "addonHelp": "Im Home Assistant Add-on setzt die Add-on-Option tz (Tab Konfiguration) diesen Wert bei jedem Neustart. Ändere sie dort, damit die Einstellung bleibt."
       },
       "WEB_HOST": {
         "label": "Web-Bind-Adresse",
@@ -1094,15 +1096,18 @@
       },
       "SENDSPIN_SERVER": {
         "label": "Music Assistant-Server",
-        "help": "Hostname oder IP-Adresse von Music Assistant oder auto, um ihn im Netzwerk zu finden."
+        "help": "Hostname oder IP-Adresse von Music Assistant oder auto, um ihn im Netzwerk zu finden.",
+        "addonHelp": "Im Home Assistant Add-on setzt die Add-on-Option sendspin_server (Tab Konfiguration) diesen Wert bei jedem Neustart. Ändere sie dort, damit die Einstellung bleibt."
       },
       "SENDSPIN_PORT": {
         "label": "Sendspin-Port",
-        "help": "Der Sendspin-Port von Music Assistant, normalerweise 8927."
+        "help": "Der Sendspin-Port von Music Assistant, normalerweise 8927.",
+        "addonHelp": "Im Home Assistant Add-on setzt die Add-on-Option sendspin_port (Tab Konfiguration) diesen Wert bei jedem Neustart. Ändere sie dort, damit die Einstellung bleibt."
       },
       "BASE_LISTEN_PORT": {
         "label": "Erster Player-Port",
-        "help": "Lautsprecher lauschen auf aufeinanderfolgenden Ports ab hier. Leer wählt automatisch freie Ports."
+        "help": "Lautsprecher lauschen auf aufeinanderfolgenden Ports ab hier. Leer wählt automatisch freie Ports.",
+        "addonHelp": "Im Home Assistant Add-on setzt die Add-on-Option base_listen_port (Tab Konfiguration) diesen Wert bei jedem Neustart. Ändere sie dort, damit die Einstellung bleibt."
       },
       "SENDSPIN_PAIRING": {
         "label": "Kopplung erforderlich",
@@ -1131,10 +1136,6 @@
       "PREFER_SBC_CODEC": {
         "label": "SBC-Codec bevorzugen",
         "help": "SBC statt AAC oder aptX verwenden. Hilft Lautsprechern, die mit anderen Codecs stottern."
-      },
-      "SMOOTH_RESTART": {
-        "label": "Sanfte Neustarts",
-        "help": "Den Player eines Lautsprechers neu verbinden, statt ihn von Grund auf neu zu starten."
       },
       "DISABLE_PA_RESCUE_STREAMS": {
         "label": "PulseAudio daran hindern, Streams zu verschieben",
@@ -1318,6 +1319,34 @@
       "RECOVERY_BANNER_GRACE_SECONDS": {
         "label": "Schonfrist für die Wiederherstellung",
         "help": "So lange warten, bevor Korrekturvorschläge für einen abgefallenen Lautsprecher erscheinen."
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "PipeWire-Aufnahmeknoten",
+        "help": "Bestimmten PipeWire-Quellknoten für die Sendspin-Quellaufnahme festlegen (leer = automatisch). Die Umgebungsvariable SENDSPIN_SOURCE_NODE hat Vorrang."
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "Häufige Playout-Zusammenfassungen",
+        "help": "Protokolliert Playout-Engine-Zusammenfassungen alle 5 Sekunden statt einmal pro Minute. Gilt nach Neustart der Lautsprecher; überschrieben durch SENDSPIN_PLAYOUT_DEBUG."
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "Luftsensor-Fensterprotokolle",
+        "help": "Protokolliert jedes Messfenster des SBC-Luftsensors für die Diagnose. Gilt nach Neustart der Lautsprecher; überschrieben durch SENDSPIN_AIR_DEBUG."
+      },
+      "PLAYOUT_RATE": {
+        "label": "Dynamische Sink-Ratensteuerung",
+        "help": "Erlaubt der Playout-Engine, die Resampling-Rate dynamisch anzupassen, statt nur Pufferpositionen zu verschieben. Gilt nach Neustart der Lautsprecher; überschrieben durch PLAYOUT_RATE."
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "Wiederholungen der Audioausgangs-Suche",
+        "help": "Wie oft nach dem Verbinden in PulseAudio/PipeWire nach dem Bluetooth-Ausgang gesucht wird (Standard 5). Überschrieben durch SINK_RETRY_COUNT."
+      },
+      "HA_CORE_URL": {
+        "label": "Home Assistant Core URL-Überschreibung",
+        "help": "Explizite URL zu Home Assistant Core für die Authentifizierung (leer = automatisch über Supervisor oder http://homeassistant:8123). Überschrieben durch HA_CORE_URL."
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "Strikter SSRF-Schutz",
+        "help": "Blockiert ausgehende Server-Abrufe an Loopback- und private LAN-Adressen (RFC1918), außer HA-Supervisor-Proxy-Pfaden. Nur für nicht vertrauenswürdige Netze empfohlen; überschrieben durch SENDSPIN_STRICT_SSRF."
       }
     },
     "sectionsNav": "Bereiche",

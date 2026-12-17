@@ -24,6 +24,13 @@ def backend_for(server_name: str) -> CaptureBackend | None:
         from sendspin_bridge.services.source.capture.pipewire import PipeWireBackend
 
         node = os.environ.get("SENDSPIN_SOURCE_NODE") or None
+        if not node:
+            try:
+                from sendspin_bridge.config import load_config
+
+                node = str((load_config() or {}).get("SENDSPIN_SOURCE_NODE") or "").strip() or None
+            except Exception:
+                node = None
         return PipeWireBackend(fixed_node=node)
     if server == "pulseaudio":
         from sendspin_bridge.services.source.capture.pulse import PulseAudioBackend

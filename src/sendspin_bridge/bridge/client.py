@@ -2587,6 +2587,9 @@ class SendspinClient:
                 saved_latency = spawn_config.get("PULSE_LATENCY_MSEC")
                 if isinstance(saved_latency, int) and not isinstance(saved_latency, bool) and saved_latency > 0:
                     env["PULSE_LATENCY_MSEC"] = str(saved_latency)
+                for cfg_key in ("SENDSPIN_PLAYOUT_DEBUG", "SENDSPIN_AIR_DEBUG", "PLAYOUT_RATE"):
+                    if not os.environ.get(cfg_key) and spawn_config.get(cfg_key):
+                        env[cfg_key] = "1"
                 if (is_pulse_sink or standby_spawn) and spawn_sink:
                     env["PULSE_SINK"] = spawn_sink
 

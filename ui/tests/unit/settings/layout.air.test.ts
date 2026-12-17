@@ -11,7 +11,16 @@ describe('bridge sync & EXPERIMENTAL_AIR_SENSOR settings', () => {
     const bridgeSync = SECTIONS.find((s) => s.id === 'bridgeSync')!
     const audio = SECTIONS.find((s) => s.id === 'audio')!
     expect(bridgeSync.experimental).toBe(true)
-    expect(bridgeSync.fields.map((f) => f.key)).toEqual(['PLAYOUT_SYNC', 'EXPERIMENTAL_AIR_SENSOR', 'PLAYOUT_DIAG'])
+    expect(bridgeSync.fields.map((f) => f.key)).toEqual([
+      'PLAYOUT_SYNC',
+      'EXPERIMENTAL_AIR_SENSOR',
+      'PLAYOUT_DIAG',
+      'SENDSPIN_PLAYOUT_DEBUG',
+      'SENDSPIN_AIR_DEBUG',
+      'PLAYOUT_RATE',
+    ])
+    for (const f of bridgeSync.fields.slice(0, 3)) expect(f.advanced).not.toBe(true)
+    for (const f of bridgeSync.fields.slice(3)) expect(f.advanced).toBe(true)
     expect(BRIDGE_FIELD_META.PLAYOUT_SYNC.default).toBe('off')
     expect(BRIDGE_FIELD_META.EXPERIMENTAL_AIR_SENSOR.default).toBe(false)
     expect(BRIDGE_FIELD_META.PLAYOUT_DIAG.default).toBe(false)

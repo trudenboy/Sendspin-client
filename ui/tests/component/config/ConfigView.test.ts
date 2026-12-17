@@ -115,8 +115,11 @@ describe('ConfigView (settings)', () => {
 
     const audio = w.get('#settings-audio')
     expect(audio.findAll('label').map((l) => l.text())).not.toContain('Compensate the audio buffer latency')
+    expect(syncLabels).not.toContain('Frequent playout summary logs')
     await w.get('[role="switch"]').trigger('click')
     expect(audio.findAll('label').map((l) => l.text())).toContain('Compensate the audio buffer latency')
+    expect(bridgeSync.findAll('label').map((l) => l.text())).toContain('Frequent playout summary logs')
+    expect(w.get('#settings-security').findAll('label').map((l) => l.text())).toContain('Strict SSRF protection')
   })
 
   it('owns the source switch and keeps the Music Assistant pairing below it', async () => {

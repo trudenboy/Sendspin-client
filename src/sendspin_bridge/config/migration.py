@@ -593,6 +593,7 @@ def _normalize_loaded_config(config: dict, *, defaults: Mapping[str, Any]) -> No
     for key, min_value, max_value in (
         ("SENDSPIN_PORT", 1, 65535),
         ("PULSE_LATENCY_MSEC", 1, 5000),
+        ("SINK_RETRY_COUNT", 1, 30),
         ("BT_CHECK_INTERVAL", 1, 3600),
         ("BT_MAX_RECONNECT_FAILS", 0, 1000),
         ("BT_CHURN_THRESHOLD", 0, 1000),
@@ -631,7 +632,6 @@ def _normalize_loaded_config(config: dict, *, defaults: Mapping[str, Any]) -> No
         "AUTH_ENABLED",
         "BRUTE_FORCE_PROTECTION",
         "MA_AUTO_SILENT_AUTH",
-        "SMOOTH_RESTART",
         "AUTO_UPDATE",
         "CHECK_UPDATES",
         "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE",
@@ -643,6 +643,10 @@ def _normalize_loaded_config(config: dict, *, defaults: Mapping[str, Any]) -> No
         "SENDSPIN_SOURCE",
         "PLAYOUT_DIAG",
         "EXPERIMENTAL_AIR_SENSOR",
+        "SENDSPIN_STRICT_SSRF",
+        "SENDSPIN_PLAYOUT_DEBUG",
+        "SENDSPIN_AIR_DEBUG",
+        "PLAYOUT_RATE",
     ):
         _normalize_bool_setting(config, key, defaults=defaults)
 

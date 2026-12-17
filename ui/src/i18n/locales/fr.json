@@ -1073,11 +1073,13 @@
     "fields": {
       "BRIDGE_NAME": {
         "label": "Nom du pont",
-        "help": "Affiché dans Music Assistant à côté de chaque lecteur. Laissez vide pour utiliser le nom de l’hôte."
+        "help": "Affiché dans Music Assistant à côté de chaque lecteur. Laissez vide pour utiliser le nom de l’hôte.",
+        "addonHelp": "Dans le module complémentaire Home Assistant, l’option bridge_name du module (onglet Configuration) définit ce niveau à chaque redémarrage. Modifiez-la là-bas pour le conserver."
       },
       "TZ": {
         "label": "Fuseau horaire",
-        "help": "Nom IANA, par exemple Europe/Berlin. Utilisé pour l’horodatage des journaux et des événements."
+        "help": "Nom IANA, par exemple Europe/Berlin. Utilisé pour l’horodatage des journaux et des événements.",
+        "addonHelp": "Dans le module complémentaire Home Assistant, l’option tz du module (onglet Configuration) définit ce niveau à chaque redémarrage. Modifiez-la là-bas pour le conserver."
       },
       "WEB_HOST": {
         "label": "Adresse d'écoute web",
@@ -1094,15 +1096,18 @@
       },
       "SENDSPIN_SERVER": {
         "label": "Serveur Music Assistant",
-        "help": "Nom d’hôte ou adresse IP de Music Assistant, ou auto pour le trouver sur le réseau."
+        "help": "Nom d’hôte ou adresse IP de Music Assistant, ou auto pour le trouver sur le réseau.",
+        "addonHelp": "Dans le module complémentaire Home Assistant, l’option sendspin_server du module (onglet Configuration) définit ce niveau à chaque redémarrage. Modifiez-la là-bas pour le conserver."
       },
       "SENDSPIN_PORT": {
         "label": "Port Sendspin",
-        "help": "Port Sendspin de Music Assistant, normalement 8927."
+        "help": "Port Sendspin de Music Assistant, normalement 8927.",
+        "addonHelp": "Dans le module complémentaire Home Assistant, l’option sendspin_port du module (onglet Configuration) définit ce niveau à chaque redémarrage. Modifiez-la là-bas pour le conserver."
       },
       "BASE_LISTEN_PORT": {
         "label": "Premier port de lecteur",
-        "help": "Les enceintes écoutent sur des ports consécutifs à partir de celui-ci. Vide : choisit automatiquement des ports libres."
+        "help": "Les enceintes écoutent sur des ports consécutifs à partir de celui-ci. Vide : choisit automatiquement des ports libres.",
+        "addonHelp": "Dans le module complémentaire Home Assistant, l’option base_listen_port du module (onglet Configuration) définit ce niveau à chaque redémarrage. Modifiez-la là-bas pour le conserver."
       },
       "SENDSPIN_PAIRING": {
         "label": "Exiger l’appairage",
@@ -1131,10 +1136,6 @@
       "PREFER_SBC_CODEC": {
         "label": "Préférer le codec SBC",
         "help": "Utiliser SBC au lieu de AAC ou aptX. Aide les enceintes qui saccadent avec d’autres codecs."
-      },
-      "SMOOTH_RESTART": {
-        "label": "Redémarrages en douceur",
-        "help": "Reconnecte le lecteur d’une enceinte au lieu de le redémarrer complètement."
       },
       "DISABLE_PA_RESCUE_STREAMS": {
         "label": "Empêcher PulseAudio de déplacer les flux",
@@ -1318,6 +1319,34 @@
       "RECOVERY_BANNER_GRACE_SECONDS": {
         "label": "Délai de grâce pour la récupération",
         "help": "Attend ce délai avant de proposer des correctifs pour une enceinte qui s’est déconnectée."
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "Nœud de capture PipeWire",
+        "help": "Fixe un nom de nœud source PipeWire pour la capture (vide = automatique). La variable d’environnement SENDSPIN_SOURCE_NODE reste prioritaire."
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "Journaux de synthèse fréquents",
+        "help": "Journalise la synthèse du moteur de restitution toutes les 5 secondes au lieu d’une fois par minute. S’applique au redémarrage des enceintes ; SENDSPIN_PLAYOUT_DEBUG reste prioritaire."
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "Journaux des fenêtres du capteur aérien",
+        "help": "Journalise chaque fenêtre de mesure du capteur aérien SBC pour le diagnostic. S’applique au redémarrage des enceintes ; SENDSPIN_AIR_DEBUG reste prioritaire."
+      },
+      "PLAYOUT_RATE": {
+        "label": "Contrôle dynamique de fréquence",
+        "help": "Autorise le moteur de restitution à ajuster dynamiquement le rééchantillonnage plutôt que de décaler uniquement le tampon. S’applique au redémarrage des enceintes ; PLAYOUT_RATE reste prioritaire."
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "Tentatives de détection de sortie audio",
+        "help": "Nombre de tentatives de détection de la sortie Bluetooth dans PulseAudio/PipeWire après connexion (5 par défaut). SINK_RETRY_COUNT reste prioritaire."
+      },
+      "HA_CORE_URL": {
+        "label": "URL Home Assistant Core personnalisée",
+        "help": "URL explicite de Home Assistant Core pour l’authentification (vide = détection via Supervisor ou http://homeassistant:8123). HA_CORE_URL reste prioritaire."
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "Protection SSRF stricte",
+        "help": "Bloque les requêtes sortantes du serveur vers loopback et les réseaux privés (RFC1918), sauf le proxy HA Supervisor. Recommandé uniquement sur réseau non fiable ; SENDSPIN_STRICT_SSRF reste prioritaire."
       }
     },
     "sectionsNav": "Sections",

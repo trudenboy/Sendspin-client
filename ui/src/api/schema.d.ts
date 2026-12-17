@@ -2811,6 +2811,12 @@ export interface components {
              */
             HA_AREA_NAME_ASSIST_ENABLED?: boolean | null;
             /**
+             * Ha Core Url
+             * @description Override Home Assistant Core URL for HA authentication (empty = resolve via Supervisor or default). The HA_CORE_URL environment variable overrides it.
+             * @default
+             */
+            HA_CORE_URL?: string | null;
+            /**
              * @description Home Assistant integration: MQTT discovery (transport B) and/or mDNS-advertised REST surface for the custom_component (transport A1). Bridge-only entities — never duplicates Music Assistant's media_player.<name>.
              * @default {
              *       "enabled": false,
@@ -2905,6 +2911,12 @@ export interface components {
              */
             PLAYOUT_DIAG?: boolean | null;
             /**
+             * Playout Rate
+             * @description Enable dynamic resampling rate control inside the playout engine. The PLAYOUT_RATE environment variable overrides it.
+             * @default false
+             */
+            PLAYOUT_RATE?: boolean | null;
+            /**
              * Playout Sync
              * @description Bluetooth playout sync engine: off keeps the plain output, measure only measures the playout error, loop also corrects it.
              * @default off
@@ -2947,6 +2959,12 @@ export interface components {
              */
             SECRET_KEY?: string | null;
             /**
+             * Sendspin Air Debug
+             * @description Log detailed window-by-window SBC air-sensor telemetry during measurement. The SENDSPIN_AIR_DEBUG environment variable overrides it.
+             * @default false
+             */
+            SENDSPIN_AIR_DEBUG?: boolean | null;
+            /**
              * Sendspin Own Server Only
              * @description Accept only this bridge's own Music Assistant. When another Music Assistant on the network dials a speaker first, the bridge turns it away so the speaker stays available to the right one. Has no effect until the bridge knows its Music Assistant (a server address or the Music Assistant API URL).
              * @default true
@@ -2958,6 +2976,12 @@ export interface components {
              * @default false
              */
             SENDSPIN_PAIRING?: boolean | null;
+            /**
+             * Sendspin Playout Debug
+             * @description Emit frequent 5-second playout engine summary logs instead of once per minute. The SENDSPIN_PLAYOUT_DEBUG environment variable overrides it.
+             * @default false
+             */
+            SENDSPIN_PLAYOUT_DEBUG?: boolean | null;
             /**
              * Sendspin Port
              * @description Music Assistant WebSocket port.
@@ -2987,10 +3011,22 @@ export interface components {
              */
             SENDSPIN_SOURCE_ACTIVE?: string | null;
             /**
+             * Sendspin Source Node
+             * @description Pin a specific PipeWire capture node name for Sendspin source mode (empty = automatic). The SENDSPIN_SOURCE_NODE environment variable overrides it.
+             * @default
+             */
+            SENDSPIN_SOURCE_NODE?: string | null;
+            /**
              * Sendspin Source Target
              * @description Music Assistant player or group that should play the Bluetooth source automatically. Empty leaves the target choice to Music Assistant.
              */
             SENDSPIN_SOURCE_TARGET?: string | null;
+            /**
+             * Sendspin Strict Ssrf
+             * @description Strict SSRF protection: also block loopback and private RFC1918 addresses on outbound server fetches. The SENDSPIN_STRICT_SSRF environment variable overrides it.
+             * @default false
+             */
+            SENDSPIN_STRICT_SSRF?: boolean | null;
             /**
              * Session Timeout Hours
              * @description Authenticated session lifetime in hours.
@@ -3004,11 +3040,11 @@ export interface components {
              */
             SHOW_TECHNICAL_DETAILS?: boolean | null;
             /**
-             * Smooth Restart
-             * @description Enable smooth daemon restart (reconnect IPC instead of full restart).
-             * @default true
+             * Sink Retry Count
+             * @description Maximum attempts while waiting for PulseAudio/PipeWire to expose the Bluetooth audio sink. The SINK_RETRY_COUNT environment variable overrides it.
+             * @default 5
              */
-            SMOOTH_RESTART?: boolean | null;
+            SINK_RETRY_COUNT?: number | null;
             /**
              * Startup Banner Grace Seconds
              * @description Grace period before showing startup guidance banners.
@@ -3023,7 +3059,7 @@ export interface components {
             /**
              * Tz
              * @description Timezone (IANA format).
-             * @default Australia/Melbourne
+             * @default UTC
              */
             TZ?: string | null;
             /**

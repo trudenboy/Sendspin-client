@@ -1,10 +1,4 @@
-"""``_sync_ha_options`` mirrors ``HA_INTEGRATION`` to Supervisor options.
-
-Without this mirror, the HAOS Configuration tab silently shows stale
-``ha_integration`` values after the operator saves changes via the
-bridge web UI — and the next addon restart writes those stale values
-back over the live config, undoing the change.
-"""
+"""``_sync_ha_options`` mirrors ONLY the minimal bootstrap options to Supervisor."""
 
 from __future__ import annotations
 
@@ -17,15 +11,9 @@ import pytest
 
 @pytest.fixture
 def captured_supervisor_post(monkeypatch):
-    """Capture the JSON body the bridge would have POSTed to Supervisor.
-
-    ``_sync_ha_options`` no-ops outside HA addon mode and when there's
-    no ``SUPERVISOR_TOKEN`` env var; we set both up before importing the
-    target so it takes the addon-mode branch.
-    """
+    """Capture the JSON body the bridge would have POSTed to Supervisor."""
     monkeypatch.setenv("SUPERVISOR_TOKEN", "test-token")
 
-    # Drop any cached stub for routes.api_config from prior tests.
     if (
         "sendspin_bridge.application.config" in sys.modules
         and getattr(sys.modules["sendspin_bridge.application.config"], "__file__", None) is None
@@ -61,105 +49,60 @@ def captured_supervisor_post(monkeypatch):
     return M, captured
 
 
-# ---------------------------------------------------------------------------
-# Mirror correctness
-# ---------------------------------------------------------------------------
-
-
-def test_ha_integration_block_mirrored_in_full(captured_supervisor_post):
+def test_only_minimal_bootstrap_options_are_mirrored(captured_supervisor_post):
     M, captured = captured_supervisor_post
     config = {
+        "SENDSPIN_SERVER": "192.168.1.50",
+        "SENDSPIN_PORT": 8927,
+        "BRIDGE_NAME": "Living Room",
+        "TZ": "Europe/Berlin",
+        "BASE_LISTEN_PORT": 8930,
+        "LOG_LEVEL": "DEBUG",
         "BLUETOOTH_DEVICES": [],
-        "BLUETOOTH_ADAPTERS": [],
+        "BLUETOOTH_ADAPTERS": [{"id": "hci0", "mac": "AA:BB:CC:DD:EE:FF", "name": "Built-in"}],
+        "BT_MAX_RECONNECT_FAILS": 5,
+        "HA_AREA_NAME_ASSIST_ENABLED": False,
+        "AUTH_ENABLED": True,
         "HA_INTEGRATION": {
             "enabled": True,
             "mode": "mqtt",
-            "mqtt": {
-                "broker": "core-mosquitto",
-                "port": 1883,
-                "username": "sendspin-bridge",
-                "password": "supersecret",
-                "discovery_prefix": "homeassistant",
-                "tls": False,
-                "client_id": "",
-            },
+            "mqtt": {"broker": "core-mosquitto", "port": 1883},
             "rest": {"advertise_mdns": True, "supervisor_pair": True},
         },
     }
     M._sync_ha_options(config)
 
     posted = captured["body"]["options"]
-    assert "ha_integration" in posted, "ha_integration block missing from Supervisor sync"
-    flat = posted["ha_integration"]
-    assert flat["enabled"] is True
-    assert flat["mode"] == "mqtt"
-    assert flat["mqtt_broker"] == "core-mosquitto"
-    assert flat["mqtt_port"] == 1883
-    assert flat["mqtt_username"] == "sendspin-bridge"
-    assert flat["mqtt_password"] == "supersecret"
-    assert flat["mqtt_discovery_prefix"] == "homeassistant"
-    assert flat["mqtt_tls"] is False
-    assert flat["advertise_mdns"] is True
-    assert flat["supervisor_pair"] is True
-
-
-def test_missing_block_yields_safe_defaults(captured_supervisor_post):
-    M, captured = captured_supervisor_post
-    config = {
-        "BLUETOOTH_DEVICES": [],
-        "BLUETOOTH_ADAPTERS": [],
-        # No HA_INTEGRATION key at all — first-boot config.
+    assert posted == {
+        "sendspin_server": "192.168.1.50",
+        "sendspin_port": 8927,
+        "bridge_name": "Living Room",
+        "tz": "Europe/Berlin",
+        "base_listen_port": 8930,
+        "log_level": "debug",
     }
-    M._sync_ha_options(config)
-    flat = captured["body"]["options"]["ha_integration"]
-    assert flat["enabled"] is False
-    assert flat["mode"] == "off"
-    assert flat["mqtt_broker"] == "auto"
-    assert flat["mqtt_port"] == 1883
-    assert flat["mqtt_username"] == ""
-    assert flat["mqtt_password"] == ""
-    assert flat["mqtt_discovery_prefix"] == "homeassistant"
-    assert flat["mqtt_tls"] is False
-    assert flat["advertise_mdns"] is True
-    assert flat["supervisor_pair"] is True
 
 
-def test_partial_block_falls_back_to_defaults(captured_supervisor_post):
-    """Operator hand-edited config.json with a sparse HA_INTEGRATION
-    sub-tree — every missing leaf should get the canonical default,
-    NOT cause a KeyError."""
+def test_sparse_config_uses_safe_bootstrap_defaults(captured_supervisor_post):
     M, captured = captured_supervisor_post
-    config = {
-        "BLUETOOTH_DEVICES": [],
-        "BLUETOOTH_ADAPTERS": [],
-        "HA_INTEGRATION": {"enabled": True, "mode": "rest"},  # no mqtt/rest sub-blocks
+    M._sync_ha_options({"BLUETOOTH_DEVICES": [], "BLUETOOTH_ADAPTERS": []})
+    posted = captured["body"]["options"]
+    assert posted == {
+        "sendspin_server": "auto",
+        "sendspin_port": 8927,
+        "bridge_name": "",
+        "tz": "",
     }
-    M._sync_ha_options(config)
-    flat = captured["body"]["options"]["ha_integration"]
-    assert flat["enabled"] is True
-    assert flat["mode"] == "rest"
-    assert flat["mqtt_broker"] == "auto"
-    assert flat["advertise_mdns"] is True
 
 
-def test_non_dict_block_does_not_crash(captured_supervisor_post):
-    """Defensive: corrupt or accidentally-string HA_INTEGRATION must
-    not raise — the rest of the sync should still go through."""
+def test_non_dict_ha_integration_still_mirrors_bootstrap_options(captured_supervisor_post):
     M, captured = captured_supervisor_post
-    config = {
-        "BLUETOOTH_DEVICES": [],
-        "BLUETOOTH_ADAPTERS": [],
-        "HA_INTEGRATION": "garbage",
-    }
-    M._sync_ha_options(config)
-    # No ha_integration block written, but the call still succeeded
-    # and the rest of the options dict is intact.
+    M._sync_ha_options({"BLUETOOTH_DEVICES": [], "BLUETOOTH_ADAPTERS": [], "HA_INTEGRATION": "garbage"})
     assert "sendspin_server" in captured["body"]["options"]
+    assert "ha_integration" not in captured["body"]["options"]
 
 
 def test_no_op_outside_addon_mode(monkeypatch):
-    """Outside HA addon mode the function returns silently — neither
-    Supervisor nor stale options matter for Docker / standalone."""
     monkeypatch.setenv("SUPERVISOR_TOKEN", "")
     if (
         "sendspin_bridge.application.config" in sys.modules

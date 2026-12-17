@@ -1,53 +1,22 @@
 ---
 configuration:
   sendspin_server:
-    name: "Music Assistant サーバー"
-    description: >-
-      ホスト名または IP アドレス（192.168.1.11、ma.local など）のみを入力します。プロトコル、ポート、パスは不要です。「auto」で mDNS
-      による自動検出を行います。
+    name: Music Assistant サーバー
+    description: ホスト名または IP アドレス（192.168.1.11、ma.local など）のみを入力します。プロトコル、ポート、パスは不要です。「auto」で
+      mDNS による自動検出を行います。
   sendspin_port:
-    name: "Sendspin ポート"
-    description: >-
-      Music Assistant の Sendspin 用 WebSocket ポートです。標準の 8927 以外を使う場合のみ変更してください。旧設定の 9000
-      が残っていても、起動時に使用中のポートを検出して切り替えます。
+    name: Sendspin ポート
+    description: Music Assistant の Sendspin 用 WebSocket ポートです。標準の 8927 以外を使う場合のみ変更してください。旧設定の
+      9000 が残っていても、起動時に使用中のポートを検出して切り替えます。
   base_listen_port:
-    name: "プレーヤーの開始ポート"
-    description: >-
-      Sendspin が待ち受けポートを自動割り当てする際の開始番号です。空欄で標準範囲を使います。デバイスごとに listen_port を指定できます。
+    name: プレーヤーの開始ポート
+    description: Sendspin が待ち受けポートを自動割り当てする際の開始番号です。空欄で標準範囲を使います。デバイスごとに listen_port を指定できます。
   bridge_name:
-    name: "ブリッジ名"
-    description: >-
-      同じネットワーク上の複数のブリッジを区別する名前です。空欄で既定の名前を使います。
+    name: ブリッジ名
+    description: 同じネットワーク上の複数のブリッジを区別する名前です。空欄で既定の名前を使います。
   tz:
-    name: "タイムゾーン"
-    description: >-
-      Asia/Tokyo などの IANA 名を入力します。空欄で Home Assistant のシステム設定を使います。
-  bt_max_reconnect_fails:
-    name: "再接続の失敗上限"
-    description: >-
-      連続してこの回数だけ失敗すると再試行を停止します。既定値の 0 は無制限です。
-  auth_enabled:
-    name: "認証を有効にする"
-    description: >-
-      ダッシュボードの閲覧にログインが必要になります。有効にした後、ウェブ画面でパスワードを設定してください。
+    name: タイムゾーン
+    description: Asia/Tokyo などの IANA 名を入力します。空欄で Home Assistant のシステム設定を使います。
   log_level:
-    name: "ログレベル"
-    description: >-
-      通常は「info」、詳しい調査には「debug」を使います。「debug」ではログの量が大幅に増えます。
-  bluetooth_adapters:
-    name: "Bluetooth アダプター"
-    description: >-
-      各アダプターの ID（hci0、hci1 など）と必要に応じて MAC アドレスを指定します。空欄で自動検出します。
-    fields:
-      id:
-        name: "アダプター ID"
-        description: >-
-          機器の adapter 欄や Ingress の選択リストで使う識別子です（hci0、hci1 など）。
-      mac:
-        name: "アダプターの MAC アドレス"
-        description: >-
-          表示用の MAC アドレスです。省略できます。
-      name:
-        name: "アダプター名"
-        description: >-
-          ウェブ画面でアダプターを区別する表示名です。空欄の場合は ID を表示します。
+    name: ログレベル
+    description: 通常は「info」、詳しい調査には「debug」を使います。「debug」ではログの量が大幅に増えます。

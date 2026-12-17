@@ -32,18 +32,18 @@ ALWAYS_PUSHED_KEYS: tuple[str, ...] = (
     "sendspin_server",
     "sendspin_port",
     "bridge_name",
-    "ha_area_name_assist_enabled",
     "tz",
-    "bt_max_reconnect_fails",
-    "bluetooth_adapters",
 )
 
-# These keys are in ``_sync_ha_options`` but intentionally absent from
-# the schema because translate_ha_config doesn't read them back (the
-# HA-addon runtime hardcodes the underlying behaviour, e.g. AUTH_ENABLED
-# is always-on under HA addon mode).  Listed here so the diff against
-# ``_sync_ha_options`` is explicit and reviewable.
-INTENTIONALLY_NOT_IN_SCHEMA: tuple[str, ...] = ("auth_enabled",)
+# Settings owned by the Web UI or hardcoded in HA add-on runtime must stay
+# absent from the add-on's options/schema so Supervisor never overwrites them.
+INTENTIONALLY_NOT_IN_SCHEMA: tuple[str, ...] = (
+    "auth_enabled",
+    "ha_integration",
+    "bluetooth_adapters",
+    "bt_max_reconnect_fails",
+    "ha_area_name_assist_enabled",
+)
 
 ADDON_CONFIG_FILES: tuple[Path, ...] = (
     REPO_ROOT / "ha-addon" / "config.yaml",

@@ -1073,11 +1073,13 @@
     "fields": {
       "BRIDGE_NAME": {
         "label": "Bridge name",
-        "help": "Shown in Music Assistant next to each player. Leave empty to use the host name."
+        "help": "Shown in Music Assistant next to each player. Leave empty to use the host name.",
+        "addonHelp": "In the Home Assistant add-on, the add-on's own bridge_name option (Configuration tab) sets this on every restart. Change it there to keep it."
       },
       "TZ": {
         "label": "Time zone",
-        "help": "IANA name, for example Europe/Berlin. Used for log and event times."
+        "help": "IANA name, for example Europe/Berlin. Used for log and event times.",
+        "addonHelp": "In the Home Assistant add-on, the add-on's own tz option (Configuration tab) sets this on every restart. Change it there to keep it."
       },
       "WEB_HOST": {
         "label": "Web bind address",
@@ -1094,15 +1096,18 @@
       },
       "SENDSPIN_SERVER": {
         "label": "Music Assistant server",
-        "help": "Host name or IP address of Music Assistant, or auto to find it on the network."
+        "help": "Host name or IP address of Music Assistant, or auto to find it on the network.",
+        "addonHelp": "In the Home Assistant add-on, the add-on's own sendspin_server option (Configuration tab) sets this on every restart. Change it there to keep it."
       },
       "SENDSPIN_PORT": {
         "label": "Sendspin port",
-        "help": "Music Assistant's Sendspin port, normally 8927."
+        "help": "Music Assistant's Sendspin port, normally 8927.",
+        "addonHelp": "In the Home Assistant add-on, the add-on's own sendspin_port option (Configuration tab) sets this on every restart. Change it there to keep it."
       },
       "BASE_LISTEN_PORT": {
         "label": "First player port",
-        "help": "Speakers listen on consecutive ports from here. Empty picks free ports automatically."
+        "help": "Speakers listen on consecutive ports from here. Empty picks free ports automatically.",
+        "addonHelp": "In the Home Assistant add-on, the add-on's own base_listen_port option (Configuration tab) sets this on every restart. Change it there to keep it."
       },
       "SENDSPIN_PAIRING": {
         "label": "Require pairing",
@@ -1131,10 +1136,6 @@
       "PREFER_SBC_CODEC": {
         "label": "Prefer SBC codec",
         "help": "Use SBC instead of AAC or aptX. Helps speakers that stutter with other codecs."
-      },
-      "SMOOTH_RESTART": {
-        "label": "Smooth restarts",
-        "help": "Reconnect a speaker's player instead of restarting it from scratch."
       },
       "DISABLE_PA_RESCUE_STREAMS": {
         "label": "Stop PulseAudio moving streams",
@@ -1318,6 +1319,34 @@
       "RECOVERY_BANNER_GRACE_SECONDS": {
         "label": "Recovery grace period",
         "help": "Wait this long before suggesting fixes for a speaker that dropped."
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "PipeWire capture node",
+        "help": "Pin a specific PipeWire source node name for Sendspin source capture (empty selects automatically). Overrides or falls back to the SENDSPIN_SOURCE_NODE environment variable."
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "Frequent playout summary logs",
+        "help": "Log playout engine summaries every 5 seconds instead of once a minute. Takes effect on speaker restart; overridden by SENDSPIN_PLAYOUT_DEBUG."
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "Air sensor window logs",
+        "help": "Log each SBC air-sensor measurement window for diagnostics. Takes effect on speaker restart; overridden by SENDSPIN_AIR_DEBUG."
+      },
+      "PLAYOUT_RATE": {
+        "label": "Dynamic sink rate control",
+        "help": "Allow the playout engine to adjust resampling rate dynamically instead of only nudging buffer placement. Takes effect on speaker restart; overridden by PLAYOUT_RATE."
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "Audio sink discovery retries",
+        "help": "How many times to poll PulseAudio/PipeWire for a speaker's Bluetooth sink after connecting (default 5). Overridden by the SINK_RETRY_COUNT environment variable."
+      },
+      "HA_CORE_URL": {
+        "label": "Home Assistant Core URL override",
+        "help": "Explicit URL to Home Assistant Core for authentication (empty resolves automatically via Supervisor or default http://homeassistant:8123). Overridden by HA_CORE_URL."
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "Strict SSRF protection",
+        "help": "Block outbound server fetches to loopback and private LAN (RFC1918) addresses, except HA Supervisor proxy paths. Recommended only if exposed to untrusted networks; overridden by SENDSPIN_STRICT_SSRF."
       }
     },
     "sectionsNav": "Sections",

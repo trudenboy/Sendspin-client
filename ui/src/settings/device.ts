@@ -64,8 +64,8 @@ const RAW_DEVICE_GROUPS: readonly DeviceGroup[] = [
       { key: 'room_name', kind: 'text' },
       { key: 'room_id', kind: 'text', advanced: true },
       { key: 'volume_controller', kind: 'select', default: 'pa', advanced: true },
-      // Off by default: HFP is used only for the microphone or an external call.
-      { key: 'allow_call_mode', kind: 'toggle', default: false, backend: 'bluetooth_a2dp' },
+      // Enabled by default unless explicitly opted out (headset.py checks ``is False``).
+      { key: 'allow_call_mode', kind: 'toggle', default: true, backend: 'bluetooth_a2dp' },
       { key: 'listen_port', kind: 'number', nullable: true, placeholder: 'auto', advanced: true },
     ],
   },

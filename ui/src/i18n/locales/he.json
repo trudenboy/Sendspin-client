@@ -1073,11 +1073,13 @@
     "fields": {
       "BRIDGE_NAME": {
         "label": "שם הגשר",
-        "help": "מוצג ב-Music Assistant ליד כל נגן. השאר ריק כדי להשתמש בשם המארח."
+        "help": "מוצג ב-Music Assistant ליד כל נגן. השאר ריק כדי להשתמש בשם המארח.",
+        "addonHelp": "בתוסף של Home Assistant, האפשרות bridge_name של התוסף עצמו (בלשונית התצורה) קובעת הגדרה זו בכל הפעלה מחדש. שנה אותה שם כדי לשמור על השינוי."
       },
       "TZ": {
         "label": "אזור זמן",
-        "help": "שם IANA, לדוגמה Europe/Berlin. משמש לזמני יומנים ואירועים."
+        "help": "שם IANA, לדוגמה Europe/Berlin. משמש לזמני יומנים ואירועים.",
+        "addonHelp": "בתוסף של Home Assistant, האפשרות tz של התוסף עצמו (בלשונית התצורה) קובעת הגדרה זו בכל הפעלה מחדש. שנה אותה שם כדי לשמור על השינוי."
       },
       "WEB_HOST": {
         "label": "כתובת האזנה לממשק האינטרנט",
@@ -1094,15 +1096,18 @@
       },
       "SENDSPIN_SERVER": {
         "label": "שרת Music Assistant",
-        "help": "שם מארח או כתובת IP של Music Assistant, או auto כדי לאתר אותו ברשת."
+        "help": "שם מארח או כתובת IP של Music Assistant, או auto כדי לאתר אותו ברשת.",
+        "addonHelp": "בתוסף של Home Assistant, האפשרות sendspin_server של התוסף עצמו (בלשונית התצורה) קובעת הגדרה זו בכל הפעלה מחדש. שנה אותה שם כדי לשמור על השינוי."
       },
       "SENDSPIN_PORT": {
         "label": "פורט Sendspin",
-        "help": "פורט ה-Sendspin של Music Assistant, בדרך כלל 8927."
+        "help": "פורט ה-Sendspin של Music Assistant, בדרך כלל 8927.",
+        "addonHelp": "בתוסף של Home Assistant, האפשרות sendspin_port של התוסף עצמו (בלשונית התצורה) קובעת הגדרה זו בכל הפעלה מחדש. שנה אותה שם כדי לשמור על השינוי."
       },
       "BASE_LISTEN_PORT": {
         "label": "פורט הנגן הראשון",
-        "help": "הרמקולים מאזינים בפורטים עוקבים החל מערך זה. ערך ריק בוחר פורטים פנויים אוטומטית."
+        "help": "הרמקולים מאזינים בפורטים עוקבים החל מערך זה. ערך ריק בוחר פורטים פנויים אוטומטית.",
+        "addonHelp": "בתוסף של Home Assistant, האפשרות base_listen_port של התוסף עצמו (בלשונית התצורה) קובעת הגדרה זו בכל הפעלה מחדש. שנה אותה שם כדי לשמור על השינוי."
       },
       "SENDSPIN_PAIRING": {
         "label": "דרוש צימוד",
@@ -1131,10 +1136,6 @@
       "PREFER_SBC_CODEC": {
         "label": "העדף מקודד SBC",
         "help": "שימוש ב-SBC במקום AAC או aptX. עוזר לרמקולים שמגמגמים עם מקודדים אחרים."
-      },
-      "SMOOTH_RESTART": {
-        "label": "הפעלות מחדש חלקות",
-        "help": "חיבור מחדש של נגן הרמקול במקום להפעיל אותו מחדש מאפס."
       },
       "DISABLE_PA_RESCUE_STREAMS": {
         "label": "מניעת העברת הזרמות על ידי PulseAudio",
@@ -1318,6 +1319,34 @@
       "RECOVERY_BANNER_GRACE_SECONDS": {
         "label": "זמן חסד לשחזור",
         "help": "המתנה של פרק זמן זה לפני הצעת תיקונים לרמקול שהתנתק."
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "צומת לכידה של PipeWire",
+        "help": "קבע שם צומת מקור של PipeWire ללכידת שמע (ריק בוחר אוטומטית). משתנה הסביבה SENDSPIN_SOURCE_NODE גובר עליו."
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "יומני סיכום ניגון תכופים",
+        "help": "רשום סיכומים של מנוע הניגון כל 5 שניות במקום פעם בדקה. נכנס לתוקף בהפעלה מחדש של הרמקולים; SENDSPIN_PLAYOUT_DEBUG גובר עליו."
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "יומני חלונות חיישן אוויר",
+        "help": "רשום כל חלון מדידה של חיישן האוויר SBC לצורכי אבחון. נכנס לתוקף בהפעלה מחדש של הרמקולים; SENDSPIN_AIR_DEBUG גובר עליו."
+      },
+      "PLAYOUT_RATE": {
+        "label": "בקרת קצב יציאה דינמית",
+        "help": "אפשר למנוע הניגון להתאים את קצב הדגימה מחדש דינמית במקום להזיז רק את מיקום החוצץ. נכנס לתוקף בהפעלה מחדש של הרמקולים; PLAYOUT_RATE גובר עליו."
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "ניסיונות איתור יציאת שמע",
+        "help": "כמה פעמים לבדוק את PulseAudio/PipeWire כדי למצוא יציאת שמע Bluetooth לאחר חיבור (ברירת מחדל 5). SINK_RETRY_COUNT גובר עליו."
+      },
+      "HA_CORE_URL": {
+        "label": "עקיפת כתובת Home Assistant Core",
+        "help": "כתובת URL מפורשת ל-Home Assistant Core לצורך אימות (ריק פותר אוטומטית דרך Supervisor או http://homeassistant:8123). HA_CORE_URL גובר עליו."
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "הגנת SSRF מחמירה",
+        "help": "חסום בקשות שרת יוצאות לכתובות loopback ורשתות פרטיות (RFC1918), למעט נתיבי פרוקסי של HA Supervisor. מומלץ רק ברשתות לא מהימנות; SENDSPIN_STRICT_SSRF גובר עליו."
       }
     },
     "sectionsNav": "מקטעים",

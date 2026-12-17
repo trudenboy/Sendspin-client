@@ -1073,11 +1073,13 @@
     "fields": {
       "BRIDGE_NAME": {
         "label": "桥接器名称",
-        "help": "显示在 Music Assistant 中每个播放器旁。留空则使用主机名。"
+        "help": "显示在 Music Assistant 中每个播放器旁。留空则使用主机名。",
+        "addonHelp": "在 Home Assistant 附加组件中，附加组件自身的 bridge_name 选项（配置选项卡）会在每次重启时设置此项。若要保留更改，请在那里修改。"
       },
       "TZ": {
         "label": "时区",
-        "help": "IANA 名称，例如 Europe/Berlin。用于日志和事件时间。"
+        "help": "IANA 名称，例如 Europe/Berlin。用于日志和事件时间。",
+        "addonHelp": "在 Home Assistant 附加组件中，附加组件自身的 tz 选项（配置选项卡）会在每次重启时设置此项。若要保留更改，请在那里修改。"
       },
       "WEB_HOST": {
         "label": "Web 绑定地址",
@@ -1094,15 +1096,18 @@
       },
       "SENDSPIN_SERVER": {
         "label": "Music Assistant 服务器",
-        "help": "Music Assistant 的主机名或 IP 地址，或填 auto 以在网络上自动查找。"
+        "help": "Music Assistant 的主机名或 IP 地址，或填 auto 以在网络上自动查找。",
+        "addonHelp": "在 Home Assistant 附加组件中，附加组件自身的 sendspin_server 选项（配置选项卡）会在每次重启时设置此项。若要保留更改，请在那里修改。"
       },
       "SENDSPIN_PORT": {
         "label": "Sendspin 端口",
-        "help": "Music Assistant 的 Sendspin 端口，通常为 8927。"
+        "help": "Music Assistant 的 Sendspin 端口，通常为 8927。",
+        "addonHelp": "在 Home Assistant 附加组件中，附加组件自身的 sendspin_port 选项（配置选项卡）会在每次重启时设置此项。若要保留更改，请在那里修改。"
       },
       "BASE_LISTEN_PORT": {
         "label": "首个播放器端口",
-        "help": "音箱从此端口开始按顺序监听。留空则自动选择空闲端口。"
+        "help": "音箱从此端口开始按顺序监听。留空则自动选择空闲端口。",
+        "addonHelp": "在 Home Assistant 附加组件中，附加组件自身的 base_listen_port 选项（配置选项卡）会在每次重启时设置此项。若要保留更改，请在那里修改。"
       },
       "SENDSPIN_PAIRING": {
         "label": "要求配对",
@@ -1131,10 +1136,6 @@
       "PREFER_SBC_CODEC": {
         "label": "优先使用 SBC 编解码器",
         "help": "使用 SBC 而非 AAC 或 aptX。适用于使用其他编解码器时卡顿的音箱。"
-      },
-      "SMOOTH_RESTART": {
-        "label": "平滑重启",
-        "help": "重新连接音箱的播放器，而不是从头重启。"
       },
       "DISABLE_PA_RESCUE_STREAMS": {
         "label": "阻止 PulseAudio 移动流",
@@ -1318,6 +1319,34 @@
       "RECOVERY_BANNER_GRACE_SECONDS": {
         "label": "恢复宽限期",
         "help": "等待这么久再为掉线的音箱建议修复方法。"
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "PipeWire 捕获节点",
+        "help": "为 Sendspin 音源捕获固定特定的 PipeWire 源节点名称（留空则自动选择）。环境变量 SENDSPIN_SOURCE_NODE 会覆盖此设置。"
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "高频播放引擎摘要日志",
+        "help": "每 5 秒（而非每分钟）记录一次播放引擎摘要。重启音箱后生效；环境变量 SENDSPIN_PLAYOUT_DEBUG 会覆盖此设置。"
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "空中传感器窗口日志",
+        "help": "记录每个 SBC 空中传感器测量窗口的遥测数据用于诊断。重启音箱后生效；环境变量 SENDSPIN_AIR_DEBUG 会覆盖此设置。"
+      },
+      "PLAYOUT_RATE": {
+        "label": "动态输出采样率控制",
+        "help": "允许播放引擎动态调整重采样率，而不仅仅微调缓冲位置。重启音箱后生效；环境变量 PLAYOUT_RATE 会覆盖此设置。"
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "音频输出探测重试次数",
+        "help": "蓝牙连接后在 PulseAudio/PipeWire 中轮询查找音频输出的次数（默认 5）。环境变量 SINK_RETRY_COUNT 会覆盖此设置。"
+      },
+      "HA_CORE_URL": {
+        "label": "覆盖 Home Assistant Core URL",
+        "help": "用于认证的 Home Assistant Core 显式 URL（留空则通过 Supervisor 或 http://homeassistant:8123 自动解析）。环境变量 HA_CORE_URL 会覆盖此设置。"
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "严格 SSRF 防护",
+        "help": "禁止服务器向回环及私有局域网 (RFC1918) 地址发起出站请求（HA Supervisor 代理路径除外）。仅建议暴露在不可信网络时开启；环境变量 SENDSPIN_STRICT_SSRF 会覆盖此设置。"
       }
     },
     "sectionsNav": "分区",

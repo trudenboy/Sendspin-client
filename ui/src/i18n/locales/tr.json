@@ -1073,11 +1073,13 @@
     "fields": {
       "BRIDGE_NAME": {
         "label": "Köprü adı",
-        "help": "Music Assistant’ta her oynatıcının yanında gösterilir. Ana bilgisayar adını kullanmak için boş bırak."
+        "help": "Music Assistant’ta her oynatıcının yanında gösterilir. Ana bilgisayar adını kullanmak için boş bırak.",
+        "addonHelp": "Home Assistant eklentisinde, eklentinin kendi bridge_name seçeneği (Yapılandırma sekmesi) her yeniden başlatmada bunu ayarlar. Kalıcı olması için orada değiştir."
       },
       "TZ": {
         "label": "Saat dilimi",
-        "help": "IANA adı, örneğin Europe/Berlin. Günlük ve olay saatleri için kullanılır."
+        "help": "IANA adı, örneğin Europe/Berlin. Günlük ve olay saatleri için kullanılır.",
+        "addonHelp": "Home Assistant eklentisinde, eklentinin kendi tz seçeneği (Yapılandırma sekmesi) her yeniden başlatmada bunu ayarlar. Kalıcı olması için orada değiştir."
       },
       "WEB_HOST": {
         "label": "Web bağlama adresi",
@@ -1094,15 +1096,18 @@
       },
       "SENDSPIN_SERVER": {
         "label": "Music Assistant sunucusu",
-        "help": "Music Assistant’ın ana bilgisayar adı veya IP adresi ya da ağda bulmak için auto."
+        "help": "Music Assistant’ın ana bilgisayar adı veya IP adresi ya da ağda bulmak için auto.",
+        "addonHelp": "Home Assistant eklentisinde, eklentinin kendi sendspin_server seçeneği (Yapılandırma sekmesi) her yeniden başlatmada bunu ayarlar. Kalıcı olması için orada değiştir."
       },
       "SENDSPIN_PORT": {
         "label": "Sendspin bağlantı noktası",
-        "help": "Music Assistant’ın Sendspin bağlantı noktası, normalde 8927."
+        "help": "Music Assistant’ın Sendspin bağlantı noktası, normalde 8927.",
+        "addonHelp": "Home Assistant eklentisinde, eklentinin kendi sendspin_port seçeneği (Yapılandırma sekmesi) her yeniden başlatmada bunu ayarlar. Kalıcı olması için orada değiştir."
       },
       "BASE_LISTEN_PORT": {
         "label": "İlk oynatıcı bağlantı noktası",
-        "help": "Hoparlörler buradan itibaren ardışık bağlantı noktalarını dinler. Boş bırakılırsa boş bağlantı noktaları otomatik seçilir."
+        "help": "Hoparlörler buradan itibaren ardışık bağlantı noktalarını dinler. Boş bırakılırsa boş bağlantı noktaları otomatik seçilir.",
+        "addonHelp": "Home Assistant eklentisinde, eklentinin kendi base_listen_port seçeneği (Yapılandırma sekmesi) her yeniden başlatmada bunu ayarlar. Kalıcı olması için orada değiştir."
       },
       "SENDSPIN_PAIRING": {
         "label": "Eşleştirme zorunlu",
@@ -1131,10 +1136,6 @@
       "PREFER_SBC_CODEC": {
         "label": "SBC kodeğini tercih et",
         "help": "AAC veya aptX yerine SBC kullan. Diğer kodeklerle takılan hoparlörlere yardımcı olur."
-      },
-      "SMOOTH_RESTART": {
-        "label": "Yumuşak yeniden başlatmalar",
-        "help": "Bir hoparlörün oynatıcısını sıfırdan yeniden başlatmak yerine yeniden bağla."
       },
       "DISABLE_PA_RESCUE_STREAMS": {
         "label": "PulseAudio’nun akışları taşımasını durdur",
@@ -1318,6 +1319,34 @@
       "RECOVERY_BANNER_GRACE_SECONDS": {
         "label": "Kurtarma tolerans süresi",
         "help": "Bağlantısı düşen bir hoparlör için düzeltme önermeden önce bu kadar bekle."
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "PipeWire yakalama düğümü",
+        "help": "Sendspin kaynak yakalaması için belirli bir PipeWire kaynak düğümü adı sabitle (boş = otomatik). SENDSPIN_SOURCE_NODE ortam değişkeni önceliklidir."
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "Sık çalma özeti günlükleri",
+        "help": "Çalma motoru özetlerini dakikada bir yerine her 5 saniyede bir günlüğe yazar. Hoparlörler yeniden başlatıldığında etkinleşir; SENDSPIN_PLAYOUT_DEBUG önceliklidir."
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "Hava sensörü pencere günlükleri",
+        "help": "Tanılama için her SBC hava sensörü ölçüm penceresini günlüğe yazar. Hoparlörler yeniden başlatıldığında etkinleşir; SENDSPIN_AIR_DEBUG önceliklidir."
+      },
+      "PLAYOUT_RATE": {
+        "label": "Dinamik sink hızı denetimi",
+        "help": "Çalma motorunun yalnızca arabellek konumunu kaydırmak yerine yeniden örnekleme hızını dinamik olarak ayarlamasına izin ver. Hoparlörler yeniden başlatıldığında etkinleşir; PLAYOUT_RATE önceliklidir."
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "Ses çıkışı bulma denemeleri",
+        "help": "Bağlandıktan sonra Bluetooth çıkışı için PulseAudio/PipeWire’ın kaç kez sorgulanacağı (varsayılan 5). SINK_RETRY_COUNT ortam değişkeni önceliklidir."
+      },
+      "HA_CORE_URL": {
+        "label": "Home Assistant Core URL geçersiz kılma",
+        "help": "Kimlik doğrulama için açık Home Assistant Core URL’si (boş bırakılırsa Supervisor veya http://homeassistant:8123 üzerinden otomatik çözülür). HA_CORE_URL önceliklidir."
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "Sıkı SSRF koruması",
+        "help": "HA Supervisor vekil yolları dışında loopback ve özel LAN (RFC1918) adreslerine giden sunucu isteklerini engeller. Yalnızca güvenilmeyen ağlarda önerilir; SENDSPIN_STRICT_SSRF önceliklidir."
       }
     },
     "sectionsNav": "Bölümler",
