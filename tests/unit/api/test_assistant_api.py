@@ -1,0 +1,187 @@
+"""API tests for contextual AI assistant endpoints and SSE streaming."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from sendspin_bridge.application.assistant import reset_assistant_sessions
+from sendspin_bridge.services.ha.ha_ai_task import HaAiReply, HaAiTaskDiscovery, HaAiTaskEntity, HaAiTaskError
+
+
+@pytest.fixture(autouse=True)
+def _clean_sessions():
+    reset_assistant_sessions()
+    yield
+    reset_assistant_sessions()
+
+
+def _parse_sse(raw_text: str) -> list[tuple[str, dict]]:
+    frames: list[tuple[str, dict]] = []
+    for block in raw_text.strip().split("\n\n"):
+        if not block.strip() or block.startswith(":"):
+            continue
+        event_name = "message"
+        data_lines: list[str] = []
+        for line in block.splitlines():
+            if line.startswith("event:"):
+                event_name = line.split(":", 1)[1].strip()
+            elif line.startswith("data:"):
+                data_lines.append(line.split(":", 1)[1].strip())
+        if data_lines:
+            frames.append((event_name, json.loads("\n".join(data_lines))))
+    return frames
+
+
+def test_assistant_status_context_stream_multiturn_and_delete(monkeypatch, tmp_path):
+    from sendspin_bridge.api.app import create_app
+
+    cfg_path = tmp_path / "config.json"
+    cfg = {
+        "BRIDGE_NAME": "Test Bridge",
+        "MCP_ENABLED": True,
+        "AUTH_ENABLED": False,
+        "PULSE_LATENCY_MSEC": 600,
+        "players": [],
+    }
+    cfg_path.write_text(json.dumps(cfg))
+
+    import sendspin_bridge.application.config as config_uc
+    import sendspin_bridge.config as config_mod
+
+    monkeypatch.setattr(config_mod, "CONFIG_FILE", cfg_path)
+    monkeypatch.setattr(config_uc, "CONFIG_FILE", cfg_path)
+    monkeypatch.setattr(
+        "sendspin_bridge.application.assistant.discover_ha_ai_tasks",
+        lambda: HaAiTaskDiscovery(
+            available=True,
+            entities=(
+                HaAiTaskEntity("conversation.deepseek", "DeepSeek"),
+                HaAiTaskEntity("ai_task.openai", "OpenAI Task"),
+            ),
+            reason="ok",
+        ),
+    )
+
+    recorded_calls: list[dict] = []
+
+    def _fake_reply(prompt: str, *, entity_id=None, conversation_id=None, language=None, timeout=150.0):
+        recorded_calls.append(
+            {"prompt": prompt, "entity_id": entity_id, "conversation_id": conversation_id, "language": language}
+        )
+        idx = len(recorded_calls)
+        return HaAiReply(text=f"Reply {idx}", conversation_id="ha-conv-42")
+
+    monkeypatch.setattr("sendspin_bridge.application.assistant.query_ha_ai_reply", _fake_reply)
+
+    app = create_app(config=cfg, serve_spa=False)
+    with TestClient(app) as client:
+        st = client.get("/api/v1/assistant/status")
+        assert st.status_code == 200
+        assert st.json()["provider"] == "ha"
+        assert st.json()["mcp_enabled"] is True
+
+        ctx_resp = client.post(
+            "/api/v1/assistant/context",
+            json={"entities": [{"kind": "setting", "id": "PULSE_LATENCY_MSEC"}], "mode": "inspect", "language": "ru"},
+        )
+        assert ctx_resp.status_code == 200
+        ctx_body = ctx_resp.json()
+        assert ctx_body["entities"][0]["kind"] == "setting"
+        assert "<entity_context>" in ctx_body["prompt"]
+
+        # Turn 1 (SSE stream)
+        s1 = client.post(
+            "/api/v1/assistant/messages/stream",
+            json={
+                "entities": [{"kind": "bridge", "id": "self"}],
+                "question": "",
+                "mode": "inspect",
+                "agent_id": "conversation.deepseek",
+                "language": "ru",
+            },
+        )
+        assert s1.status_code == 200
+        events1 = _parse_sse(s1.text)
+        assert [e[0] for e in events1] == ["context", "message", "done"]
+        sid = events1[0][1]["session_id"]
+        assert events1[1][1]["text"] == "Reply 1"
+        assert events1[1][1]["conversation_id"] == "ha-conv-42"
+        assert "<entity_context>" in recorded_calls[0]["prompt"]
+        assert recorded_calls[0]["conversation_id"] is None
+
+        # Turn 2 reuses ha_conversation_id for follow-up question
+        s2 = client.post(
+            "/api/v1/assistant/messages/stream",
+            json={
+                "entities": [{"kind": "bridge", "id": "self"}],
+                "question": "Why is latency 600?",
+                "session_id": sid,
+                "mode": "chat",
+                "agent_id": "conversation.deepseek",
+                "language": "ru",
+            },
+        )
+        assert s2.status_code == 200
+        events2 = _parse_sse(s2.text)
+        assert events2[1][1]["text"] == "Reply 2"
+        assert recorded_calls[1]["conversation_id"] == "ha-conv-42"
+
+        # Delete session
+        d_resp = client.delete(f"/api/v1/assistant/sessions/{sid}")
+        assert d_resp.status_code == 200
+        assert d_resp.json() == {"deleted": True}
+
+
+def test_assistant_stream_handles_ha_error_and_unavailable(monkeypatch, tmp_path):
+    import sendspin_bridge.application.config as config_uc
+    import sendspin_bridge.config as config_mod
+    from sendspin_bridge.api.app import create_app
+
+    cfg_path = tmp_path / "config.json"
+    cfg = {"AUTH_ENABLED": False, "players": []}
+    cfg_path.write_text(json.dumps(cfg))
+    monkeypatch.setattr(config_mod, "CONFIG_FILE", cfg_path)
+    monkeypatch.setattr(config_uc, "CONFIG_FILE", cfg_path)
+
+    monkeypatch.setattr(
+        "sendspin_bridge.application.assistant.discover_ha_ai_tasks",
+        lambda: HaAiTaskDiscovery(available=False, entities=(), reason="no_ai_task_entities"),
+    )
+    app = create_app(config=cfg, serve_spa=False)
+    with TestClient(app) as client:
+        st = client.get("/api/v1/assistant/status")
+        assert st.status_code == 200
+        assert st.json()["provider"] == "prompt_only"
+
+        fail = client.post(
+            "/api/v1/assistant/messages/stream",
+            json={"entities": [{"kind": "bridge", "id": "self"}], "question": "Status?", "mode": "chat"},
+        )
+        assert fail.status_code == 503
+        assert fail.json()["code"] == "ha_no_ai_task_entities"
+
+        # When HA AI fails mid-stream, SSE emits structured error event + done
+        monkeypatch.setattr(
+            "sendspin_bridge.application.assistant.discover_ha_ai_tasks",
+            lambda: HaAiTaskDiscovery(
+                available=True,
+                entities=(HaAiTaskEntity("ai_task.openai", "OpenAI Task"),),
+                reason="ok",
+            ),
+        )
+
+        def _boom(*_args, **_kwargs):
+            raise HaAiTaskError("ha_ai_rate_limited", "Rate limited", status=429)
+
+        monkeypatch.setattr("sendspin_bridge.application.assistant.query_ha_ai_reply", _boom)
+        resp = client.post(
+            "/api/v1/assistant/messages/stream",
+            json={"entities": [{"kind": "bridge", "id": "self"}], "question": "Status?", "mode": "chat"},
+        )
+        assert resp.status_code == 200
+        events = _parse_sse(resp.text)
+        assert [e[0] for e in events] == ["context", "error", "done"]
+        assert events[1][1]["code"] == "ha_ai_rate_limited"

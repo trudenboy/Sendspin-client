@@ -130,7 +130,7 @@ const snippet = computed(() => {
 function toolCountFor(p: ActiveMcpProfile): number {
   const counts = props.status?.tool_counts
   if (counts && typeof counts[p] === 'number') return counts[p]
-  return p === 'read_only' ? 7 : p === 'control' ? 13 : 14
+  return p === 'read_only' ? 10 : p === 'control' ? 16 : 17
 }
 
 async function generateToken() {

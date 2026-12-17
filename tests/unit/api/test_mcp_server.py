@@ -140,6 +140,9 @@ def test_mcp_profile_isolation_tools_resources_prompts_and_redaction():
             "tail_logs",
             "recovery_timeline",
             "run_safe_check",
+            "hardware_entity_detail",
+            "sync_group_detail",
+            "setting_info",
         }
         assert all(len(name) <= 40 for name in ro_names)
 
@@ -152,7 +155,7 @@ def test_mcp_profile_isolation_tools_resources_prompts_and_redaction():
         r_ts = _mcp_post(client, "tools/list", token=tok_ts)
         ts_names = {t["name"] for t in r_ts.json()["result"]["tools"]}
         assert "apply_troubleshoot_settings" in ts_names
-        assert len(ts_names) == 14
+        assert len(ts_names) == 17
 
         # read_only caller cannot invoke control or troubleshoot tools
         denied_call = _mcp_post(
@@ -290,6 +293,32 @@ def test_mcp_profile_isolation_tools_resources_prompts_and_redaction():
         ]
         assert ds_data["hardware"]["audio_sinks"][0]["owner_kind"] == "bluetooth"
 
+        with patch("sendspin_bridge.application.assistant._safe_inventory", return_value=fake_inv):
+            hw_call = _mcp_post(
+                client,
+                "tools/call",
+                {"name": "hardware_entity_detail", "arguments": {"kind": "bt_controller", "entity_id": "hci0"}},
+                token=tok_ro,
+            )
+            grp_call = _mcp_post(
+                client,
+                "tools/call",
+                {"name": "sync_group_detail", "arguments": {}},
+                token=tok_ro,
+            )
+            set_call = _mcp_post(
+                client,
+                "tools/call",
+                {"name": "setting_info", "arguments": {"key": "MA_API_TOKEN"}},
+                token=tok_ro,
+            )
+        assert hw_call.status_code == 200
+        assert hw_call.json()["result"]["structuredContent"]["state"]["mac"] == "00:11:22:33:44:55"
+        assert grp_call.status_code == 200
+        assert "groups" in grp_call.json()["result"]["structuredContent"]
+        assert set_call.status_code == 200
+        assert set_call.json()["result"]["structuredContent"]["state"]["current"] == "<redacted>"
+
         ok_apply = _mcp_post(
             client,
             "tools/call",
@@ -377,7 +406,7 @@ def test_mcp_diagnostics_status_token_patch_and_ha_discovery_sync(monkeypatch, t
         assert status_json["auth_required"] is True
         assert status_json["port"] > 0
         assert status_json["direct_url"].endswith("/mcp")
-        assert status_json["tool_counts"] == {"read_only": 7, "control": 13, "troubleshoot": 14}
+        assert status_json["tool_counts"] == {"read_only": 10, "control": 16, "troubleshoot": 17}
         assert status_json["active_tokens_count"] >= 1
 
         ha_tools = _mcp_post(client, "tools/list", token=ha_tok)

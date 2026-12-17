@@ -52,6 +52,7 @@ import TokensSection from '@/components/settings/TokensSection.vue'
 import UpdatesSection from '@/components/settings/UpdatesSection.vue'
 import GuidancePrefsSection from '@/components/settings/GuidancePrefsSection.vue'
 import BackupSection from '@/components/settings/BackupSection.vue'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 
 const { t } = useI18n()
 const configStore = useConfigStore()
@@ -362,7 +363,7 @@ onMounted(async () => {
             <span class="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary-text">
               <component :is="ICONS[s.icon]" class="size-5" aria-hidden="true" />
             </span>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <h2 :id="`settings-${s.id}-title`" class="text-lg font-semibold leading-tight text-text-primary">
                   {{ t(`settings.sections.${s.id}.title`) }}
@@ -376,6 +377,11 @@ onMounted(async () => {
                 {{ t('settings.appliesAfterRestart') }}
               </p>
             </div>
+            <AskAiButton
+              :entity="{ kind: 'setting', id: `section:${s.id}`, label: t(`settings.sections.${s.id}.title`) }"
+              size="xs"
+              class="ml-auto shrink-0"
+            />
           </header>
           <p v-if="embedded && HA_OWNED[s.id]" class="px-4 py-4 text-sm text-text-primary sm:px-5" :data-embedded-note="s.id">
             {{ t(HA_OWNED[s.id]!) }}

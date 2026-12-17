@@ -3,8 +3,10 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Power } from 'lucide-vue-next'
 import { SbBadge, SbButton, SbDrawer } from '@/kit'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import AudioEntityBody from './AudioEntityBody.vue'
 import { technicalDetails } from '@/composables/useTechnicalDetails'
+import type { EntityRef } from '@/api/assistant'
 import type { BtDeviceSummary, ControllerSummary } from '@/api/types'
 
 type DrawerKind = 'controller' | 'device' | 'audio-card' | 'audio-sink' | 'audio-source'
@@ -56,6 +58,25 @@ const rssi = computed(() => {
   if (value == null) return null
   return value > 0 ? `+${value}` : String(value)
 })
+
+const assistantEntity = computed<EntityRef | null>(() => {
+  if (props.kind === 'controller' && controller.value) {
+    return { kind: 'bt_controller', id: controller.value.id, label: name.value }
+  }
+  if (props.kind === 'device' && device.value) {
+    return { kind: 'bt_device', id: device.value.mac, label: name.value }
+  }
+  if (props.kind === 'audio-card' && props.audioName) {
+    return { kind: 'audio_card', id: props.audioName, label: name.value }
+  }
+  if (props.kind === 'audio-sink' && props.audioName) {
+    return { kind: 'audio_sink', id: props.audioName, label: name.value }
+  }
+  if (props.kind === 'audio-source' && props.audioName) {
+    return { kind: 'audio_source', id: props.audioName, label: name.value }
+  }
+  return null
+})
 </script>
 
 <template>
@@ -66,7 +87,11 @@ const rssi = computed(() => {
     @update:model-value="(value: unknown) => emit('update:open', Boolean(value))"
   >
     <div class="space-y-6 py-2">
-      <p v-if="mac" class="font-mono text-xs text-text-secondary">{{ mac }}</p>
+      <div v-if="mac || assistantEntity" class="flex flex-wrap items-center justify-between gap-2">
+        <p v-if="mac" class="font-mono text-xs text-text-secondary">{{ mac }}</p>
+        <span v-else />
+        <AskAiButton v-if="assistantEntity" :entity="assistantEntity" variant="button" size="sm" />
+      </div>
 
       <AudioEntityBody v-if="audioKind && audioName" :kind="audioKind" :name="audioName" />
 

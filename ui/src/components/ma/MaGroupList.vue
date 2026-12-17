@@ -9,6 +9,7 @@ import { useBridgeStore } from '@/stores/bridge'
 import { SbCard, SbBadge, SbButton, SbEmptyState } from '@/kit'
 import { ExternalLink } from 'lucide-vue-next'
 import SpeakerMultipleIcon from '@/components/icons/SpeakerMultipleIcon.vue'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import MaNowPlaying from './MaNowPlaying.vue'
 
 const { t } = useI18n()
@@ -85,6 +86,7 @@ onUnmounted(() => pending && clearTimeout(pending))
         <div class="flex items-center gap-3 px-4 pt-3">
           <SpeakerMultipleIcon class="size-5 shrink-0 text-text-secondary" aria-hidden="true" />
           <h2 class="min-w-0 flex-1 truncate font-medium text-text-primary">{{ group.name }}</h2>
+          <AskAiButton :entity="{ kind: 'sync_group', id: group.id, label: group.name }" size="xs" />
           <SbButton v-if="maSyncUrl" variant="outline" size="sm" :aria-label="`${t('timing.maSync.open')}: ${group.name}`" @click="openMaSync">
             {{ t('timing.maSync.open') }} ↗
           </SbButton>

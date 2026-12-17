@@ -132,6 +132,40 @@ def _register_read_only_tools(server: MCPServer) -> None:
             _audit_wrapper, "run_safe_check", mcp_uc.tool_run_safe_check, check_key, speaker
         )
 
+    @server.tool(
+        name="hardware_entity_detail",
+        description=(
+            "Inspect one Bluetooth or audio hardware entity "
+            "(kind: bt_controller, bt_device, audio_card, audio_sink, or audio_source) with relations."
+        ),
+        annotations=_READ_ONLY_HINT,
+        structured_output=True,
+    )
+    async def hardware_entity_detail(kind: str, entity_id: str) -> dict[str, Any]:
+        return await anyio.to_thread.run_sync(
+            _audit_wrapper, "hardware_entity_detail", mcp_uc.tool_hardware_entity_detail, kind, entity_id
+        )
+
+    @server.tool(
+        name="sync_group_detail",
+        description="Inspect Music Assistant sync groups or one specific group by id or name.",
+        annotations=_READ_ONLY_HINT,
+        structured_output=True,
+    )
+    async def sync_group_detail(group_id: str | None = None) -> dict[str, Any]:
+        return await anyio.to_thread.run_sync(
+            _audit_wrapper, "sync_group_detail", mcp_uc.tool_sync_group_detail, group_id
+        )
+
+    @server.tool(
+        name="setting_info",
+        description="Inspect a bridge setting key (or section:<id>) with redacted value, default, and restart scope.",
+        annotations=_READ_ONLY_HINT,
+        structured_output=True,
+    )
+    async def setting_info(key: str) -> dict[str, Any]:
+        return await anyio.to_thread.run_sync(_audit_wrapper, "setting_info", mcp_uc.tool_setting_info, key)
+
 
 def _register_control_tools(server: MCPServer) -> None:
     @server.tool(

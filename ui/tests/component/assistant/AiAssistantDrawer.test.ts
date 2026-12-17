@@ -1,0 +1,178 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createI18n } from 'vue-i18n'
+import en from '@/i18n/locales/en.json'
+import AiAssistantDrawer from '@/components/assistant/AiAssistantDrawer.vue'
+import { useAssistantStore } from '@/stores/assistant'
+
+const assistantApi = vi.hoisted(() => ({
+  getAssistantStatus: vi.fn(),
+  fetchAssistantContext: vi.fn(),
+  streamAssistantMessage: vi.fn(),
+  deleteAssistantSession: vi.fn().mockResolvedValue({ deleted: true }),
+}))
+const copyMock = vi.hoisted(() => vi.fn().mockResolvedValue(true))
+
+vi.mock('@/api/assistant', () => assistantApi)
+vi.mock('@/utils/clipboard', () => ({ copyToClipboard: copyMock }))
+
+function mountDrawer() {
+  return mount(AiAssistantDrawer, {
+    global: {
+      plugins: [createI18n({ legacy: false, locale: 'en', messages: { en } })],
+      stubs: { Teleport: true },
+    },
+  })
+}
+
+describe('AiAssistantDrawer', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('shows context preview, entity pills, and prompt-only fallback copy when HA AI is absent', async () => {
+    assistantApi.getAssistantStatus.mockResolvedValue({
+      provider: 'prompt_only',
+      ha: { ha_available: false, ha_entities: [], reason: 'not_ha_runtime' },
+      mcp_enabled: false,
+      supported_entity_kinds: ['bridge', 'player'],
+    })
+    assistantApi.fetchAssistantContext.mockResolvedValue({
+      entities: [
+        {
+          kind: 'player',
+          id: 'spk-1',
+          label: 'Kitchen JBL',
+          title: 'Kitchen JBL',
+          status_badge: 'ok',
+          state: { connected: true },
+          relations: {},
+          capabilities: ['reconnect'],
+          signals: {},
+          quick_prompt_ids: ['inspect', 'audio_dropouts'],
+        },
+        {
+          kind: 'bt_controller',
+          id: 'hci0',
+          label: 'hci0',
+          title: 'hci0',
+          status_badge: 'powered_off',
+          state: { powered: false },
+          relations: {},
+          capabilities: ['toggle_power'],
+          signals: {},
+          quick_prompt_ids: ['inspect'],
+        },
+      ],
+      markdown: '### Kitchen JBL (`player:spk-1`)\n- **state**: {"connected": true}',
+      prompt: 'PROMPT_EXPORT_PAYLOAD',
+    })
+
+    const w = mountDrawer()
+    const store = useAssistantStore()
+    await store.openForEntity({ kind: 'player', id: 'spk-1', label: 'Kitchen JBL' })
+    await store.attachEntity({ kind: 'bt_controller', id: 'hci0', label: 'hci0' })
+    await flushPromises()
+
+    expect(w.findAll('[data-testid="assistant-entity-pill"]')).toHaveLength(2)
+    expect(w.find('[data-testid="assistant-prompt-only-banner"]').exists()).toBe(true)
+
+    await w.get('[data-testid="assistant-toggle-context"]').trigger('click')
+    expect(w.get('[data-testid="assistant-context-preview"]').text()).toContain('Kitchen JBL')
+
+    await w.get('[data-testid="assistant-copy-prompt"]').trigger('click')
+    await flushPromises()
+    expect(copyMock).toHaveBeenCalledWith('PROMPT_EXPORT_PAYLOAD')
+
+    // Detach second entity
+    await w.findAll('[aria-label="Remove entity from context"]')[1]!.trigger('click')
+    await flushPromises()
+    expect(assistantApi.fetchAssistantContext).toHaveBeenCalledTimes(3)
+  })
+
+  it('runs quick inspect and follow-up chat turn via SSE stream handler', async () => {
+    assistantApi.getAssistantStatus.mockResolvedValue({
+      provider: 'ha',
+      ha: {
+        ha_available: true,
+        ha_entities: [{ entity_id: 'conversation.deepseek', name: 'DeepSeek' }],
+        reason: 'ok',
+      },
+      mcp_enabled: true,
+      supported_entity_kinds: ['bridge', 'player'],
+    })
+    assistantApi.fetchAssistantContext.mockResolvedValue({
+      entities: [
+        {
+          kind: 'bt_controller',
+          id: 'hci0',
+          label: 'hci0',
+          title: 'hci0',
+          status_badge: 'powered_off',
+          state: { powered: false },
+          relations: {},
+          capabilities: ['toggle_power'],
+          signals: {},
+          quick_prompt_ids: ['inspect', 'power_and_bonds'],
+        },
+      ],
+      markdown: '### hci0',
+      prompt: 'PROMPT',
+    })
+    assistantApi.streamAssistantMessage.mockImplementation(async (payload, handlers) => {
+      handlers.onContext?.({
+        session_id: 'sess-1',
+        agent_id: 'conversation.deepseek',
+        entities: [
+          {
+            kind: 'bt_controller',
+            id: 'hci0',
+            label: 'hci0',
+            title: 'hci0',
+            status_badge: 'powered_off',
+            state: { powered: false },
+            relations: {},
+            capabilities: ['toggle_power'],
+            signals: {},
+            quick_prompt_ids: ['inspect', 'power_and_bonds'],
+          },
+        ],
+        markdown: '### hci0',
+        prompt: 'PROMPT',
+      })
+      handlers.onMessage?.({
+        session_id: 'sess-1',
+        agent_id: 'conversation.deepseek',
+        conversation_id: 'ha-conv-1',
+        text: payload.mode === 'inspect' ? 'Adapter is powered off.' : 'Follow-up answer.',
+      })
+      handlers.onDone?.()
+    })
+
+    const w = mountDrawer()
+    const store = useAssistantStore()
+    await store.openForEntity({ kind: 'bt_controller', id: 'hci0', label: 'hci0' })
+    await flushPromises()
+
+    await w.findAll('[data-testid="assistant-quick-chip"]')[0]!.trigger('click')
+    await flushPromises()
+    expect(w.text()).toContain('Adapter is powered off.')
+
+    await w.get('textarea').setValue('How to fix it?')
+    await w.get('textarea').trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+
+    expect(assistantApi.streamAssistantMessage).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        session_id: 'sess-1',
+        question: 'How to fix it?',
+        mode: 'chat',
+      }),
+      expect.any(Object),
+      expect.any(AbortSignal),
+    )
+    expect(w.text()).toContain('Follow-up answer.')
+  })
+})

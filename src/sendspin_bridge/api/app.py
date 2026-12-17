@@ -17,6 +17,7 @@ from sendspin_bridge.api.events import router as events_router
 from sendspin_bridge.api.mcp_transport import build_mcp_mount
 from sendspin_bridge.api.middleware import IngressMiddleware, SecurityHeadersMiddleware
 from sendspin_bridge.api.routers import (
+    assistant,
     audio,
     auth,
     bluetooth,
@@ -75,6 +76,7 @@ def create_app(*, config: dict | None = None, spa_dir: Path | None = None, serve
     v1.include_router(ha_integration.router)
     v1.include_router(config_router.router)
     v1.include_router(diagnostics.router)
+    v1.include_router(assistant.router)
     v1.include_router(events_router)
     app.include_router(v1)
     app.include_router(compat_ha.router)

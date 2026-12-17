@@ -13,6 +13,7 @@ import RuntimeRow from '@/components/layout/RuntimeRow.vue'
 import UpdateDialog from '@/components/UpdateDialog.vue'
 import ConfirmHost from '@/components/ConfirmHost.vue'
 import ShortcutsDialog from '@/components/ShortcutsDialog.vue'
+import AiAssistantDrawer from '@/components/assistant/AiAssistantDrawer.vue'
 import { SbToastContainer } from '@/kit'
 import { KIT_LABELS_KEY, kitLabelsFrom } from '@/kit/labels'
 import { useConfigStore } from '@/stores/config'
@@ -89,6 +90,7 @@ watch(
     <UpdateDialog />
     <ConfirmHost />
     <ShortcutsDialog />
+    <AiAssistantDrawer />
     <SbToastContainer />
   </div>
 </template>

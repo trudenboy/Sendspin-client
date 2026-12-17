@@ -21,6 +21,7 @@ import { ApiError } from '@/api/client'
 import DeviceSettingsPanel from './DeviceSettingsPanel.vue'
 import DeviceTimingPanel from './DeviceTimingPanel.vue'
 import PairingPinNotice from './PairingPinNotice.vue'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import type { TroubleshootReportPayload } from '@/components/diagnostics/TroubleshootDialog.vue'
 
 const TroubleshootDialog = defineAsyncComponent(() => import('@/components/diagnostics/TroubleshootDialog.vue'))
@@ -358,6 +359,11 @@ function onPrimary() {
                 <SbDropdownItem @click="runAction('resume')">{{ t('drawer.actions.resume') }}</SbDropdownItem>
                 <SbDropdownItem v-if="!pulse" @click="openHardware">{{ t('nav.hardware') }}</SbDropdownItem>
               </SbDropdown>
+              <AskAiButton
+                :entity="{ kind: 'player', id: device.id, label: speakerName(device.name) }"
+                variant="button"
+                size="sm"
+              />
             </div>
 
             <div v-if="serverInfo && (technicalDetails || serverInfo.foreign)" data-server-details class="space-y-2 text-sm">

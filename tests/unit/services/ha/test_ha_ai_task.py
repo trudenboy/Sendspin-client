@@ -231,3 +231,36 @@ def test_query_conversation_agent_success_and_error(monkeypatch):
         ha_ai_task.query_ha_ai_task("hi", entity_id="conversation.deepseek_flash_2")
     assert conv_err.value.code == "ha_ai_failed"
     assert "Model timed out" in conv_err.value.detail
+
+
+def test_query_ha_ai_reply_preserves_conversation_id_and_language(monkeypatch):
+    monkeypatch.setenv("SUPERVISOR_TOKEN", "sv-secret-token")
+
+    def _conv_with_cid(req, timeout=0, context=None):
+        body = json.loads(req.data.decode("utf-8"))
+        assert body == {
+            "agent_id": "conversation.deepseek",
+            "text": "follow up",
+            "conversation_id": "cid-1",
+            "language": "ru",
+        }
+        return _FakeResponse(
+            {
+                "service_response": {
+                    "conversation_id": "cid-2",
+                    "response": {
+                        "response_type": "action_done",
+                        "speech": {"plain": {"speech": "Answer"}},
+                    },
+                }
+            }
+        )
+
+    monkeypatch.setattr(ha_ai_task._ur, "urlopen", _conv_with_cid)
+    reply = ha_ai_task.query_ha_ai_reply(
+        "follow up",
+        entity_id="conversation.deepseek",
+        conversation_id="cid-1",
+        language="ru",
+    )
+    assert reply == ha_ai_task.HaAiReply(text="Answer", conversation_id="cid-2")

@@ -11,6 +11,7 @@ import RecoveryPanel from '@/components/diagnostics/RecoveryPanel.vue'
 import LogsViewer from '@/components/diagnostics/LogsViewer.vue'
 import SystemPanel from '@/components/diagnostics/SystemPanel.vue'
 import BugReportDialog from '@/components/BugReportDialog.vue'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import TroubleshootDialog, { type TroubleshootReportPayload } from '@/components/diagnostics/TroubleshootDialog.vue'
 
 const { t } = useI18n()
@@ -51,6 +52,7 @@ onMounted(async () => {
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-2xl font-semibold tracking-tight text-text-primary">{{ t('nav.diagnostics') }}</h1>
       <div class="flex flex-wrap items-center gap-2">
+        <AskAiButton :entity="{ kind: 'issue', id: 'overview', label: t('nav.diagnostics') }" variant="button" size="sm" />
         <SbButton variant="outline" size="sm" data-open-troubleshoot @click="troubleshootOpen = true">
           <template #icon-left><Stethoscope class="size-4" aria-hidden="true" /></template>
           {{ t('troubleshoot.openButton') }}

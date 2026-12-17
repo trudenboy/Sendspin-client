@@ -42,7 +42,7 @@ const STATUS: McpStatus = {
     last_error: null,
   },
   profiles: ['read_only', 'control', 'troubleshoot'],
-  tool_counts: { read_only: 7, control: 13, troubleshoot: 14 },
+  tool_counts: { read_only: 10, control: 16, troubleshoot: 17 },
   active_tokens_count: 1,
 }
 
@@ -75,7 +75,7 @@ describe('McpConnectDialog and TokensSection', () => {
       record: { id: 'tok-1', label: 'mcp-client', mcp_profile: 'troubleshoot' },
     })
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { tools: new Array(14).fill({ name: 'x' }) } }), {
+      new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { tools: new Array(17).fill({ name: 'x' }) } }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       }),
@@ -97,7 +97,7 @@ describe('McpConnectDialog and TokensSection', () => {
     expect(snippetEl()).toContain('<YOUR_MCP_TOKEN>')
 
     // Choose Troubleshoot profile
-    const profileBtn = w.findAll('button').find((b) => b.text().includes('Troubleshoot (14 tools)'))!
+    const profileBtn = w.findAll('button').find((b) => b.text().includes('Troubleshoot (17 tools)'))!
     await profileBtn.trigger('click')
 
     // Generate token in 1 click -> injects plaintext token into all standard formats
@@ -145,7 +145,7 @@ describe('McpConnectDialog and TokensSection', () => {
         }),
       }),
     )
-    expect(w.text()).toContain('Connected cleanly — 14 tools available.')
+    expect(w.text()).toContain('Connected cleanly — 17 tools available.')
 
     // Closing dialog clears sensitive token from memory
     await w.setProps({ modelValue: false })

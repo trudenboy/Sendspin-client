@@ -9,6 +9,7 @@ import { useUpdateStore } from '@/stores/update'
 import { SbDropdown, SbDropdownItem } from '@/kit'
 import BugReportDialog from '@/components/BugReportDialog.vue'
 import { shortcutsOpen } from '@/composables/useKeyboardShortcuts'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import { CircleHelp, SlidersHorizontal, ArrowUpCircle, Heart, Check } from 'lucide-vue-next'
 import logoUrl from '@/assets/bridge-logo.svg'
 import { tServer, type ServerText } from '@/i18n/server'
@@ -149,6 +150,8 @@ const iconButton =
           <Heart class="size-4 fill-current text-[#e5487a]" aria-hidden="true" />
           <span :class="embedded ? 'sr-only' : 'hidden md:inline'">{{ t('header.sponsor') }}</span>
         </a>
+
+        <AskAiButton :entity="{ kind: 'bridge', id: 'self', label: bridgeName || t('app.title') }" />
 
         <SbDropdown align="right">
           <template #trigger>

@@ -38,7 +38,7 @@ from sendspin_bridge.services.hardware.inventory import HardwareUnavailable, rea
 logger = logging.getLogger(__name__)
 
 MCP_PROFILES: Final[tuple[str, ...]] = ("read_only", "control", "troubleshoot")
-_PROFILE_TOOL_COUNTS: Final[dict[str, int]] = {"read_only": 7, "control": 13, "troubleshoot": 14}
+_PROFILE_TOOL_COUNTS: Final[dict[str, int]] = {"read_only": 10, "control": 16, "troubleshoot": 17}
 _HA_DISCOVERY_TOKEN_LABEL: Final[str] = "ha-mcp-discovery"
 _VALID_CHECK_KEYS: Final[frozenset[str]] = frozenset({"bluetooth", "audio", "runtime_access", "sendspin_connection"})
 _VALID_SYMPTOMS: Final[frozenset[str]] = frozenset(
@@ -353,6 +353,57 @@ def tool_recovery_timeline(limit: int = 30) -> dict[str, Any]:
         payload = dict(payload)
         payload["entries"] = entries[-clamped:]
     return payload
+
+
+_VALID_HW_ENTITY_KINDS: Final[frozenset[str]] = frozenset(
+    {"bt_controller", "bt_device", "audio_card", "audio_sink", "audio_source"}
+)
+
+
+def tool_hardware_entity_detail(kind: str, entity_id: str) -> dict[str, Any]:
+    """Return live state, relations, capabilities, and signals for a Bluetooth/audio hardware entity."""
+    clean_kind = str(kind or "").strip()
+    if clean_kind not in _VALID_HW_ENTITY_KINDS:
+        raise UseCaseError(
+            400,
+            "invalid_entity_kind",
+            f"kind must be one of {sorted(_VALID_HW_ENTITY_KINDS)}",
+        )
+    clean_id = str(entity_id or "").strip()
+    if not clean_id:
+        raise UseCaseError(400, "invalid_entity_id", "entity_id must not be empty")
+
+    from sendspin_bridge.application import assistant as assistant_uc
+
+    ctx = assistant_uc.resolve_entity_contexts([{"kind": clean_kind, "id": clean_id}], auth_enabled=False)
+    return ctx["entities"][0]
+
+
+def tool_sync_group_detail(group_id: str | None = None) -> dict[str, Any]:
+    """Return live state and member details for one sync group or a summary of all groups."""
+    st = status_uc.build_status(auth_enabled=False)
+    if group_id is None or not str(group_id).strip():
+        groups = [g.model_dump() for g in st.groups if g.id]
+        return {"count": len(groups), "groups": groups}
+
+    from sendspin_bridge.application import assistant as assistant_uc
+
+    ctx = assistant_uc.resolve_entity_contexts(
+        [{"kind": "sync_group", "id": str(group_id).strip()}], auth_enabled=False
+    )
+    return ctx["entities"][0]
+
+
+def tool_setting_info(key: str) -> dict[str, Any]:
+    """Return sanitized setting value, schema metadata, default, and reconfig scope for a config key or section."""
+    clean_key = str(key or "").strip()
+    if not clean_key:
+        raise UseCaseError(400, "invalid_setting_key", "key must not be empty")
+
+    from sendspin_bridge.application import assistant as assistant_uc
+
+    ctx = assistant_uc.resolve_entity_contexts([{"kind": "setting", "id": clean_key}], auth_enabled=False)
+    return ctx["entities"][0]
 
 
 def tool_run_safe_check(check_key: str, speaker: str | None = None) -> dict[str, Any]:

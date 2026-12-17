@@ -45,6 +45,14 @@ class HaAiTaskEntity:
 
 
 @dataclass(frozen=True)
+class HaAiReply:
+    """Reply text paired with an optional HA Assist ``conversation_id``."""
+
+    text: str
+    conversation_id: str | None = None
+
+
+@dataclass(frozen=True)
 class HaAiTaskDiscovery:
     """Result of probing Home Assistant Core for available ``ai_task`` entities."""
 
@@ -258,13 +266,15 @@ def _extract_conversation_reply(payload: dict[str, Any]) -> str:
     return speech
 
 
-def query_ha_ai_task(
+def query_ha_ai_reply(
     prompt: str,
     *,
     entity_id: str | None = None,
+    conversation_id: str | None = None,
+    language: str | None = None,
     timeout: float = _DEFAULT_QUERY_TIMEOUT_SECONDS,
-) -> str:
-    """Execute ``ai_task.generate_data`` or ``conversation.process`` on Home Assistant."""
+) -> HaAiReply:
+    """Execute ``ai_task.generate_data`` or ``conversation.process`` and return text + thread id."""
     target = _resolve_ha_rest_target()
     if target is None:
         raise HaAiTaskError("ha_ai_unavailable", "Home Assistant runtime is not configured", status=503)
@@ -277,6 +287,10 @@ def query_ha_ai_task(
             "agent_id": entity_id,
             "text": prompt,
         }
+        if conversation_id:
+            body["conversation_id"] = conversation_id
+        if language:
+            body["language"] = language
     else:
         endpoint = f"{base_url}/services/ai_task/generate_data?return_response"
         body = {
@@ -342,7 +356,14 @@ def query_ha_ai_task(
         raise HaAiTaskError("ha_ai_failed", "Home Assistant AI Task returned an unexpected payload", status=502)
 
     if is_conversation:
-        return _extract_conversation_reply(payload)
+        speech = _extract_conversation_reply(payload)
+        raw_sr = payload.get("service_response")
+        sr: dict[str, Any] = raw_sr if isinstance(raw_sr, dict) else {}
+        returned_cid_raw = sr.get("conversation_id") or payload.get("conversation_id")
+        returned_cid = (
+            str(returned_cid_raw).strip() if isinstance(returned_cid_raw, str) and returned_cid_raw.strip() else None
+        )
+        return HaAiReply(text=speech, conversation_id=returned_cid or conversation_id)
 
     service_response = payload.get("service_response")
     if isinstance(service_response, dict) and "data" in service_response:
@@ -358,4 +379,14 @@ def query_ha_ai_task(
         text = str(data).strip()
     if not text:
         raise HaAiTaskError("ha_ai_failed", "Home Assistant AI Task returned an empty response", status=502)
-    return text
+    return HaAiReply(text=text, conversation_id=None)
+
+
+def query_ha_ai_task(
+    prompt: str,
+    *,
+    entity_id: str | None = None,
+    timeout: float = _DEFAULT_QUERY_TIMEOUT_SECONDS,
+) -> str:
+    """Execute ``ai_task.generate_data`` or ``conversation.process`` on Home Assistant."""
+    return query_ha_ai_reply(prompt, entity_id=entity_id, timeout=timeout).text
