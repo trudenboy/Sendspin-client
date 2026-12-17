@@ -304,6 +304,36 @@ def set_playout_sync(device_id: str, enabled: bool) -> dict[str, Any]:
     return {"playout_sync_enabled": enabled, "device": device}
 
 
+def clear_delay_profiles(device_id: str) -> dict[str, Any]:
+    """Clear persisted per-path Bluetooth delay profiles for *device_id*."""
+    import sendspin_bridge.config as config_mod
+    from sendspin_bridge.config.players import find_player_by_id, find_player_by_mac
+
+    try:
+        client = find_client(device_id)
+    except UseCaseError:
+        client = None
+    config_id = getattr(client, "config_id", None)
+    wanted = config_id if isinstance(config_id, str) and config_id else device_id
+    cfg = config_mod.load_config() or {}
+    player = find_player_by_id(cfg, wanted)
+    if player is None and client is not None:
+        mac = getattr(_bt_manager(client), "mac_address", None)
+        if isinstance(mac, str):
+            player = find_player_by_mac(cfg, mac)
+    if player is None:
+        raise UseCaseError(404, "unknown_device", f"Unknown device: {device_id}")
+    player_id = str(player.get("id") or wanted)
+    cleared = config_mod.clear_player_delay_profiles(player_id)
+    if client is not None:
+        if hasattr(client, "delay_profiles_map"):
+            client.delay_profiles_map = {}
+        update_status = getattr(client, "_update_status", None)
+        if callable(update_status):
+            update_status({"delay_profiles": {}})
+    return {"cleared": cleared, "delay_profiles": {}}
+
+
 def _drop_from_disabled_list(device_id: str, also: Callable[[dict], bool] | None = None) -> None:
     """The disabled list is built at startup; a player started or removed since leaves it now.
 

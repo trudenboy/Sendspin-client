@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added Portuguese, Hebrew (RTL), Hindi, Sinhala, and Tamil translations for the web interface, Home Assistant integration, and add-on options.
 - Added advanced Web UI settings for diagnostics and deployment overrides previously configurable only through environment variables (audio sink retry count, strict SSRF protection, Home Assistant Core URL override, PipeWire capture node override, playout debug logs, air-sensor debug logs, and dynamic sink rate control).
+- Added a saved Bluetooth path delay profiles view with one-click reset inside each speaker's timing details, plus advanced per-speaker overrides for forcing SBC, preferred Sendspin audio format, and bind IP address.
 
 ### Changed
 

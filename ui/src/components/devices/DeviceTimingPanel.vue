@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useNow } from '@/composables/useNow'
 import { useBridgeStore } from '@/stores/bridge'
 import { useNotificationStore } from '@/stores/notifications'
-import { setLatency } from '@/api/devices'
+import { clearDelayProfiles, setLatency } from '@/api/devices'
 import { getLatencyHistory, type TimingSample } from '@/api/calibration'
 import { PLAYOUT_FAIR_MS, PLAYOUT_GOOD_MS } from '@/utils/deviceChips'
 import { ApiError } from '@/api/client'
@@ -171,6 +171,28 @@ const correctionLines = computed(() => {
   return lines
 })
 const syncError = computed(() => props.device.timing.sync_error_ms)
+const delayProfileRows = computed(() =>
+  Object.entries(props.device.timing.delay_profiles ?? {}).map(([key, profile]) => ({
+    key,
+    codec: profile.codec ? profile.codec.toUpperCase() : '',
+    sampleRate: profile.sample_rate > 0 ? `${profile.sample_rate} Hz` : '',
+    adapter: profile.adapter || '',
+    delayMs: Math.round(profile.static_delay_ms),
+  })),
+)
+const clearingProfiles = ref(false)
+async function onClearDelayProfiles() {
+  clearingProfiles.value = true
+  try {
+    await clearDelayProfiles(props.device.id)
+    await bridge.refresh()
+    notifications.success(t('timing.delayProfiles.cleared'))
+  } catch (e) {
+    notifications.error(e instanceof ApiError ? e.message : t('common.error'))
+  } finally {
+    clearingProfiles.value = false
+  }
+}
 </script>
 
 <template>
@@ -258,6 +280,27 @@ const syncError = computed(() => props.device.timing.sync_error_ms)
     <ul v-if="correctionLines.length" class="mt-4 space-y-1 text-sm tabular-nums text-text-primary" data-testid="air-correction">
       <li v-for="line in correctionLines" :key="line">{{ line }}</li>
     </ul>
+
+    <section v-if="delayProfileRows.length" class="mt-4" data-testid="delay-profiles-block">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-text-secondary">{{ t('timing.delayProfiles.title') }}</h3>
+        <SbButton
+          variant="outline"
+          size="sm"
+          :loading="clearingProfiles"
+          data-clear-delay-profiles
+          @click="onClearDelayProfiles"
+        >{{ t('timing.delayProfiles.clear') }}</SbButton>
+      </div>
+      <dl class="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+        <template v-for="p in delayProfileRows" :key="p.key">
+          <dt class="min-w-0 truncate text-text-secondary">
+            {{ [p.codec, p.sampleRate, p.adapter].filter(Boolean).join(' · ') || p.key }}
+          </dt>
+          <dd class="tabular-nums text-text-primary">{{ p.delayMs }} ms</dd>
+        </template>
+      </dl>
+    </section>
 
     <section class="mt-4">
       <div class="flex items-center justify-between">

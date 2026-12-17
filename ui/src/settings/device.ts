@@ -66,6 +66,9 @@ const RAW_DEVICE_GROUPS: readonly DeviceGroup[] = [
       { key: 'volume_controller', kind: 'select', default: 'pa', advanced: true },
       // Enabled by default unless explicitly opted out (headset.py checks ``is False``).
       { key: 'allow_call_mode', kind: 'toggle', default: true, backend: 'bluetooth_a2dp' },
+      { key: 'prefer_sbc', kind: 'toggle', default: false, backend: 'bluetooth_a2dp', advanced: true },
+      { key: 'preferred_format', kind: 'text', nullable: true, placeholder: 'flac:44100:16:2', advanced: true },
+      { key: 'listen_host', kind: 'text', nullable: true, placeholder: 'auto', advanced: true },
       { key: 'listen_port', kind: 'number', nullable: true, placeholder: 'auto', advanced: true },
     ],
   },
@@ -104,9 +107,6 @@ export const DEVICE_MANAGED_KEYS: readonly string[] = [
   'enabled',
   // Applied at once from its own switch (PATCH), not saved with the form.
   'playout_sync_enabled',
-  // Not edited in the app: the bind address and the format hint.
-  'listen_host',
-  'preferred_format',
   // Derived by the bridge from idle_mode / keepalive_interval.
   'keepalive_enabled',
   // Written by calibration and delay reports.

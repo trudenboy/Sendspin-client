@@ -2564,6 +2564,8 @@ class SendspinClient:
                 state_entry = player_state(spawn_config, state_owner_id) if state_owner_id else {}
                 self.air_host_offset_map = valid_air_host_offset_map(state_entry.get("air_host_offset"))
                 self.delay_profiles_map = valid_delay_profile_map(state_entry.get("delay_profiles"))
+                if self.delay_profiles_map:
+                    self._update_status({"delay_profiles": self.delay_profiles_map})
                 if air_reason != "switch_off":
                     # Switch on: a speaker the sensor is not effective for reports why (its daemon
                     # never builds the sensor); an effective one leaves the value to its daemon.
@@ -3221,6 +3223,12 @@ class SendspinClient:
             self.preferred_format = str(fmt_val) if fmt_val else None
         if "adapter" in device and self.bt_manager is not None:
             self.bt_manager.retarget_adapter(str(device.get("adapter") or ""))
+        if "prefer_sbc" in device and self.bt_manager is not None:
+            raw_sbc = device.get("prefer_sbc")
+            if isinstance(raw_sbc, bool):
+                self.bt_manager.prefer_sbc = raw_sbc
+            else:
+                self.bt_manager.prefer_sbc = bool((load_config() or {}).get("PREFER_SBC_CODEC", False))
         if "static_delay_ms" in device:
             raw = device.get("static_delay_ms")
             try:
@@ -3340,6 +3348,8 @@ class SendspinClient:
                     entry = raw_ps.get(str(self.config_id)) if isinstance(raw_ps, dict) else None
                     if isinstance(entry, dict):
                         self.delay_profiles_map = valid_delay_profile_map(entry.get("delay_profiles"))
+                        if self.delay_profiles_map:
+                            self._update_status({"delay_profiles": self.delay_profiles_map})
                 cached_profile = (
                     resolve_delay_profile(
                         {"delay_profiles": self.delay_profiles_map},

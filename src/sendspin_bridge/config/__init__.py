@@ -70,6 +70,7 @@ __all__ = [
     "ConfigMigrationIssue",
     "ConfigMigrationResult",
     "check_password",
+    "clear_player_delay_profiles",
     "config_lock",
     "detect_ha_addon_channel",
     "ensure_bridge_name",
@@ -674,6 +675,29 @@ def save_player_delay_profile(
         logger.warning("Could not save delay profile for %s: %s", player_id, e)
         return None
     return saved
+
+
+def clear_player_delay_profiles(player_id: str | None) -> bool:
+    """Remove persisted ``delay_profiles`` for *player_id*; return whether any existed."""
+    if not player_id or not CONFIG_FILE.exists():
+        return False
+    removed = False
+
+    def _clear(cfg: dict) -> None:
+        nonlocal removed
+        raw_state = cfg.get("PLAYER_STATE")
+        if not isinstance(raw_state, dict):
+            return
+        entry = raw_state.get(str(player_id))
+        if isinstance(entry, dict) and entry.pop("delay_profiles", None) is not None:
+            removed = True
+
+    try:
+        update_config(_clear)
+    except (OSError, json.JSONDecodeError, ValueError) as e:
+        logger.warning("Could not clear delay profiles for %s: %s", player_id, e)
+        return False
+    return removed
 
 
 def effective_playout_mode(player_cfg: Mapping[str, Any], cfg: Mapping[str, Any]) -> str:

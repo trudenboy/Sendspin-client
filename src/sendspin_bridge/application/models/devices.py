@@ -279,6 +279,32 @@ def _air_or_none(raw: object) -> AirSensorTiming | None:
         return None
 
 
+class DelayProfileSnapshot(ResponseModel):
+    """Calibrated per-path Bluetooth delay profile saved for a codec/rate/adapter tuple."""
+
+    static_delay_ms: float
+    codec: str = ""
+    sample_rate: int = 0
+    adapter: str = ""
+    source: str = "music_assistant"
+    air_sensor_active: bool = False
+    updated_at: str = ""
+
+
+def _delay_profiles_or_empty(raw: object) -> dict[str, DelayProfileSnapshot]:
+    if not isinstance(raw, dict):
+        return {}
+    out: dict[str, DelayProfileSnapshot] = {}
+    for key, val in raw.items():
+        if not isinstance(key, str) or not isinstance(val, dict):
+            continue
+        try:
+            out[key] = DelayProfileSnapshot.model_validate(val)
+        except ValidationError:
+            continue
+    return out
+
+
 class DeviceTiming(ResponseModel):
     available: bool = False
     sampled_at: str | None = None
@@ -308,6 +334,7 @@ class DeviceTiming(ResponseModel):
     reanchor_count_30m: int | None = None
     last_sync_error_ms: float | None = None
     last_reanchor_at: float | None = None
+    delay_profiles: dict[str, DelayProfileSnapshot] = Field(default_factory=dict)
     latency_suggestion: LatencySuggestion
 
 
@@ -632,6 +659,7 @@ class Device(ResponseModel):
                 reanchor_count_30m=g("reanchor_count_30m"),
                 last_sync_error_ms=g("last_sync_error_ms"),
                 last_reanchor_at=g("last_reanchor_at"),
+                delay_profiles=_delay_profiles_or_empty(g("delay_profiles")),
                 latency_suggestion=LatencySuggestion(
                     suggested_static_delay_ms=g("suggested_static_delay_ms"),
                     source=g("latency_suggestion_source") or "unavailable",

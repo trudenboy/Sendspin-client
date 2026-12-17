@@ -250,6 +250,9 @@ class SpeakerTiming:
                     air_host_offset_ms=path_ctx.get("air_host_offset_ms"),
                     updated_at=updated_at,
                 )
+                update_status = getattr(self.host, "_update_status", None)
+                if callable(update_status):
+                    update_status({"delay_profiles": self.host.delay_profiles_map})
 
     def _check(self) -> None:
         if self._busy is not None and self._busy():

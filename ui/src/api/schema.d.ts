@@ -1015,6 +1015,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/devices/{device_id}/delay-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Clear saved Bluetooth delay profiles for this speaker */
+        delete: operations["delete_delay_profiles_api_v1_devices__device_id__delay_profiles_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/devices/{device_id}/latency": {
         parameters: {
             query?: never;
@@ -3536,6 +3553,53 @@ export interface components {
              */
             section: string;
         };
+        /**
+         * DelayProfileSnapshot
+         * @description Calibrated per-path Bluetooth delay profile saved for a codec/rate/adapter tuple.
+         */
+        DelayProfileSnapshot: {
+            /**
+             * Adapter
+             * @default
+             */
+            adapter: string;
+            /**
+             * Air Sensor Active
+             * @default false
+             */
+            air_sensor_active: boolean;
+            /**
+             * Codec
+             * @default
+             */
+            codec: string;
+            /**
+             * Sample Rate
+             * @default 0
+             */
+            sample_rate: number;
+            /**
+             * Source
+             * @default music_assistant
+             */
+            source: string;
+            /** Static Delay Ms */
+            static_delay_ms: number;
+            /**
+             * Updated At
+             * @default
+             */
+            updated_at: string;
+        };
+        /** DelayProfilesClearOut */
+        DelayProfilesClearOut: {
+            /** Cleared */
+            cleared: boolean;
+            /** Delay Profiles */
+            delay_profiles?: {
+                [key: string]: unknown;
+            };
+        };
         /** Device */
         Device: {
             audio: components["schemas"]["DeviceAudio"];
@@ -4069,6 +4133,10 @@ export interface components {
             clock_uncertainty_ms: number | null;
             /** Declared Lead Time Ms */
             declared_lead_time_ms: number | null;
+            /** Delay Profiles */
+            delay_profiles: {
+                [key: string]: components["schemas"]["DelayProfileSnapshot"];
+            };
             /** Effective Required Lead Time Ms */
             effective_required_lead_time_ms: number | null;
             /** Last Reanchor At */
@@ -4912,6 +4980,8 @@ export interface components {
              * @default 1
              */
             power_save_delay_minutes?: number | null;
+            /** Prefer Sbc */
+            prefer_sbc?: boolean | null;
             /** Preferred Format */
             preferred_format?: string | null;
             /** Required Lead Time Ms */
@@ -4980,6 +5050,8 @@ export interface components {
             playout_sync_enabled?: boolean | null;
             /** Power Save Delay Minutes */
             power_save_delay_minutes?: number | null;
+            /** Prefer Sbc */
+            prefer_sbc?: boolean | null;
             /** Preferred Format */
             preferred_format?: string | null;
             /** Required Lead Time Ms */
@@ -8978,6 +9050,48 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    delete_delay_profiles_api_v1_devices__device_id__delay_profiles_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DelayProfilesClearOut"];
+                };
             };
             /** @description Client error */
             "4XX": {

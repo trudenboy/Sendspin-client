@@ -3026,6 +3026,74 @@
         "title": "DegradedSection",
         "type": "object"
       },
+      "DelayProfileSnapshot": {
+        "description": "Calibrated per-path Bluetooth delay profile saved for a codec/rate/adapter tuple.",
+        "properties": {
+          "adapter": {
+            "default": "",
+            "title": "Adapter",
+            "type": "string"
+          },
+          "air_sensor_active": {
+            "default": false,
+            "title": "Air Sensor Active",
+            "type": "boolean"
+          },
+          "codec": {
+            "default": "",
+            "title": "Codec",
+            "type": "string"
+          },
+          "sample_rate": {
+            "default": 0,
+            "title": "Sample Rate",
+            "type": "integer"
+          },
+          "source": {
+            "default": "music_assistant",
+            "title": "Source",
+            "type": "string"
+          },
+          "static_delay_ms": {
+            "title": "Static Delay Ms",
+            "type": "number"
+          },
+          "updated_at": {
+            "default": "",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "static_delay_ms",
+          "codec",
+          "sample_rate",
+          "adapter",
+          "source",
+          "air_sensor_active",
+          "updated_at"
+        ],
+        "title": "DelayProfileSnapshot",
+        "type": "object"
+      },
+      "DelayProfilesClearOut": {
+        "properties": {
+          "cleared": {
+            "title": "Cleared",
+            "type": "boolean"
+          },
+          "delay_profiles": {
+            "additionalProperties": true,
+            "title": "Delay Profiles",
+            "type": "object"
+          }
+        },
+        "required": [
+          "cleared"
+        ],
+        "title": "DelayProfilesClearOut",
+        "type": "object"
+      },
       "Device": {
         "properties": {
           "audio": {
@@ -4545,6 +4613,13 @@
             ],
             "title": "Declared Lead Time Ms"
           },
+          "delay_profiles": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DelayProfileSnapshot"
+            },
+            "title": "Delay Profiles",
+            "type": "object"
+          },
           "effective_required_lead_time_ms": {
             "anyOf": [
               {
@@ -4708,6 +4783,7 @@
           "reanchor_count_30m",
           "last_sync_error_ms",
           "last_reanchor_at",
+          "delay_profiles",
           "latency_suggestion"
         ],
         "title": "DeviceTiming",
@@ -6535,6 +6611,18 @@
             "title": "Power Save Delay Minutes",
             "x-reconfig-scope": "hot"
           },
+          "prefer_sbc": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prefer Sbc",
+            "x-reconfig-scope": "warm"
+          },
           "preferred_format": {
             "anyOf": [
               {
@@ -6884,6 +6972,17 @@
               }
             ],
             "title": "Power Save Delay Minutes"
+          },
+          "prefer_sbc": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prefer Sbc"
           },
           "preferred_format": {
             "anyOf": [
@@ -13262,6 +13361,60 @@
           }
         },
         "summary": "Become the multipoint speaker's active source",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/v1/devices/{device_id}/delay-profiles": {
+      "delete": {
+        "operationId": "delete_delay_profiles_api_v1_devices__device_id__delay_profiles_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "title": "Device Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelayProfilesClearOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Client error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Server error"
+          }
+        },
+        "summary": "Clear saved Bluetooth delay profiles for this speaker",
         "tags": [
           "devices"
         ]

@@ -4,18 +4,23 @@ import { createI18n } from 'vue-i18n'
 import { setActivePinia, createPinia } from 'pinia'
 import DeviceTimingPanel from '@/components/devices/DeviceTimingPanel.vue'
 import en from '@/i18n/locales/en.json'
-import { setLatency } from '@/api/devices'
+import { clearDelayProfiles, setLatency } from '@/api/devices'
 import { makeDevice } from '../../fixtures/device'
 
-vi.mock('@/api/devices', () => ({ setLatency: vi.fn().mockResolvedValue({ field: 'static_delay_ms', value: 0 }) }))
+vi.mock('@/api/devices', () => ({
+  setLatency: vi.fn().mockResolvedValue({ field: 'static_delay_ms', value: 0 }),
+  clearDelayProfiles: vi.fn().mockResolvedValue({ cleared: true, delay_profiles: {} }),
+}))
 vi.mock('@/api/calibration', () => ({
   getLatencyHistory: vi.fn().mockResolvedValue({ samples: [] }),
 }))
 let mockBridgeUrl: string | null = 'http://ma:8095'
 let mockAddonSlug: string | null = null
+const mockRefresh = vi.fn().mockResolvedValue(undefined)
 vi.mock('@/stores/bridge', () => ({
   useBridgeStore: () => ({
     devices: [],
+    refresh: mockRefresh,
     bridge: mockBridgeUrl || mockAddonSlug ? { ma_web_url: mockBridgeUrl, ma_addon_slug: mockAddonSlug } : null,
   }),
 }))
@@ -150,5 +155,31 @@ describe('DeviceTimingPanel', () => {
       open.mockRestore()
       window.history.replaceState({}, '', prevPath)
     }
+  })
+
+  it('lists saved Bluetooth delay profiles inside technical details and clears them on click', async () => {
+    const w = mountPanel({
+      timing: {
+        delay_profiles: {
+          'sbc:44100:C0:FB:F9:62:D7:D6': {
+            static_delay_ms: 165,
+            codec: 'sbc',
+            sample_rate: 44100,
+            adapter: 'C0:FB:F9:62:D7:D6',
+            source: 'music_assistant',
+            air_sensor_active: false,
+            updated_at: '2026-12-17T12:00:00+00:00',
+          },
+        },
+      },
+    })
+    const block = w.get('[data-testid="delay-profiles-block"]')
+    expect(block.text()).toContain('SBC · 44100 Hz · C0:FB:F9:62:D7:D6')
+    expect(block.text()).toContain('165 ms')
+
+    await block.get('[data-clear-delay-profiles]').trigger('click')
+    await flushPromises()
+    expect(clearDelayProfiles).toHaveBeenCalledTimes(1)
+    expect(mockRefresh).toHaveBeenCalledTimes(1)
   })
 })
