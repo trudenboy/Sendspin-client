@@ -33,7 +33,7 @@ btsocket==0.3.0
     # via
     #   bluetooth-auto-recovery
     #   sendspin-bt-bridge
-certifi==2026.10.23
+certifi==2026.11.20
     # via requests
 cffi==2.1.1 ; platform_python_implementation != 'PyPy'
     # via cryptography
