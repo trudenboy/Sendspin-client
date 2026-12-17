@@ -1037,6 +1037,10 @@
         "title": "Audio",
         "description": "Búfer y elección de códecs para la reproducción Bluetooth."
       },
+      "bridgeSync": {
+        "title": "Sincronización del puente",
+        "description": "Sincronización experimental de reproducción a nivel de puente, corrección mediante sensor aéreo SBC y diagnóstico de reloj. Desactivado de forma predeterminada; la calibración estándar se realiza en Music Assistant."
+      },
       "bluetooth": {
         "title": "Bluetooth",
         "description": "Adaptadores, reconexión y recuperación."
@@ -1589,6 +1593,7 @@
       "saving": "Guardando…"
     },
     "appliesAfterRestart": "Algunos ajustes de aquí se aplican tras reiniciar; al guardar se ofrece un reinicio cuando hace falta.",
+    "experimental": "Experimental",
     "timezone": {
       "preview": "Hora local: {time}",
       "invalid": "Zona horaria IANA desconocida"

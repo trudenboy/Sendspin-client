@@ -1037,6 +1037,10 @@
         "title": "音频",
         "description": "Bluetooth 播放的缓冲和编解码器选择。"
       },
+      "bridgeSync": {
+        "title": "桥接器同步",
+        "description": "桥接器级别的实验性播放同步、SBC 空中传感器校正与时钟诊断。默认关闭；标准同步校准在 Music Assistant 中完成。"
+      },
       "bluetooth": {
         "title": "Bluetooth",
         "description": "适配器、重新连接和恢复。"
@@ -1589,6 +1593,7 @@
       "saving": "正在保存…"
     },
     "appliesAfterRestart": "这里的部分设置需重启后生效；需要时保存会提示重启。",
+    "experimental": "实验性",
     "timezone": {
       "preview": "当地时间：{time}",
       "invalid": "未知的 IANA 时区名称"

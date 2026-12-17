@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added Portuguese, Hebrew (RTL), Hindi, Sinhala, and Tamil translations for the web interface, Home Assistant integration, and add-on options.
 
+### Changed
+
+- Moved experimental bridge-level playback sync settings (playout sync, SBC air sensor, and playback clock diagnostics) into a dedicated Experimental "Bridge sync" section, off by default, and hid per-speaker playout sync overrides when bridge playout sync is disabled.
+
 ### Fixed
 
 - Resolved Home Assistant Core's configured port and TLS scheme from Supervisor so Web UI login and Music Assistant authentication keep working when Home Assistant uses a custom port or HTTPS ([#624](https://github.com/trudenboy/sendspin-bt-bridge/issues/624)).

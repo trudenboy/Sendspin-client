@@ -74,6 +74,7 @@ export type SectionComponent =
 export interface SectionDef {
   id: string
   icon: string
+  experimental?: boolean
   /** Rendered above the fields. */
   before?: SectionComponent[]
   fields: FieldDef[]
@@ -162,16 +163,22 @@ const RAW_SECTIONS: readonly SectionDef[] = [
       { key: 'DISABLE_PA_RESCUE_STREAMS', kind: 'toggle', advanced: true },
       { key: 'PULSE_SINK_RESET_ON_START', kind: 'toggle', advanced: true },
       { key: 'COMPENSATE_OUTPUT_LATENCY', kind: 'toggle', advanced: true },
-      { key: 'PLAYOUT_DIAG', kind: 'toggle', advanced: true },
+    ],
+    after: ['latencyAssistant'],
+  },
+  {
+    id: 'bridgeSync',
+    icon: 'experimental',
+    experimental: true,
+    fields: [
+      { key: 'PLAYOUT_SYNC', kind: 'select' },
       {
         key: 'EXPERIMENTAL_AIR_SENSOR',
         kind: 'toggle',
-        advanced: true,
         enabledWhen: (c) => ['measure', 'loop'].includes(String(getPath(c, 'PLAYOUT_SYNC') ?? 'off')),
       },
-      { key: 'PLAYOUT_SYNC', kind: 'select', advanced: true },
+      { key: 'PLAYOUT_DIAG', kind: 'toggle' },
     ],
-    after: ['latencyAssistant'],
   },
   {
     id: 'bluetooth',

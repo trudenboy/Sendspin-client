@@ -1037,6 +1037,10 @@
         "title": "שמע",
         "description": "בחירות חציצה ומקודד עבור ניגון ב-Bluetooth."
       },
+      "bridgeSync": {
+        "title": "סנכרון גשר",
+        "description": "סנכרון ניגון ניסיוני ברמת הגשר, תיקון באמצעות חיישן אוויר SBC ואבחון שעון. כבוי כברירת מחדל; כיול הסנכרון הרגיל מתבצע ב-Music Assistant."
+      },
       "bluetooth": {
         "title": "Bluetooth",
         "description": "מתאמים, חיבור מחדש והתאוששות."
@@ -1589,6 +1593,7 @@
       "saving": "שומר…"
     },
     "appliesAfterRestart": "חלק מההגדרות כאן חלות לאחר הפעלה מחדש; השמירה תציע הפעלה מחדש בעת הצורך.",
+    "experimental": "ניסיוני",
     "timezone": {
       "preview": "שעה מקומית: {time}",
       "invalid": "שם אזור זמן IANA לא מוכר"

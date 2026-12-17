@@ -1037,6 +1037,10 @@
         "title": "Audio",
         "description": "Mise en mémoire tampon et choix de codec pour la lecture Bluetooth."
       },
+      "bridgeSync": {
+        "title": "Synchronisation du pont",
+        "description": "Synchronisation expérimentale de la lecture au niveau du pont, correction par capteur aérien SBC et diagnostics d’horloge. Désactivé par défaut ; l’étalonnage standard s’effectue dans Music Assistant."
+      },
       "bluetooth": {
         "title": "Bluetooth",
         "description": "Adaptateurs, reconnexion et récupération."
@@ -1589,6 +1593,7 @@
       "saving": "Enregistrement…"
     },
     "appliesAfterRestart": "Certains paramètres s’appliquent après un redémarrage ; l’enregistrement en propose un si nécessaire.",
+    "experimental": "Expérimental",
     "timezone": {
       "preview": "Heure locale : {time}",
       "invalid": "Fuseau horaire IANA inconnu"

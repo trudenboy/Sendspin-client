@@ -40,6 +40,7 @@ const reversible = useReversibleActions()
 type Entry = Record<string, unknown>
 
 const entry = ref<Entry | null>(null)
+const bridgePlayoutSync = ref<string>('off')
 const loading = ref(false)
 const loadError = ref<string | null>(null)
 const showAdvanced = technicalDetails
@@ -71,6 +72,7 @@ async function load() {
   loadError.value = null
   try {
     const doc = (await getConfig()) as Record<string, unknown>
+    bridgePlayoutSync.value = String(doc.PLAYOUT_SYNC ?? 'off')
     const found = ((doc.players as Entry[] | undefined) ?? []).find((p) => p.id === configId.value)
     // Deep copy: the backend is nested and edited in place.
     entry.value = found ? (JSON.parse(JSON.stringify(found)) as Entry) : null
@@ -182,6 +184,7 @@ onBeforeUnmount(() => {
 })
 
 function visible(f: DeviceField) {
+  if (f.key === 'warm_hold_seconds' && (bridgePlayoutSync.value === 'off' || !playoutSync.value)) return false
   return (showAdvanced.value || !f.advanced) && deviceFieldVisible(f, entry.value ?? {})
 }
 
@@ -212,6 +215,7 @@ async function removeSpeaker() {
 
 // Saved state: a speaker follows the bridge's playout sync unless it opted out.
 const playoutSync = computed(() => entry.value?.playout_sync_enabled !== false)
+const showPlayoutSync = computed(() => bridgePlayoutSync.value !== 'off' || entry.value?.playout_sync_enabled === false)
 
 async function togglePlayoutSync(on: boolean) {
   try {
@@ -255,7 +259,7 @@ async function toggleEnabled(enabled: boolean) {
         <SettingsRow :label="t('drawer.config.enabled')" :help="t('drawer.config.enabledHelp')">
           <SbToggle :model-value="device.enabled" @update:model-value="toggleEnabled" />
         </SettingsRow>
-        <SettingsRow :label="t('drawer.config.playoutSync')" :help="t('drawer.config.playoutSyncHelp')">
+        <SettingsRow v-if="showPlayoutSync" :label="t('drawer.config.playoutSync')" :help="t('drawer.config.playoutSyncHelp')">
           <SbToggle id="playout-sync-toggle" :model-value="playoutSync" @update:model-value="togglePlayoutSync" />
         </SettingsRow>
         <SettingsRow v-if="device.bluetooth?.mac" :label="t('drawer.config.mac')">
