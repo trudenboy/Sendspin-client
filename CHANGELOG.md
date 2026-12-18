@@ -9,9 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.4.0-rc.5] - 2026-12-18
 
+### Added
+
+- Saved per-path Bluetooth delay profiles by codec, sample rate, and adapter, and added a diagnostic notice when the active Bluetooth transport path or air sensor state diverges from the calibrated delay.
+- Added a saved Bluetooth path delay profiles view with one-click reset inside each speaker's timing details, plus advanced per-speaker overrides for forcing SBC, preferred Sendspin audio format, and bind IP address.
+
 ### Fixed
 
 - Verified actual Bluetooth link disconnection when releasing a speaker from its adapter and surfaced operation-scoped release status instead of masking failures with a generic error ([#630](https://github.com/trudenboy/sendspin-bt-bridge/issues/630)).
+- Stabilized the source audio line-sense protocol integration test.
 
 ## [3.4.0-rc.4] - 2026-12-17
 
