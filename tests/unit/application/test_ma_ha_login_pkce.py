@@ -125,6 +125,34 @@ def ma_exchange(monkeypatch):
 
 
 class TestOAuthParamsCarryTheChallenge:
+    @pytest.mark.parametrize("available", [True, False])
+    def test_refreshes_dynamic_ha_provider_once_after_authorize_rejection(self, network, monkeypatch, available):
+        requests = []
+        error = "Provider does not support OAuth or is not configured"
+
+        def open_request(req, timeout=None):
+            requests.append(req.full_url.split("?")[0])
+            if req.full_url == f"{MA_URL}/auth/providers":
+                assert req.get_method() == "GET" and req.data is None
+                return _Resp([{"provider_id": "homeassistant"}] if available else [])
+            if available and f"{MA_URL}/auth/providers" in requests:
+                return network.build_opener().open(req)
+            raise HTTPError(req.full_url, 400, "Bad Request", Message(), io.BytesIO(error.encode()))
+
+        network.authorize_url = _authorize_url()
+        opener = network.build_opener()
+        monkeypatch.setattr(opener, "open", open_request)
+        monkeypatch.setattr(ma_auth, "safe_build_opener", lambda *_: opener)
+        info, err = ma_auth._get_ma_oauth_bootstrap(MA_URL)
+
+        authorize = f"{MA_URL}/auth/authorize"
+        assert requests == [authorize, f"{MA_URL}/auth/providers"] + ([authorize] if available else [])
+        if available:
+            assert info and info.code_challenge == CHALLENGE
+            assert not err
+        else:
+            assert info is None and error in err
+
     def test_redirect_authorize_url_keeps_code_challenge(self, network):
         network.authorize_url = _authorize_url()
 

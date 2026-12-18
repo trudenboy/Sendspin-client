@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Signing in to Music Assistant through Home Assistant now retries when the server needs to refresh its list of sign-in providers after startup.
+
 ## [3.5.0-rc.1] - 2026-12-18
 
 ### Added

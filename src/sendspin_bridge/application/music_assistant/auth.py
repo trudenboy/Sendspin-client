@@ -434,32 +434,46 @@ def _get_ma_oauth_bootstrap(ma_url: str) -> tuple[MaOAuthParams | None, str]:
         def redirect_request(self, req, fp, code, msg, headers, newurl):
             return None
 
+    def _refresh_ha_provider(opener: _ur.OpenerDirector) -> bool:
+        # MA dynamically registers HA when its login page lists providers.
+        # An add-on can therefore reject the first authorize request after startup.
+        try:
+            with opener.open(_ur.Request(f"{ma_url}/auth/providers"), timeout=5) as resp:
+                providers = json.loads(resp.read())
+            return isinstance(providers, list) and any(
+                isinstance(item, dict) and item.get("provider_id") == "homeassistant" for item in providers
+            )
+        except (OSError, ValueError):
+            return False
+
     try:
         req = _ur.Request(
             f"{ma_url}/auth/authorize?provider_id=homeassistant&return_url={_up.quote(return_url, safe=':/?=&')}"
         )
         opener = safe_build_opener(_NoRedirectHandler)
-        with opener.open(req, timeout=10) as resp:
-            body = resp.read()
-            payload, text = _body_to_payload(body)
-            parsed = _parse_response_auth_url(
-                location=resp.headers.get("Location", "") or getattr(resp, "geturl", lambda: "")(),
-                payload=payload,
-            )
-            if parsed:
-                return parsed, ""
-            err = _extract_error(payload, text)
-            if err:
-                errors.append(err)
-    except _ue.HTTPError as exc:
-        body = exc.read()
-        payload, text = _body_to_payload(body)
-        parsed = _parse_response_auth_url(location=exc.headers.get("Location", ""), payload=payload)
-        if parsed:
-            return parsed, ""
-        err = _extract_error(payload, text or exc.reason)
-        if err:
-            errors.append(err)
+        for attempt in range(2):
+            try:
+                response = opener.open(req, timeout=10)
+            except _ue.HTTPError as exc:
+                response = exc
+            with response as resp:
+                payload, text = _body_to_payload(resp.read())
+                parsed = _parse_response_auth_url(
+                    location=resp.headers.get("Location", "") or getattr(resp, "geturl", lambda: "")(),
+                    payload=payload,
+                )
+                if parsed:
+                    return parsed, ""
+                err = _extract_error(payload, text or getattr(resp, "reason", ""))
+                if err:
+                    errors.append(err)
+                if not (
+                    attempt == 0
+                    and resp.code == 400
+                    and "Provider does not support OAuth" in err
+                    and _refresh_ha_provider(opener)
+                ):
+                    break
     except Exception as exc:
         logger.debug("MA /auth/authorize bootstrap failed: %s", exc)
 
