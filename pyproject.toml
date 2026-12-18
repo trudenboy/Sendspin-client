@@ -49,7 +49,7 @@ dependencies = [
 # Pin the project resolver used by contributors and CI to the same version as
 # Docker and pre-commit. The armv7 Docker fallback installs this version from
 # PyPI because the GHCR image manifest lacks linux/arm/v7.
-required-version = "==0.12.5"
+required-version = "==0.13.17"
 
 # The MA-compatible shim supplies the orjson API for transitive imports.
 exclude-dependencies = ["orjson"]
