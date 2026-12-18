@@ -158,8 +158,12 @@ async def test_pair_then_stream_pcm_and_line_sense(server, tmp_path: Path, monke
         # Toggle presence after the listener is attached: an event sent earlier may predate
         # it, and the server dedupes an unchanged signal.
         backend.present = False
-        await wait_for(lambda: any(isinstance(event, SourceSignalChangedEvent) for event in events))
-        assert next(event for event in events if isinstance(event, SourceSignalChangedEvent)).signal.value == "absent"
+        await wait_for(
+            lambda: any(
+                isinstance(event, SourceSignalChangedEvent) and event.signal.value == "absent" for event in events
+            )
+        )
+        events.clear()
         backend.present = True
         await wait_for(
             lambda: any(
