@@ -81,6 +81,7 @@ const aiResult = ref<AiTroubleshootResult | null>(null)
 const selectedAiChangeKeys = ref<string[]>([])
 
 const effectiveDeviceId = computed(() => props.deviceId ?? selectedDeviceId.value)
+const aiDisabled = computed(() => context.value?.ai?.reason === 'ai_disabled')
 const haAvailable = computed(() => Boolean(context.value?.ai?.ha_available && context.value?.ai?.ha_entities?.length))
 const haEntities = computed(() => context.value?.ai?.ha_entities ?? [])
 const selectedAiEntity = computed(
@@ -353,6 +354,9 @@ function toggleKey(list: string[], key: string) {
                 <p class="text-sm font-medium text-text-primary">
                   {{ haAvailable ? t('troubleshoot.ai.cardTitle') : t('troubleshoot.describeCard.title') }}
                 </p>
+                <SbBadge v-if="haAvailable" tone="warning" size="sm">
+                  {{ t('common.experimental') }}
+                </SbBadge>
                 <SbBadge v-if="haAvailable && selectedAiEntity" tone="info" size="sm">
                   {{ selectedAiEntity.name }}
                 </SbBadge>
@@ -476,6 +480,9 @@ function toggleKey(list: string[], key: string) {
           <h3 class="text-sm font-semibold text-text-primary">
             {{ haAvailable ? t('troubleshoot.ai.cardTitle') : t('troubleshoot.describeCard.title') }}
           </h3>
+          <SbBadge v-if="haAvailable" tone="warning" size="sm">
+            {{ t('common.experimental') }}
+          </SbBadge>
         </div>
 
         <!-- Entity picker when Home Assistant exposes multiple ai_task.* entities -->
@@ -517,7 +524,7 @@ function toggleKey(list: string[], key: string) {
         </div>
 
         <p v-if="!haAvailable" class="text-xs text-text-tertiary">
-          {{ t('troubleshoot.ai.unavailableHint') }}
+          {{ aiDisabled ? t('troubleshoot.ai.disabledHint') : t('troubleshoot.ai.unavailableHint') }}
         </p>
 
         <div v-if="copiedPromptMeta" data-prompt-copied class="rounded-lg bg-success/10 p-2.5 text-xs text-success">

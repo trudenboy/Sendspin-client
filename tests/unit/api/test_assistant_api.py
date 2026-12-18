@@ -35,12 +35,55 @@ def _parse_sse(raw_text: str) -> list[tuple[str, dict]]:
     return frames
 
 
+def test_assistant_disabled_by_default(monkeypatch, tmp_path):
+    from sendspin_bridge.api.app import create_app
+
+    cfg_path = tmp_path / "config.json"
+    cfg = {"BRIDGE_NAME": "Default Bridge", "AUTH_ENABLED": False, "players": []}
+    cfg_path.write_text(json.dumps(cfg))
+
+    import sendspin_bridge.application.config as config_uc
+    import sendspin_bridge.config as config_mod
+
+    monkeypatch.setattr(config_mod, "CONFIG_FILE", cfg_path)
+    monkeypatch.setattr(config_uc, "CONFIG_FILE", cfg_path)
+
+    def _should_not_discover():
+        raise AssertionError("discover_ha_ai_tasks must not run when AI_ENABLED is False")
+
+    monkeypatch.setattr("sendspin_bridge.application.assistant.discover_ha_ai_tasks", _should_not_discover)
+
+    app = create_app(config=cfg, serve_spa=False)
+    with TestClient(app) as client:
+        st = client.get("/api/v1/assistant/status")
+        assert st.status_code == 200
+        body = st.json()
+        assert body["enabled"] is False
+        assert body["provider"] == "disabled"
+        assert body["ha"] == {"ha_available": False, "ha_entities": [], "reason": "ai_disabled"}
+
+        ctx_resp = client.post(
+            "/api/v1/assistant/context",
+            json={"entities": [{"kind": "bridge", "id": "self"}], "mode": "inspect"},
+        )
+        assert ctx_resp.status_code == 503
+        assert ctx_resp.json()["code"] == "ai_disabled"
+
+        stream_resp = client.post(
+            "/api/v1/assistant/messages/stream",
+            json={"entities": [{"kind": "bridge", "id": "self"}], "question": "Status?", "mode": "chat"},
+        )
+        assert stream_resp.status_code == 503
+        assert stream_resp.json()["code"] == "ai_disabled"
+
+
 def test_assistant_status_context_stream_multiturn_and_delete(monkeypatch, tmp_path):
     from sendspin_bridge.api.app import create_app
 
     cfg_path = tmp_path / "config.json"
     cfg = {
         "BRIDGE_NAME": "Test Bridge",
+        "AI_ENABLED": True,
         "MCP_ENABLED": True,
         "AUTH_ENABLED": False,
         "PULSE_LATENCY_MSEC": 600,
@@ -141,7 +184,7 @@ def test_assistant_stream_handles_ha_error_and_unavailable(monkeypatch, tmp_path
     from sendspin_bridge.api.app import create_app
 
     cfg_path = tmp_path / "config.json"
-    cfg = {"AUTH_ENABLED": False, "players": []}
+    cfg = {"AI_ENABLED": True, "AUTH_ENABLED": False, "players": []}
     cfg_path.write_text(json.dumps(cfg))
     monkeypatch.setattr(config_mod, "CONFIG_FILE", cfg_path)
     monkeypatch.setattr(config_uc, "CONFIG_FILE", cfg_path)
@@ -195,6 +238,7 @@ def test_assistant_openai_compatible_stream_test_and_secret_preservation(monkeyp
     cfg_path = tmp_path / "config.json"
     cfg = {
         "BRIDGE_NAME": "Standalone Bridge",
+        "AI_ENABLED": True,
         "AUTH_ENABLED": False,
         "AI_PROVIDER": "openai_compatible",
         "AI_BASE_URL": "http://127.0.0.1:11434/v1",

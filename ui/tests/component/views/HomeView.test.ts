@@ -419,19 +419,19 @@ describe('HomeView hardware links', () => {
     expect(setDevicePlayback).toHaveBeenCalledWith('b', 'pause')
   })
 
-  it('toggles Grid card density between comfortable and compact and persists it', async () => {
+  it('defaults Grid card density to compact and toggles to comfortable with persistence', async () => {
     const w = mountHome([idle('a', 'Alpha')])
-    expect(w.get('[data-card]').attributes('density')).toBe('comfortable')
-    await w.get('[data-density-toggle]').trigger('click')
     expect(w.get('[data-card]').attributes('density')).toBe('compact')
-    expect(localStorage.getItem('sb-card-density')).toBe('compact')
+    await w.get('[data-density-toggle]').trigger('click')
+    expect(w.get('[data-card]').attributes('density')).toBe('comfortable')
+    expect(localStorage.getItem('sb-card-density')).toBe('comfortable')
   })
 
-  it('toggles List view density between comfortable and compact and persists it', async () => {
+  it('defaults List view density to compact and toggles to comfortable with persistence', async () => {
     const w = mountHome([idle('a', 'Alpha')], 'list')
-    expect(w.get('table').attributes('data-density')).toBe('comfortable')
-    await w.get('[data-density-toggle]').trigger('click')
     expect(w.get('table').attributes('data-density')).toBe('compact')
-    expect(localStorage.getItem('sb-card-density')).toBe('compact')
+    await w.get('[data-density-toggle]').trigger('click')
+    expect(w.get('table').attributes('data-density')).toBe('comfortable')
+    expect(localStorage.getItem('sb-card-density')).toBe('comfortable')
   })
 })

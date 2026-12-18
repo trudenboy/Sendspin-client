@@ -283,14 +283,14 @@ async function testConnection() {
         <p class="text-xs font-medium text-text-secondary">
           {{ t('settings.parts.mcpConnect.dialog.profileLabel') }}
         </p>
-        <div class="flex flex-wrap gap-1.5" role="radiogroup" :aria-label="t('settings.parts.mcpConnect.dialog.profileLabel')">
+        <div class="grid grid-cols-3 gap-1.5" role="radiogroup" :aria-label="t('settings.parts.mcpConnect.dialog.profileLabel')">
           <button
             v-for="p in ACTIVE_PROFILES"
             :key="p"
             type="button"
             role="radio"
             :aria-checked="profile === p"
-            class="inline-flex cursor-pointer items-center gap-1.5 rounded-(--radius-button) border px-2.5 py-1.5 text-xs font-medium transition-colors"
+            class="inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-(--radius-button) border px-2.5 py-1.5 text-xs font-medium transition-colors"
             :class="
               profile === p
                 ? 'border-primary bg-primary/12 text-primary-text'
@@ -298,8 +298,8 @@ async function testConnection() {
             "
             @click="profile = p"
           >
-            <span>{{ t(`settings.parts.mcpConnect.mcpProfiles.${p}`) }}</span>
-            <span class="rounded-full bg-surface-secondary px-1.5 py-0.5 text-[11px] tabular-nums text-text-secondary">
+            <span class="truncate">{{ t(`settings.parts.mcpConnect.dialog.profileShort.${p}`) }}</span>
+            <span class="shrink-0 rounded-full bg-surface-secondary px-1.5 py-0.5 text-[11px] tabular-nums text-text-secondary">
               {{ toolCountFor(p) }}
             </span>
           </button>
@@ -378,45 +378,47 @@ async function testConnection() {
         <p class="text-xs font-medium text-text-secondary">
           {{ t('settings.parts.mcpConnect.dialog.formatLabel') }}
         </p>
-        <div class="flex flex-wrap gap-1.5">
-          <button
-            v-for="f in FORMATS"
-            :key="f"
-            type="button"
-            data-testid="mcp-format-btn"
-            :data-format="f"
-            :aria-pressed="selectedFormat === f"
-            class="inline-flex cursor-pointer items-center gap-1.5 rounded-(--radius-button) border px-2.5 py-1.5 text-xs font-medium transition-colors"
-            :class="
-              selectedFormat === f
-                ? 'border-primary bg-primary/12 text-primary-text'
-                : 'border-border bg-surface-card text-text-secondary hover:bg-surface-secondary hover:text-text-primary'
-            "
-            @click="toggleFormat(f)"
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              v-for="f in FORMATS"
+              :key="f"
+              type="button"
+              data-testid="mcp-format-btn"
+              :data-format="f"
+              :aria-pressed="selectedFormat === f"
+              class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-(--radius-button) border px-2.5 text-xs font-medium transition-colors"
+              :class="
+                selectedFormat === f
+                  ? 'border-primary bg-primary/12 text-primary-text'
+                  : 'border-border bg-surface-card text-text-secondary hover:bg-surface-secondary hover:text-text-primary'
+              "
+              @click="toggleFormat(f)"
+            >
+              <Sparkles v-if="f === 'prompt'" class="size-3.5" aria-hidden="true" />
+              <Braces v-else-if="f === 'json'" class="size-3.5" aria-hidden="true" />
+              <Globe v-else class="size-3.5" aria-hidden="true" />
+              {{ t(`settings.parts.mcpConnect.dialog.formats.${f}`) }}
+            </button>
+          </div>
+          <SbButton
+            v-if="selectedFormat"
+            variant="outline"
+            size="sm"
+            data-testid="mcp-snippet-copy"
+            @click="copySnippet"
           >
-            <Sparkles v-if="f === 'prompt'" class="size-3.5" aria-hidden="true" />
-            <Braces v-else-if="f === 'json'" class="size-3.5" aria-hidden="true" />
-            <Globe v-else class="size-3.5" aria-hidden="true" />
-            {{ t(`settings.parts.mcpConnect.dialog.formats.${f}`) }}
-          </button>
+            <Check v-if="copiedSnippet" class="size-3.5 text-success" aria-hidden="true" />
+            <ClipboardCopy v-else class="size-3.5" aria-hidden="true" />
+            {{ copiedSnippet ? t('settings.parts.mcpConnect.dialog.copiedBtn') : t('settings.parts.mcpConnect.dialog.copyBtn') }}
+          </SbButton>
         </div>
 
-        <div v-if="selectedFormat" class="space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs text-text-secondary">
-              {{ t(`settings.parts.mcpConnect.dialog.outputLabel.${selectedFormat}`) }}
-            </span>
-            <SbButton variant="outline" size="sm" @click="copySnippet">
-              <Check v-if="copiedSnippet" class="size-3.5 text-success" aria-hidden="true" />
-              <ClipboardCopy v-else class="size-3.5" aria-hidden="true" />
-              {{ copiedSnippet ? t('settings.parts.mcpConnect.dialog.copiedBtn') : t('settings.parts.mcpConnect.dialog.copyBtn') }}
-            </SbButton>
-          </div>
-          <pre
-            data-testid="mcp-connect-snippet"
-            class="max-h-56 overflow-auto rounded-(--radius-card) border border-border bg-code-bg p-3 font-mono text-xs whitespace-pre-wrap break-all text-code-text"
-          >{{ snippet }}</pre>
-        </div>
+        <pre
+          v-if="selectedFormat"
+          data-testid="mcp-connect-snippet"
+          class="max-h-56 overflow-auto rounded-(--radius-card) border border-border bg-code-bg p-3 font-mono text-xs whitespace-pre-wrap break-all text-code-text"
+        >{{ snippet }}</pre>
       </div>
     </div>
   </SbDialog>

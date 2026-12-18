@@ -137,6 +137,8 @@ class Bridge(ResponseModel):
     config_schema_version: int | None = None
     ipc_protocol_version: int | None = None
     show_technical_details: bool = False
+    ai_enabled: bool = False
+    mcp_enabled: bool = False
     auth_enabled: bool = False
     ma_connected: bool = False
     music_assistant_account: LinkStatus = Field(

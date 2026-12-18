@@ -2802,6 +2802,11 @@ export interface components {
         /** Bridge */
         Bridge: {
             /**
+             * Ai Enabled
+             * @default false
+             */
+            ai_enabled: boolean;
+            /**
              * Auth Enabled
              * @default false
              */
@@ -2845,6 +2850,11 @@ export interface components {
             ma_connected: boolean;
             /** Ma Web Url */
             ma_web_url: string | null;
+            /**
+             * Mcp Enabled
+             * @default false
+             */
+            mcp_enabled: boolean;
             /** Mock Runtime */
             mock_runtime: {
                 [key: string]: unknown;
@@ -2923,6 +2933,12 @@ export interface components {
              * @default
              */
             AI_BASE_URL?: string | null;
+            /**
+             * Ai Enabled
+             * @description Enable experimental built-in AI assistant and Home Assistant AI troubleshooting (off by default).
+             * @default false
+             */
+            AI_ENABLED?: boolean | null;
             /**
              * Ai Model
              * @description Model identifier requested from the OpenAI-compatible API.
@@ -3189,7 +3205,7 @@ export interface components {
             MA_USERNAME?: string | null;
             /**
              * Mcp Enabled
-             * @description Expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents.
+             * @description Experimental (off by default): expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents.
              * @default false
              */
             MCP_ENABLED?: boolean | null;

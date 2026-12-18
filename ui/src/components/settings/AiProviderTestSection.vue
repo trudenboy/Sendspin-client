@@ -15,6 +15,7 @@ const result = ref<{ ok: boolean; summary: string } | null>(null)
 
 const visible = computed(() => {
   const cfg = (configStore.config ?? {}) as Record<string, unknown>
+  if (getPath(cfg, 'AI_ENABLED') !== true) return false
   const provider = String(getPath(cfg, 'AI_PROVIDER') ?? 'auto')
   const url = String(getPath(cfg, 'AI_BASE_URL') ?? '').trim()
   return ['auto', 'openai_compatible'].includes(provider) && url.length > 0

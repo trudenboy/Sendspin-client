@@ -1047,6 +1047,7 @@
       "entityLabel": "Сущность AI Task",
       "privacyNote": "Описание проблемы, обезличенные настройки и до 5 последних ошибок будут отправлены в Home Assistant ({entity}). Имена, MAC, IP, URL и токены удаляются.",
       "unavailableHint": "Чтобы запускать AI-анализ прямо здесь, настройте интеграцию AI Task в Home Assistant (2025.8+).",
+      "disabledHint": "Встроенная AI-диагностика экспериментальна и выключена по умолчанию. Включите её в Настройки → MCP и AI-агенты или скопируйте очищенный промпт ниже.",
       "copyInstead": "Скопировать промпт",
       "askButton": "Спросить Home Assistant AI",
       "thinking": "Запрос к {entity}…",
@@ -1096,8 +1097,7 @@
       "missing_sink": "Bluetooth подключён, но аудиовыход PulseAudio/PipeWire не появился. Переподключите колонку или перезапустите аудиосервер.",
       "never_paired": "Эта колонка ещё не проходила сопряжение Bluetooth.",
       "no_bluetooth_adapter": "Мост не обнаружил ни одного Bluetooth-адаптера.",
-      "ma_not_connected": "Интеграция с Music Assistant настроена, но сейчас нет подключения.",
-      "volume_via_ma_state": "Синхронизация громкости через Music Assistant на уровне моста: {enabled}."
+      "ma_not_connected": "Интеграция с Music Assistant настроена, но сейчас нет подключения."
     },
     "actions": {
       "open_device_timing": "Открыть «Тайминг»",
@@ -1159,7 +1159,7 @@
       },
       "mcp": {
         "title": "MCP и AI-агенты",
-        "description": "Встроенный сервер Model Context Protocol, токены доступа и подключение Home Assistant Assist и внешних AI-агентов."
+        "description": "Экспериментальный AI-помощник, AI-диагностика через Home Assistant и встроенный сервер Model Context Protocol. По умолчанию выключено."
       },
       "security": {
         "title": "Безопасность",
@@ -1458,7 +1458,7 @@
       },
       "MCP_ENABLED": {
         "label": "Встроенный MCP-сервер",
-        "help": "Открыть эндпоинт Model Context Protocol (Streamable HTTP) по адресу /mcp для Home Assistant Assist и AI-агентов."
+        "help": "Экспериментально. Открыть эндпоинт Model Context Protocol (Streamable HTTP) по адресу /mcp для Home Assistant Assist и AI-агентов. По умолчанию выключено."
       },
       "MCP_HA_DISCOVERY_PROFILE": {
         "label": "Профиль доступа MCP для Home Assistant",
@@ -1468,6 +1468,10 @@
           "control": "Управление (+ громкость, переподключение, standby)",
           "troubleshoot": "Диагностика и фиксы (+ безопасный белый список настроек)"
         }
+      },
+      "AI_ENABLED": {
+        "label": "AI-помощник и AI-диагностика",
+        "help": "Экспериментально. Показывать кнопки «Спросить AI» в интерфейсе и включить AI-диагностику. По умолчанию выключено."
       },
       "AI_PROVIDER": {
         "label": "Провайдер AI-помощника",
@@ -1629,6 +1633,11 @@
             "http": "Streamable HTTP"
           },
           "profileLabel": "Профиль доступа",
+          "profileShort": {
+            "read_only": "Только чтение",
+            "control": "Управление",
+            "troubleshoot": "Диагностика"
+          },
           "profileDesc": {
             "read_only": "Статус, телеметрия колонок, логи, таймлайн восстановления и безопасные проверки.",
             "control": "Чтение + громкость, mute, standby, переподключение и включение колонок.",
@@ -1644,11 +1653,6 @@
           "createToken": "Создать токен",
           "regenerateToken": "Новый токен",
           "tokenReady": "Токен создан — скопируйте его или выберите нужный формат ниже",
-          "outputLabel": {
-            "prompt": "Универсальный промпт MCP",
-            "json": "Стандартный JSON (mcpServers)",
-            "http": "Параметры Streamable HTTP"
-          },
           "copyBtn": "Копировать",
           "copiedBtn": "Скопировано",
           "copied": "Конфигурация MCP скопирована",

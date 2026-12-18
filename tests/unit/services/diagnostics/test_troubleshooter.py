@@ -25,8 +25,6 @@ def _sample_config() -> dict:
         "MA_API_TOKEN": "super-secret-token-123",
         "PREFER_SBC_CODEC": False,
         "PULSE_LATENCY_MSEC": 250,
-        "VOLUME_VIA_MA": True,
-        "IDLE_DISCONNECT_MINUTES": 15,
         "players": [
             {
                 "id": "dev-1",
@@ -363,3 +361,30 @@ def test_bridge_prompt_includes_controllers_all_speakers_issue_attribution_warni
         allow_mcp_tools=True,
     )
     assert "Sendspin Bluetooth Bridge MCP tools" in prompt_with_mcp
+
+
+def test_troubleshooter_specs_match_config_models_and_volume_bridge_scope():
+    from sendspin_bridge.config.model import BridgeConfig
+    from sendspin_bridge.config.players import Player
+    from sendspin_bridge.services.diagnostics.troubleshooter import (
+        BRIDGE_TROUBLESHOOT_SETTINGS,
+        DEVICE_TROUBLESHOOT_SETTINGS,
+    )
+
+    bridge_fields = set(BridgeConfig.model_fields)
+    player_fields = set(Player.model_fields)
+    assert [s.key for s in BRIDGE_TROUBLESHOOT_SETTINGS if s.key not in bridge_fields] == []
+    assert [s.key for s in DEVICE_TROUBLESHOOT_SETTINGS if s.key not in player_fields] == []
+
+    symptoms = evaluate_troubleshoot_symptoms(
+        diagnostics=_sample_diagnostics(),
+        recovery_snapshot={"issues": []},
+        config=_sample_config(),
+        latency_recommendations={},
+        live_devices=[_sample_live_device()],
+        device_id=None,
+    )
+    volume_symptom = next(s for s in symptoms if s["id"] == "volume")
+    assert all(f["code"] != "volume_via_ma_state" for f in volume_symptom["findings"])
+    disconnects_symptom = next(s for s in symptoms if s["id"] == "disconnects")
+    assert all(c["key"] != "IDLE_DISCONNECT_MINUTES" for c in disconnects_symptom["suggested_changes"])

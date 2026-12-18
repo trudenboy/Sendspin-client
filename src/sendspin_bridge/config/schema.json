@@ -500,7 +500,7 @@
     },
     "MCP_ENABLED": {
       "default": false,
-      "description": "Expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents.",
+      "description": "Experimental (off by default): expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents.",
       "title": "Mcp Enabled",
       "type": "boolean"
     },
@@ -515,6 +515,12 @@
       ],
       "default": "control",
       "description": "Capability profile granted to Home Assistant when MCP is announced via Supervisor discovery."
+    },
+    "AI_ENABLED": {
+      "default": false,
+      "description": "Enable experimental built-in AI assistant and Home Assistant AI troubleshooting (off by default).",
+      "title": "Ai Enabled",
+      "type": "boolean"
     },
     "AI_PROVIDER": {
       "anyOf": [

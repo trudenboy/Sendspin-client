@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { getActivePinia } from 'pinia'
 import { Sparkles } from 'lucide-vue-next'
 import type { EntityRef } from '@/api/assistant'
 import { useAssistantStore } from '@/stores/assistant'
+import { useBridgeStore } from '@/stores/bridge'
+import { useConfigStore } from '@/stores/config'
 import { SbButton } from '@/kit'
 
 const props = withDefaults(
@@ -18,7 +21,11 @@ const props = withDefaults(
 )
 
 const { t } = useI18n()
+const hasPinia = Boolean(getActivePinia())
+const bridge = hasPinia ? useBridgeStore() : null
+const configStore = hasPinia ? useConfigStore() : null
 
+const aiEnabled = computed(() => Boolean(configStore?.originalConfig?.AI_ENABLED ?? bridge?.bridge?.ai_enabled))
 const resolvedLabel = computed(() => props.label || t('assistant.ask'))
 const ariaLabel = computed(() =>
   props.entity.label ? `${resolvedLabel.value}: ${props.entity.label}` : resolvedLabel.value,
@@ -32,7 +39,7 @@ function onClick(e: MouseEvent) {
 
 <template>
   <SbButton
-    v-if="variant === 'button'"
+    v-if="aiEnabled && variant === 'button'"
     variant="outline"
     :size="size === 'xs' ? 'sm' : size"
     data-ask-ai
@@ -45,7 +52,7 @@ function onClick(e: MouseEvent) {
   </SbButton>
 
   <button
-    v-else
+    v-else-if="aiEnabled"
     type="button"
     data-ask-ai
     :aria-label="ariaLabel"

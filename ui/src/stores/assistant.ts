@@ -42,7 +42,7 @@ export const useAssistantStore = defineStore('assistant', () => {
 
   const primarySummary = computed(() => entitySummaries.value[0] ?? null)
   const canQueryLive = computed(() => {
-    if (!status.value) return false
+    if (!status.value || status.value.enabled === false || status.value.provider === 'disabled') return false
     if (status.value.provider === 'openai_compatible') return Boolean(status.value.openai_compatible?.configured)
     return status.value.provider === 'ha' && (status.value.ha.ha_entities.length ?? 0) > 0
   })

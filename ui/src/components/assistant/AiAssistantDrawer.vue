@@ -16,6 +16,8 @@ import {
 } from 'lucide-vue-next'
 import { SbBadge, SbButton, SbDrawer, SbSpinner } from '@/kit'
 import { useAssistantStore } from '@/stores/assistant'
+import { useBridgeStore } from '@/stores/bridge'
+import { useConfigStore } from '@/stores/config'
 import { useNotificationStore } from '@/stores/notifications'
 import { copyToClipboard } from '@/utils/clipboard'
 import { renderMarkdown } from '@/utils/markdown'
@@ -23,7 +25,14 @@ import { renderMarkdown } from '@/utils/markdown'
 const { t, te } = useI18n()
 const router = inject(routerKey, null)
 const assistant = useAssistantStore()
+const bridge = useBridgeStore()
+const configStore = useConfigStore()
 const notifications = useNotificationStore()
+
+const aiEnabled = computed(() => Boolean(configStore.originalConfig?.AI_ENABLED ?? bridge.bridge?.ai_enabled))
+watch(aiEnabled, (enabled, prev) => {
+  if (prev === true && !enabled) assistant.open = false
+})
 
 const draft = ref('')
 const showContext = ref(false)
@@ -127,7 +136,12 @@ watch(
           <Sparkles class="size-4" aria-hidden="true" />
         </span>
         <div class="min-w-0 flex-1">
-          <h2 class="truncate text-base font-semibold text-text-primary">{{ t('assistant.title') }}</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="truncate text-base font-semibold text-text-primary">{{ t('assistant.title') }}</h2>
+            <SbBadge tone="warning" size="sm" data-testid="assistant-experimental-badge">
+              {{ t('common.experimental') }}
+            </SbBadge>
+          </div>
           <p class="truncate text-xs text-text-secondary">{{ t('assistant.subtitle') }}</p>
         </div>
         <select

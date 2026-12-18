@@ -119,6 +119,8 @@ def build_status(*, auth_enabled: bool) -> BridgeStatus:
         ipc_protocol_version=info.get("ipc_protocol_version"),
         auth_enabled=auth_enabled,
         show_technical_details=bool(config.get("SHOW_TECHNICAL_DETAILS", False)),
+        ai_enabled=bool(config.get("AI_ENABLED", False)),
+        mcp_enabled=bool(config.get("MCP_ENABLED", False)),
         ma_connected=snapshot.ma_connected,
         music_assistant_account=LinkStatus(
             **asdict(

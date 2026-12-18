@@ -49,6 +49,7 @@ def test_troubleshoot_context_bridge_and_unknown_device(client):
     symptom_ids = [s["id"] for s in body["symptoms"]]
     assert symptom_ids == ["dropouts", "out_of_sync", "silent", "disconnects", "not_found", "volume"]
     assert body["ai"]["ha_available"] is False
+    assert body["ai"]["reason"] == "ai_disabled"
 
     resp_dev = client.get("/api/v1/diagnostics/troubleshoot?device_id=spk-1")
     assert resp_dev.status_code == 200
@@ -118,12 +119,26 @@ def _poll_job_until_done(client, job_id: str) -> dict:
     raise AssertionError(f"Job {job_id} did not finish in time")
 
 
-def test_troubleshoot_ai_job_lifecycle_and_validation(client, monkeypatch):
+def test_troubleshoot_ai_job_lifecycle_and_validation(client, monkeypatch, tmp_path):
     from sendspin_bridge.application.jobs import jobs
     from sendspin_bridge.services.ha import ha_ai_task
     from sendspin_bridge.services.ha.ha_ai_task import HaAiTaskDiscovery, HaAiTaskEntity, HaAiTaskError
 
     jobs.clear()
+
+    # 0. AI_ENABLED is False by default -> 503 ai_disabled without calling HA
+    resp_disabled = client.post(
+        "/api/v1/diagnostics/troubleshoot/ai",
+        json={"description": "My speaker stutters", "device_id": "spk-1"},
+    )
+    assert resp_disabled.status_code == 503
+    assert resp_disabled.json()["code"] == "ai_disabled"
+
+    # Enable experimental AI for the remaining HA AI Task lifecycle checks
+    cfg_file = tmp_path / "config.json"
+    updated_cfg = json.loads(cfg_file.read_text())
+    updated_cfg["AI_ENABLED"] = True
+    cfg_file.write_text(json.dumps(updated_cfg))
 
     # 1. Unavailable HA AI returns 503
     monkeypatch.setattr(

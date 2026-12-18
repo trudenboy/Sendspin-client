@@ -18,11 +18,11 @@ defineProps<{
 
 <template>
   <div
-    class="relative flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
-    :class="wide ? 'sm:flex-col sm:items-stretch' : ''"
+    class="relative flex flex-col gap-2 py-3.5"
+    :class="wide ? 'items-stretch' : 'sm:flex-row sm:items-center sm:justify-between sm:gap-6'"
   >
     <span v-if="changed" class="absolute top-3 bottom-3 -left-4 w-0.5 rounded-full bg-primary sm:-left-5" aria-hidden="true" />
-    <div class="min-w-0 sm:flex-1">
+    <div class="min-w-0" :class="wide ? '' : 'sm:flex-1'">
       <div class="flex items-center gap-1.5">
         <label :for="$props.for" class="flex items-center gap-2 text-sm font-medium text-text-primary">
           {{ label }}

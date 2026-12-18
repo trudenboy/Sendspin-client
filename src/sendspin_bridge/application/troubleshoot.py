@@ -99,8 +99,10 @@ def _safe_hardware_summary() -> dict[str, Any]:
     }
 
 
-def _ai_availability_payload() -> dict[str, Any]:
+def _ai_availability_payload(config: dict[str, Any] | None = None) -> dict[str, Any]:
     """Return live Home Assistant AI Task availability and discovered entities."""
+    if not bool((config or {}).get("AI_ENABLED", False)):
+        return {"ha_available": False, "ha_entities": [], "reason": "ai_disabled"}
     return discover_ha_ai_tasks().to_dict()
 
 
@@ -120,7 +122,7 @@ def get_troubleshoot_context(*, device_id: str | None = None, auth_enabled: bool
         "target": ctx["target"],
         "symptoms": symptoms,
         "active_issues_count": len(issues),
-        "ai": _ai_availability_payload(),
+        "ai": _ai_availability_payload(ctx["config"]),
     }
 
 
@@ -219,6 +221,8 @@ def start_ai_troubleshoot(
         )
 
     config = cfg_uc.get_config()
+    if not bool(config.get("AI_ENABLED", False)):
+        raise UseCaseError(503, "ai_disabled", "AI features are disabled in settings")
     _live, target = _live_devices_and_target(config=config, device_id=device_id, auth_enabled=auth_enabled)
     resolved_device_id: str | None = target["device_id"]
 

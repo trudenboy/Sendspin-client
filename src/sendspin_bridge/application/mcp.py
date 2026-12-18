@@ -375,7 +375,9 @@ def tool_hardware_entity_detail(kind: str, entity_id: str) -> dict[str, Any]:
 
     from sendspin_bridge.application import assistant as assistant_uc
 
-    ctx = assistant_uc.resolve_entity_contexts([{"kind": clean_kind, "id": clean_id}], auth_enabled=False)
+    ctx = assistant_uc.resolve_entity_contexts(
+        [{"kind": clean_kind, "id": clean_id}], auth_enabled=False, require_enabled=False
+    )
     return ctx["entities"][0]
 
 
@@ -389,7 +391,7 @@ def tool_sync_group_detail(group_id: str | None = None) -> dict[str, Any]:
     from sendspin_bridge.application import assistant as assistant_uc
 
     ctx = assistant_uc.resolve_entity_contexts(
-        [{"kind": "sync_group", "id": str(group_id).strip()}], auth_enabled=False
+        [{"kind": "sync_group", "id": str(group_id).strip()}], auth_enabled=False, require_enabled=False
     )
     return ctx["entities"][0]
 
@@ -402,7 +404,9 @@ def tool_setting_info(key: str) -> dict[str, Any]:
 
     from sendspin_bridge.application import assistant as assistant_uc
 
-    ctx = assistant_uc.resolve_entity_contexts([{"kind": "setting", "id": clean_key}], auth_enabled=False)
+    ctx = assistant_uc.resolve_entity_contexts(
+        [{"kind": "setting", "id": clean_key}], auth_enabled=False, require_enabled=False
+    )
     return ctx["entities"][0]
 
 

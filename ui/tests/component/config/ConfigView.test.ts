@@ -124,10 +124,21 @@ describe('ConfigView (settings)', () => {
     ])
   })
 
-  it('keeps all MCP configuration in the dedicated MCP section rather than Home Assistant', async () => {
-    const w = await mountView({ ...BASE, MCP_ENABLED: true })
+  it('keeps all MCP & AI configuration in the experimental MCP section, off by default until enabled', async () => {
+    const wDefault = await mountView(BASE)
+    const mcpDefault = wDefault.get('#settings-mcp')
+    expect(mcpDefault.get('[data-section-experimental]').text()).toBe('Experimental')
+    const defaultLabels = mcpDefault.findAll('label').map((l) => l.text())
+    expect(defaultLabels).toContain('AI assistant and troubleshooting')
+    expect(defaultLabels).toContain('Built-in MCP server')
+    expect(defaultLabels).not.toContain('AI assistant provider')
+    expect(defaultLabels).not.toContain('Home Assistant MCP access profile')
+
+    const w = await mountView({ ...BASE, AI_ENABLED: true, MCP_ENABLED: true })
     const mcpLabels = w.get('#settings-mcp').findAll('label').map((l) => l.text())
     const haLabels = w.get('#settings-homeAssistant').findAll('label').map((l) => l.text())
+    expect(mcpLabels).toContain('AI assistant and troubleshooting')
+    expect(mcpLabels).toContain('AI assistant provider')
     expect(mcpLabels).toContain('Built-in MCP server')
     expect(mcpLabels).toContain('Home Assistant MCP access profile')
     expect(haLabels).not.toContain('Built-in MCP server')

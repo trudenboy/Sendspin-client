@@ -121,8 +121,9 @@ export function setPath(config: ConfigDoc, key: string, value: unknown): void {
 
 const haMode = (c: ConfigDoc) => getPath(c, 'HA_INTEGRATION.mode')
 const bruteForceOn = (c: ConfigDoc) => getPath(c, 'BRUTE_FORCE_PROTECTION') !== false
+const aiEnabled = (c: ConfigDoc) => getPath(c, 'AI_ENABLED') === true
 const aiExternalVisible = (c: ConfigDoc) =>
-  ['auto', 'openai_compatible'].includes(String(getPath(c, 'AI_PROVIDER') ?? 'auto'))
+  aiEnabled(c) && ['auto', 'openai_compatible'].includes(String(getPath(c, 'AI_PROVIDER') ?? 'auto'))
 
 const RAW_SECTIONS: readonly SectionDef[] = [
   {
@@ -254,12 +255,14 @@ const RAW_SECTIONS: readonly SectionDef[] = [
   {
     id: 'mcp',
     icon: 'mcp',
+    experimental: true,
     fields: [
-      { key: 'AI_PROVIDER', kind: 'select', complex: true },
+      { key: 'AI_ENABLED', kind: 'toggle' },
+      { key: 'AI_PROVIDER', kind: 'select', complex: true, visible: aiEnabled },
       { key: 'AI_BASE_URL', kind: 'text', placeholder: 'http://localhost:11434/v1', visible: aiExternalVisible },
       { key: 'AI_MODEL', kind: 'text', placeholder: 'llama3.2', visible: aiExternalVisible },
       { key: 'AI_API_KEY', kind: 'password', visible: aiExternalVisible },
-      { key: 'AI_REDACT_NETWORK', kind: 'toggle', advanced: true },
+      { key: 'AI_REDACT_NETWORK', kind: 'toggle', advanced: true, visible: aiEnabled },
       { key: 'MCP_ENABLED', kind: 'toggle' },
       {
         key: 'MCP_HA_DISCOVERY_PROFILE',

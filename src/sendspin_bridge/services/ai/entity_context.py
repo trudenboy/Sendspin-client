@@ -60,15 +60,25 @@ _SECTION_KEYS: Final[dict[str, tuple[str, ...]]] = {
         "SENDSPIN_PAIRING",
         "SENDSPIN_OWN_SERVER_ONLY",
         "MA_API_URL",
-        "VOLUME_VIA_MA",
-        "MA_WEBSOCKET_MONITOR",
+        "MA_AUTO_SILENT_AUTH",
+        "MA_ADDON_SLUG",
+        "DUPLICATE_DEVICE_CHECK",
     ),
     "source": ("SENDSPIN_SOURCE", "SENDSPIN_SOURCE_TARGET"),
-    "audio": ("PULSE_LATENCY_MSEC", "PREFER_SBC_CODEC", "DYNAMIC_SINK_RATE_CONTROL", "SENDSPIN_AUDIO_FORMAT"),
+    "audio": (
+        "PULSE_LATENCY_MSEC",
+        "PREFER_SBC_CODEC",
+        "DISABLE_PA_RESCUE_STREAMS",
+        "PULSE_SINK_RESET_ON_START",
+        "COMPENSATE_OUTPUT_LATENCY",
+    ),
     "bridgeSync": (
         "PLAYOUT_SYNC",
-        "SBC_AIR_SENSOR",
-        "PLAYBACK_CLOCK_DIAGNOSTICS",
+        "EXPERIMENTAL_AIR_SENSOR",
+        "PLAYOUT_DIAG",
+        "SENDSPIN_PLAYOUT_DEBUG",
+        "SENDSPIN_AIR_DEBUG",
+        "PLAYOUT_RATE",
     ),
     "bluetooth": (
         "BLUETOOTH_ADAPTERS",
@@ -82,6 +92,7 @@ _SECTION_KEYS: Final[dict[str, tuple[str, ...]]] = {
     ),
     "homeAssistant": ("HA_INTEGRATION", "HA_AREA_NAME_ASSIST_ENABLED", "HA_CORE_URL"),
     "mcp": (
+        "AI_ENABLED",
         "AI_PROVIDER",
         "AI_BASE_URL",
         "AI_MODEL",
@@ -98,7 +109,7 @@ _SECTION_KEYS: Final[dict[str, tuple[str, ...]]] = {
         "SENDSPIN_STRICT_SSRF",
     ),
     "updates": ("CHECK_UPDATES", "UPDATE_CHANNEL", "AUTO_UPDATE"),
-    "guidance": ("GUIDANCE_MODE",),
+    "guidance": ("STARTUP_BANNER_GRACE_SECONDS", "RECOVERY_BANNER_GRACE_SECONDS"),
 }
 
 _SECTION_CAPABILITIES: Final[dict[str, list[str]]] = {

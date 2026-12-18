@@ -111,6 +111,7 @@ function when(value?: string | null) {
         <div class="min-w-0 flex-1 space-y-1.5">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm font-medium text-text-primary">{{ t('settings.parts.mcpConnect.title') }}</span>
+            <SbBadge tone="warning" size="sm" data-testid="mcp-experimental-badge">{{ t('common.experimental') }}</SbBadge>
             <SbBadge variant="success" dot>{{ t('settings.parts.mcpConnect.activeBadge') }}</SbBadge>
             <SbBadge v-if="status.is_ha_addon" :variant="status.ha_discovery.announced ? 'success' : 'neutral'">
               {{

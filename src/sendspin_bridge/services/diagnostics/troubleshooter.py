@@ -93,15 +93,6 @@ BRIDGE_TROUBLESHOOT_SETTINGS: Final[tuple[TroubleshootSettingSpec, ...]] = (
         description="Audio buffer latency in milliseconds; higher values absorb Bluetooth jitter.",
     ),
     TroubleshootSettingSpec(
-        key="VOLUME_VIA_MA",
-        scope="bridge",
-        label="Sync volume via Music Assistant",
-        value_type="boolean",
-        default=True,
-        requires_restart=False,
-        description="Route volume and mute updates through the Music Assistant server API.",
-    ),
-    TroubleshootSettingSpec(
         key="BT_CHECK_INTERVAL",
         scope="bridge",
         label="Bluetooth check interval (s)",
@@ -120,16 +111,6 @@ BRIDGE_TROUBLESHOOT_SETTINGS: Final[tuple[TroubleshootSettingSpec, ...]] = (
         value_range=(0, 20),
         requires_restart=True,
         description="Consecutive reconnect failures before pausing reconnection attempts (0 disables).",
-    ),
-    TroubleshootSettingSpec(
-        key="IDLE_DISCONNECT_MINUTES",
-        scope="bridge",
-        label="Idle auto-disconnect (minutes)",
-        value_type="integer",
-        default=0,
-        value_range=(0, 480),
-        requires_restart=False,
-        description="Default minutes of idle playback before disconnecting speakers (0 disables).",
     ),
     TroubleshootSettingSpec(
         key="PLAYOUT_SYNC",
@@ -549,18 +530,6 @@ def evaluate_troubleshoot_symptoms(
         bt = (target_live or {}).get("bluetooth") or {}
         if target_live and not bt.get("connected") and not is_pulse_sink:
             disc_actions.append({"key": "reconnect_device", "label": "Reconnect speaker", "device_names": target_names})
-    else:
-        idle_bridge_spec = _BRIDGE_SPEC_MAP["IDLE_DISCONNECT_MINUTES"]
-        idle_bridge_val = int(_effective_bridge_value(config, idle_bridge_spec))
-        if idle_bridge_val > 0:
-            disc_changes.append(
-                _change_payload(
-                    idle_bridge_spec,
-                    current=idle_bridge_val,
-                    proposed=0,
-                    reason="Disable bridge-wide idle auto-disconnect so speakers stay connected.",
-                )
-            )
 
     symptoms.append(
         {
@@ -618,10 +587,9 @@ def evaluate_troubleshoot_symptoms(
             )
         )
     else:
-        vma_spec = _BRIDGE_SPEC_MAP["VOLUME_VIA_MA"]
-        cur_vma = bool(_effective_bridge_value(config, vma_spec))
-        vol_findings.append({"code": "volume_via_ma_state", "severity": "info", "params": {"enabled": cur_vma}})
-        vol_actions.append({"key": "open_ma_settings", "label": "Open Music Assistant settings"})
+        if ma_configured and not ma_connected:
+            vol_findings.append({"code": "ma_not_connected", "severity": "error", "params": {}})
+            vol_actions.append({"key": "open_ma_settings", "label": "Open Music Assistant settings"})
 
     symptoms.append(
         {

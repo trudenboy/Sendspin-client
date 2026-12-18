@@ -238,7 +238,7 @@ def _register_troubleshoot_tools(server: MCPServer) -> None:
         name="apply_troubleshoot_settings",
         description=(
             "Apply validated, whitelisted bridge or speaker settings (prefer_sbc, PULSE_LATENCY_MSEC, "
-            "static_delay_ms, allow_call_mode, volume_controller, idle_disconnect_minutes, VOLUME_VIA_MA)."
+            "static_delay_ms, allow_call_mode, volume_controller, idle_disconnect_minutes)."
         ),
         annotations=_CONTROL_MUTATION_HINT,
         structured_output=True,

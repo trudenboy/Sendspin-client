@@ -281,3 +281,13 @@ def test_collectors_cover_every_entity_kind_and_controller_player_relation():
     assert "player_connection" in bundles["player"].quick_prompt_ids
     assert "bt_device_player_link" in bundles["bt_device"].quick_prompt_ids
     assert "promote_to_player" not in bundles["bt_device"].quick_prompt_ids
+
+
+def test_entity_context_section_keys_exist_in_bridge_config():
+    from sendspin_bridge.config.model import BridgeConfig
+    from sendspin_bridge.services.ai.entity_context import _SECTION_KEYS
+
+    bridge_fields = set(BridgeConfig.model_fields)
+    stale = {sec: [k for k in keys if k not in bridge_fields] for sec, keys in _SECTION_KEYS.items()}
+    stale = {sec: keys for sec, keys in stale.items() if keys}
+    assert stale == {}

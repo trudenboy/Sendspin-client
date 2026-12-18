@@ -964,6 +964,11 @@
       },
       "Bridge": {
         "properties": {
+          "ai_enabled": {
+            "default": false,
+            "title": "Ai Enabled",
+            "type": "boolean"
+          },
           "auth_enabled": {
             "default": false,
             "title": "Auth Enabled",
@@ -1056,6 +1061,11 @@
               }
             ],
             "title": "Ma Web Url"
+          },
+          "mcp_enabled": {
+            "default": false,
+            "title": "Mcp Enabled",
+            "type": "boolean"
           },
           "mock_runtime": {
             "anyOf": [
@@ -1201,6 +1211,8 @@
           "config_schema_version",
           "ipc_protocol_version",
           "show_technical_details",
+          "ai_enabled",
+          "mcp_enabled",
           "auth_enabled",
           "ma_connected",
           "music_assistant_account",
@@ -1252,6 +1264,20 @@
             "default": "",
             "description": "Base URL of an OpenAI-compatible HTTP chat completions API (for example http://localhost:11434/v1).",
             "title": "Ai Base Url",
+            "x-reconfig-scope": "ignored"
+          },
+          "AI_ENABLED": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": false,
+            "description": "Enable experimental built-in AI assistant and Home Assistant AI troubleshooting (off by default).",
+            "title": "Ai Enabled",
             "x-reconfig-scope": "ignored"
           },
           "AI_MODEL": {
@@ -1882,7 +1908,7 @@
               }
             ],
             "default": false,
-            "description": "Expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents.",
+            "description": "Experimental (off by default): expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents.",
             "title": "Mcp Enabled",
             "x-reconfig-scope": "ignored"
           },

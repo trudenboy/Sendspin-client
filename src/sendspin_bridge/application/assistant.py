@@ -320,20 +320,40 @@ def _collect_bundles(
     return bundles, extract_secret_values(cfg), cfg
 
 
+def is_ai_enabled(config: dict[str, Any] | None = None) -> bool:
+    """Return True when experimental AI features are enabled in bridge configuration."""
+    cfg = config if config is not None else load_config()
+    return bool(cfg.get("AI_ENABLED", False))
+
+
 def assistant_status() -> dict[str, Any]:
     """Return available AI provider mode, discovered HA agents, OpenAI-compatible info, and entity kinds."""
-    ha = discover_ha_ai_tasks()
     cfg = load_config()
+    oai = _configured_openai(cfg)
+    oai_summary = {
+        "configured": oai is not None,
+        "base_url_configured": bool(str(cfg.get("AI_BASE_URL") or "").strip()),
+        "model": str(cfg.get("AI_MODEL") or "").strip(),
+    }
+    configured_raw = str(cfg.get("AI_PROVIDER") or "auto").strip().lower()
+    if not is_ai_enabled(cfg):
+        return {
+            "enabled": False,
+            "provider": "disabled",
+            "configured_provider": configured_raw,
+            "ha": {"ha_available": False, "ha_entities": [], "reason": "ai_disabled"},
+            "openai_compatible": oai_summary,
+            "mcp_enabled": bool(cfg.get("MCP_ENABLED", False)),
+            "supported_entity_kinds": list(ENTITY_KINDS),
+        }
+    ha = discover_ha_ai_tasks()
     provider, configured_provider, oai = _resolve_provider_mode(cfg, ha_available=ha.available)
     return {
+        "enabled": True,
         "provider": provider,
         "configured_provider": configured_provider,
         "ha": ha.to_dict(),
-        "openai_compatible": {
-            "configured": oai is not None,
-            "base_url_configured": bool(str(cfg.get("AI_BASE_URL") or "").strip()),
-            "model": str(cfg.get("AI_MODEL") or "").strip(),
-        },
+        "openai_compatible": oai_summary,
         "mcp_enabled": bool(cfg.get("MCP_ENABLED", False)),
         "supported_entity_kinds": list(ENTITY_KINDS),
     }
@@ -368,8 +388,11 @@ def resolve_entity_contexts(
     mode: str = "inspect",
     language: str | None = None,
     auth_enabled: bool = False,
+    require_enabled: bool = True,
 ) -> dict[str, Any]:
     """Build sanitized entity contexts and an exportable prompt preview."""
+    if require_enabled and not is_ai_enabled():
+        raise UseCaseError(503, "ai_disabled", "AI features are disabled in settings")
     refs = _parse_entity_refs(entities)
     clean_mode = "inspect" if mode == "inspect" else "chat"
     bundles, secrets, cfg = _collect_bundles(refs, auth_enabled=auth_enabled)
@@ -472,6 +495,8 @@ def prepare_message_turn(
     auth_enabled: bool = False,
 ) -> PreparedMessageTurn:
     """Resolve live entity contexts, select AI backend, and assemble messages/prompt."""
+    if not is_ai_enabled():
+        raise UseCaseError(503, "ai_disabled", "AI features are disabled in settings")
     clean_q = str(question or "").strip()
     if len(clean_q) > _MAX_QUESTION_CHARS:
         clean_q = clean_q[:_MAX_QUESTION_CHARS]

@@ -25,7 +25,8 @@ export interface HaAiEntity {
 }
 
 export interface AssistantStatus {
-  provider: 'ha' | 'openai_compatible' | 'prompt_only'
+  enabled?: boolean
+  provider: 'ha' | 'openai_compatible' | 'prompt_only' | 'disabled'
   configured_provider?: 'auto' | 'ha' | 'openai_compatible' | 'prompt_only'
   ha: {
     ha_available: boolean

@@ -138,7 +138,7 @@ describe('McpConnectDialog and TokensSection', () => {
 
     // Copy snippet
     copyMock.mockClear()
-    const copySnippetBtn = w.findAll('button').find((b) => b.text() === 'Copy' && !b.attributes('data-testid'))!
+    const copySnippetBtn = w.get('[data-testid="mcp-snippet-copy"]')
     await copySnippetBtn.trigger('click')
     await flushPromises()
     expect(copyMock).toHaveBeenCalledOnce()
