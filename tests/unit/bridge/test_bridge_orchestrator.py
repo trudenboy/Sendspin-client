@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import asyncio
 import json
-import threading
 from types import SimpleNamespace
 
 import pytest
 
-import sendspin_bridge.bridge.state as state
 import sendspin_bridge.config as config
 from sendspin_bridge.bridge.orchestrator import BridgeOrchestrator
+from sendspin_bridge.services.bluetooth import device_registry
+from sendspin_bridge.services.diagnostics import device_events
+from sendspin_bridge.services.lifecycle import bridge_runtime_state
+from sendspin_bridge.services.music_assistant import ma_runtime_state
 
 
 class RecordingLifecycleState:
@@ -79,13 +81,13 @@ def _isolated_config(tmp_path, monkeypatch):
             }
         )
     )
-    state.reset_startup_progress()
-    state.set_runtime_mode_info(None)
-    state.set_clients([])
-    state.set_disabled_devices([])
-    state.set_ma_api_credentials("", "")
-    state.set_ma_groups({}, [])
-    state.set_ma_connected(False)
+    bridge_runtime_state.reset_startup_progress()
+    bridge_runtime_state.set_runtime_mode_info(None)
+    device_registry.set_active_clients([])
+    device_registry.set_disabled_devices([])
+    ma_runtime_state.set_ma_api_credentials("", "")
+    ma_runtime_state.set_ma_groups({}, [])
+    ma_runtime_state.set_ma_connected(False)
 
 
 @pytest.mark.asyncio
@@ -107,12 +109,40 @@ async def test_initialize_runtime_loads_config_and_updates_progress():
     assert bootstrap.bt_churn_threshold == 3
     assert bootstrap.bt_churn_window == 120.0
     assert bootstrap.device_configs[0]["player_name"] == "Kitchen"
-    progress = state.get_startup_progress()
+    progress = bridge_runtime_state.get_startup_progress()
     assert progress["phase"] == "config"
     assert progress["status"] == "running"
     assert progress["details"]["demo_mode"] is False
-    runtime_info = state.get_runtime_mode_info()
+    runtime_info = bridge_runtime_state.get_runtime_mode_info()
     assert runtime_info["mode"] == "production"
+
+
+@pytest.mark.asyncio
+async def test_bootstrap_keeps_who_released_a_speaker_across_restart(tmp_path):
+    """A v6 file's PLAYER_STATE release marker reaches the bootstrap device config.
+
+    The auto-reclaim gate reads ``released_by`` from the device config, so a
+    restart must not forget that a speaker was released automatically.
+    """
+    from sendspin_bridge.config.players import legacy_device_to_player
+
+    player = legacy_device_to_player({"player_name": "Kitchen", "mac": "AA:BB:CC:DD:EE:01"})
+    (tmp_path / "config.json").write_text(
+        json.dumps(
+            {
+                "CONFIG_SCHEMA_VERSION": 6,
+                "SENDSPIN_SERVER": "music-assistant.local",
+                "players": [player],
+                "PLAYER_STATE": {player["id"]: {"released": True, "released_by": "auto"}},
+            }
+        )
+    )
+
+    bootstrap = await BridgeOrchestrator().initialize_runtime()
+
+    assert len(bootstrap.device_configs) == 1
+    assert bootstrap.device_configs[0]["released"] is True
+    assert bootstrap.device_configs[0]["released_by"] == "auto"
 
 
 @pytest.mark.asyncio
@@ -135,16 +165,26 @@ async def test_initialize_runtime_wires_the_dbus_hci_resolver_into_the_transport
 
 @pytest.mark.asyncio
 async def test_initialize_runtime_invokes_demo_install_when_enabled(monkeypatch):
+    from sendspin_bridge.bridge import orchestrator as orchestrator_mod
+
     orchestrator = BridgeOrchestrator()
-    called: list[str] = []
+    calls: list[str] = []
+    real_load_config = orchestrator_mod.load_config
+
+    def _record_load_config():
+        calls.append("load_config")
+        return real_load_config()
+
     monkeypatch.setenv("DEMO_MODE", "true")
-    monkeypatch.setattr("demo.install", lambda: called.append("install"))
+    monkeypatch.setattr("demo.install", lambda: calls.append("install"))
+    monkeypatch.setattr(orchestrator_mod, "load_config", _record_load_config)
 
     bootstrap = await orchestrator.initialize_runtime()
 
     assert bootstrap.demo_mode is True
-    assert called == ["install"]
-    progress = state.get_startup_progress()
+    # The demo layer must be in place before the config it seeds is read.
+    assert calls[:2] == ["install", "load_config"]
+    progress = bridge_runtime_state.get_startup_progress()
     assert progress["details"]["demo_mode"] is True
 
 
@@ -180,8 +220,8 @@ async def test_configure_executor_registers_main_loop_and_web_progress():
     try:
         pool_size = await orchestrator.configure_executor(3, web_thread_name="WebServer")
         assert pool_size == 10
-        assert state.get_main_loop() is loop
-        progress = state.get_startup_progress()
+        assert bridge_runtime_state.get_main_loop() is loop
+        progress = bridge_runtime_state.get_startup_progress()
         assert progress["phase"] == "web"
         assert progress["details"]["web_thread"] == "WebServer"
     finally:
@@ -211,32 +251,75 @@ async def test_configure_executor_delegates_main_loop_publication():
     assert lifecycle_state.calls[-1][1]["web_thread_name"] == "DelegatedWeb"
 
 
-def test_start_web_server_publishes_clients_before_running_web_main():
+@pytest.fixture
+def served_apps(monkeypatch):
+    """Capture what the orchestrator would serve instead of binding a port."""
+    import sendspin_bridge.api.server as api_server
+
+    served: list[tuple[object, int | None]] = []
+
+    async def fake_serve_api(app, port=None):
+        served.append((app, port))
+        return SimpleNamespace(should_exit=False, sendspin_task=None)
+
+    monkeypatch.setattr(api_server, "serve_api", fake_serve_api)
+    return served
+
+
+@pytest.mark.asyncio
+async def test_start_web_server_publishes_clients_before_building_the_app(served_apps):
     orchestrator = BridgeOrchestrator()
     clients = [SimpleNamespace(player_name="Kitchen")]
-    seen = threading.Event()
+    seen: list[object] = []
 
-    def fake_web_main() -> None:
-        snapshot = state.get_clients_snapshot()
-        assert snapshot == clients
-        seen.set()
+    def fake_app_factory():
+        seen.append(device_registry.get_active_clients_snapshot())
+        return "app"
 
-    thread = orchestrator.start_web_server(clients, web_main=fake_web_main, thread_name="TestWebServer")
-    thread.join(timeout=1)
+    server = await orchestrator.start_web_server(clients, app_factory=fake_app_factory)
 
-    assert seen.is_set()
-    assert thread.name == "TestWebServer"
+    assert seen == [clients]
+    assert served_apps == [("app", None)]
+    assert server.should_exit is False
 
 
-def test_start_web_server_delegates_client_publication():
+@pytest.mark.asyncio
+async def test_start_web_server_delegates_client_publication(served_apps):
     lifecycle_state = RecordingLifecycleState()
     orchestrator = BridgeOrchestrator(lifecycle_state=lifecycle_state)
     clients = [SimpleNamespace(player_name="Kitchen")]
 
-    thread = orchestrator.start_web_server(clients, web_main=lambda: None, thread_name="DelegatedWebServer")
-    thread.join(timeout=1)
+    await orchestrator.start_web_server(clients, app_factory=lambda: "app")
 
     assert lifecycle_state.calls == [("publish_clients", {"clients": clients})]
+
+
+@pytest.mark.asyncio
+async def test_graceful_shutdown_stops_the_api_server():
+    orchestrator = BridgeOrchestrator(lifecycle_state=RecordingLifecycleState())
+    finished = asyncio.Event()
+
+    async def serving():
+        await finished.wait()
+
+    task = asyncio.create_task(serving())
+    server = SimpleNamespace(should_exit=False, sendspin_task=task)
+    orchestrator._api_server = server
+
+    async def no_mute(_sink, _flag):
+        return False
+
+    async def stop_when_asked():
+        while not server.should_exit:
+            await asyncio.sleep(0)
+        finished.set()
+
+    stopper = asyncio.create_task(stop_when_asked())
+    await orchestrator.graceful_shutdown(clients=[], mute_sink=no_mute)
+    stopper.cancel()
+
+    assert server.should_exit is True
+    assert task.done()
 
 
 @pytest.mark.asyncio
@@ -282,11 +365,11 @@ async def test_graceful_shutdown_mutes_sinks_and_stops_clients():
         ("publish_clients", {"clients": []}),
         ("publish_shutdown_complete", {"stopped_clients": 2}),
     ]
-    assert state.get_clients_snapshot() == []
+    assert device_registry.get_active_clients_snapshot() == []
 
 
 @pytest.mark.asyncio
-async def test_orchestrator_lifecycle_contract_sequence_updates_shared_state(monkeypatch):
+async def test_orchestrator_lifecycle_contract_sequence_updates_shared_state(monkeypatch, served_apps):
     published = []
     orchestrator = BridgeOrchestrator()
 
@@ -301,7 +384,7 @@ async def test_orchestrator_lifecycle_contract_sequence_updates_shared_state(mon
         )
         return SimpleNamespace(at="2026-03-20T00:00:00+00:00")
 
-    monkeypatch.setattr(state, "publish_internal_event", _capture_internal_event)
+    monkeypatch.setattr(device_events, "publish_internal_event", _capture_internal_event)
 
     class FakeClient:
         def __init__(self, name: str, sink: str | None, player_id: str):
@@ -324,8 +407,7 @@ async def test_orchestrator_lifecycle_contract_sequence_updates_shared_state(mon
 
     try:
         await orchestrator.configure_executor(len(bootstrap.device_configs), web_thread_name="LifecycleWeb")
-        web_thread = orchestrator.start_web_server(clients, web_main=lambda: None, thread_name="LifecycleWeb")
-        web_thread.join(timeout=1)
+        await orchestrator.start_web_server(clients, app_factory=lambda: "app")
 
         orchestrator.lifecycle_state.publish_device_registry(
             configured_devices=len(bootstrap.device_configs),
@@ -353,14 +435,14 @@ async def test_orchestrator_lifecycle_contract_sequence_updates_shared_state(mon
             current_executor.shutdown(wait=False, cancel_futures=True)
         loop._default_executor = original_executor
 
-    progress = state.get_startup_progress()
-    runtime_info = state.get_runtime_mode_info()
+    progress = bridge_runtime_state.get_startup_progress()
+    runtime_info = bridge_runtime_state.get_runtime_mode_info()
     assert runtime_info["mode"] == "production"
     assert progress["phase"] == "shutdown"
     assert progress["status"] == "stopped"
     assert progress["details"]["stopped_clients"] == 1
-    assert state.get_main_loop() is None
-    assert state.get_clients_snapshot() == []
+    assert bridge_runtime_state.get_main_loop() is None
+    assert device_registry.get_active_clients_snapshot() == []
     assert [event["event_type"] for event in published] == [
         "bridge.startup.started",
         "bridge.startup.completed",
@@ -408,14 +490,13 @@ async def test_initialize_ma_integration_autodetects_addon_url(monkeypatch):
     config_data = {
         "MA_API_URL": "",
         "MA_API_TOKEN": "",
-        "MA_WEBSOCKET_MONITOR": False,
     }
 
     bootstrap = await orchestrator.initialize_ma_integration(config_data, [], server_host="ma-host.local")
 
     assert bootstrap.ma_api_url == "http://ma-host.local:8095"
     assert bootstrap.ma_api_token == ""
-    progress = state.get_startup_progress()
+    progress = bridge_runtime_state.get_startup_progress()
     assert progress["phase"] == "integrations"
     assert progress["details"]["ma_configured"] is False
 
@@ -446,7 +527,6 @@ async def test_initialize_ma_integration_discovers_groups_and_starts_monitor(mon
         {
             "MA_API_URL": "http://ma.local:8095",
             "MA_API_TOKEN": "token",
-            "MA_WEBSOCKET_MONITOR": True,
         },
         clients,
         server_host="music-assistant.local",
@@ -456,9 +536,9 @@ async def test_initialize_ma_integration_discovers_groups_and_starts_monitor(mon
     assert bootstrap.ma_api_token == "token"
     assert bootstrap.ma_monitor_task is not None
     await asyncio.wait_for(monitor_started.wait(), timeout=0.2)
-    assert state.get_ma_groups()[0]["id"] == "syncgroup_1"
-    assert state.is_ma_connected() is True
-    progress = state.get_startup_progress()
+    assert ma_runtime_state.get_ma_groups()[0]["id"] == "syncgroup_1"
+    assert ma_runtime_state.is_ma_connected() is True
+    progress = bridge_runtime_state.get_startup_progress()
     assert progress["phase"] == "integrations"
     assert progress["details"]["ma_configured"] is True
     assert progress["details"]["ma_monitor_enabled"] is True
@@ -480,12 +560,15 @@ async def test_initialize_ma_integration_delegates_state_publication(monkeypatch
         )
 
     monkeypatch.setattr("sendspin_bridge.services.music_assistant.ma_client.discover_ma_groups", fake_discover)
+    monkeypatch.setattr(
+        "sendspin_bridge.services.music_assistant.ma_monitor.start_monitor",
+        lambda _url, _token: SimpleNamespace(run=lambda: asyncio.sleep(3600)),
+    )
 
-    await orchestrator.initialize_ma_integration(
+    bootstrap = await orchestrator.initialize_ma_integration(
         {
             "MA_API_URL": "http://ma.local:8095",
             "MA_API_TOKEN": "token",
-            "MA_WEBSOCKET_MONITOR": False,
         },
         [SimpleNamespace(player_id="sendspin-kitchen", player_name="Kitchen")],
         server_host="music-assistant.local",
@@ -495,7 +578,11 @@ async def test_initialize_ma_integration_delegates_state_publication(monkeypatch
     assert lifecycle_state.calls[-1][1]["ma_api_url"] == "http://ma.local:8095"
     assert lifecycle_state.calls[-1][1]["ma_api_token"] == "token"
     assert lifecycle_state.calls[-1][1]["groups_loaded"] is True
-    assert lifecycle_state.calls[-1][1]["monitor_enabled"] is False
+    assert lifecycle_state.calls[-1][1]["monitor_enabled"] is True
+    if bootstrap.ma_monitor_task is not None:
+        bootstrap.ma_monitor_task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await bootstrap.ma_monitor_task
 
 
 @pytest.mark.asyncio
@@ -515,7 +602,6 @@ async def test_initialize_ma_integration_delegates_to_ma_service():
     config_data = {
         "MA_API_URL": "http://ma.local:8095",
         "MA_API_TOKEN": "token",
-        "MA_WEBSOCKET_MONITOR": False,
     }
 
     bootstrap = await orchestrator.initialize_ma_integration(config_data, clients, server_host="ma-host.local")
@@ -564,7 +650,7 @@ async def test_assemble_runtime_tasks_marks_startup_complete_and_wires_demo_help
     await asyncio.wait_for(update_checker_started.wait(), timeout=0.2)
     await asyncio.wait_for(simulator_started.wait(), timeout=0.2)
     assert sorted(client_runs) == ["Bedroom", "Kitchen"]
-    progress = state.get_startup_progress()
+    progress = bridge_runtime_state.get_startup_progress()
     assert progress["status"] == "ready"
     assert progress["phase"] == "ready"
     assert progress["details"]["demo_mode"] is True
@@ -637,7 +723,7 @@ async def test_assemble_runtime_tasks_includes_existing_ma_monitor_task():
 
     await asyncio.wait_for(update_checker_started.wait(), timeout=0.2)
     assert monitor_task in tasks
-    progress = state.get_startup_progress()
+    progress = bridge_runtime_state.get_startup_progress()
     assert progress["details"]["ma_monitor_enabled"] is True
 
     for task in tasks:
@@ -679,7 +765,7 @@ async def test_run_runtime_delegates_to_gather_with_assembled_tasks():
 
     await asyncio.wait_for(update_checker_started.wait(), timeout=0.2)
     assert len(gathered) == 2
-    progress = state.get_startup_progress()
+    progress = bridge_runtime_state.get_startup_progress()
     assert progress["status"] == "ready"
 
 
@@ -691,9 +777,6 @@ async def test_run_bridge_lifecycle_sequences_remaining_flow(monkeypatch):
     loop = asyncio.get_running_loop()
     bootstrap = await orchestrator.initialize_runtime()
 
-    class FakeThread:
-        name = "LifecycleWebThread"
-
     fake_clients = [SimpleNamespace(player_name="Kitchen"), SimpleNamespace(player_name="Bedroom")]
     fake_monitor_task = asyncio.create_task(asyncio.sleep(3600))
 
@@ -703,12 +786,11 @@ async def test_run_bridge_lifecycle_sequences_remaining_flow(monkeypatch):
         call_order.append("devices")
         return SimpleNamespace(clients=fake_clients)
 
-    def fake_start_web_server(clients, *, web_main=None, thread_name="WebServer"):
+    async def fake_start_web_server(clients, *, app_factory=None):
         assert clients == fake_clients
-        observed["web_main"] = web_main
-        observed["thread_name"] = thread_name
+        observed["app_factory"] = app_factory
         call_order.append("web")
-        return FakeThread()
+        return SimpleNamespace(should_exit=False)
 
     def fake_install_signal_handlers(current_loop, *, shutdown_factory=None):
         assert current_loop is loop
@@ -717,7 +799,6 @@ async def test_run_bridge_lifecycle_sequences_remaining_flow(monkeypatch):
 
     async def fake_configure_executor(device_count, *, web_thread_name=""):
         assert device_count == 2
-        assert web_thread_name == "LifecycleWebThread"
         call_order.append("executor")
         return 8
 
@@ -751,9 +832,9 @@ async def test_run_bridge_lifecycle_sequences_remaining_flow(monkeypatch):
     )
 
     assert result == "done"
-    assert call_order == ["devices", "web", "executor", "signals", "ma", "runtime"]
-    assert observed["web_main"] is None
-    assert observed["thread_name"] == "WebServer"
+    # The executor is sized before the server starts: its endpoints run there.
+    assert call_order == ["devices", "executor", "web", "signals", "ma", "runtime"]
+    assert observed["app_factory"] is None
     assert callable(observed["shutdown_factory"])
 
     fake_monitor_task.cancel()
@@ -771,8 +852,8 @@ async def test_run_bridge_lifecycle_marks_startup_failure_when_ma_init_fails(mon
     def fake_initialize_devices(*args, **kwargs):
         return SimpleNamespace(clients=fake_clients)
 
-    def fake_start_web_server(clients, *, web_main=None, thread_name="WebServer"):
-        return SimpleNamespace(name="LifecycleWebThread")
+    async def fake_start_web_server(clients, *, app_factory=None):
+        return SimpleNamespace(should_exit=False)
 
     async def fake_configure_executor(device_count, *, web_thread_name=""):
         return 8
@@ -794,7 +875,7 @@ async def test_run_bridge_lifecycle_marks_startup_failure_when_ma_init_fails(mon
             bt_manager_factory=object,
         )
 
-    progress = state.get_startup_progress()
+    progress = bridge_runtime_state.get_startup_progress()
     assert progress["status"] == "error"
     assert progress["details"]["startup_phase"] == "integrations"
     assert progress["details"]["error_type"] == "RuntimeError"
@@ -907,7 +988,7 @@ def test_initialize_devices_builds_clients_and_registers_disabled_devices():
     assert client.keepalive_enabled is True
     assert client.keepalive_interval == 45
     assert client.bt_management_enabled is False
-    assert state.get_disabled_devices() == [
+    assert device_registry.get_disabled_devices_snapshot() == [
         {
             "player_name": "Bedroom @ Bridge",
             "mac": "AA:BB:CC:DD:EE:02",
@@ -915,7 +996,7 @@ def test_initialize_devices_builds_clients_and_registers_disabled_devices():
             "enabled": False,
         }
     ]
-    progress = state.get_startup_progress()
+    progress = bridge_runtime_state.get_startup_progress()
     assert progress["phase"] == "devices"
     assert progress["details"]["configured_devices"] == 2
     assert progress["details"]["active_clients"] == 1

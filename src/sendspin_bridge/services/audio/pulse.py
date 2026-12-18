@@ -21,6 +21,7 @@ import atexit
 import logging
 import subprocess
 import threading
+import weakref
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -32,13 +33,18 @@ __all__ = [
     "_PULSECTL_AVAILABLE",
     "acycle_card_profile",
     "aensure_null_sink",
+    "aget_default_sink_name",
     "alist_cards",
     "amove_pid_sink_inputs",
+    "apid_sink_input_latency",
     "areload_bluez5_discover_module",
     "aset_card_profile",
+    "aset_default_sink",
+    "aset_sink_port",
     "asuspend_sink",
     "cycle_card_profile",
     "ensure_null_sink",
+    "get_default_sink_name",
     "get_server_name",
     "get_sink_description",
     "get_sink_input_ids",
@@ -49,7 +55,9 @@ __all__ = [
     "reload_bluez5_discover_module",
     "remove_null_sink",
     "set_card_profile",
+    "set_default_sink",
     "set_sink_mute",
+    "set_sink_port",
     "set_sink_volume",
     "suspend_sink",
 ]
@@ -236,6 +244,24 @@ async def aget_sink_mute(sink_name: str) -> bool | None:
         return _fallback_get_mute(sink_name)
 
 
+async def aset_default_sink(sink_name: str) -> bool:
+    """Make *sink_name* the audio server's default sink.  Returns True on success."""
+    if not _PULSECTL_AVAILABLE:
+        return _fallback_set_default_sink(sink_name)
+    try:
+        async with asyncio.timeout(_TIMEOUT):
+            async with pulsectl_asyncio.PulseAsync(_CLIENT_NAME) as pulse:
+                sink = await _aget_sink(pulse, sink_name)
+                if sink is None:
+                    logger.warning("aset_default_sink: sink %s not found", sink_name)
+                    return False
+                await pulse.sink_default_set(sink)
+                return True
+    except Exception as exc:
+        logger.debug("aset_default_sink(%s) error: %s — falling back", sink_name, exc)
+        return _fallback_set_default_sink(sink_name)
+
+
 async def asuspend_sink(sink_name: str, suspend: bool) -> bool:
     """Suspend or resume *sink_name*.  Returns True on success.
 
@@ -258,6 +284,30 @@ async def asuspend_sink(sink_name: str, suspend: bool) -> bool:
     except Exception as exc:
         logger.debug("asuspend_sink(%s) error: %s — falling back", sink_name, exc)
         return _fallback_suspend_sink(sink_name, suspend)
+
+
+async def aset_sink_port(sink_name: str, port: str) -> bool:
+    """Switch *sink_name* to *port* (e.g. ``analog-output-headphones``).  True on success.
+
+    An explicit port, like an explicit profile, is set directly: cycling the
+    card through ``off`` first is a recovery dance for a lost sink, and doing
+    that here would drop audio nobody asked to interrupt.
+    """
+    if not _PULSECTL_AVAILABLE:
+        return await _run_blocking(_fallback_set_sink_port, sink_name, port)
+    try:
+        async with asyncio.timeout(_TIMEOUT):
+            async with pulsectl_asyncio.PulseAsync(_CLIENT_NAME) as pulse:
+                sink = await _aget_sink(pulse, sink_name)
+                if sink is None:
+                    logger.warning("aset_sink_port: sink %s not found", sink_name)
+                    return False
+                await pulse.sink_port_set(sink.index, port)
+                logger.info("Set sink port: %s → %s", sink_name, port)
+                return True
+    except Exception as exc:
+        logger.debug("aset_sink_port(%s, %s) error: %s — falling back", sink_name, port, exc)
+        return await _run_blocking(_fallback_set_sink_port, sink_name, port)
 
 
 async def alist_sink_input_ids() -> set[int]:
@@ -301,6 +351,30 @@ async def amove_sink_input(sink_input_idx: int, sink_name: str) -> bool:
             exc,
         )
         return _fallback_move_sink_input(sink_input_idx, sink_name)
+
+
+async def apid_sink_input_latency(pid: int) -> dict[str, float] | None:
+    """PulseAudio's latency for this process's stream: its buffer and its sink's, in ms.
+
+    Diagnostics only (no ``pactl`` fallback): None when unavailable.
+    """
+    if not _PULSECTL_AVAILABLE:
+        return None
+    try:
+        async with asyncio.timeout(_TIMEOUT):
+            async with pulsectl_asyncio.PulseAsync(_CLIENT_NAME) as pulse:
+                inputs = await pulse.sink_input_list()
+    except Exception as exc:
+        logger.debug("apid_sink_input_latency(%d) error: %s", pid, exc)
+        return None
+    for si in inputs:
+        props = getattr(si, "proplist", {}) or {}
+        if str(props.get("application.process.id", "")) == str(pid):
+            return {
+                "buffer_ms": round(float(si.buffer_usec) / 1000.0, 3),
+                "sink_ms": round(float(si.sink_usec) / 1000.0, 3),
+            }
+    return None
 
 
 async def amove_pid_sink_inputs(pid: int, sink_name: str) -> int:
@@ -374,6 +448,7 @@ async def alist_cards() -> list[dict]:
                             "driver": getattr(c, "driver", "") or "",
                             "active_profile": active_name,
                             "profiles": [getattr(p, "name", "") for p in profile_list if getattr(p, "name", "")],
+                            "form_factor": (getattr(c, "proplist", {}) or {}).get("device.form_factor"),
                         }
                     )
                 return result
@@ -385,10 +460,10 @@ async def alist_cards() -> list[dict]:
 async def aset_card_profile(card_name: str, profile: str) -> bool:
     """Set *card_name* to *profile* (e.g. ``a2dp_sink``). Returns True on success.
 
-    Used when a Bluetooth device is connected but its card is stuck on a
-    non-audio-sink profile such as ``headset_head_unit``.  Switching to
-    ``a2dp_sink`` causes PulseAudio to publish a ``bluez_sink.*`` sink
-    suitable for A2DP playback.
+    This is the explicit-choice setter: it applies *profile* directly and never
+    cycles through ``off`` (that is :func:`acycle_card_profile`, a recovery
+    dance).  Used both by the Bluetooth auto-switch and by the operator's
+    profile command, where a silent ``off`` transition would drop audio.
     """
     if not _PULSECTL_AVAILABLE:
         return await _run_blocking(_fallback_set_card_profile, card_name, profile)
@@ -566,6 +641,26 @@ async def aget_server_name() -> str:
         return _fallback_server_name()
 
 
+async def aget_default_sink_name() -> str | None:
+    """The audio server's current default sink, or ``None`` when it cannot say.
+
+    The server's own answer is authoritative; ``pactl get-default-sink`` is the
+    fallback for hosts where the native client cannot reach it.  ``None`` is a
+    truthful "unknown", never an invented default.
+    """
+    if not _PULSECTL_AVAILABLE:
+        return _fallback_default_sink_name()
+    try:
+        async with asyncio.timeout(_TIMEOUT):
+            async with pulsectl_asyncio.PulseAsync(_CLIENT_NAME) as pulse:
+                info = await pulse.server_info()
+                name = str(getattr(info, "default_sink_name", "") or "").strip()
+                return name or None
+    except Exception as exc:
+        logger.debug("aget_default_sink_name error: %s — falling back", exc)
+        return _fallback_default_sink_name()
+
+
 # ---------------------------------------------------------------------------
 # Null sink for standby (Phase 2: keep daemon alive on silent sink)
 # ---------------------------------------------------------------------------
@@ -668,17 +763,35 @@ def _fallback_load_null_sink() -> bool:
 
 _thread_local = threading.local()
 _thread_loops: list = []  # Track for cleanup
+# Owner of each tracked loop, so a loop cached for a thread that has since died
+# can be reaped instead of keeping its selector and self-pipe fds until exit.
+_thread_owner: dict[int, weakref.ref[threading.Thread]] = {}
 _thread_loops_lock = threading.Lock()
+
+
+def _prune_dead_thread_loops_locked() -> None:
+    """Close helper loops whose thread is gone: a dead thread cannot reuse one."""
+    for loop in list(_thread_loops):
+        owner = _thread_owner.get(id(loop))
+        if owner is None or owner() is not None:
+            continue
+        _thread_loops.remove(loop)
+        _thread_owner.pop(id(loop), None)
+        if not loop.is_closed():
+            loop.close()
 
 
 def _run(coro):
     """Run *coro* synchronously, reusing a thread-local event loop."""
+    with _thread_loops_lock:
+        _prune_dead_thread_loops_locked()
     loop = getattr(_thread_local, "loop", None)
     if loop is None or loop.is_closed():
         loop = asyncio.new_event_loop()
         _thread_local.loop = loop
         with _thread_loops_lock:
             _thread_loops.append(loop)
+            _thread_owner[id(loop)] = weakref.ref(threading.current_thread())
     return loop.run_until_complete(coro)
 
 
@@ -687,6 +800,7 @@ def _cleanup_loops():
     with _thread_loops_lock:
         loops = list(_thread_loops)
         _thread_loops.clear()
+        _thread_owner.clear()
     for loop in loops:
         if not loop.is_closed():
             loop.close()
@@ -716,12 +830,24 @@ def get_sink_mute(sink_name: str) -> bool | None:
     return _run(aget_sink_mute(sink_name))
 
 
+def set_default_sink(sink_name: str) -> bool:
+    return _run(aset_default_sink(sink_name))
+
+
 def suspend_sink(sink_name: str, suspend: bool) -> bool:
     return _run(asuspend_sink(sink_name, suspend))
 
 
+def set_sink_port(sink_name: str, port: str) -> bool:
+    return _run(aset_sink_port(sink_name, port))
+
+
 def get_server_name() -> str:
     return _run(aget_server_name())
+
+
+def get_default_sink_name() -> str | None:
+    return _run(aget_default_sink_name())
 
 
 def get_audio_server_snapshot() -> tuple[str, list[dict]]:
@@ -852,6 +978,23 @@ def _fallback_get_mute(sink_name: str) -> bool | None:
     return None
 
 
+def _fallback_set_default_sink(sink_name: str) -> bool:
+    try:
+        r = subprocess.run(
+            ["pactl", "set-default-sink", sink_name],
+            capture_output=True,
+            text=True,
+            timeout=3,
+        )
+        if r.returncode == 0:
+            logger.debug("pactl set-default-sink %s ok", sink_name)
+            return True
+        logger.warning("pactl set-default-sink failed: %s", r.stderr.strip())
+    except (subprocess.SubprocessError, OSError) as exc:
+        logger.debug("set-default-sink fallback failed: %s", exc)
+    return False
+
+
 def _fallback_suspend_sink(sink_name: str, suspend: bool) -> bool:
     try:
         r = subprocess.run(
@@ -869,49 +1012,47 @@ def _fallback_suspend_sink(sink_name: str, suspend: bool) -> bool:
     return False
 
 
+def _fallback_set_sink_port(sink_name: str, port: str) -> bool:
+    """Set *sink_name*'s active port via `pactl set-sink-port`. Returns True on success."""
+    try:
+        r = subprocess.run(
+            ["pactl", "set-sink-port", sink_name, port],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        if r.returncode == 0:
+            logger.info("Set sink port: %s → %s", sink_name, port)
+            return True
+        logger.warning("pactl set-sink-port %s %s failed: %s", sink_name, port, r.stderr.strip())
+    except (subprocess.SubprocessError, OSError) as exc:
+        logger.debug("_fallback_set_sink_port error: %s", exc)
+    return False
+
+
 def _fallback_list_cards() -> list[dict]:
-    """Parse `pactl list cards` output into name/driver/active_profile/profiles dicts."""
+    """Parse `pactl list cards` output into name/driver/active_profile/profiles dicts.
+
+    The text parser itself lives in :mod:`sink_inventory` (it also reads ports
+    and endpoint sets); this adapter only reshapes its cards for ``bt_audio``.
+    """
+    from sendspin_bridge.services.audio.sink_inventory import parse_pactl_cards
+
     try:
         r = subprocess.run(["pactl", "list", "cards"], capture_output=True, text=True, timeout=5)
     except (subprocess.SubprocessError, OSError):
         return []
     if r.returncode != 0:
         return []
-    cards: list[dict] = []
-    current: dict | None = None
-    in_profiles = False
-    for raw in r.stdout.splitlines():
-        line = raw.rstrip()
-        stripped = line.strip()
-        if line.startswith("Card #"):
-            if current is not None:
-                cards.append(current)
-            current = {"name": "", "driver": "", "active_profile": None, "profiles": []}
-            in_profiles = False
-            continue
-        if current is None:
-            continue
-        if stripped.startswith("Name:"):
-            current["name"] = stripped.split(":", 1)[1].strip()
-            in_profiles = False
-        elif stripped.startswith("Driver:"):
-            current["driver"] = stripped.split(":", 1)[1].strip()
-            in_profiles = False
-        elif stripped.startswith("Active Profile:"):
-            current["active_profile"] = stripped.split(":", 1)[1].strip()
-            in_profiles = False
-        elif stripped == "Profiles:":
-            in_profiles = True
-        elif in_profiles and ":" in stripped and not stripped.startswith(("Ports", "Sinks", "Sources", "Properties")):
-            # Profile line: "a2dp_sink: High Fidelity Playback (A2DP Sink) (sinks: 1, ...)"
-            prof_name = stripped.split(":", 1)[0].strip()
-            if prof_name:
-                current["profiles"].append(prof_name)
-        elif stripped.startswith(("Ports:", "Sinks:", "Sources:", "Properties:")):
-            in_profiles = False
-    if current is not None:
-        cards.append(current)
-    return cards
+    return [
+        {
+            "name": card.name,
+            "driver": card.driver,
+            "active_profile": card.active_profile,
+            "profiles": [profile.name for profile in card.profiles],
+        }
+        for card in parse_pactl_cards(r.stdout)
+    ]
 
 
 def _fallback_set_card_profile(card_name: str, profile: str) -> bool:
@@ -966,6 +1107,18 @@ def _fallback_server_name() -> str:
     except Exception as exc:
         logger.debug("get server name failed: %s", exc)
     return "not available"
+
+
+def _fallback_default_sink_name() -> str | None:
+    """``pactl get-default-sink``; ``None`` when the command cannot answer."""
+    try:
+        r = subprocess.run(["pactl", "get-default-sink"], capture_output=True, text=True, timeout=3)
+        if r.returncode == 0:
+            name = r.stdout.strip()
+            return name or None
+    except (subprocess.SubprocessError, OSError) as exc:
+        logger.debug("get default sink failed: %s", exc)
+    return None
 
 
 def _fallback_sink_input_ids() -> set[int]:

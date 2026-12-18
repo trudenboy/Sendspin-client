@@ -7,16 +7,23 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from sendspin_bridge.services.audio.sink_inventory import LocalSink
     from sendspin_bridge.services.ipc.bridge_state_model import BridgeStateModel
 
-from sendspin_bridge.services.diagnostics.device_phrasing import reconnect_attempt_summary
+from sendspin_bridge.config import get_config_migration_error
+from sendspin_bridge.config.players import device_entries, normalize_mac
+from sendspin_bridge.services.diagnostics.device_phrasing import reconnect_attempt_params, reconnect_attempt_summary
 from sendspin_bridge.services.diagnostics.preflight_status import collect_preflight_status
 from sendspin_bridge.services.diagnostics.recovery_timeline import build_recovery_timeline
+from sendspin_bridge.services.diagnostics.server_text import action_fields, coded
 from sendspin_bridge.services.infrastructure._helpers import (
     _device_audio_streaming,
     _device_extra,
     _device_ma_reconnecting,
 )
+from sendspin_bridge.services.ipc.device_facts import DeviceFacts
 
 UTC = timezone.utc
 
@@ -71,6 +78,9 @@ class RecoveryAction:
             payload["check_key"] = self.check_key
         if self.value is not None:
             payload["value"] = self.value
+        payload.update(
+            action_fields(self.key, self.label, payload.get("device_names") or [self.device_name or ""], self.value)
+        )
         return payload
 
 
@@ -83,6 +93,12 @@ class RecoveryIssue:
     primary_action: RecoveryAction | None = None
     secondary_actions: list[RecoveryAction] = field(default_factory=list)
     device_name: str | None = None
+    #: Machine-readable causes (``guidance_issue_registry``); in the dict only when set.
+    reason_codes: list[str] = field(default_factory=list)
+    #: Stable id of the wording (``server_text``); the key unless one key has several wordings.
+    code: str = ""
+    params: dict[str, Any] = field(default_factory=dict)
+    summary_variant: str | None = None
 
     @property
     def recommended_action(self) -> RecoveryAction | None:
@@ -96,8 +112,17 @@ class RecoveryIssue:
             "summary": self.summary,
             "secondary_actions": [action.to_dict() for action in self.secondary_actions],
         }
+        payload.update(
+            coded(
+                self.code or self.key,
+                {"device": self.device_name or "", "count": 1, **self.params},
+                variant=self.summary_variant,
+            )
+        )
         if self.device_name:
             payload["device_name"] = self.device_name
+        if self.reason_codes:
+            payload["reason_codes"] = list(self.reason_codes)
         if self.primary_action:
             payload["primary_action"] = self.primary_action.to_dict()
             payload["recommended_action"] = self.primary_action.to_dict()
@@ -286,6 +311,8 @@ def build_recovery_issue_actions(
             0,
             _recovery_action("open_diagnostics", "Open diagnostics", device_names=names),
         )
+    elif issue_key == "output_missing":
+        primary_action = _recovery_action("open_devices_settings", "Open player settings", device_names=names)
     elif issue_key == "duplicate_device":
         primary_action = _recovery_action(
             "open_devices_settings",
@@ -328,6 +355,13 @@ def build_recovery_issue_actions(
             1,
             _recovery_action("open_diagnostics", "Open diagnostics", device_names=names),
         )
+    elif issue_key == "air_sensor_codec":
+        # The settings section that holds PREFER_SBC_CODEC ("audio" in the UI).
+        primary_action = _recovery_action(
+            "open_latency_settings", "Prefer SBC codec", device_names=names, value="PREFER_SBC_CODEC"
+        )
+    elif issue_key == "delay_profile_mismatch":
+        primary_action = _recovery_action("open_latency_settings", "Review latency settings", device_names=names)
     elif issue_key == "setup_step":
         primary_action = None
     else:
@@ -335,13 +369,357 @@ def build_recovery_issue_actions(
     return primary_action, _merge_secondary_actions(primary_action, secondary_actions)
 
 
+_SINK_SUSPEND_DOCS = "https://trudenboy.github.io/sendspin-bt-bridge/bluetooth-speakers/#bluetooth-sink-suspend"
+_SINK_SUSPEND_CAUSES = {
+    "observed_suspend": "The host suspended this speaker's audio sink while the speaker was connected and idle.",
+    "module_suspend_on_idle": "PulseAudio's module-suspend-on-idle is loaded and suspends idle sinks.",
+    "wireplumber_suspend_timeout": "WirePlumber suspends idle Bluetooth nodes (session.suspend-timeout-seconds).",
+}
+
+
+def _host_sink_suspends(device: Any) -> dict[str, Any]:
+    """The device's ``host_sink_suspends`` dict, from a status object or a normalized state model."""
+    direct = getattr(device, "host_sink_suspends", None)
+    if isinstance(direct, dict):
+        return direct
+    audio = _device_state_model(device).get("audio")
+    nested = audio.get("host_sink_suspends") if isinstance(audio, dict) else None
+    return nested if isinstance(nested, dict) else {}
+
+
+def _device_connected_and_managed(device: Any) -> tuple[bool, bool]:
+    bluetooth = _device_state_model(device).get("bluetooth") or {}
+    management = _device_state_model(device).get("management") or {}
+    connected = bool(bluetooth.get("connected")) if bluetooth else bool(getattr(device, "bluetooth_connected", False))
+    released = management.get("released") if management else getattr(device, "bt_management_enabled", True) is False
+    return connected, not released
+
+
+def _build_sink_suspend_issues(devices: list[Any]) -> list[RecoveryIssue]:
+    """One warning per connected speaker whose sink the host suspends in gaps (read-only check)."""
+    issues: list[RecoveryIssue] = []
+    for device in devices:
+        facts = _host_sink_suspends(device)
+        if not facts.get("warn"):
+            continue
+        # Only a connected, bridge-managed speaker: nothing to suspend otherwise.
+        connected, managed = _device_connected_and_managed(device)
+        if not connected or not managed:
+            continue
+        name = str(getattr(device, "player_name", None) or "Unknown")
+        cause = _SINK_SUSPEND_CAUSES.get(str(facts.get("reason") or ""), "")
+        primary_action, secondary_actions = build_recovery_issue_actions("bt_sink_suspend_in_gaps", [name])
+        issues.append(
+            RecoveryIssue(
+                key="bt_sink_suspend_in_gaps",
+                severity="warning",
+                title=f"{name}: the host suspends the Bluetooth sink between songs",
+                summary=(
+                    f"{cause} After such a pause the speaker restarts its stream and may shift by tens of "
+                    "milliseconds. The bridge never changes host audio settings; to stop it, disable the "
+                    f"sink suspend on the host: {_SINK_SUSPEND_DOCS}"
+                ).strip(),
+                primary_action=primary_action,
+                secondary_actions=secondary_actions,
+                device_name=name,
+                params={
+                    "cause_code": str(facts.get("reason") or "") if cause else "unknown_suspend",
+                    "docs": _SINK_SUSPEND_DOCS,
+                },
+            )
+        )
+    return issues
+
+
+#: Why the air sensor cannot run, in the order the summary explains them.
+_AIR_UNAVAILABLE_CAUSES = {
+    "no_cap_net_raw": (
+        "The bridge cannot open the Bluetooth monitor socket: it needs the NET_RAW capability "
+        "(add NET_RAW to the container's cap_add)."
+    ),
+    "unsupported_platform": "This system has no Bluetooth HCI monitor socket (Linux only).",
+    "monitor_error": "The Bluetooth monitor socket failed; the bridge keeps retrying.",
+    "cpu_budget": (
+        "Reading the Bluetooth monitor used more CPU than its budget, so the air sensor is off until the bridge restarts."
+    ),
+    "unsupported_input": "The stream's audio format is not supported (the air sensor needs 44.1 or 48 kHz).",
+    "playout_fallback": "The playout engine fell back to the legacy player, so there is no schedule to compare with.",
+    "internal_error": "The air sensor hit an internal error and turned itself off (details in the log).",
+}
+_AIR_WORKING_STATES = frozenset({"off", "locked", "holding", "no_lock", "acquiring", "no_signal"})
+
+
+def _air_sensor(device: Any) -> dict[str, Any] | None:
+    """The device's ``air_sensor`` snapshot, from a status object or a normalized state model."""
+    direct = getattr(device, "air_sensor", None)
+    if isinstance(direct, dict):
+        return direct
+    audio = _device_state_model(device).get("audio")
+    nested = audio.get("air_sensor") if isinstance(audio, dict) else None
+    return nested if isinstance(nested, dict) else None
+
+
+def _playout(device: Any) -> dict[str, Any] | None:
+    """The device's ``playout`` snapshot, from a status object or a normalized state model."""
+    direct = getattr(device, "playout", None)
+    if isinstance(direct, dict):
+        return direct
+    audio = _device_state_model(device).get("audio")
+    nested = audio.get("playout") if isinstance(audio, dict) else None
+    return nested if isinstance(nested, dict) else None
+
+
+def _delay_profile_mismatch(device: Any) -> dict[str, Any] | None:
+    """The device's ``delay_profile_mismatch`` snapshot, from status or state model."""
+    direct = getattr(device, "delay_profile_mismatch", None)
+    if isinstance(direct, dict):
+        return direct
+    audio = _device_state_model(device).get("audio")
+    nested = audio.get("delay_profile_mismatch") if isinstance(audio, dict) else None
+    return nested if isinstance(nested, dict) else None
+
+
+def _build_delay_profile_mismatch_issues(devices: list[Any]) -> list[RecoveryIssue]:
+    issues: list[RecoveryIssue] = []
+    for device in devices:
+        mismatch = _delay_profile_mismatch(device)
+        if not mismatch:
+            continue
+        connected, managed = _device_connected_and_managed(device)
+        if not managed or not connected:
+            continue
+        name = str(getattr(device, "player_name", None) or "Unknown")
+        reasons = [str(r) for r in (mismatch.get("reasons") or []) if r]
+        if not reasons:
+            continue
+        detail = str(mismatch.get("detail") or ", ".join(reasons))
+        primary_action, secondary_actions = build_recovery_issue_actions("delay_profile_mismatch", [name])
+        issues.append(
+            RecoveryIssue(
+                key="delay_profile_mismatch",
+                severity="warning",
+                title=f"{name}: Bluetooth delay calibration may be stale",
+                summary=f"The active Bluetooth path changed since calibration ({detail}). Re-calibrate or verify speaker timing.",
+                primary_action=primary_action,
+                secondary_actions=secondary_actions,
+                device_name=name,
+                reason_codes=reasons,
+                params={"detail": detail},
+            )
+        )
+    return issues
+
+
+def _air_unavailable_code(state: str, reason: Any) -> str:
+    if state == "unsupported_input":
+        return "unsupported_input"
+    code = str(reason or "")
+    return code if code in _AIR_UNAVAILABLE_CAUSES else "internal_error"
+
+
+def _build_air_sensor_issues(devices: list[Any]) -> list[RecoveryIssue]:
+    """EXPERIMENTAL_AIR_SENSOR only (no snapshot or ``off`` = nothing).
+
+    One bridge-level ``air_sensor_unavailable`` for every speaker whose sensor cannot run (the
+    reasons of all of them), and one ``air_sensor_codec`` per connected speaker whose stream the
+    sensor cannot read.
+    """
+    unavailable: dict[str, set[str]] = {}  # device name → reason codes
+    issues: list[RecoveryIssue] = []
+    for device in devices:
+        snap = _air_sensor(device)
+        state = str(snap.get("state") or "") if snap else ""
+        if not state or state in _AIR_WORKING_STATES:
+            continue
+        connected, managed = _device_connected_and_managed(device)
+        if not managed:
+            continue
+        name = str(getattr(device, "player_name", None) or "Unknown")
+        reason = snap.get("reason") if snap else None
+        if state == "unsupported_codec":
+            if connected:
+                issues.append(_air_codec_issue(name, str(reason or "")))
+            continue
+        unavailable.setdefault(name, set()).add(_air_unavailable_code(state, reason))
+    if unavailable:
+        issues.insert(0, _air_unavailable_issue(unavailable))
+    return issues
+
+
+#: How long a loop-mode output must be warm before a bias that never got a value is reported.
+_AIR_NOT_LOCKED_WARM_S = 60.0
+
+
+def _air_correction_reason(device: Any) -> str | None:
+    """Why a loop-mode speaker runs without its air correction, in the spec's order; None when it does."""
+    playout = _playout(device)
+    if not playout or playout.get("mode") != "loop":
+        return None
+    snap = _air_sensor(device)
+    if snap is None:  # the switch is off: nothing of stage B shows up
+        return None
+    state = str(snap.get("state") or "")
+    if state == "off":
+        return "air_not_effective"
+    if state in {"unavailable", "unsupported_codec", "unsupported_input"} or playout.get("air_bias_reason") == (
+        "internal_error"
+    ):
+        return "air_unavailable"
+    warm_s = playout.get("warm_s")
+    if (
+        isinstance(warm_s, (int, float))
+        and warm_s >= _AIR_NOT_LOCKED_WARM_S
+        and playout.get("air_bias_ms") is None
+        and state not in {"locked", "holding"}
+    ):
+        return "air_not_locked"
+    return None
+
+
+_AIR_CORRECTION_CAUSES = {
+    "air_not_effective": "The air sensor is not running for this speaker (it needs a Bluetooth speaker).",
+    "air_unavailable": "The air sensor cannot run for this speaker (see its air sensor state).",
+    "air_not_locked": "The air sensor has not locked onto this speaker's stream since it started.",
+}
+
+
+def _build_air_correction_issues(devices: list[Any]) -> list[RecoveryIssue]:
+    """One info issue per connected, managed loop-mode speaker that runs without its air correction."""
+    issues: list[RecoveryIssue] = []
+    for device in devices:
+        reason = _air_correction_reason(device)
+        if reason is None:
+            continue
+        connected, managed = _device_connected_and_managed(device)
+        if not connected or not managed:
+            continue
+        name = str(getattr(device, "player_name", None) or "Unknown")
+        primary_action, secondary_actions = build_recovery_issue_actions("air_correction_inactive", [name])
+        issues.append(
+            RecoveryIssue(
+                key="air_correction_inactive",
+                severity="info",
+                title=f"{name}: the air correction is not running",
+                summary=(
+                    "This speaker is in loop mode but the air correction is not running; it plays as in "
+                    f"measure mode. {_AIR_CORRECTION_CAUSES[reason]}"
+                ),
+                primary_action=primary_action,
+                secondary_actions=secondary_actions,
+                device_name=name,
+                reason_codes=[reason],
+                params={"cause_code": reason},
+            )
+        )
+    return issues
+
+
+def _air_unavailable_issue(unavailable: dict[str, set[str]]) -> RecoveryIssue:
+    names = list(unavailable)
+    found = set().union(*unavailable.values())
+    codes = [code for code in _AIR_UNAVAILABLE_CAUSES if code in found]
+    causes = " ".join(_AIR_UNAVAILABLE_CAUSES[code] for code in codes)
+    title = (
+        f"{names[0]}: the air sensor is unavailable"
+        if len(names) == 1
+        else f"The air sensor is unavailable on {len(names)} speakers"
+    )
+    primary_action, secondary_actions = build_recovery_issue_actions("air_sensor_unavailable", names)
+    return RecoveryIssue(
+        key="air_sensor_unavailable",
+        severity="info",
+        title=title,
+        summary=(
+            f"{causes} Playback is not affected. To hide this, turn off EXPERIMENTAL_AIR_SENSOR (needs a restart)."
+        ),
+        primary_action=primary_action,
+        secondary_actions=secondary_actions,
+        device_name=names[0] if len(names) == 1 else None,
+        reason_codes=codes,
+        params={"count": len(names), "device": names[0], "causes_codes": codes},
+    )
+
+
+def _air_codec_issue(name: str, reason: str) -> RecoveryIssue:
+    if reason.startswith("codec:") or not reason:
+        codec = reason.partition(":")[2] or "unknown"
+        primary_action, secondary_actions = build_recovery_issue_actions("air_sensor_codec", [name])
+        return RecoveryIssue(
+            key="air_sensor_codec",
+            severity="info",
+            title=f"{name}: the air sensor needs the SBC codec",
+            summary=(
+                f"The speaker streams {codec.upper()}, and the air sensor reads only SBC. Enable "
+                "PREFER_SBC_CODEC and reconnect the speaker. Playback is not affected."
+            ),
+            primary_action=primary_action,
+            secondary_actions=secondary_actions,
+            device_name=name,
+            reason_codes=["non_sbc_codec"],
+            params={"codec": codec.upper()},
+        )
+    primary_action = _recovery_action("open_diagnostics", "Open diagnostics", device_names=[name])
+    return RecoveryIssue(
+        key="air_sensor_codec",
+        severity="info",
+        title=f"{name}: the air sensor cannot read this speaker's SBC stream",
+        summary=(
+            f"The speaker uses SBC settings the air sensor does not support ({reason}). Playback is not affected."
+        ),
+        primary_action=primary_action,
+        secondary_actions=_merge_secondary_actions(primary_action, []),
+        device_name=name,
+        reason_codes=[reason],
+        code="air_sensor_codec_unsupported",
+        params={"settings": reason},
+    )
+
+
 def _build_device_issues(devices: list[Any]) -> list[RecoveryIssue]:
+    issues = _build_device_connection_issues(devices)
+    issues.extend(_build_sink_suspend_issues(devices))
+    issues.extend(_build_air_sensor_issues(devices))
+    issues.extend(_build_air_correction_issues(devices))
+    issues.extend(_build_delay_profile_mismatch_issues(devices))
+    return issues
+
+
+#: Health summaries a "needs recovery attention" card can carry (``summary_<code>`` in the UI files).
+_NEEDS_ATTENTION_VARIANTS = frozenset(
+    {
+        "error",
+        "stopping",
+        "reconnecting",
+        "resyncing",
+        "foreign_server",
+        "daemon_disconnected",
+        "sink_muted",
+        "playback_without_audio",
+    }
+)
+
+
+def _health_error_detail(health: dict[str, Any]) -> str:
+    """The device's own error text, when that is what its health summary says.
+
+    Any other health summary ("Connected and ready", "Reconnect in progress") is
+    a verdict about a state that may not be the one the card is about, and used
+    to replace the card's own sentence — an "is disconnected" card could read
+    "Connected and ready".  Only a raw error adds information the card lacks.
+    """
+    reasons = health.get("reasons") or []
+    return str(health.get("summary") or "") if "last_error" in reasons else ""
+
+
+def _build_device_connection_issues(devices: list[Any]) -> list[RecoveryIssue]:
     issues: list[RecoveryIssue] = []
     for device in devices:
         name = str(getattr(device, "player_name", None) or "Unknown")
         device_names = [name]
         health = getattr(device, "health_summary", None) or {}
-        summary = str(health.get("summary") or "")
+        summary = _health_error_detail(health)
+        error_variant = "error" if summary else None
+        error_params = {"error": summary} if summary else {}
         state_model = _device_state_model(device)
         management = state_model.get("management") or {}
         bluetooth = state_model.get("bluetooth") or {}
@@ -386,6 +764,8 @@ def _build_device_issues(devices: list[Any]) -> list[RecoveryIssue]:
                     primary_action=primary_action,
                     secondary_actions=secondary_actions,
                     device_name=name,
+                    params=error_params,
+                    summary_variant=error_variant,
                 )
             )
             continue
@@ -403,8 +783,17 @@ def _build_device_issues(devices: list[Any]) -> list[RecoveryIssue]:
                     primary_action=primary_action,
                     secondary_actions=secondary_actions,
                     device_name=name,
+                    params=error_params,
+                    summary_variant=error_variant,
                 )
             )
+            continue
+        facts = DeviceFacts(device)
+        local_output = facts.is_local_output
+        if local_output and not facts.output_present:
+            # No Bluetooth link to repair: the device is unplugged, renamed
+            # away, or cannot be told apart from another one.
+            issues.append(_output_missing_issue(name, facts))
             continue
         # Samsung Q-series Class-of-Device filter quirk
         # (bluez/bluez#1025).  Surfaced *before* the generic
@@ -447,6 +836,8 @@ def _build_device_issues(devices: list[Any]) -> list[RecoveryIssue]:
                     primary_action=primary_action,
                     secondary_actions=secondary_actions,
                     device_name=name,
+                    params={"adapter": adapter_mac},
+                    summary_variant=None if adapter_mac else "no_adapter",
                 )
             )
             continue
@@ -461,6 +852,8 @@ def _build_device_issues(devices: list[Any]) -> list[RecoveryIssue]:
                     primary_action=primary_action,
                     secondary_actions=secondary_actions,
                     device_name=name,
+                    params=error_params,
+                    summary_variant=error_variant,
                 )
             )
             continue
@@ -478,10 +871,12 @@ def _build_device_issues(devices: list[Any]) -> list[RecoveryIssue]:
                     primary_action=primary_action,
                     secondary_actions=secondary_actions,
                     device_name=name,
+                    params=error_params,
+                    summary_variant=error_variant,
                 )
             )
             continue
-        if not bluetooth_connected:
+        if not local_output and not bluetooth_connected:
             attempt_summary = _reconnect_attempt_summary(device)
             bluetooth_paired = bluetooth.get("paired") if bluetooth else _device_extra(device).get("bluetooth_paired")
             # v2.70.0-rc.2 (#260) — three-way branch: never_paired beats
@@ -522,6 +917,8 @@ def _build_device_issues(devices: list[Any]) -> list[RecoveryIssue]:
                     primary_action=primary_action,
                     secondary_actions=secondary_actions,
                     device_name=name,
+                    params={**error_params, **reconnect_attempt_params(device)},
+                    summary_variant=error_variant,
                 )
             )
             continue
@@ -549,9 +946,14 @@ def _build_device_issues(devices: list[Any]) -> list[RecoveryIssue]:
                         primary_action=primary_action,
                         secondary_actions=secondary_actions,
                         device_name=name,
+                        params={"error": last_error},
+                        summary_variant="error_only" if "SENDSPIN_PORT" in last_error else None,
                     )
                 )
-            else:
+                continue
+            if not local_output:
+                # Its remedy is a Bluetooth reconnect; a local output's
+                # daemon falls through to the generic attention card.
                 primary_action, secondary_actions = build_recovery_issue_actions("transport_down", device_names)
                 issues.append(
                     RecoveryIssue(
@@ -562,10 +964,13 @@ def _build_device_issues(devices: list[Any]) -> list[RecoveryIssue]:
                         primary_action=primary_action,
                         secondary_actions=secondary_actions,
                         device_name=name,
+                        params=error_params,
+                        summary_variant=error_variant,
                     )
                 )
-            continue
+                continue
         health_state = str(health.get("state") or "")
+        health_code = str(health.get("code") or "") if health.get("summary") else ""
         if ma_reconnecting:
             continue
         if health_state in {"degraded", "recovering", "transitioning"}:
@@ -574,12 +979,46 @@ def _build_device_issues(devices: list[Any]) -> list[RecoveryIssue]:
                     key="needs_attention",
                     severity="error" if health_state == "degraded" else "warning",
                     title=f"{name} needs recovery attention",
-                    summary=summary or "Review the recent recovery timeline and diagnostics.",
+                    summary=str(health.get("summary") or "") or "Review the recent recovery timeline and diagnostics.",
                     primary_action=_recovery_action("open_diagnostics", "Open diagnostics", device_names=device_names),
                     device_name=name,
+                    params=dict(health.get("params") or {}),
+                    summary_variant=health_code if health_code in _NEEDS_ATTENTION_VARIANTS else None,
                 )
             )
     return issues
+
+
+_OUTPUT_MISSING_CAUSES = {
+    "sink_in_use": "Another player already plays to it.",
+    "sink_ambiguous": "Several identical outputs match it and none can be told apart.",
+}
+
+
+def _output_missing_issue(name: str, facts: DeviceFacts) -> RecoveryIssue:
+    """A ``pulse_sink`` player without its output: plug it in or pick another one."""
+    sink = facts.audio_sink or "its audio output"
+    cause = _OUTPUT_MISSING_CAUSES.get(str(facts.sink_match_status or ""), "It is unplugged or was renamed.")
+    primary_action, secondary_actions = build_recovery_issue_actions("output_missing", [name])
+    return RecoveryIssue(
+        key="output_missing",
+        severity="warning",
+        title=f"{name}: the audio output is missing",
+        summary=(
+            f"The output {sink} is not available. {cause} Plug the device back in, or pick another "
+            "output in the player's settings. Until then the player stays in its Music Assistant "
+            "groups, silent."
+        ),
+        primary_action=primary_action,
+        secondary_actions=secondary_actions,
+        device_name=name,
+        params={
+            "sink": facts.audio_sink or "",
+            "cause_code": str(facts.sink_match_status)
+            if facts.sink_match_status in _OUTPUT_MISSING_CAUSES
+            else "sink_unplugged",
+        },
+    )
 
 
 def _build_duplicate_device_issues() -> list[RecoveryIssue]:
@@ -606,6 +1045,7 @@ def _build_duplicate_device_issues() -> list[RecoveryIssue]:
                 primary_action=primary_action,
                 secondary_actions=secondary_actions,
                 device_name=w.device_name,
+                params={"other_bridge": w.other_bridge_name},
             )
         )
     return issues
@@ -647,6 +1087,104 @@ def _build_config_writable_issue(preflight: dict[str, Any] | None = None) -> Rec
         ),
         primary_action=primary_action,
         secondary_actions=secondary_actions,
+        params={"config_dir": str(config_dir), "uid": uid, "remediation": str(remediation)},
+    )
+
+
+def device_output_sink(device: Any) -> str | None:
+    """The local output a ``pulse_sink`` device plays to; None for any other device."""
+    audio = _device_state_model(device).get("audio") or {}
+    if audio:
+        backend, sink = audio.get("backend_type"), audio.get("output_sink")
+    else:
+        extra = _device_extra(device)
+        backend, sink = extra.get("backend_type"), extra.get("audio_sink")
+    return str(sink) if backend == "pulse_sink" and sink else None
+
+
+def _build_output_issues(devices: list[Any], local_sinks: list[LocalSink] | None) -> list[RecoveryIssue]:
+    """Muted, silent or unplugged local outputs of ``pulse_sink`` players.
+
+    Music Assistant's volume is the player's own stream volume; it cannot undo
+    any of these.  ``availability unknown`` is not a warning: many cards never
+    report jack detection.
+    """
+    by_name = {sink.name: sink for sink in local_sinks or []}
+    issues: list[RecoveryIssue] = []
+    for device in devices:
+        if not getattr(device, "enabled", True):
+            continue
+        sink_name = device_output_sink(device)
+        sink = by_name.get(sink_name) if sink_name else None
+        if sink is None:
+            continue
+        name = str(getattr(device, "player_name", None) or "Unknown")
+        found: list[tuple[str, str, str, dict[str, Any]]] = []
+        if sink.muted:
+            found.append(
+                (
+                    "output_muted",
+                    f"{name}: the audio output is muted",
+                    f"The output {sink.name} is muted in the system mixer, so nothing is audible. "
+                    "Music Assistant's volume cannot unmute it: unmute it in the system sound settings.",
+                    {"sink": sink.name},
+                )
+            )
+        if sink.volume == 0:
+            found.append(
+                (
+                    "output_volume_zero",
+                    f"{name}: the audio output volume is 0 %",
+                    f"The output {sink.name} is set to 0 % in the system mixer. "
+                    "Music Assistant's volume cannot raise it: raise it in the system sound settings.",
+                    {"sink": sink.name},
+                )
+            )
+        if sink.active_port_available == "not available":
+            found.append(
+                (
+                    "output_port_unavailable",
+                    f"{name}: nothing is plugged into the audio output",
+                    f"The active port {sink.active_port or ''} of {sink.name} reports no connection. "
+                    "Check the cable or the speakers.",
+                    {"sink": sink.name, "port": sink.active_port or ""},
+                )
+            )
+        for key, title, summary, issue_params in found:
+            primary_action, secondary_actions = build_recovery_issue_actions(key, [name])
+            issues.append(
+                RecoveryIssue(
+                    key=key,
+                    severity="warning",
+                    title=title,
+                    summary=summary,
+                    primary_action=primary_action,
+                    secondary_actions=secondary_actions,
+                    device_name=name,
+                    params=issue_params,
+                )
+            )
+    return issues
+
+
+def _build_config_migration_issue() -> RecoveryIssue | None:
+    """The config file could not be moved to the current schema; speakers are not loaded."""
+    error = get_config_migration_error()
+    if not error:
+        return None
+    primary_action, secondary_actions = build_recovery_issue_actions("config_migration_failed", [])
+    return RecoveryIssue(
+        key="config_migration_failed",
+        severity="error",
+        title="The configuration could not be updated to this version",
+        summary=(
+            "The bridge started without speakers. config.json was left untouched "
+            f"and is still the old file. Error: {error}. "
+            "Please send a bug report."
+        ),
+        primary_action=primary_action,
+        secondary_actions=secondary_actions,
+        params={"error": str(error)},
     )
 
 
@@ -666,6 +1204,9 @@ def _build_onboarding_issue(onboarding_assistant: dict[str, Any]) -> RecoveryIss
         summary=current_summary or "The setup checklist still has an unresolved step.",
         primary_action=primary_action,
         secondary_actions=secondary_actions,
+        code=str(checklist.get("current_step_code") or "setup_step"),
+        params=dict(checklist.get("current_step_params") or {}),
+        summary_variant=checklist.get("current_step_variant") or None,
     )
 
 
@@ -748,8 +1289,7 @@ def _build_traces(devices: list[Any], startup_progress: dict[str, Any]) -> list[
 
 
 def _build_latency_assistant(config: dict[str, Any], devices: list[Any]) -> dict[str, Any]:
-    configured_devices = config.get("BLUETOOTH_DEVICES", [])
-    configured_count = len(configured_devices) if isinstance(configured_devices, list) else 0
+    configured_count = len(device_entries(config))
     custom_delays = sum(1 for device in devices if getattr(device, "static_delay_ms", None) not in (None, 0, 0.0))
     pulse_latency = int(config.get("PULSE_LATENCY_MSEC") or 0)
     presets = [
@@ -808,6 +1348,7 @@ def _build_latency_assistant(config: dict[str, Any], devices: list[Any]) -> dict
         return {
             "tone": "warning",
             "summary": "Repeated re-anchors were observed during active playback.",
+            "code": "repeated_resyncs",
             "current_pulse_latency_msec": pulse_latency,
             "recommended_pulse_latency_msec": pulse_latency,
             "recommended_min_buffer_ms": recommended_min_buffer,
@@ -830,6 +1371,7 @@ def _build_latency_assistant(config: dict[str, Any], devices: list[Any]) -> dict
         return {
             "tone": "ok",
             "summary": "Single-device setups usually do not need extra latency tuning.",
+            "code": "single",
             "current_pulse_latency_msec": pulse_latency,
             "recommended_pulse_latency_msec": recommended,
             "recommended_summary": "Keep the global latency conservative until you add more rooms.",
@@ -853,6 +1395,7 @@ def _build_latency_assistant(config: dict[str, Any], devices: list[Any]) -> dict
         return {
             "tone": "warning",
             "summary": "Multi-device setup detected without per-device static delays.",
+            "code": "multi_no_delays",
             "current_pulse_latency_msec": pulse_latency,
             "recommended_pulse_latency_msec": recommended,
             "recommended_summary": "Verify one clean Bluetooth route first, then add per-device delays for room matching.",
@@ -879,6 +1422,7 @@ def _build_latency_assistant(config: dict[str, Any], devices: list[Any]) -> dict
         return {
             "tone": "warning",
             "summary": "Per-device delay tuning exists, but the global PulseAudio latency is still high.",
+            "code": "high_latency",
             "current_pulse_latency_msec": pulse_latency,
             "recommended_pulse_latency_msec": recommended,
             "recommended_summary": "Lower the shared latency once routing is stable so transport controls feel snappier again.",
@@ -893,6 +1437,7 @@ def _build_latency_assistant(config: dict[str, Any], devices: list[Any]) -> dict
     return {
         "tone": "ok",
         "summary": "Latency tuning is in a healthy range for a multi-device setup.",
+        "code": "ok",
         "current_pulse_latency_msec": pulse_latency,
         "recommended_pulse_latency_msec": pulse_latency,
         "recommended_summary": "Keep the current global latency and only revisit it after hardware or runtime changes.",
@@ -941,6 +1486,34 @@ def _build_known_good_test_path(devices: list[Any], onboarding_assistant: dict[s
     }
 
 
+def _configured_delays(config: dict[str, Any]) -> Callable[[str | None, str | None], Any]:
+    """A lookup of each configured player's ``static_delay_ms``, by Bluetooth address first.
+
+    Runtime player names carry the bridge's suffix (``Kitchen @ bridge``) and the config names the
+    player without it, so a name is tried as it is and without the suffix.
+    """
+    by_mac: dict[str, Any] = {}
+    by_name: dict[str, Any] = {}
+    for entry in device_entries(config) or config.get("devices") or []:
+        if mac := normalize_mac(entry.get("mac")):
+            by_mac[mac] = entry.get("static_delay_ms")
+        if name := entry.get("player_name"):
+            by_name[str(name)] = entry.get("static_delay_ms")
+    for player in config.get("players") or ():
+        if isinstance(player, dict) and (name := player.get("name")):
+            by_name.setdefault(str(name), player.get("static_delay_ms"))
+
+    def delay_of(name: str | None, mac: str | None) -> Any:
+        if (key := normalize_mac(mac)) and key in by_mac:
+            return by_mac[key]
+        name = str(name or "")
+        if name in by_name:
+            return by_name[name]
+        return by_name.get(name.rsplit(" @ ", 1)[0])
+
+    return delay_of
+
+
 def build_recovery_assistant_snapshot(
     *,
     config: dict[str, Any],
@@ -949,39 +1522,43 @@ def build_recovery_assistant_snapshot(
     startup_progress: dict[str, Any],
     bridge_state: BridgeStateModel | None = None,
     preflight: dict[str, Any] | None = None,
+    local_sinks: list[LocalSink] | None = None,
 ) -> RecoveryAssistantSnapshot:
     if bridge_state is not None:
-        delay_by_name: dict[str, Any] = {}
-        for dev_cfg in config.get("BLUETOOTH_DEVICES") or config.get("devices") or []:
-            name = dev_cfg.get("player_name") or ""
-            if name:
-                delay_by_name[name] = dev_cfg.get("static_delay_ms")
+        delay_of = _configured_delays(config)
         devices = [
             NormalizedRecoveryDevice(
                 player_name=state.player_name,
                 state_model=state.to_dict(),
                 health_summary=state.health,
                 recent_events=state.recent_events,
-                static_delay_ms=delay_by_name.get(state.player_name),
+                static_delay_ms=delay_of(state.player_name, (state.bluetooth or {}).get("mac")),
                 enabled=state.enabled,
             )
             for state in bridge_state.devices
         ]
     issues = _build_device_issues(devices)
+    issues.extend(_build_output_issues(devices, local_sinks))
     issues.extend(_build_duplicate_device_issues())
     config_writable_issue = _build_config_writable_issue(preflight=preflight)
     if config_writable_issue:
         issues.append(config_writable_issue)
+    config_migration_issue = _build_config_migration_issue()
+    if config_migration_issue:
+        issues.append(config_migration_issue)
     onboarding_issue = _build_onboarding_issue(onboarding_assistant)
     if onboarding_issue:
         issues.append(onboarding_issue)
 
-    issues.sort(key=lambda issue: 0 if issue.severity == "error" else 1)
+    # Errors first, informational issues (e.g. the experimental air sensor) last.
+    issues.sort(key=lambda issue: 0 if issue.severity == "error" else 2 if issue.severity == "info" else 1)
     highest_severity = "ok"
     if any(issue.severity == "error" for issue in issues):
         highest_severity = "error"
-    elif issues:
+    elif any(issue.severity != "info" for issue in issues):
         highest_severity = "warning"
+    elif issues:
+        highest_severity = "info"
 
     headline = "No active recovery issues"
     summary = "The bridge looks healthy right now."

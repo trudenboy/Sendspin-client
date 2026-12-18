@@ -41,6 +41,10 @@ class DeviceEventType(str, Enum):
     BLUETOOTH_STANDBY_EXITED = "bluetooth-standby-exited"
     SINK_MUTED = "sink-muted"
     SINK_UNMUTED = "sink-unmuted"
+    SINK_REMATCHED = "sink-rematched"
+    SINK_LOST = "sink-lost"
+    SINK_RESTORED = "sink-restored"
+    MA_SERVER_REFUSED = "ma-server-refused"
 
 
 _DEFAULT_EVENT_LEVELS: dict[str, str] = {
@@ -48,6 +52,7 @@ _DEFAULT_EVENT_LEVELS: dict[str, str] = {
     DeviceEventType.BLUETOOTH_DISCONNECTED.value: "warning",
     DeviceEventType.BLUETOOTH_RECONNECTED.value: "info",
     DeviceEventType.BLUETOOTH_RECONNECT_FAILED.value: "warning",
+    DeviceEventType.MA_SERVER_REFUSED.value: "warning",
     DeviceEventType.DAEMON_CONNECTED.value: "info",
     DeviceEventType.DAEMON_DISCONNECTED.value: "warning",
     DeviceEventType.PLAYBACK_STARTED.value: "info",
@@ -65,6 +70,9 @@ _DEFAULT_EVENT_LEVELS: dict[str, str] = {
     DeviceEventType.BLUETOOTH_STANDBY_EXITED.value: "info",
     DeviceEventType.SINK_MUTED.value: "warning",
     DeviceEventType.SINK_UNMUTED.value: "info",
+    DeviceEventType.SINK_REMATCHED.value: "info",
+    DeviceEventType.SINK_LOST.value: "warning",
+    DeviceEventType.SINK_RESTORED.value: "info",
 }
 
 

@@ -44,15 +44,14 @@ simultaneously.
 
 ## Quick Start
 
-1. **Pair your Bluetooth speaker** using `bluetoothctl` in the Host terminal
-   (Settings → System → Hardware → ⋮ → Terminal) or via the HA Bluetooth
-   integration.
-2. **Open the addon Configuration tab** and add a device under
-   `bluetooth_devices` with the speaker's MAC address and a player name.
+1. **Start the addon** and open the sidebar UI.
+2. **Add your speaker in the web interface**: put the speaker in pairing mode,
+   then scan, pair and add it there. The addon's Configuration tab does not
+   list speakers.
 3. **Set `sendspin_server`** to the IP of your Music Assistant instance, or
    leave `auto` to discover it via mDNS (recommended).
-4. **Start the addon** and open the sidebar UI. The header onboarding checklist
-   points to the next safe setup step.
+4. **Follow the header onboarding checklist** in the sidebar UI; it points to
+   the next safe setup step.
 5. **Open Configuration → Music Assistant** to connect or reconfigure MA. In
    addon mode, "Sign in with Home Assistant" can create or reuse the token for
    you.
@@ -64,21 +63,21 @@ Home Assistant packaging now uses the **installed add-on track** as the only rea
 
 | Concept | What it means | How it changes |
 |---|---|---|
-| **Installed add-on track** | The actual add-on variant installed from the HA store (`stable`, `RC`, or `Beta`). This determines the add-on slug, branding, default ingress port, default player listen-port base, startup policy, and update lane. | Install or switch the matching add-on variant in the HA store. |
+| **Installed add-on track** | The actual add-on variant installed from the HA store (`stable`, `RC`, or `Beta`). This determines the add-on slug, branding, default player listen-port base, startup policy, and update lane. | Install or switch the matching add-on variant in the HA store. |
 | **Bridge UI indication** | The bridge web UI shows which track is installed and explains how updates work for that track. | Read-only indication; switching tracks still happens in the HA store. |
 
 ### Published add-on variants
 
-| Track | Repository directory | Add-on slug | Default ingress | Default player port base | Startup default |
+| Track | Repository directory | Add-on slug | Ingress | Default player port base | Startup default |
 |---|---|---|---|---|---|
-| **Stable** | `ha-addon/` | `sendspin_bt_bridge` | `8080` | `8928` | `auto` |
-| **RC** | generated `ha-addon-rc/` | `sendspin_bt_bridge_rc` | `8081` | `9028` | `manual` |
-| **Beta** | generated `ha-addon-beta/` | `sendspin_bt_bridge_beta` | `8082` | `9128` | `manual` |
+| **Stable** | `ha-addon/` | `sendspin_bt_bridge` | Automatic | `8928` | `auto` |
+| **RC** | generated `ha-addon-rc/` | `sendspin_bt_bridge_rc` | Automatic | `9028` | `manual` |
+| **Beta** | generated `ha-addon-beta/` | `sendspin_bt_bridge_beta` | Automatic | `9128` | `manual` |
 
 Important:
 
 - this checked-in `ha-addon/` directory is the **stable** source surface; prerelease variants are generated into `ha-addon-rc/` and `ha-addon-beta/`
-- stable / RC / Beta variants can run side by side on one HAOS host because they use different default HA ingress ports and different default player listen-port ranges
+- stable / RC / Beta variants can run side by side on one HAOS host because they use different default HA ingress ports assigned by Supervisor and distinct player listen-port ranges
 - stable starts automatically after host boot; RC/Beta default to manual start so prerelease builds stay opt-in
 - do **not** configure the same Bluetooth speaker in more than one variant at the same time
 - do **not** let multiple variants manage the same Bluetooth adapter unless you intentionally isolate devices and ports
@@ -91,25 +90,13 @@ Important:
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `sendspin_server` | string | `auto` | Hostname or IP of the Music Assistant server. `auto` uses mDNS discovery (recommended). |
-| `sendspin_port` | port | `9000` | WebSocket port exposed by the MA Sendspin provider. Only change if you run multiple MA instances or use a custom port. |
+| `sendspin_port` | port | `8927` | WebSocket port exposed by the MA Sendspin provider. Only change if you run multiple MA instances or use a custom port. |
 | `base_listen_port` | port | _(track default)_ | Optional starting port for auto-assigned Sendspin player listeners. Defaults are `8928` (stable), `9028` (RC), and `9128` (beta). |
 | `bridge_name` | string | _(empty)_ | Custom name for this bridge instance. When empty the system hostname is used automatically. |
 | `tz` | string | _(empty)_ | IANA timezone (e.g. `Europe/London`, `America/New_York`). Leave empty to inherit the Home Assistant system timezone. |
-| `pulse_latency_msec` | int | `600` | PulseAudio buffer latency in milliseconds. Higher values reduce audio dropouts on slower or virtualized systems at the cost of slightly higher latency. |
-| `startup_banner_grace_seconds` | int | `5` | How long the UI keeps the restart screen in its finalizing state after the backend reports ready. Set `0` to unlock immediately. |
-| `recovery_banner_grace_seconds` | int | `15` | How long top-level recovery banners stay hidden after the restart screen unlocks. Use this to give devices extra time to reconnect before attention banners appear. |
-| `prefer_sbc_codec` | bool | `false` | Force the SBC Bluetooth codec after each connection. SBC uses less CPU than AAC/LDAC—useful on low-power hardware with multiple speakers. Enable alongside PCM 44.1 kHz / 16-bit in MA for maximum CPU savings. |
-| `bt_check_interval` | int | `10` | Bluetooth reconnect check interval in seconds. Lower values detect disconnects faster. |
-| `bt_max_reconnect_fails` | int | `0` | Maximum consecutive reconnect attempts before giving up. `0` means unlimited (keep retrying forever). |
 | `log_level` | list | `info` | Logging verbosity: `info` or `debug`. Use `debug` when troubleshooting. |
-### Music Assistant API options
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `ma_api_url` | string | _(empty)_ | Music Assistant REST API URL (e.g. `http://192.168.1.100:8095`). Auto-detected in addon mode. |
-| `ma_api_token` | string | _(empty)_ | MA API token. **In addon mode** — open **Configuration → Music Assistant** and use "Sign in with Home Assistant" to create or refresh it automatically (no manual setup needed). For Docker/LXC — create a token in MA → Settings → API Tokens and paste it here. |
-| `ma_auto_silent_auth` | bool | `true` | Addon/Ingress only. When enabled, the bridge first tries silent token creation or reuse via Home Assistant Ingress before falling back to the regular HA login popup. |
-| `volume_via_ma` | bool | `true` | Route volume commands through the MA API instead of controlling PulseAudio directly. Keeps MA and the speaker in sync. |
+Audio tuning (PulseAudio latency, codec preference, reconnect interval) and Music Assistant credentials are managed in the bridge's web UI: add-on options set the bridge up before its UI is reachable.
 
 The Music Assistant panel is reconfigurable: you can return to
 **Configuration → Music Assistant** at any time to reconnect the bridge, point
@@ -118,44 +105,16 @@ Bluetooth device list.
 
 ### Bluetooth devices
 
-```yaml
-bluetooth_devices:
-  - mac: "AA:BB:CC:DD:EE:FF"
-    player_name: "Living Room Speaker"
-```
-
-Each entry in the `bluetooth_devices` list represents one Bluetooth speaker.
-
-| Field | Required | Type | Description |
-|---|---|---|---|
-| `mac` | **yes** | string | Bluetooth MAC address of the speaker (`AA:BB:CC:DD:EE:FF`). Find it with `bluetoothctl devices` after pairing. |
-| `player_name` | **yes** | string | Display name shown in Music Assistant. Must be unique across all devices. |
-| `adapter` | no | string | MAC address of the Bluetooth adapter to use for this device. Leave blank to use the system default adapter. |
-| `static_delay_ms` | no | int | Extra delay in milliseconds (0–5000) added on top of DAC-anchored sync. Default `0`. Use small positive values (e.g. 50) only if audio plays slightly too late. |
-| `listen_host` | no | string | Override the listen address for this device's Sendspin server. |
-| `listen_port` | no | port | Override the listen port for this device's Sendspin server. |
-| `enabled` | no | bool | Set to `false` to temporarily disable a device without removing it from the config. |
-| `preferred_format` | no | string | Audio format preference string passed to the Sendspin daemon. |
-| `keepalive_silence` | no | bool | Send silent audio frames to prevent the Bluetooth speaker from entering standby. |
-| `keepalive_interval` | no | int | Interval in seconds between keepalive silence frames. |
+Speakers are not configured in the addon's Configuration tab. Add, change and
+remove them in the bridge's web interface (scan, pair, add); per-speaker
+options such as the player name, adapter, static delay, listen port, keep-alive
+and enabled state are edited there too. Speakers set up earlier are kept when
+you update the addon.
 
 ### Bluetooth adapters
 
-```yaml
-bluetooth_adapters:
-  - id: "hci0"
-    name: "Built-in Adapter"
-```
-
-Optional—leave empty for automatic detection. Only needed when you have
-multiple Bluetooth adapters and want to assign specific speakers to specific
-adapters.
-
-| Field | Required | Type | Description |
-|---|---|---|---|
-| `id` | **yes** | string | Adapter identifier (`hci0`, `hci1`, etc.). |
-| `mac` | no | string | MAC address of the adapter (for display purposes). |
-| `name` | no | string | Friendly name shown in the web UI. |
+The bridge detects adapters automatically. To assign a speaker to a specific
+adapter, edit the speaker in the bridge web interface.
 
 ## Port strategy and addon tracks
 
@@ -169,15 +128,15 @@ appropriate update instructions.
 
 When multiple addon variants are installed on the same HAOS host, they use different default ports to reduce collisions:
 
-| Track | Default ingress / web port | Default base listen port |
+| Track | Ingress port | Default base listen port |
 |---|---|---|
-| Stable | `8080` | `8928` |
-| RC | `8081` | `9028` |
-| Beta | `8082` | `9128` |
+| Stable | Automatic | `8928` |
+| RC | Automatic | `9028` |
+| Beta | Automatic | `9128` |
 
 ### Manual port overrides
 
-- The Home Assistant Ingress web UI port is fixed by the installed addon track: `8080` (stable), `8081` (RC), `8082` (beta). You cannot remap the Ingress port from addon config.
+- Supervisor assigns the Home Assistant Ingress port dynamically. You cannot remap the Ingress port from addon config.
 - Leave `base_listen_port` empty unless you need to shift the whole device-port range for this addon instance.
 - Use per-device `listen_port` only for targeted exceptions.
 
@@ -185,28 +144,18 @@ When multiple addon variants are installed on the same HAOS host, they use diffe
 
 ## Multi-Speaker Setup
 
-Each Bluetooth speaker is configured as a separate entry in
-`bluetooth_devices` and appears as its own player in Music Assistant.
-
-```yaml
-bluetooth_devices:
-  - mac: "AA:BB:CC:DD:EE:FF"
-    player_name: "Kitchen"
-  - mac: "11:22:33:44:55:66"
-    player_name: "Bedroom"
-    adapter: "00:1A:7D:DA:71:13"
-    static_delay_ms: 50
-```
+Each Bluetooth speaker is added in the bridge's web interface and appears as
+its own player in Music Assistant.
 
 **Tips for multi-speaker setups:**
 
-- Assign distinct `player_name` values so they are easy to identify in MA.
-- If speakers are on different Bluetooth adapters, specify the `adapter` MAC
-  for each device to avoid contention.
+- Give each speaker a distinct player name so they are easy to identify in MA.
+- If speakers are on different Bluetooth adapters, choose the adapter for
+  each speaker in the web interface to avoid contention.
 - Use `static_delay_ms` (0–5000) to fine-tune audio timing across speakers
   when grouping them in Music Assistant multi-room mode. DAC-anchored sync
   handles most latency automatically; only add a small positive value if needed.
-- On low-power hardware (RPi 3 / armv7), enable `prefer_sbc_codec` and limit
+- On low-power hardware (RPi 3 / armv7), enable **Prefer SBC codec** in the web UI and limit
   the number of simultaneous speakers to avoid CPU saturation.
 
 ## Web Interface
@@ -296,7 +245,7 @@ for the entity catalog and example automations.
 ### No audio
 
 1. Check the addon Log tab for PulseAudio sink detection messages.
-2. Increase `pulse_latency_msec` to `400`–`600` if the sink is found but audio
+2. Increase **PulseAudio latency** (Settings → Audio) to `400`–`600` if the sink is found but audio
    is silent or choppy.
 3. Verify the speaker is in **A2DP mode** (not HFP/HSP hands-free mode).
 4. Restart the addon after the speaker is fully connected and showing in
@@ -304,14 +253,14 @@ for the entity catalog and example automations.
 
 ### High CPU usage
 
-1. Enable `prefer_sbc_codec: true` to use the lightest Bluetooth audio codec.
+1. Enable **Prefer SBC codec** (Settings → Audio) to use the lightest Bluetooth audio codec.
 2. In Music Assistant, set the Sendspin player output format to
    **PCM 44.1 kHz / 16-bit** (instead of higher sample rates or 24-bit).
 3. Reduce the number of simultaneous speakers on armv7 / low-power hardware.
 
 ### Speaker disconnects frequently
 
-1. Lower `bt_check_interval` (e.g. `5`) for faster reconnect detection.
+1. Lower **Bluetooth check interval** (Settings → Bluetooth, e.g. `5`) for faster reconnect detection.
 2. Move the speaker closer to the Bluetooth adapter or reduce interference
    from Wi-Fi / USB 3.0 devices.
 3. Set a positive `keepalive_interval` on the device to prevent the speaker

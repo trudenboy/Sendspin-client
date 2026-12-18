@@ -8,12 +8,15 @@ same attributes and helpers as the original methods.
 from __future__ import annotations
 
 import asyncio
+import functools
+import inspect
 import logging
 import time
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
 from sendspin_bridge.bluetooth.adapter_session import bt_executor
+from sendspin_bridge.services.bluetooth.headset import owns_link
 from sendspin_bridge.services.ipc.commands import Pause
 
 if TYPE_CHECKING:
@@ -26,6 +29,14 @@ logger = logging.getLogger(__name__)
 # Delay (seconds) after a BT device connects before correcting sink routing.
 # Gives PulseAudio time to create the new sink and module-rescue-streams to act.
 _SINK_CORRECTION_DELAY = 3
+
+# Device-card message for a link that has no A2DP sink (#476). Kept as a
+# constant so a later successful connect can clear exactly this error and
+# nothing else.
+_MISSING_SINK_ERROR = (
+    "Bluetooth link is up but the speaker exposes no audio sink. "
+    "Enable Recover a missing audio sink and reconnect, or pair the speaker again."
+)
 
 # Strong references to fire-and-forget background tasks.  A bare
 # ``asyncio.ensure_future`` keeps no reference, so the event loop may garbage
@@ -112,10 +123,18 @@ async def _finish_auto_reclaim(mgr: BluetoothManager, loop, *, connected: bool |
     quiet period); this helper then mirrors the external-reconnect path:
     configure audio, restart the player subprocess and correct sink
     routing for the other devices.
+
+    A link the Source feed owns is reclaimed as usual — the link is back —
+    but the Player stays stopped: the feed resumes it itself after its own
+    verified A2DP restore, and a fenced configure is not a missing sink.
     """
     if not mgr.maybe_auto_reclaim(connected=connected):
         return False
-    await loop.run_in_executor(bt_executor(), mgr.configure_bluetooth_audio)
+    owned = owns_link(mgr.mac_address)
+    if owned:
+        logger.debug("[%s] Link is owned by the Source capture — leaving the player stopped", mgr.device_name)
+    else:
+        await loop.run_in_executor(bt_executor(), mgr.configure_bluetooth_audio)
     mgr.policy.record_reconnect()
     if mgr.host:
         mgr.host.update_status(
@@ -124,8 +143,11 @@ async def _finish_auto_reclaim(mgr: BluetoothManager, loop, *, connected: bool |
                 "bluetooth_connected_at": datetime.now(tz=UTC).isoformat(),
             }
         )
-        logger.info("BT management reclaimed for %s, starting sendspin...", mgr.device_name)
-        await mgr.host.start_subprocess()
+        if owned:
+            logger.info("BT management reclaimed for %s — the Source feed owns the link", mgr.device_name)
+        else:
+            logger.info("BT management reclaimed for %s, starting sendspin...", mgr.device_name)
+            await mgr.host.start_subprocess()
     _spawn_background(_correct_other_devices_routing(mgr))
     return True
 
@@ -139,6 +161,44 @@ async def _link_confirmed(device) -> bool:
         return False
 
 
+async def _early_role_flip(mgr: BluetoothManager, loop) -> None:
+    """Run the manager's early role flip (#476) off the loop; it blocks on D-Bus.
+
+    For links the monitor sees first. A bridge-started connect owns the flip
+    while it runs: asked now, BlueZ would answer "in progress" mid-connect.
+    """
+    if not mgr.early_role_flip_pending or mgr.connect_in_progress:
+        return
+    await loop.run_in_executor(bt_executor(), mgr.early_a2dp_role_flip)
+
+
+async def _retry_due_early_flip(mgr: BluetoothManager, loop) -> None:
+    """Ask again once the manager's retry schedule comes due (#476).
+
+    A refusal right after pairing is ``br-connection-busy`` — "not now", not
+    "no". The manager schedules the next attempt; without this the promised
+    later attempt never ran, because BlueZ never re-announced the services.
+    """
+    if not mgr.early_role_flip_pending or not mgr.early_flip_retry_due or mgr.connect_in_progress:
+        return
+    await loop.run_in_executor(bt_executor(), mgr.early_a2dp_role_flip)
+
+
+def _connected_wait_timeout(mgr: BluetoothManager) -> float:
+    """How long the connected branch may sleep before looking again.
+
+    The heartbeat cadence, shortened to the next scheduled early-flip retry so
+    a busy speaker is asked again in a second rather than in three heartbeats.
+    """
+    timeout = mgr.check_interval * 3
+    retry_delay = mgr.early_flip_retry_delay
+    if retry_delay is not None and not mgr.connect_in_progress:
+        # A bridge-started connect owns the flip and will ask on its own; its
+        # lock can be held for half a minute, so don't spin waiting for it.
+        timeout = min(timeout, max(retry_delay, 0.05))
+    return timeout
+
+
 async def _start_player_on_established_link(mgr: BluetoothManager, loop) -> bool:
     """Configure audio and start the player for a link that is already up.
 
@@ -149,11 +209,40 @@ async def _start_player_on_established_link(mgr: BluetoothManager, loop) -> bool
     if lease is None:
         return False
     try:
+        if owns_link(mgr.mac_address):
+            # The microphone owns this link: the Player is stopped and the
+            # Source feed resumes it after its own verified A2DP restore.
+            logger.debug("[%s] Link is owned by the Source capture — leaving it alone", mgr.device_name)
+            return True
         logger.info("[%s] Connected without a player — configuring audio and starting sendspin", mgr.device_name)
-        await loop.run_in_executor(bt_executor(), mgr.configure_bluetooth_audio)
+        if mgr.early_role_flip_pending:
+            # Waits briefly for a flip another path has in flight, so audio
+            # is not configured while the speaker is still choosing its role.
+            await loop.run_in_executor(bt_executor(), functools.partial(mgr.early_a2dp_role_flip, wait=2.0))
+        sink_ok = await loop.run_in_executor(bt_executor(), mgr.configure_bluetooth_audio)
     finally:
         lease.release()
+    if owns_link(mgr.mac_address):
+        # Capture began while audio was being configured: the owner refused
+        # the configuration on purpose, so a False sink_ok is not a missing
+        # sink and must not be reported or reconnected.
+        logger.debug("[%s] Source capture took the link during configuration — leaving it alone", mgr.device_name)
+        return True
     if mgr.host:
+        if not sink_ok:
+            # #476: a link with no A2DP sink has nowhere to play. Starting the
+            # daemon anyway parks it on the ``default`` null sink and the
+            # device looks healthy while it is silent. When the link itself
+            # went away there is nothing to report — the reconnect path does.
+            if mgr.connected:
+                _report_missing_sink(mgr)
+                if mgr.sink_recovery_enabled:
+                    # Ask again with a fresh connect: the role flip and the profile switch run
+                    # on that path, and a speaker stuck on a2dp_source often lands right the
+                    # second time (bluez/bluez#1898). Bounded in the manager.
+                    await loop.run_in_executor(bt_executor(), mgr.request_sink_reconnect)
+            return True
+        _clear_missing_sink_error(mgr)
         mgr.host.update_status(
             {
                 "bluetooth_connected": True,
@@ -163,6 +252,38 @@ async def _start_player_on_established_link(mgr: BluetoothManager, loop) -> bool
         await mgr.host.start_subprocess()
     _spawn_background(_correct_other_devices_routing(mgr))
     return True
+
+
+def _link_ready_or_owned(mgr: BluetoothManager) -> bool:
+    """Does this link have a sink, or is a Source capture owning it on purpose?
+
+    Every reconnect success/failure decision asks this instead of
+    ``audio_sink_ready`` alone: while a capture owns the link the manager's
+    configuration is fenced and the card stays on HFP, so a missing sink is
+    the expected shape of a call, not a failed reconnect.
+    """
+    return bool(mgr.audio_sink_ready) or owns_link(mgr.mac_address)
+
+
+def _report_missing_sink(mgr: BluetoothManager) -> None:
+    """Say on the device card that the link has no sink (#476)."""
+    logger.warning(
+        "[%s] Link is up but the speaker exposes no audio sink — leaving the player stopped",
+        mgr.device_name,
+    )
+    if mgr.host:
+        mgr.host.update_status(
+            {
+                "last_error": _MISSING_SINK_ERROR,
+                "last_error_at": datetime.now(tz=UTC).isoformat(),
+            }
+        )
+
+
+def _clear_missing_sink_error(mgr: BluetoothManager) -> None:
+    """Clear the "no sink" card error once the speaker has a sink again."""
+    if mgr.host and mgr.host.get_status_value("last_error") == _MISSING_SINK_ERROR:
+        mgr.host.update_status({"last_error": None})
 
 
 async def _poll_auto_reclaim(mgr: BluetoothManager, loop) -> bool:
@@ -282,6 +403,12 @@ async def _monitor_dbus(mgr: BluetoothManager) -> None:
                 disconnect_event: asyncio.Event = disconnect_event,
                 connect_event: asyncio.Event = connect_event,
             ) -> None:
+                if name in ("UUIDs", "ServicesResolved"):
+                    # BlueZ learned the services of a link whose early role
+                    # flip had to wait for them (#476).
+                    if value and mgr.connected and mgr.early_role_flip_pending and not mgr.connect_in_progress:
+                        loop.call_soon_threadsafe(_spawn_background, _early_role_flip(mgr, loop))
+                    return
                 if name != "Connected":
                     return
                 new_connected = bool(value)
@@ -300,6 +427,10 @@ async def _monitor_dbus(mgr: BluetoothManager) -> None:
                     loop.call_soon_threadsafe(disconnect_event.set)
                     return
                 logger.info("[%s] PropertiesChanged: Connected!", mgr.device_name)
+                # A link the speaker brought up itself (an Echo, #476): ask
+                # for its sink before it opens its own source stream.
+                if mgr.early_role_flip_pending and not mgr.connect_in_progress:
+                    loop.call_soon_threadsafe(_spawn_background, _early_role_flip(mgr, loop))
                 # The disconnect that set this event is over; left set, the
                 # connected branch's wait returns at once and the loop spins
                 # without yielding (#470).
@@ -367,6 +498,9 @@ async def _inner_dbus_monitor(
             continue
 
         if mgr.connected:
+            # #476: a refusal that said "not now" (BlueZ busy right after
+            # pairing) is retried here, on the manager's back-off schedule.
+            await _retry_due_early_flip(mgr, loop)
             # Standby wake: direct connect already finished — trigger reroute
             if mgr.host and mgr.host.get_status_value("bt_waking"):
                 logger.info("[%s] BT already reconnected during wake — triggering reroute", mgr.device_name)
@@ -385,9 +519,10 @@ async def _inner_dbus_monitor(
                 if not await _start_player_on_established_link(mgr, loop):
                     await asyncio.sleep(2)  # adapter busy: look again shortly
                     continue
-            # Clear reconnect state — only once the speaker has a sink; a
-            # link without one is the failure being counted (#414).
-            if mgr.audio_sink_ready:
+            # Clear reconnect state — only once the speaker has a sink, or the
+            # Source capture owns the link on purpose; a genuinely sinkless
+            # speaker is the failure being counted (#414).
+            if _link_ready_or_owned(mgr):
                 if mgr.host and mgr.host.get_status_value("reconnecting"):
                     mgr.host.update_status({"reconnecting": False, "reconnect_attempt": 0})
                 mgr.reconnect_attempt = 0
@@ -396,11 +531,18 @@ async def _inner_dbus_monitor(
             # set from the offline or released period would make the wait
             # below return at once, every iteration (#470).
             if disconnect_event.is_set():
+                if not mgr.connected:
+                    # The link died while audio was being configured, so the
+                    # signal arrived mid-iteration and nothing consumed it.
+                    # Waiting here would idle a whole heartbeat before the
+                    # reconnect (#476: 30 s after a just-paired speaker dropped
+                    # the link).
+                    continue
                 disconnect_event.clear()
 
             # Wait for disconnect signal or heartbeat timeout
             try:
-                await asyncio.wait_for(disconnect_event.wait(), timeout=mgr.check_interval * 3)
+                await asyncio.wait_for(disconnect_event.wait(), timeout=_connected_wait_timeout(mgr))
             except TimeoutError:
                 # Heartbeat — verify state directly
                 try:
@@ -434,6 +576,20 @@ async def _inner_dbus_monitor(
                     continue
                 # bt_waking: reconnect BT but skip daemon kill below
                 logger.info("[%s] Standby wake — reconnecting BT (daemon stays alive)", mgr.device_name)
+            else:
+                enter_standby_fn = (
+                    getattr(mgr.host, "enter_standby_on_disconnect", None)
+                    if mgr.host
+                    and not mgr.host.get_status_value("bt_waking")
+                    and mgr.host.get_status_value("idle_mode") == "auto_disconnect"
+                    else None
+                )
+                if inspect.iscoroutinefunction(enter_standby_fn) and await enter_standby_fn():
+                    # #608: in auto_disconnect mode an unexpected BT drop parks the
+                    # player on the null sink instead of tearing down the daemon.
+                    mgr.reconnect_attempt = 0
+                    await _standby_sleep(mgr)
+                    continue
 
             lease = mgr.adapter_handle.try_lease(f"reconnect {mgr.device_name}")
             if lease is None:
@@ -473,7 +629,7 @@ async def _inner_dbus_monitor(
                     logger.info("BT disconnected for %s, stopping sendspin daemon...", mgr.device_name)
                     is_grouped = bool(mgr.host.get_status_value("group_id"))
                     if not is_grouped:
-                        await mgr.host.send_subprocess_command(Pause())
+                        await mgr.host.send_command(Pause(), best_effort=True)
                         await asyncio.sleep(0.2)
                     await mgr.host.stop_subprocess()
                     stopped_daemon_for_disconnect = True
@@ -486,7 +642,8 @@ async def _inner_dbus_monitor(
                 mgr.reconnect_attempt = 0
                 continue
 
-            if success and not mgr.audio_sink_ready:
+            owned = owns_link(mgr.mac_address)
+            if success and not mgr.audio_sink_ready and not owned:
                 logger.warning(
                     "[%s] Link is up but the speaker offers no audio sink — counting attempt %d as failed",
                     mgr.device_name,
@@ -509,8 +666,22 @@ async def _inner_dbus_monitor(
                 # Re-subscribe signals — device object may have changed
                 logger.info("[%s] Reconnected, restarting D-Bus subscription...", mgr.device_name)
                 if mgr.host:
-                    logger.info("BT reconnected for %s, starting sendspin...", mgr.device_name)
-                    await mgr.host.start_subprocess()
+                    if owned:
+                        # The Source feed owns the card: no A2DP sink is the
+                        # expected shape of a live call, it never publishes the
+                        # missing-sink error, and it resumes the Player after
+                        # its own verified restore.
+                        _clear_missing_sink_error(mgr)
+                        logger.debug("[%s] Link is owned by the Source capture — leaving it alone", mgr.device_name)
+                    elif mgr.audio_sink_ready:
+                        _clear_missing_sink_error(mgr)
+                        logger.info("BT reconnected for %s, starting sendspin...", mgr.device_name)
+                        await mgr.host.start_subprocess()
+                    else:
+                        # #476: the link came back without a sink. Starting the
+                        # daemon here parks it on the ``default`` null sink
+                        # while the device card claims it is playing.
+                        _report_missing_sink(mgr)
                 _spawn_background(_correct_other_devices_routing(mgr))
                 return
             else:
@@ -535,8 +706,17 @@ async def _inner_dbus_monitor(
                 except Exception as exc:
                     logger.debug("re-read connected state failed: %s", exc)
                 if mgr.connected:
-                    logger.info("[%s] External reconnect detected, configuring audio...", mgr.device_name)
-                    if await loop.run_in_executor(bt_executor(), mgr.configure_bluetooth_audio):
+                    owned = owns_link(mgr.mac_address)
+                    if owned:
+                        sink_ok = False
+                        logger.debug(
+                            "[%s] External reconnect, but the Source capture owns the link — leaving it alone",
+                            mgr.device_name,
+                        )
+                    else:
+                        logger.info("[%s] External reconnect detected, configuring audio...", mgr.device_name)
+                        sink_ok = await loop.run_in_executor(bt_executor(), mgr.configure_bluetooth_audio)
+                    if sink_ok or owned:
                         mgr.reconnect_attempt = 0
                     mgr.policy.record_reconnect()
                     if mgr.host:
@@ -548,7 +728,13 @@ async def _inner_dbus_monitor(
                                 "bluetooth_connected_at": datetime.now(tz=UTC).isoformat(),
                             }
                         )
-                        logger.info("BT reconnected for %s, starting sendspin...", mgr.device_name)
-                        await mgr.host.start_subprocess()
+                        if owned:
+                            _clear_missing_sink_error(mgr)
+                        elif sink_ok:
+                            _clear_missing_sink_error(mgr)
+                            logger.info("BT reconnected for %s, starting sendspin...", mgr.device_name)
+                            await mgr.host.start_subprocess()
+                        else:
+                            _report_missing_sink(mgr)
                     _spawn_background(_correct_other_devices_routing(mgr))
                     return

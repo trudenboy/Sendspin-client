@@ -419,13 +419,13 @@ async def test_volume_callback_dispatches_to_resolved_source_client():
 
     default = SimpleNamespace(
         player_name="default",
-        _send_subprocess_command=AsyncMock(return_value=None),
+        send_command=AsyncMock(return_value=None),
         _update_status=lambda _delta: None,
         status={"audio_streaming": False},
     )
     source = SimpleNamespace(
         player_name="source",
-        _send_subprocess_command=AsyncMock(return_value=None),
+        send_command=AsyncMock(return_value=None),
         _update_status=lambda _delta: None,
         status={"audio_streaming": True},
     )
@@ -455,8 +455,8 @@ async def test_volume_callback_dispatches_to_resolved_source_client():
         result = await cb("1", 75)
 
     assert result is True
-    source._send_subprocess_command.assert_awaited_once_with(SetVolume(value=75))
-    default._send_subprocess_command.assert_not_awaited()
+    source.send_command.assert_awaited_once_with(SetVolume(value=75))
+    default.send_command.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -680,6 +680,29 @@ async def test_transport_callback_waits_for_hci_monitor_to_populate_tracker():
     assert result is True
     wh_client.send_transport_command.assert_awaited_once_with("pause")
     eneby_client.send_transport_command.assert_not_awaited()
+
+
+def test_activate_device_records_the_player_config_id():
+    ctx, _ = _make_context()
+    device = {"id": "player-1", "mac": "AA:BB:CC:DD:EE:FF", "adapter": "hci0", "player_name": "Kitchen"}
+
+    result = activate_device(device, index=0, context=ctx, default_player_name="Fallback")
+
+    assert result.client.config_id == "player-1"
+
+
+def test_activate_device_without_an_id_leaves_config_id_unset():
+    ctx, _ = _make_context()
+
+    result = activate_device({"mac": "AA:BB:CC:DD:EE:FF"}, index=0, context=ctx, default_player_name="Fallback")
+
+    assert result.client.config_id is None
+
+
+def test_a_client_built_outside_activation_has_no_config_id():
+    from sendspin_bridge.bridge.client import SendspinClient
+
+    assert SendspinClient("Kitchen", "localhost", 9000).config_id is None
 
 
 def test_activate_device_preserves_automatic_release_origin():

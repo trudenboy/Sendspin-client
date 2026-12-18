@@ -83,6 +83,15 @@ def resolve_ha_core_url(*, force_refresh: bool = False) -> str:
     if env_url:
         return env_url.rstrip("/")
 
+    try:
+        from sendspin_bridge.config import load_config
+
+        cfg_url = str((load_config() or {}).get("HA_CORE_URL") or "").strip()
+        if cfg_url:
+            return cfg_url.rstrip("/")
+    except Exception:
+        pass
+
     token = os.environ.get("SUPERVISOR_TOKEN", "").strip()
     if not token:
         return _DEFAULT_HA_CORE_URL

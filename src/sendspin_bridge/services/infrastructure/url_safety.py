@@ -62,9 +62,22 @@ def _is_ha_addon_runtime() -> bool:
     return bool(os.environ.get("SUPERVISOR_TOKEN"))
 
 
+def strict_ssrf_enabled() -> bool:
+    """Whether strict SSRF mode is enabled (env ``SENDSPIN_STRICT_SSRF`` overrides config)."""
+    raw_env = os.environ.get("SENDSPIN_STRICT_SSRF", "").strip()
+    if raw_env:
+        return raw_env.lower() not in ("0", "false", "no", "off")
+    try:
+        from sendspin_bridge.config import load_config
+
+        return bool((load_config() or {}).get("SENDSPIN_STRICT_SSRF", False))
+    except Exception:
+        return False
+
+
 def _is_strict_mode() -> bool:
     """``SENDSPIN_STRICT_SSRF=1`` opts in to blocking loopback + RFC1918."""
-    return os.environ.get("SENDSPIN_STRICT_SSRF", "").strip() == "1"
+    return strict_ssrf_enabled()
 
 
 def _is_ip_safe(

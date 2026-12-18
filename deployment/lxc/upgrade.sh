@@ -208,7 +208,7 @@ update_python_dependencies() {
   fi
   # Older snapshots still use the system Python.
 
-  pip3 install --break-system-packages --ignore-installed -q -r "${requirements_file}" --no-deps \
+  pip3 install --break-system-packages --ignore-installed -q -r "${requirements_file}" \
     || die "pip3 install of requirements failed; aborting upgrade. Check that the host has network access."
 }
 
@@ -237,14 +237,22 @@ import sys
 
 app_root = os.environ["APP_ROOT"]
 src_root = os.path.join(app_root, "src")
-sys.path = [src_root, app_root] + [p for p in sys.path if p not in ("", src_root, app_root)]
+if sys.prefix == os.path.join(app_root, ".venv"):
+    # Test the installed wheel, including the SPA shipped in the release asset.
+    if os.path.isfile(os.path.join(src_root, "sendspin_bridge", "spa", "index.html")):
+        from sendspin_bridge.api.spa import find_spa_dir
+        if find_spa_dir() is None:
+            raise RuntimeError("The installed bridge is missing the packaged web interface")
+else:
+    sys.path = [src_root, app_root] + [p for p in sys.path if p not in ("", src_root, app_root)]
 for module_name in (
     "sendspin_bridge.config",
-    "sendspin_bridge.bridge.state",
+    "sendspin_bridge.bridge.orchestrator",
+    "sendspin_bridge.bridge.client",
     "sendspin_bridge.services.music_assistant.ma_artwork",
     "sendspin_bridge.services.music_assistant.ma_monitor",
-    "sendspin_bridge.web.routes.api_ma",
-    "sendspin_bridge.web.interface",
+    "sendspin_bridge.application.music_assistant.playback",
+    "sendspin_bridge.api.app",
 ):
     importlib.import_module(module_name)
 print("import-ok")

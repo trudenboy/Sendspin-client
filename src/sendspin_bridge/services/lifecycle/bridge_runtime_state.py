@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import copy
+import logging
+import socket
 import threading
 import time as _time
 from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any
+
+from sendspin_bridge.services.infrastructure.runtime_detection import detect_installation_type
 
 if TYPE_CHECKING:
     import asyncio
@@ -231,6 +235,20 @@ def get_activation_context() -> DeviceActivationContext | None:
     return _activation_context
 
 
+_sink_monitor: Any | None = None
+
+
+def set_sink_monitor(monitor: Any | None) -> None:
+    """Publish the bridge's :class:`SinkMonitor` so players started later can follow their output."""
+    global _sink_monitor
+    _sink_monitor = monitor
+
+
+def get_sink_monitor() -> Any | None:
+    """The running :class:`SinkMonitor`, or ``None`` before startup / after shutdown."""
+    return _sink_monitor
+
+
 def notify_status_changed() -> None:
     """Signal that at least one client status has changed."""
     global _notify_timer
@@ -240,11 +258,38 @@ def notify_status_changed() -> None:
             _notify_timer.start()
 
 
+_status_listeners: list = []
+_status_listeners_lock = threading.Lock()
+
+
+def add_status_listener(callback) -> None:
+    """Call *callback()* (from the notifier thread) after each status change.
+
+    For asyncio consumers: pass something that hops onto their loop, e.g.
+    ``lambda: loop.call_soon_threadsafe(event.set)``.
+    """
+    with _status_listeners_lock:
+        _status_listeners.append(callback)
+
+
+def remove_status_listener(callback) -> None:
+    with _status_listeners_lock:
+        if callback in _status_listeners:
+            _status_listeners.remove(callback)
+
+
 def _flush_notify() -> None:
     global _status_version
     with _status_condition:
         _status_version += 1
         _status_condition.notify_all()
+    with _status_listeners_lock:
+        listeners = list(_status_listeners)
+    for callback in listeners:
+        try:
+            callback()
+        except Exception:
+            logging.getLogger(__name__).debug("status listener failed", exc_info=True)
 
 
 def get_status_version() -> int:
@@ -281,3 +326,26 @@ def get_bridge_uptime_seconds(now: datetime | None = None) -> float:
 def get_bridge_uptime_text(now: datetime | None = None) -> str:
     """Return bridge uptime formatted without fractional seconds."""
     return str(get_bridge_uptime(now)).split(".")[0]
+
+
+def _detect_runtime_type() -> str:
+    """Return the installation type displayed in status surfaces."""
+    return detect_installation_type()
+
+
+def get_bridge_system_info() -> dict[str, Any]:
+    """Return hostname, IP, uptime and version — always available."""
+    from sendspin_bridge.config import BUILD_DATE, CONFIG_SCHEMA_VERSION, get_local_ip, get_runtime_version
+    from sendspin_bridge.services.ipc.ipc_protocol import IPC_PROTOCOL_VERSION
+
+    uptime = datetime.now(tz=UTC) - bridge_start_time
+    return {
+        "version": get_runtime_version(),
+        "build_date": BUILD_DATE,
+        "hostname": socket.gethostname(),
+        "ip_address": get_local_ip(),
+        "uptime": str(timedelta(seconds=int(uptime.total_seconds()))),
+        "runtime": _detect_runtime_type(),
+        "config_schema_version": CONFIG_SCHEMA_VERSION,
+        "ipc_protocol_version": IPC_PROTOCOL_VERSION,
+    }

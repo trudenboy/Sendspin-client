@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import os
 import signal
 import socket
 import subprocess
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -28,13 +28,21 @@ from sendspin_bridge.config import (
     resolve_web_port,
 )
 from sendspin_bridge.config.logging_setup import apply_log_level
-from sendspin_bridge.services.bluetooth.device_activation import DeviceActivationContext, activate_device
+from sendspin_bridge.config.players import PULSE_SINK, PulseSinkBackend, device_entries, get_players
+from sendspin_bridge.services.audio.sink_inventory import LocalSink, list_local_sinks, match_players
+from sendspin_bridge.services.bluetooth.device_activation import (
+    DeviceActivationContext,
+    activate_device,
+    activate_player,
+    pulse_sink_identity,
+)
 from sendspin_bridge.services.bluetooth.device_registry import get_device_registry_snapshot
 from sendspin_bridge.services.diagnostics.sendspin_compat import (
     format_dependency_versions,
     get_runtime_dependency_versions,
 )
 from sendspin_bridge.services.diagnostics.update_checker import run_update_checker
+from sendspin_bridge.services.infrastructure.config_diff import player_port_indexes
 from sendspin_bridge.services.infrastructure.port_bind_probe import is_port_available
 from sendspin_bridge.services.infrastructure.runtime_detection import detect_installation_type
 from sendspin_bridge.services.lifecycle.bridge_runtime_state import set_activation_context
@@ -51,6 +59,8 @@ logger = logging.getLogger(__name__)
 
 _PA_FALLBACK_SINK = "sendspin_fallback"
 _PA_BT_SINK_PREFIXES = ("bluez_sink.", "bluez_output.")
+# Supervisor/Docker allow ~10 s to stop; the snapshot file restores the group on the next boot anyway.
+_SYNC_SHUTDOWN_TIMEOUT_S = 3.0
 
 
 def _get_default_pulse_sink() -> str | None:
@@ -293,6 +303,99 @@ class MaBootstrap:
     ma_monitor_task: asyncio.Task[None] | None
 
 
+def _pulse_sink_players(config: dict[str, Any]) -> list[dict[str, Any]]:
+    """The valid ``pulse_sink`` players of *config*, in list order, as stored.
+
+    ``get_players`` decides validity (an invalid entry is skipped with a
+    warning); the stored dicts are what activation reads, as on live reconfig.
+    A repeated id keeps its first entry, as the reconfig diff does.
+    """
+    valid = {player.id for player in get_players(config) if isinstance(player.backend, PulseSinkBackend)}
+    players: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for entry in (config.get("players") or []) if isinstance(config, dict) else []:
+        player_id = entry.get("id") if isinstance(entry, dict) else None
+        backend = entry.get("backend") if isinstance(entry, dict) else None
+        if player_id not in valid or player_id in seen or not isinstance(backend, dict):
+            continue
+        if backend.get("type") != PULSE_SINK:
+            continue
+        seen.add(player_id)
+        players.append(entry)
+    return players
+
+
+def _hci_monitor_for(config: dict[str, Any]) -> Any:
+    """Who owns the HCI monitor socket: the legacy AVRCP monitor, or the hub with the air sensor on.
+
+    Switch off (the default): ``HciAvrcpMonitor`` exactly as before. Switch on: the monitor hub's
+    reader thread owns the socket and AVRCP source correlation is one of its consumers; the legacy
+    monitor is not started. Both answer the async ``start()``/``stop()`` the lifecycle awaits.
+    """
+    if not bool(config.get("EXPERIMENTAL_AIR_SENSOR", False)):
+        from sendspin_bridge.services.bluetooth import hci_avrcp_monitor
+
+        return hci_avrcp_monitor.get_monitor()
+    from sendspin_bridge.services.bluetooth import hci_monitor_hub
+
+    return hci_monitor_hub.get_avrcp_hub_lifecycle()
+
+
+def _start_air_sensor_service(config: dict[str, Any], hci_monitor: Any) -> tuple[Any, asyncio.Task[None]] | None:
+    """Switch on only: the air sensor service on the hub, running on the bridge loop.
+
+    Fails soft: an error is logged once and the bridge starts without the sensor; a stand-in then
+    tells every daemon that built its sensor ``unavailable: internal_error`` (or the hub's own
+    reason), so the speakers do not report a misleading ``no_signal``.
+    """
+    if not bool(config.get("EXPERIMENTAL_AIR_SENSOR", False)):
+        return None
+    hub = getattr(hci_monitor, "hub", None)
+    if hub is None:
+        return None
+    from sendspin_bridge.services.bluetooth import air_sensor_service
+
+    loop = asyncio.get_running_loop()
+
+    def resolve_client(mac: str) -> Any:
+        return get_device_registry_snapshot().find_client_by_mac(mac)
+
+    service: Any
+    try:
+        service = air_sensor_service.AirSensorService(hub=hub, loop=loop, resolve_client=resolve_client)
+        task = asyncio.create_task(service.run(), name="air-sensor-service")
+    except Exception:
+        logger.warning("Air sensor service failed to start — continuing without the air sensor", exc_info=True)
+        service = air_sensor_service.UnavailableAirSensorService(
+            loop=loop, resolve_client=resolve_client, reason="internal_error", hub=hub
+        )
+        task = asyncio.create_task(service.run(), name="air-sensor-unavailable")
+    air_sensor_service.set_air_sensor_service(service)
+    # Clients already running subscribe now; later ones follow their own status edges.
+    for client in list(get_device_registry_snapshot().active_clients):
+        sync = getattr(client, "sync_air_subscription", None)
+        if callable(sync):
+            with contextlib.suppress(Exception):
+                sync()
+    return service, task
+
+
+async def _stop_air_sensor_service(started: tuple[Any, asyncio.Task[None]] | None) -> None:
+    if started is None:
+        return
+    from sendspin_bridge.services.bluetooth import air_sensor_service
+
+    service, task = started
+    # Withdrawn first: no client subscribes to a stopping service.
+    if air_sensor_service.get_air_sensor_service() is service:
+        air_sensor_service.set_air_sensor_service(None)
+    with contextlib.suppress(Exception):
+        await service.stop()
+    task.cancel()
+    with contextlib.suppress(asyncio.CancelledError, Exception):
+        await task
+
+
 @dataclass
 class DeviceBootstrap:
     bt_devices: list[dict[str, Any]]
@@ -312,6 +415,8 @@ class BridgeOrchestrator:
         breadcrumbs: BreadcrumbStore | None = None,
     ):
         self.startup_steps = startup_steps
+        self._suspend_probe_task: asyncio.Task[None] | None = None
+        self._air_sensor: tuple[Any, asyncio.Task[None]] | None = None
         self.breadcrumbs = breadcrumbs or BreadcrumbStore(_resolve_config_dir())
         self.lifecycle_state = lifecycle_state or BridgeLifecycleState(
             startup_steps=startup_steps,
@@ -351,10 +456,6 @@ class BridgeOrchestrator:
         if collision:
             logger.warning(collision)
         self.lifecycle_state.begin_startup(demo_mode=demo_mode)
-        if demo_mode:
-            from demo import install
-
-            install()
 
         # The bluetoothctl transport is stdlib-only and cannot ask BlueZ
         # over D-Bus which controller ``hciN`` is; hand it that lookup
@@ -364,6 +465,13 @@ class BridgeOrchestrator:
         from sendspin_bridge.bluetooth.manager import install_dbus_hci_resolver
 
         install_dbus_hci_resolver()
+        if demo_mode:
+            # Install the demo layer after the resolver: it replaces the
+            # hardware reader itself, so the transport the resolver just
+            # built cannot put the real host back in front of the page.
+            from demo import install
+
+            install()
 
         config = load_config()
         server_host = config.get("SENDSPIN_SERVER", "auto")
@@ -434,7 +542,7 @@ class BridgeOrchestrator:
 
         return RuntimeBootstrap(
             config=config,
-            device_configs=list(config.get("BLUETOOTH_DEVICES", [])),
+            device_configs=device_entries(config),
             demo_mode=demo_mode,
             delivery_channel=delivery_channel,
             server_host=server_host,
@@ -464,29 +572,63 @@ class BridgeOrchestrator:
         self.lifecycle_state.publish_main_loop(asyncio.get_running_loop(), web_thread_name=web_thread_name)
         return pool_size
 
-    def start_web_server(
+    async def start_web_server(
         self,
         clients: list[Any],
         *,
-        web_main: Callable[[], None] | None = None,
-        thread_name: str = "WebServer",
-    ) -> threading.Thread:
-        """Publish clients to shared state and start the web server thread."""
-        web_main_fn = web_main
-        if web_main_fn is None:
-            from sendspin_bridge.web.interface import main as imported_web_main
+        app_factory: Callable[[], Any] | None = None,
+        port: int | None = None,
+    ) -> Any:
+        """Publish clients to shared state and serve the API and web UI on this loop."""
+        from sendspin_bridge.api.app import create_app
+        from sendspin_bridge.api.server import serve_api
 
-            web_main_fn = imported_web_main
-
+        factory = app_factory or create_app
         self.lifecycle_state.publish_clients(clients)
+        server = await serve_api(factory(), port)
+        self._api_server = server
+        return server
 
-        def _run_web_server() -> None:
-            web_main_fn()
+    async def _stop_suspend_probe(self) -> None:
+        task = getattr(self, "_suspend_probe_task", None)
+        self._suspend_probe_task = None
+        if task is None:
+            return
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
 
-        web_thread = threading.Thread(target=_run_web_server, daemon=True, name=thread_name)
-        web_thread.start()
-        logger.info("Web interface starting in background...")
-        return web_thread
+    async def _stop_air_sensor(self) -> None:
+        started = getattr(self, "_air_sensor", None)
+        self._air_sensor = None
+        # The Sendspin source (#563): a phone's Bluetooth audio offered as a live stream.
+        self._bt_source: Any = None
+        await _stop_air_sensor_service(started)
+
+    async def start_bt_source(self, config: dict[str, Any]) -> None:
+        """Start the Sendspin source client (#563) when ``SENDSPIN_SOURCE`` is on.
+
+        Off by default: it opens a source-role connection to Music Assistant, which an operator
+        opts into once a phone is paired to the adapter as an audio source.
+        """
+        env = os.environ.get("SENDSPIN_SOURCE", "").strip().lower()
+        enabled = env in ("1", "true", "yes") if env else bool(config.get("SENDSPIN_SOURCE", False))
+        if not enabled:
+            return
+        from sendspin_bridge.application import source as source_uc
+
+        try:
+            await source_uc.start(config=config, persist=False)
+        except Exception:
+            logger.exception("The Sendspin source could not start")
+
+    async def _stop_bt_source(self) -> None:
+        from sendspin_bridge.services.source import manager as source_manager
+
+        try:
+            await source_manager.stop()
+        except Exception:
+            logger.warning("Stopping the Sendspin source failed", exc_info=True)
 
     async def graceful_shutdown(
         self,
@@ -521,6 +663,10 @@ class BridgeOrchestrator:
         muted: list[str] = []
         for client in shutdown_clients:
             sink = getattr(client, "bluetooth_sink_name", None)
+            if getattr(client, "volume_controller", "pa") == "sendspin":
+                # An output the bridge only plays to (often shared, e.g. the
+                # HA audio sink) keeps its level and mute state.
+                continue
             mac = getattr(getattr(client, "bt_manager", None), "mac_address", None)
             if sink and mac:
                 try:
@@ -538,10 +684,22 @@ class BridgeOrchestrator:
             client.running = False
             await client.stop_sendspin()
 
+        await self._stop_bt_source()
+
+        await self._stop_suspend_probe()
         if sink_monitor is not None:
             await sink_monitor.stop()
+        await self._stop_air_sensor()
         if hci_monitor is not None:
             await hci_monitor.stop()
+
+        api_server = getattr(self, "_api_server", None)
+        if api_server is not None:
+            api_server.should_exit = True
+            task = getattr(api_server, "sendspin_task", None)
+            if task is not None:
+                with contextlib.suppress(Exception):
+                    await asyncio.wait_for(asyncio.shield(task), timeout=5)
 
         self.lifecycle_state.publish_clients([])
         self.lifecycle_state.publish_shutdown_complete(stopped_clients=len(shutdown_clients))
@@ -603,8 +761,8 @@ class BridgeOrchestrator:
             return
         bridge_name = str(config.get("BRIDGE_NAME") or "").strip()
         try:
-            from sendspin_bridge.bridge.state import set_duplicate_device_warnings
             from sendspin_bridge.services.bluetooth.duplicate_device_check import find_duplicate_devices
+            from sendspin_bridge.services.music_assistant.ma_runtime_state import set_duplicate_device_warnings
 
             warnings = await loop.run_in_executor(None, find_duplicate_devices, config, bridge_name)
             set_duplicate_device_warnings(warnings)
@@ -626,24 +784,32 @@ class BridgeOrchestrator:
         filter_devices_fn: Callable[[list[dict[str, Any]]], list[dict[str, Any]]] | None = None,
         load_saved_volume_fn: Callable[[str], int | None] | None = None,
         persist_enabled_fn: Callable[[str, bool], None] | None = None,
+        load_player_volume_fn: Callable[[str], int | None] | None = None,
         base_listen_port: int = 8928,
         default_player_name: str | None = None,
+        local_sinks: list[LocalSink] | None = None,
     ) -> DeviceBootstrap:
-        """Build device clients, register disabled devices, and publish startup progress."""
+        """Build device clients, register disabled devices, and publish startup progress.
+
+        Bluetooth players come from ``bootstrap.device_configs``; ``pulse_sink``
+        players from the config's ``players`` in list order, each matched
+        against *local_sinks* (read on the loop by :meth:`read_local_sinks_for`).
+        """
         bt_devices = (
             filter_devices_fn(bootstrap.device_configs)
             if filter_devices_fn is not None
             else list(bootstrap.device_configs)
         )
+        pulse_players = _pulse_sink_players(getattr(bootstrap, "config", None) or {})
         self.lifecycle_state.publish_runtime_prepared(
-            configured_devices=len(bt_devices),
+            configured_devices=len(bt_devices) + len(pulse_players),
             log_level=bootstrap.log_level,
             pulse_latency_msec=bootstrap.pulse_latency_msec,
         )
 
-        logger.info("Starting %s player instance(s)", len(bt_devices))
-        if not bt_devices:
-            logger.warning("No Bluetooth devices configured — bridge will run without players")
+        logger.info("Starting %s player instance(s)", len(bt_devices) + len(pulse_players))
+        if not bt_devices and not pulse_players:
+            logger.warning("No players configured — bridge will run without players")
         if bootstrap.server_host and bootstrap.server_host.lower() not in ["auto", "discover", ""]:
             logger.info("Server: %s:%s", bootstrap.server_host, bootstrap.server_port)
         else:
@@ -672,6 +838,10 @@ class BridgeOrchestrator:
             bt_manager_factory=bt_manager_factory,
             default_player_name=resolved_default_name,
             load_saved_volume_fn=load_saved_volume_fn,
+            load_player_volume_fn=load_player_volume_fn,
+            pulse_sink_reset_on_start=bool(
+                (getattr(bootstrap, "config", None) or {}).get("PULSE_SINK_RESET_ON_START", False)
+            ),
             persist_enabled_fn=persist_enabled_fn,
         )
         # Published so reconfig_orchestrator._apply_start_client() can reach
@@ -703,6 +873,7 @@ class BridgeOrchestrator:
                     "enabled": False,
                 }
                 for cfg_key in (
+                    "id",
                     "idle_mode",
                     "keep_alive_method",
                     "static_delay_ms",
@@ -727,9 +898,49 @@ class BridgeOrchestrator:
             clients.append(result.client)
             logger.info("  Player: '%s', BT: %s, Adapter: %s", player_name, mac or "none", adapter or "default")
 
+        # Same port fallback as live reconfig: after every Bluetooth player.
+        port_indexes = player_port_indexes(getattr(bootstrap, "config", None) or {})
+        # Matched together: one player's stored name never takes a twin DAC
+        # another player's identifiers find.
+        sink_matches = match_players(
+            {str(player["id"]): pulse_sink_identity(player) for player in pulse_players if player.get("enabled", True)},
+            list(local_sinks or []),
+        )
+        for player in pulse_players:
+            player_name_raw = str(player.get("name") or resolved_default_name)
+            player_name = (
+                f"{player_name_raw} @ {bootstrap.effective_bridge}" if bootstrap.effective_bridge else player_name_raw
+            )
+            if not player.get("enabled", True):
+                disabled_list.append(
+                    {
+                        "id": player["id"],
+                        "player_name": player_name,
+                        "backend_type": PULSE_SINK,
+                        "mac": None,
+                        "enabled": False,
+                    }
+                )
+                logger.info("  Player '%s': globally disabled — skipping", player_name)
+                continue
+            result = activate_player(
+                player,
+                index=port_indexes.get(player["id"], len(bootstrap.device_configs)),
+                context=activation_context,
+                default_player_name=resolved_default_name,
+                local_sinks=local_sinks or [],
+                found=sink_matches[str(player["id"])],
+            )
+            clients.append(result.client)
+            logger.info(
+                "  Player: '%s', output: %s",
+                player_name,
+                result.client.bluetooth_sink_name or "missing",
+            )
+
         logger.info("Client instance(s) registered")
         self.lifecycle_state.publish_device_registry(
-            configured_devices=len(bt_devices),
+            configured_devices=len(bt_devices) + len(pulse_players),
             active_clients=clients,
             disabled_devices=disabled_list,
         )
@@ -768,6 +979,12 @@ class BridgeOrchestrator:
             used_ports.add(listen_port)
 
         return DeviceBootstrap(bt_devices=bt_devices, clients=clients, disabled_devices=disabled_list)
+
+    async def read_local_sinks_for(self, bootstrap: RuntimeBootstrap) -> list[LocalSink]:
+        """The local sink inventory, read only when a ``pulse_sink`` player is configured."""
+        if not _pulse_sink_players(getattr(bootstrap, "config", None) or {}):
+            return []
+        return await list_local_sinks()
 
     def assemble_runtime_tasks(
         self,
@@ -820,7 +1037,10 @@ class BridgeOrchestrator:
         for the bridge's lifetime.
         """
         try:
-            from sendspin_bridge.bridge.state import get_clients_snapshot, get_internal_event_publisher
+            from sendspin_bridge.services.bluetooth.device_registry import (
+                get_active_clients_snapshot as get_clients_snapshot,
+            )
+            from sendspin_bridge.services.diagnostics.device_events import get_internal_event_publisher
             from sendspin_bridge.services.ha.ha_integration_lifecycle import (
                 HaIntegrationLifecycle,
                 set_default_lifecycle,
@@ -953,10 +1173,12 @@ class BridgeOrchestrator:
         filter_devices_fn: Callable[[list[dict[str, Any]]], list[dict[str, Any]]] | None = None,
         load_saved_volume_fn: Callable[[str], int | None] | None = None,
         persist_enabled_fn: Callable[[str, bool], None] | None = None,
-        web_main: Callable[[], None] | None = None,
+        app_factory: Callable[[], Any] | None = None,
+        load_player_volume_fn: Callable[[str], int | None] | None = None,
     ) -> Any:
         """Run the remaining bridge lifecycle after runtime bootstrap is complete."""
         startup_phase = "devices"
+        local_sinks = await self.read_local_sinks_for(bootstrap)
         device_bootstrap = self.initialize_devices(
             bootstrap,
             client_factory=client_factory,
@@ -964,30 +1186,43 @@ class BridgeOrchestrator:
             filter_devices_fn=filter_devices_fn,
             load_saved_volume_fn=load_saved_volume_fn,
             persist_enabled_fn=persist_enabled_fn,
+            load_player_volume_fn=load_player_volume_fn,
             base_listen_port=bootstrap.base_listen_port,
+            local_sinks=local_sinks,
         )
         clients = device_bootstrap.clients
 
         # Start PA sink state monitor (idle disconnect ground truth).
         from sendspin_bridge.services.audio.sink_monitor import SinkMonitor
+        from sendspin_bridge.services.lifecycle.bridge_runtime_state import set_sink_monitor
 
         sink_monitor = SinkMonitor()
         for client in clients:
             client._sink_monitor = sink_monitor
+            attach = getattr(client, "_attach_suspend_listener", None)
+            if attach is not None:
+                attach(sink_monitor)
+        # Players added later (live reconfig) follow their output through it too.
+        set_sink_monitor(sink_monitor)
 
-        from sendspin_bridge.services.bluetooth.hci_avrcp_monitor import get_monitor as _get_hci_monitor
-
-        hci_monitor = _get_hci_monitor()
+        hci_monitor = _hci_monitor_for(bootstrap.config)
 
         try:
             await sink_monitor.start()
-            await hci_monitor.start()
-            startup_phase = "web"
-            web_thread = (
-                self.start_web_server(clients, web_main=web_main) if web_main else self.start_web_server(clients)
+            # Read-only check of the host's sink-suspend policy (never changes it).
+            from sendspin_bridge.services.audio.sink_suspend_policy import run_suspend_probe_loop
+
+            self._suspend_probe_task = asyncio.create_task(
+                run_suspend_probe_loop(lambda: get_device_registry_snapshot().active_clients)
             )
+            # Without sink events (no pulsectl, PA unreachable) local outputs are polled.
+            sink_monitor.start_presence_polling(float(getattr(bootstrap, "bt_check_interval", 15) or 15))
+            await hci_monitor.start()
+            self._air_sensor = _start_air_sensor_service(bootstrap.config, hci_monitor)
+            startup_phase = "web"
             loop = asyncio.get_running_loop()
-            await self.configure_executor(len(clients), web_thread_name=web_thread.name)
+            await self.configure_executor(len(clients))
+            await self.start_web_server(clients, app_factory=app_factory)
             startup_phase = "signals"
             self.install_signal_handlers(
                 loop,
@@ -999,6 +1234,7 @@ class BridgeOrchestrator:
             ma_bootstrap = await self.initialize_ma_integration(
                 bootstrap.config, clients, server_host=bootstrap.server_host
             )
+            await self.start_bt_source(bootstrap.config)
             # Non-blocking cross-bridge duplicate device check
             await self._run_duplicate_device_check(bootstrap.config, loop)
         except Exception as exc:
@@ -1007,7 +1243,10 @@ class BridgeOrchestrator:
                 phase=startup_phase,
                 details={"error_type": type(exc).__name__},
             )
+            set_sink_monitor(None)
+            await self._stop_suspend_probe()
             await sink_monitor.stop()
+            await self._stop_air_sensor()
             await hci_monitor.stop()
             raise
         try:
@@ -1018,5 +1257,8 @@ class BridgeOrchestrator:
                 version=version,
             )
         finally:
+            set_sink_monitor(None)
+            await self._stop_suspend_probe()
             await sink_monitor.stop()
+            await self._stop_air_sensor()
             await hci_monitor.stop()

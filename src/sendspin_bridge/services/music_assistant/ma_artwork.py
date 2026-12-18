@@ -7,8 +7,8 @@ import hmac
 import urllib.parse as _up
 from functools import lru_cache
 
-import sendspin_bridge.bridge.state as state
 from sendspin_bridge.config import ensure_secret_key, load_config
+from sendspin_bridge.services.music_assistant import ma_runtime_state
 
 
 @lru_cache(maxsize=1)
@@ -19,7 +19,7 @@ def _fallback_artwork_proxy_secret() -> str:
 
 def _artwork_proxy_secret() -> str:
     """Return the secret used to sign artwork URLs."""
-    _ma_url, ma_token = state.get_ma_api_credentials()
+    _ma_url, ma_token = ma_runtime_state.get_ma_api_credentials()
     if ma_token:
         return ma_token
     return _fallback_artwork_proxy_secret()
@@ -49,4 +49,4 @@ def build_artwork_proxy_url(image_url: str) -> str:
         return ""
     quoted_url = _up.quote(trimmed, safe="")
     signature = sign_artwork_url(trimmed)
-    return f"api/ma/artwork?url={quoted_url}&sig={signature}"
+    return f"api/v1/music-assistant/artwork?url={quoted_url}&sig={signature}"

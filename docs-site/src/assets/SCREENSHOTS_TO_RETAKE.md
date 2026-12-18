@@ -136,3 +136,21 @@ These surfaces track the current UI screenshot queue, mixing already captured as
 **Used in:** `web-ui.md`, `configuration.md`, `devices.md`
 
 **State:** Bluetooth tab showing adapter inventory. Future retakes should try to include enough surrounding context to make it obvious that paired-device tools live in the same tab.
+
+## Hardware page (captured 2026-11-01)
+
+Four shots, taken from the demo stand with Playwright against Chrome at 1440 px,
+light theme, English:
+
+- `screenshot-hardware-overview.png` — the whole page.
+- `screenshot-hardware-audio.png` — the audio group, with the **Default** badge on
+  the first output.
+- `screenshot-hardware-source.png` — the source strip with the Music Assistant block (connected) and the phone's Bluetooth block (streaming).
+- `screenshot-hardware-unavailable.png` — the "no D-Bus" banner. The demo host
+  always has D-Bus, so this frame was rendered from a snapshot shaped like a
+  container without it (the banner, the records and the codes are the app's own);
+  it is not a capture of a real broken host.
+
+Retake them with `DEMO_MODE=true` and the same viewport when the page changes. Recaptured 2026-11-01 for the Music Assistant source-client strip: the demo stand publishes a streaming source through a fake manager (the real protocol path is covered by the integration test, not by the stand).
+
+- `screenshot-hardware-source.png` — retake after the Music Assistant pairing move: the Hardware strip now shows the Music Assistant connection with a link to Settings, and the code/countdown live in Settings → Music Assistant.

@@ -15,6 +15,7 @@ from concurrent.futures import TimeoutError as FutureTimeoutError
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from sendspin_bridge.config.players import BLUETOOTH, PULSE_SINK
 from sendspin_bridge.services.infrastructure.config_diff import ActionKind, ReconfigAction
 from sendspin_bridge.services.ipc.commands import SetLogLevel
 
@@ -22,6 +23,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from concurrent.futures import Future
 
+    from sendspin_bridge.services.audio.sink_inventory import LocalSink
     from sendspin_bridge.services.bluetooth.device_activation import DeviceActivationContext
     from sendspin_bridge.services.bluetooth.device_registry import DeviceRegistrySnapshot
 
@@ -40,6 +42,59 @@ _HOT_APPLY_TIMEOUT_S = 1.5
 # to absorb each daemon stop+respawn without piling up reconnect storms,
 # without serializing all clients and stretching the cascade to N x T(restart).
 _GLOBAL_RESTART_STAGGER_S = 0.3
+
+# How long a config save waits for the local sink inventory when it starts a
+# pulse_sink player.  An unreadable inventory starts the player without its
+# sink (reported missing) rather than holding the request.
+_SINK_READ_TIMEOUT_S = 3.0
+
+
+def _read_local_sinks(loop: asyncio.AbstractEventLoop | None) -> list[LocalSink]:
+    """The local sink inventory, read on the bridge loop from a request thread."""
+    from sendspin_bridge.services.audio.sink_inventory import list_local_sinks
+
+    if loop is None:
+        return []
+    try:
+        if asyncio.get_running_loop() is loop:
+            # Waiting here would block the loop that has to do the read.
+            logger.warning("Local sink inventory requested on the bridge loop; starting without it")
+            return []
+    except RuntimeError:
+        pass  # a request thread: no running loop, as expected
+    coro = list_local_sinks()
+    try:
+        future = asyncio.run_coroutine_threadsafe(coro, loop)
+    except RuntimeError as exc:
+        coro.close()
+        logger.warning("Could not read the local sinks: %s", exc)
+        return []
+    try:
+        return list(future.result(timeout=_SINK_READ_TIMEOUT_S))
+    except Exception as exc:
+        future.cancel()
+        logger.warning("Could not read the local sinks: %s", exc)
+        return []
+
+
+def _retire_air_subscription(client: Any, action: ReconfigAction) -> None:
+    retire = getattr(client, "retire_air_subscription", None)
+    if not callable(retire):
+        return
+    try:
+        retire()
+    except Exception as exc:
+        logger.debug("air sensor unsubscribe failed for %s: %s", action.label or action.mac, exc)
+
+
+def _is_pulse_sink_client(client: Any) -> bool:
+    return getattr(client, "backend_type", None) == PULSE_SINK
+
+
+def _is_pulse_sink_payload(action: ReconfigAction) -> bool:
+    device = action.payload.get("device")
+    backend = device.get("backend") if isinstance(device, dict) else None
+    return isinstance(backend, dict) and backend.get("type") == PULSE_SINK
 
 
 # ---------------------------------------------------------------------------
@@ -95,6 +150,72 @@ class ReconfigSummary:
 
 
 # ---------------------------------------------------------------------------
+# Client lookup
+# ---------------------------------------------------------------------------
+
+
+def _config_id_of(client: Any) -> str | None:
+    config_id = getattr(client, "config_id", None)
+    return config_id if isinstance(config_id, str) and config_id else None
+
+
+def _mac_of(client: Any) -> str:
+    return (getattr(getattr(client, "bt_manager", None), "mac_address", "") or "").upper()
+
+
+def _is_client_of(client: Any, player_id: str | None, mac: str | None) -> bool:
+    """Whether *client* runs the player with *player_id* / Bluetooth *mac*.
+
+    The config id decides; the MAC is the fallback for a client that has no
+    config id (or an action that carries none).
+    """
+    config_id = _config_id_of(client)
+    if player_id and config_id == player_id:
+        return True
+    if not mac or _mac_of(client) != mac.upper():
+        return False
+    return player_id is None or config_id is None
+
+
+class _ClientIndex:
+    """Running clients by config id, with the Bluetooth MAC as fallback."""
+
+    def __init__(self, snapshot: DeviceRegistrySnapshot) -> None:
+        self._by_id: dict[str, Any] = dict(snapshot.client_map_by_config_id())
+        # MAC strings arrive uppercase from config validation but the BT
+        # manager may cache them in whatever case the adapter reported,
+        # so index case-insensitively.
+        self._by_mac: dict[str, Any] = {(mac or "").upper(): c for mac, c in snapshot.client_map_by_mac().items()}
+
+    def find(self, player_id: str | None, mac: str | None) -> Any | None:
+        if player_id and (client := self._by_id.get(player_id)) is not None:
+            return client
+        client = self._by_mac.get(mac.upper()) if mac else None
+        # The MAC only finds a client that has no config id of its own.
+        if client is not None and (player_id is None or _config_id_of(client) is None):
+            return client
+        return None
+
+    def add(self, client: Any, player_id: str | None, mac: str | None) -> None:
+        if player_id:
+            self._by_id[player_id] = client
+        if mac:
+            self._by_mac[mac.upper()] = client
+
+    def discard(self, client: Any) -> None:
+        """Forget *client*, so a later action in the same apply() cannot reach it."""
+        self._by_id = {key: c for key, c in self._by_id.items() if c is not client}
+        self._by_mac = {key: c for key, c in self._by_mac.items() if c is not client}
+
+    def clients(self) -> list[Any]:
+        """Every indexed client once."""
+        unique: dict[int, Any] = {}
+        for client in (*self._by_id.values(), *self._by_mac.values()):
+            unique.setdefault(id(client), client)
+        return list(unique.values())
+
+
+# ---------------------------------------------------------------------------
 # Orchestrator
 # ---------------------------------------------------------------------------
 
@@ -144,14 +265,11 @@ class ReconfigOrchestrator:
         if not actions:
             return summary
 
-        # MAC strings arrive uppercase from config validation but the BT
-        # manager may cache them in whatever case the adapter reported,
-        # so index case-insensitively.
-        clients_by_mac = {(mac or "").upper(): client for mac, client in self._snapshot.client_map_by_mac().items()}
+        clients = _ClientIndex(self._snapshot)
 
         for action in actions:
             try:
-                self._dispatch(action, clients_by_mac, summary)
+                self._dispatch(action, clients, summary)
             except Exception as exc:
                 logger.exception("Reconfig action %s for %s failed", action.kind.value, action.label or action.mac)
                 summary.errors.append(
@@ -171,24 +289,24 @@ class ReconfigOrchestrator:
     def _dispatch(
         self,
         action: ReconfigAction,
-        clients_by_mac: dict[str, Any],
+        clients: _ClientIndex,
         summary: ReconfigSummary,
     ) -> None:
         kind = action.kind
         if kind is ActionKind.HOT_APPLY:
-            self._apply_hot(action, clients_by_mac, summary)
+            self._apply_hot(action, clients, summary)
         elif kind is ActionKind.WARM_RESTART:
-            self._apply_warm(action, clients_by_mac, summary)
+            self._apply_warm(action, clients, summary)
         elif kind is ActionKind.BT_REMOVE:
             self._apply_bt_remove(action, summary)
         elif kind is ActionKind.STOP_CLIENT:
-            self._apply_stop(action, clients_by_mac, summary)
+            self._apply_stop(action, clients, summary)
         elif kind is ActionKind.START_CLIENT:
-            self._apply_start_client(action, clients_by_mac, summary)
+            self._apply_start_client(action, clients, summary)
         elif kind is ActionKind.GLOBAL_BROADCAST:
-            self._apply_global_broadcast(action, clients_by_mac, summary)
+            self._apply_global_broadcast(action, clients, summary)
         elif kind is ActionKind.GLOBAL_RESTART:
-            self._apply_global_restart(action, clients_by_mac, summary)
+            self._apply_global_restart(action, clients, summary)
         elif kind is ActionKind.RESTART_REQUIRED:
             summary.restart_required.append(action.to_summary())
         elif kind is ActionKind.HA_INTEGRATION_LIFECYCLE:
@@ -199,10 +317,10 @@ class ReconfigOrchestrator:
     def _apply_hot(
         self,
         action: ReconfigAction,
-        clients_by_mac: dict[str, Any],
+        clients: _ClientIndex,
         summary: ReconfigSummary,
     ) -> None:
-        client = clients_by_mac.get((action.mac or "").upper())
+        client = clients.find(action.player_id, action.mac)
         if client is None or self._loop is None:
             # Device isn't running — values already persisted; nothing to do.
             summary.hot_applied.append(action.to_summary())
@@ -300,12 +418,18 @@ class ReconfigOrchestrator:
     def _apply_warm(
         self,
         action: ReconfigAction,
-        clients_by_mac: dict[str, Any],
+        clients: _ClientIndex,
         summary: ReconfigSummary,
     ) -> None:
-        client = clients_by_mac.get((action.mac or "").upper())
+        client = clients.find(action.player_id, action.mac)
         if client is None or self._loop is None:
             summary.warm_restarting.append(action.to_summary())
+            return
+        if _is_pulse_sink_client(client) and _is_pulse_sink_payload(action):
+            # Name, sink and volume controller are all fixed at activation:
+            # replace the client, keeping its id (its Music Assistant identity).
+            self._retire_pulse_sink_client(client, action, clients)
+            self._start_pulse_sink(action, clients, summary, after=client, record=summary.warm_restarting)
             return
         device_payload = action.payload.get("device") or {}
         self._schedule_background(
@@ -323,11 +447,26 @@ class ReconfigOrchestrator:
     def _apply_stop(
         self,
         action: ReconfigAction,
-        clients_by_mac: dict[str, Any],
+        clients: _ClientIndex,
         summary: ReconfigSummary,
     ) -> None:
-        client = clients_by_mac.get((action.mac or "").upper())
+        client = clients.find(action.player_id, action.mac)
         if client is None:
+            summary.stopped.append(action.to_summary())
+            return
+        if "removed" in action.fields:
+            # Gone for good: no air sensor subscription, even from a late status of its daemon.
+            # (A disabled player unsubscribes through its own status edges.)
+            _retire_air_subscription(client, action)
+        if _is_pulse_sink_client(client):
+            # No Bluetooth to release: stop the daemon and let the client go.
+            # Enabling the player again activates a fresh client.
+            self._retire_pulse_sink_client(client, action, clients)
+            if self._loop is not None:
+                self._schedule_background(
+                    client.stop_sendspin(),
+                    description=f"stop_sendspin:{action.label or action.player_id}",
+                )
             summary.stopped.append(action.to_summary())
             return
         # Release BT management so the bt_monitor won't reclaim the adapter
@@ -352,6 +491,20 @@ class ReconfigOrchestrator:
                     client.stop_sendspin(),
                     description=f"stop_sendspin:{action.label or action.mac}",
                 )
+        if "removed" in action.fields:
+            # A disabled speaker keeps its client so it can be enabled again;
+            # a removed one is gone: stop its Bluetooth monitor and drop it.
+            bt_manager = getattr(client, "bt_manager", None)
+            if bt_manager is not None:
+                try:
+                    bt_manager.shutdown()
+                except Exception as exc:
+                    logger.debug("bt_manager.shutdown failed for %s: %s", action.label or action.mac, exc)
+            self._drop_from_registry(action.player_id, action.mac)
+            # Gone for the rest of this apply() too: a START_CLIENT for the
+            # same id (the player moved to another MAC) must build a new
+            # client, not re-enable this shut-down one.
+            clients.discard(client)
         entry = action.to_summary()
         if isinstance(release_result, BtReleaseResult):
             entry["bt_release_result"] = release_result.to_dict()
@@ -360,7 +513,7 @@ class ReconfigOrchestrator:
     def _apply_start_client(
         self,
         action: ReconfigAction,
-        clients_by_mac: dict[str, Any],
+        clients: _ClientIndex,
         summary: ReconfigSummary,
     ) -> None:
         """Materialize a brand-new SendspinClient for a just-added device.
@@ -370,13 +523,28 @@ class ReconfigOrchestrator:
         in unit tests that instantiate the orchestrator directly without
         going through :mod:`bridge_orchestrator`.
         """
+        device_payload = action.payload.get("device")
+        backend = device_payload.get("backend") if isinstance(device_payload, dict) else None
+        backend_type = backend.get("type") if isinstance(backend, dict) else BLUETOOTH
+        if backend_type == PULSE_SINK:
+            self._start_pulse_sink(action, clients, summary, record=summary.started)
+            return
+        if backend_type != BLUETOOTH:
+            logger.info(
+                "START_CLIENT for %s: %s players cannot run on this bridge",
+                action.label or action.player_id,
+                backend_type,
+            )
+            summary.restart_required.append(action.to_summary())
+            return
+
         context = self._activation_context
         if context is None or self._loop is None:
             summary.restart_required.append(action.to_summary())
             return
 
         mac_key = (action.mac or "").upper()
-        existing_client = clients_by_mac.get(mac_key) if mac_key else None
+        existing_client = clients.find(action.player_id, action.mac)
         if existing_client is not None:
             # Re-enable path: a client whose BT management was released at
             # runtime (``enabled: false`` flipped via UI → STOP_CLIENT) keeps
@@ -439,11 +607,13 @@ class ReconfigOrchestrator:
         # re-reads the list under the registry lock to avoid the
         # read-modify-write race against concurrent ``POST /api/config``
         # request threads (Waitress runs requests in parallel).
-        import sendspin_bridge.bridge.state as _state
-        from sendspin_bridge.services.bluetooth.device_registry import mutate_active_clients
+        from sendspin_bridge.services.bluetooth.device_registry import (
+            get_active_clients_snapshot,
+            mutate_active_clients,
+        )
 
         try:
-            existing_clients = list(_state.get_clients_snapshot())
+            existing_clients = list(get_active_clients_snapshot())
         except Exception as exc:
             logger.exception("START_CLIENT registry read failed for %s", action.label or action.mac)
             summary.errors.append(
@@ -458,7 +628,7 @@ class ReconfigOrchestrator:
             return
 
         # Prefer the explicit ``device_index`` the diff computed over
-        # ``len(existing_clients)``.  Position in BLUETOOTH_DEVICES is what
+        # ``len(existing_clients)``.  Position in the players list is what
         # the startup path uses for the ``base_listen_port + index`` fallback
         # when a device didn't pin its own ``listen_port``; falling back to
         # the live-clients length would assign a different port (and risk
@@ -503,17 +673,16 @@ class ReconfigOrchestrator:
         # and our write doesn't get clobbered.
         def _append_new_client(current: list[Any]) -> list[Any]:
             # Race guard: a parallel request may have already added a client
-            # for the same MAC. If so, drop our just-built duplicate to avoid
-            # two clients fighting for the same adapter.
-            if mac_key:
-                for existing in current:
-                    existing_mac = (getattr(getattr(existing, "bt_manager", None), "mac_address", "") or "").upper()
-                    if existing_mac == mac_key:
-                        logger.warning(
-                            "START_CLIENT for %s lost the append race — peer request already created a client; dropping duplicate",
-                            action.label or action.mac,
-                        )
-                        return current
+            # for the same player or the same MAC. If so, drop our just-built
+            # duplicate to avoid two clients fighting for the same adapter.
+            for existing in current:
+                same_player = bool(action.player_id) and _config_id_of(existing) == action.player_id
+                if same_player or (mac_key and _mac_of(existing) == mac_key):
+                    logger.warning(
+                        "START_CLIENT for %s lost the append race — peer request already created a client; dropping duplicate",
+                        action.label or action.mac,
+                    )
+                    return current
             return [*current, result.client]
 
         try:
@@ -570,58 +739,175 @@ class ReconfigOrchestrator:
 
         label = action.label or action.mac or "new client"
 
-        def _on_run_done(done_future: Future, _mac: str = mac_key, _label: str = label) -> None:
+        def _on_run_done(
+            done_future: Future,
+            _player_id: str | None = action.player_id,
+            _mac: str | None = action.mac,
+            _label: str = label,
+        ) -> None:
             try:
                 done_future.result()
             except Exception as run_exc:
                 logger.warning("client.run() for %s exited with error: %s", _label, run_exc)
-                self._rollback_started_client(_mac)
+                self._rollback_started_client(_player_id, _mac)
 
         future.add_done_callback(_on_run_done)
-        # Keep the dispatch-time MAC index consistent with the live
-        # registry so a subsequent action for the same MAC within this
-        # apply() call (e.g. a second duplicate START_CLIENT, or an
-        # immediate HOT_APPLY added alongside the START_CLIENT) sees the
-        # fresh client instead of re-running activate_device.
-        if mac_key:
-            clients_by_mac[mac_key] = result.client
+        # Keep the dispatch-time index consistent with the live registry so
+        # a subsequent action for the same player within this apply() call
+        # (e.g. a second duplicate START_CLIENT, or an immediate HOT_APPLY
+        # added alongside the START_CLIENT) sees the fresh client instead of
+        # re-running activate_device.
+        clients.add(result.client, action.player_id, action.mac)
         summary.started.append(action.to_summary())
 
-    def _rollback_started_client(self, mac_key: str) -> None:
-        """Remove a client that failed its ``run()`` bootstrap from the registry."""
+    # -- pulse_sink players ---------------------------------------------
+
+    def _retire_pulse_sink_client(self, client: Any, action: ReconfigAction, clients: _ClientIndex) -> None:
+        """Take a pulse_sink client out of service: its run loop ends, the registry forgets it."""
+        client.running = False
+        self._drop_from_registry(action.player_id, None)
+        clients.discard(client)
+
+    def _start_pulse_sink(
+        self,
+        action: ReconfigAction,
+        clients: _ClientIndex,
+        summary: ReconfigSummary,
+        *,
+        record: list[dict[str, Any]],
+        after: Any | None = None,
+    ) -> None:
+        """Activate a pulse_sink player and run it; *after* is a client whose daemon must stop first."""
+        context = self._activation_context
+        player = action.payload.get("device")
+        if context is None or self._loop is None or not isinstance(player, dict):
+            summary.restart_required.append(action.to_summary())
+            return
+        if clients.find(action.player_id, None) is not None:
+            logger.warning("START_CLIENT for %s ignored — the player is already running", action.label)
+            return
+
+        from sendspin_bridge.services.audio.sink_inventory import match_players
+        from sendspin_bridge.services.bluetooth.device_activation import activate_player, pulse_sink_identity
+        from sendspin_bridge.services.bluetooth.device_registry import (
+            get_active_clients_snapshot,
+            mutate_active_clients,
+        )
+
+        running = [c for c in get_active_clients_snapshot() if _is_pulse_sink_client(c) and c is not after]
+        # Sinks other running players play to are taken, whatever their list position.
+        claimed = {str(c.bluetooth_sink_name) for c in running if getattr(c, "bluetooth_sink_name", None)}
+        # Running players still without their output match alongside the new
+        # one: their identifiers own their devices before its stored name is tried.
+        waiting = {
+            f"running:{id(c)}": (dict(getattr(c, "sink_match", None) or {}), getattr(c, "configured_sink", None))
+            for c in running
+            if not getattr(c, "bluetooth_sink_name", None)
+        }
+        payload_index = action.payload.get("device_index")
         try:
-            import sendspin_bridge.bridge.state as _state
+            found = match_players(
+                {"new": pulse_sink_identity(player), **waiting}, _read_local_sinks(self._loop), claimed=claimed
+            )["new"]
+            result = activate_player(
+                player,
+                index=payload_index if isinstance(payload_index, int) and payload_index >= 0 else 0,
+                context=context,
+                default_player_name=context.default_player_name,
+                found=found,
+            )
+        except Exception as exc:
+            logger.exception("START_CLIENT activation failed for %s", action.label or action.player_id)
+            summary.errors.append(
+                {
+                    "kind": action.kind.value,
+                    "mac": None,
+                    "label": action.label,
+                    "fields": list(action.fields),
+                    "error": f"activation failed: {exc}",
+                }
+            )
+            return
+
+        def _append(current: list[Any]) -> list[Any]:
+            if any(_config_id_of(existing) == action.player_id for existing in current):
+                logger.warning("START_CLIENT for %s lost the append race; dropping duplicate", action.label)
+                return current
+            return [*current, result.client]
+
+        updated = mutate_active_clients(_append)
+        if not any(c is result.client for c in updated.active_clients):
+            return
+
+        async def _run() -> None:
+            if after is not None:
+                # Its daemon holds the sink and the port until it is gone.
+                await after.stop_sendspin()
+            await result.client.run()
+
+        coro = _run()
+        try:
+            future = asyncio.run_coroutine_threadsafe(coro, self._loop)
+        except RuntimeError as exc:
+            coro.close()
+            self._drop_from_registry(action.player_id, None)
+            summary.errors.append(
+                {
+                    "kind": action.kind.value,
+                    "mac": None,
+                    "label": action.label,
+                    "fields": list(action.fields),
+                    "error": f"run schedule failed ({type(exc).__name__})",
+                }
+            )
+            return
+
+        def _on_run_done(done: Future, _player_id: str | None = action.player_id) -> None:
+            try:
+                done.result()
+            except Exception as run_exc:
+                logger.warning("client.run() for %s exited with error: %s", action.label, run_exc)
+                self._rollback_started_client(_player_id, None)
+
+        future.add_done_callback(_on_run_done)
+        clients.add(result.client, action.player_id, None)
+        record.append(action.to_summary())
+
+    def _rollback_started_client(self, player_id: str | None, mac: str | None) -> None:
+        """Remove a client that failed its ``run()`` bootstrap from the registry."""
+        self._drop_from_registry(player_id, mac)
+
+    def _drop_from_registry(self, player_id: str | None, mac: str | None) -> None:
+        """Remove the client of the player from the registry and tell listeners."""
+        try:
             from sendspin_bridge.services.bluetooth.device_registry import mutate_active_clients
+            from sendspin_bridge.services.lifecycle.bridge_runtime_state import notify_status_changed
         except Exception:  # pragma: no cover — imports must succeed in practice
             return
 
         removed: list[bool] = [False]
 
-        def _drop_by_mac(current: list[Any]) -> list[Any]:
-            surviving = [
-                c
-                for c in current
-                if (getattr(getattr(c, "bt_manager", None), "mac_address", "") or "").upper() != mac_key
-            ]
+        def _drop_player(current: list[Any]) -> list[Any]:
+            surviving = [c for c in current if not _is_client_of(c, player_id, mac)]
             if len(surviving) != len(current):
                 removed[0] = True
             return surviving
 
         try:
-            mutate_active_clients(_drop_by_mac)
+            mutate_active_clients(_drop_player)
         except Exception as exc:  # pragma: no cover
-            logger.debug("rollback mutate_active_clients failed: %s", exc)
+            logger.debug("mutate_active_clients failed: %s", exc)
             return
         if removed[0]:
             try:
-                _state.notify_status_changed()
+                notify_status_changed()
             except Exception as exc:  # pragma: no cover
-                logger.debug("rollback notify_status_changed failed: %s", exc)
+                logger.debug("notify_status_changed failed: %s", exc)
 
     def _apply_global_broadcast(
         self,
         action: ReconfigAction,
-        clients_by_mac: dict[str, Any],
+        clients: _ClientIndex,
         summary: ReconfigSummary,
     ) -> None:
         payload = dict(action.payload)
@@ -635,13 +921,13 @@ class ReconfigOrchestrator:
             level_upper = apply_log_level(log_level)
             if self._loop is not None:
                 cmd = SetLogLevel(level=level_upper)
-                for client in clients_by_mac.values():
+                for client in clients.clients():
                     if not getattr(client, "is_running", None):
                         continue
                     if not client.is_running():
                         continue
                     self._schedule_background(
-                        client._send_subprocess_command(cmd),
+                        client.send_command(cmd),
                         description=f"set_log_level:{getattr(client, 'player_name', '?')}",
                     )
         summary.global_broadcast.append(action.to_summary())
@@ -649,7 +935,7 @@ class ReconfigOrchestrator:
     def _apply_global_restart(
         self,
         action: ReconfigAction,
-        clients_by_mac: dict[str, Any],
+        clients: _ClientIndex,
         summary: ReconfigSummary,
     ) -> None:
         if self._loop is None:
@@ -657,7 +943,7 @@ class ReconfigOrchestrator:
             return
         running = [
             client
-            for client in clients_by_mac.values()
+            for client in clients.clients()
             if callable(getattr(client, "is_running", None)) and client.is_running()
         ]
         if running:
@@ -775,6 +1061,7 @@ class ReconfigOrchestrator:
             "preferred_format": getattr(client, "preferred_format", None),
             "static_delay_ms": getattr(client, "static_delay_ms", None),
             "idle_mode": getattr(client, "idle_mode", "default"),
+            "start_in_standby": bool(getattr(client, "start_in_standby", False)),
             # Include the current keepalive flag so a GLOBAL_RESTART doesn't
             # accidentally flip it off: _apply_warm_restart_fields re-derives
             # keepalive_enabled from (idle_mode, explicit flag) whenever either

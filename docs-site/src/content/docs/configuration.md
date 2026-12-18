@@ -12,7 +12,7 @@ There are two main ways to manage settings:
 | Surface | Best for | Notes |
 |---|---|---|
 | **Web UI** | Day-to-day management of devices, adapters, Bluetooth inventory, auth, and runtime behavior | Works for Docker, LXC, and addon installs |
-| **HA addon Configuration tab** | Supervisor-managed addon options | Useful when you prefer HA-native editing or need to seed addon options outside the web UI |
+| **HA addon Configuration tab** | Startup options | Manage all other settings in the bridge web UI |
 
 ## Web UI configuration
 
@@ -83,7 +83,11 @@ When BlueZ exposes no delay report, the bridge uses a codec starting point once 
 
 The advanced device row also contains **Startup lead** (`required_lead_time_ms`) and **Minimum buffer** (`min_buffer_ms`). Both hot-apply to compatible `aiosendspin` versions. Increase them when repeated re-anchors indicate that the Bluetooth/QEMU path is exhausting the default 250 ms headroom; they do not replace `static_delay_ms`.
 
-The metronome button plays a continuous synchronized click track directly through the selected Bluetooth sink. The microphone button starts a relative calibration between two speakers: open the UI through HTTPS or localhost, keep the phone fixed, and let the three reference/target trials finish. Recordings remain in memory for at most ten minutes. The result compensates the faster speaker; it is relative rather than a certified end-to-end absolute latency measurement.
+With the experimental air sensor on (**Settings → Audio → Air sensor (SBC speakers)**, `EXPERIMENTAL_AIR_SENSOR`, bridge restart required), the device's **Timing** panel also shows when the speaker's audio left over the air relative to its schedule, and, in `loop`, the sensor corrects the speaker once per stream start; the group sync wizard can measure and save the speaker's Bluetooth latency. Requirements, the panel's fields and calibration are described in [Bluetooth speakers › Air sensor](/bluetooth-speakers/#air-sensor-experimental).
+
+Play rhythmic music in a group. In **Timing**, fine-tune compensation within a ±250 ms window in 1 ms steps. Press **+** if the speaker sounds late or **−** if it sounds early. Use **Revert** to restore the starting value.
+
+On the group card, choose **Tune by ear** to compare speakers, mute individual players or revert all adjustments. Before measuring in Music Assistant, check that the audio path is ready after A2DP pre-warming.
 
 ### Bluetooth tab
 
@@ -169,11 +173,18 @@ The footer is shared across tabs:
 - **Download** exports a share-safe timestamped JSON file with secrets such as `MA_API_TOKEN`, password hash, and secret key removed.
 - **Upload** imports a previously exported config and preserves the existing password hash, secret key, and stored MA token on the server.
 
+## Troubleshooting and AI
+
+Open the **Guided Troubleshooter** from Diagnostics or a speaker card. Select the whole bridge or one speaker, choose a symptom and review the suggested changes before applying them. The guided checks work with AI turned off.
+
+**Settings → MCP & AI agents** has two independent experimental features. Both are off by default.
+
+- **AI assistant** adds contextual questions to the dashboard. Choose Home Assistant AI, an OpenAI-compatible endpoint or prompt export only to prepare a prompt without calling a model.
+- **Built-in MCP server** exposes Streamable HTTP at `/mcp`. Save settings and open the connection wizard. The read-only profile is sufficient for status and logs.
+
 ## Home Assistant addon options
 
-![HA addon configuration panel with core options](/sendspin-bt-bridge/screenshots/screenshot-ha-addon-config.png)
-
-When running as a Home Assistant addon, the Supervisor exposes a native **Configuration** tab in HA.
+The Home Assistant **Configuration** tab contains only startup options. Supervisor assigns the Ingress port.
 
 Go to **Settings → Add-ons → Sendspin Bluetooth Bridge → Configuration**.
 
@@ -183,26 +194,12 @@ Core addon options include:
 |---|---|
 | **sendspin_server** | Hostname/IP of the Music Assistant server (no scheme prefix, no port, no path — just `192.168.1.11` or `ma.local`), or `auto` for mDNS |
 | **sendspin_port** | Sendspin WebSocket port — default `8927` matches Music Assistant's Sendspin provider. Legacy `9000` configs keep working; the bridge probes and auto-shifts if the configured port is closed |
-| **web_port** | Read but **not applied** in addon mode; Supervisor assigns the ingress port dynamically. Kept in the schema for legacy parity — you can leave it blank. |
 | **base_listen_port** | Starting port for auto-assigned device listeners |
 | **bridge_name** | Optional instance label appended to players |
 | **tz** | IANA timezone |
-| **pulse_latency_msec** | Audio buffer latency hint |
-| **prefer_sbc_codec** | Lower-CPU codec preference |
-| **bt_check_interval** | Reconnect polling interval |
-| **bt_max_reconnect_fails** | Auto-disable threshold |
-| **auth_enabled** | Direct-listener auth toggle; HA addon mode still enforces HA auth regardless |
-| **ma_api_url / ma_api_token** | Music Assistant REST integration |
-| **ma_auto_silent_auth** | Allow addon/Ingress pages to try silent HA-backed MA token creation on open |
-| **volume_via_ma / mute_via_ma** | Route controls through MA to keep UI state aligned |
-| **update_channel** | In-app release-lane preference for update checks and warnings |
 | **log_level** | Base logging verbosity |
 
-![HA addon device and adapter lists plus device edit dialog](/sendspin-bt-bridge/screenshots/screenshot-ha-addon-config-bottom.png)
-
-![Home Assistant addon device edit dialog](/sendspin-bt-bridge/screenshots/screenshot-ha-addon-device-edit.png)
-
-The addon form also exposes the full **Bluetooth devices** and **Bluetooth adapters** structures. Older addon configs may still preserve a legacy `keepalive_silence` field during translation, but current runtime behavior is driven by `keepalive_interval`.
+Manage speakers, adapters, audio and Music Assistant credentials in the bridge web UI. These settings are stored in `config.json` and survive add-on restarts.
 
 ## Port and listener strategy
 
@@ -247,6 +244,7 @@ Use device-level overrides when:
 | Key | Type | Description |
 |---|---|---|
 | `SENDSPIN_SERVER` | string | Music Assistant host or `auto` |
+| `SENDSPIN_OWN_SERVER_ONLY` | bool | Accept only the bridge's own Music Assistant (from `SENDSPIN_SERVER` or the Music Assistant address, or one on the same machine) when another Music Assistant on the network tries to take a speaker. Default `true` |
 | `SENDSPIN_PORT` | integer | Sendspin WebSocket port |
 | `WEB_PORT` | integer or `null` | Optional web UI port override |
 | `BASE_LISTEN_PORT` | integer or `null` | Optional base port for auto-assigned device listeners |
@@ -259,6 +257,9 @@ Use device-level overrides when:
 | `BT_CHURN_WINDOW` | number | Time window in seconds for churn detection (default `300`) |
 | `PREFER_SBC_CODEC` | boolean | Lower-CPU codec preference |
 | `DISABLE_PA_RESCUE_STREAMS` | boolean | Unload PulseAudio `module-rescue-streams` at startup to prevent sink drift on reconnect |
+| `COMPENSATE_OUTPUT_LATENCY` | boolean | Take the audio buffer's latency (`PULSE_LATENCY_MSEC`) out of the playback schedule, so audio leaves the audio server on time. Default `true`; `false` restores the timing before 3.1.0-beta.7 (speakers behind by that latency). Overridden by `SENDSPIN_COMPENSATE_OUTPUT_LATENCY` |
+| `PLAYOUT_DIAG` | boolean | Add the sink's own audio clock rate to the `Clock diag:` log line. Playback is unchanged. Default `false`. Overridden by `SENDSPIN_PLAYOUT_DIAG` |
+| `EXPERIMENTAL_AIR_SENSOR` | boolean | Experimental air sensor: measures when each SBC speaker's audio leaves over the air and how far that is from its schedule. Needs Playout sync `measure` or `loop` and `CAP_NET_RAW`; in `measure` playback is unchanged, in `loop` it also corrects the speaker once per stream start. Takes effect after a bridge restart. Default `false`. See [Air sensor](/bluetooth-speakers/#air-sensor-experimental) |
 | `DUPLICATE_DEVICE_CHECK` | boolean | Cross-bridge duplicate device detection |
 | `AUTH_ENABLED` | boolean | Enable local web auth outside HA addon mode; HA addon mode always enforces auth |
 | `SESSION_TIMEOUT_HOURS` | integer | Browser session lifetime |
@@ -270,9 +271,10 @@ Use device-level overrides when:
 | `MA_API_TOKEN` | string | Music Assistant API token |
 | `MA_USERNAME` | string | Username last used for a successful MA connection flow |
 | `MA_AUTO_SILENT_AUTH` | boolean | Allow addon/Ingress pages to try silent HA-backed MA token creation on open |
+| `MA_ADDON_SLUG` | string | Slug of a Music Assistant add-on from a custom repository the bridge may sign in through (official and local add-ons need none) |
 | `MA_WEBSOCKET_MONITOR` | boolean | Live queue/now-playing monitor |
-| `VOLUME_VIA_MA` | boolean | Route volume changes through MA |
-| `MUTE_VIA_MA` | boolean | Route mute changes through MA |
+| `AI_ENABLED` | boolean | Experimental AI assistant, off by default |
+| `MCP_ENABLED` | boolean | Experimental MCP server, off by default |
 | `SMOOTH_RESTART` | boolean | Mute before restart and show restart progress |
 | `UPDATE_CHANNEL` | string | Update channel: `stable`, `rc`, or `beta` |
 | `AUTO_UPDATE` | boolean | Allow bridge-managed auto-update where supported |
@@ -384,7 +386,6 @@ These are the most commonly used overrides. `CONFIG_DIR` always determines where
 | `TZ` | from config | Timezone override applied when the runtime initializes local time handling |
 | `BRIDGE_NAME` | from config | Optional bridge-name override before a stored name exists |
 | `LOG_LEVEL` | `INFO` | Logging level: `DEBUG`, `INFO`, `WARNING`, `ERROR`. Also settable via config or web UI |
-| `WEB_THREADS` | `8` | Waitress HTTP worker thread count; increase to `16` for 20+ devices |
 | `DEMO_MODE` | *(unset)* | Set to `1`, `true`, or `yes` to run in demo/simulation mode without real Bluetooth hardware |
 | `SENDSPIN_NAME` | `Sendspin-{hostname}` | Override the default player name prefix |
 | `SENDSPIN_STATIC_DELAY_MS` | `0` | Global static audio delay override in milliseconds (0–5 000). Values outside the range are clamped; legacy negative defaults are no longer accepted by sendspin 7.0+. |
@@ -397,6 +398,8 @@ Set automatically by `entrypoint.sh` during container startup. Rarely need manua
 |---|---|---|
 | `PULSE_SERVER` | *(auto-detected)* | PulseAudio / PipeWire socket path (e.g. `unix:/run/audio/pulse.sock`) |
 | `PULSE_LATENCY_MSEC` | from config (`600`) | PulseAudio latency hint in milliseconds; set from `PULSE_LATENCY_MSEC` config key |
+| `SENDSPIN_COMPENSATE_OUTPUT_LATENCY` | from config (`1`) | `0` turns the output latency compensation off, whatever `COMPENSATE_OUTPUT_LATENCY` says |
+| `SENDSPIN_PLAYOUT_DIAG` | from config (`0`) | `1` turns the playback clock diagnostics on, whatever `PLAYOUT_DIAG` says |
 | `AUDIO_UID` | `1000` | User ID for PulseAudio socket access |
 | `AUDIO_GID` | *(from socket)* | Group ID for PulseAudio socket access |
 | `DBUS_SYSTEM_BUS_ADDRESS` | *(auto-detected)* | D-Bus system bus socket path |

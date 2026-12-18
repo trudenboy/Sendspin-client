@@ -92,43 +92,53 @@ def test_optional_int_opt_blank():
 # ── Zero-valued options ──────────────────────────────────────────────────
 
 
-def test_zero_latency_preserved(tmp_path):
-    """pulse_latency_msec=0 must appear as PULSE_LATENCY_MSEC=0, not 200."""
-    _write_json(tmp_path / "options.json", _minimal_options(pulse_latency_msec=0))
+def test_the_web_ui_latency_survives_an_addon_restart(tmp_path):
+    """The UI owns PULSE_LATENCY_MSEC now; a restart must not reset it."""
+    _write_json(tmp_path / "config.json", {"PULSE_LATENCY_MSEC": 0})
+    _write_json(tmp_path / "options.json", _minimal_options())
 
-    with (
-        patch.object(_detect_adapters, "__wrapped__", side_effect=lambda: [])
-        if hasattr(_detect_adapters, "__wrapped__")
-        else patch("scripts.translate_ha_config._detect_adapters", return_value=[])
-    ):
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
         main()
 
-    cfg = _read_json(tmp_path / "config.json")
-    assert cfg["PULSE_LATENCY_MSEC"] == 0
+    assert _read_json(tmp_path / "config.json")["PULSE_LATENCY_MSEC"] == 0
 
 
-def test_default_latency(tmp_path):
-    """When pulse_latency_msec is absent, default to 600."""
-    opts = _minimal_options()
-    assert "pulse_latency_msec" not in opts
-    _write_json(tmp_path / "options.json", opts)
+def test_playout_sync_preserved_across_addon_restart(tmp_path):
+    _write_json(tmp_path / "options.json", _minimal_options())
+    _write_json(tmp_path / "config.json", {"PLAYOUT_SYNC": "loop"})
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+    assert _read_json(tmp_path / "config.json")["PLAYOUT_SYNC"] == "loop"
+
+
+def test_air_sensor_switch_preserved_across_addon_restart(tmp_path):
+    _write_json(tmp_path / "options.json", _minimal_options())
+    _write_json(tmp_path / "config.json", {"EXPERIMENTAL_AIR_SENSOR": True})
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+    assert _read_json(tmp_path / "config.json")["EXPERIMENTAL_AIR_SENSOR"] is True
+
+
+def test_a_fresh_install_leaves_audio_tuning_to_the_app_defaults(tmp_path):
+    """Tuning left the add-on form: a fresh config.json does not pin it."""
+    _write_json(tmp_path / "options.json", _minimal_options())
 
     with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
         main()
 
     cfg = _read_json(tmp_path / "config.json")
-    assert cfg["PULSE_LATENCY_MSEC"] == 600
+    assert "PULSE_LATENCY_MSEC" not in cfg
+    assert "PREFER_SBC_CODEC" not in cfg
 
 
-def test_zero_bt_check_interval(tmp_path):
-    """bt_check_interval=0 must be preserved as 0, not the default 10."""
-    _write_json(tmp_path / "options.json", _minimal_options(bt_check_interval=0))
+def test_a_zero_bt_check_interval_survives_an_addon_restart(tmp_path):
+    _write_json(tmp_path / "config.json", {"BT_CHECK_INTERVAL": 0})
+    _write_json(tmp_path / "options.json", _minimal_options())
 
     with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
         main()
 
-    cfg = _read_json(tmp_path / "config.json")
-    assert cfg["BT_CHECK_INTERVAL"] == 0
+    assert _read_json(tmp_path / "config.json")["BT_CHECK_INTERVAL"] == 0
 
 
 # ── Runtime state preservation ───────────────────────────────────────────
@@ -143,6 +153,80 @@ def test_sendspin_pairing_defaults_false_and_survives_addon_restart(tmp_path):
 
     cfg = _read_json(tmp_path / "config.json")
     assert cfg["SENDSPIN_PAIRING"] is True
+
+
+def test_own_server_only_defaults_on_and_a_web_ui_choice_survives_addon_restart(tmp_path):
+    _write_json(tmp_path / "options.json", _minimal_options())
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+    assert _read_json(tmp_path / "config.json")["SENDSPIN_OWN_SERVER_ONLY"] is True
+
+    _write_json(tmp_path / "config.json", {"SENDSPIN_OWN_SERVER_ONLY": False})
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+    assert _read_json(tmp_path / "config.json")["SENDSPIN_OWN_SERVER_ONLY"] is False
+
+
+def test_pulse_sink_reset_on_start_survives_addon_restart(tmp_path):
+    _write_json(tmp_path / "config.json", {"PULSE_SINK_RESET_ON_START": True})
+    _write_json(tmp_path / "options.json", _minimal_options())
+
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+
+    cfg = _read_json(tmp_path / "config.json")
+    assert cfg["PULSE_SINK_RESET_ON_START"] is True
+
+
+def test_sendspin_source_choice_survives_addon_restart(tmp_path):
+    """The source is switched from the Hardware page; options.json has no key for it."""
+    _write_json(tmp_path / "config.json", {"SENDSPIN_SOURCE": True})
+    _write_json(tmp_path / "options.json", _minimal_options())
+
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+
+    assert _read_json(tmp_path / "config.json")["SENDSPIN_SOURCE"] is True
+
+
+def test_sendspin_source_target_survives_addon_restart(tmp_path):
+    _write_json(tmp_path / "config.json", {"SENDSPIN_SOURCE_TARGET": "kitchen"})
+    _write_json(tmp_path / "options.json", _minimal_options())
+
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+
+    assert _read_json(tmp_path / "config.json")["SENDSPIN_SOURCE_TARGET"] == "kitchen"
+
+
+def test_local_sources_and_active_choice_survive_addon_restart(tmp_path):
+    _write_json(
+        tmp_path / "config.json",
+        {
+            "SENDSPIN_SOURCES": [
+                {"id": "local:alsa_input.line", "kind": "local", "node": "alsa_input.line", "name": "Line"}
+            ],
+            "SENDSPIN_SOURCE_ACTIVE": "local:alsa_input.line",
+        },
+    )
+    _write_json(tmp_path / "options.json", _minimal_options())
+
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+
+    cfg = _read_json(tmp_path / "config.json")
+    assert cfg["SENDSPIN_SOURCES"][0]["node"] == "alsa_input.line"
+    assert cfg["SENDSPIN_SOURCE_ACTIVE"] == "local:alsa_input.line"
+
+
+def test_sendspin_source_option_overrides_the_saved_choice(tmp_path):
+    _write_json(tmp_path / "config.json", {"SENDSPIN_SOURCE": True})
+    _write_json(tmp_path / "options.json", _minimal_options(sendspin_source=False))
+
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+
+    assert _read_json(tmp_path / "config.json")["SENDSPIN_SOURCE"] is False
 
 
 def test_sendspin_pairing_defaults_false_without_persisted_web_config(tmp_path):
@@ -484,8 +568,11 @@ def test_basic_translation(tmp_path):
     assert cfg["BLUETOOTH_DEVICES"][0]["mac"] == "AA:BB:CC:DD:EE:FF"
     assert cfg["BLUETOOTH_DEVICES"][1]["name"] == "Bedroom"
     assert cfg["TZ"] == "Europe/London"
-    assert cfg["STARTUP_BANNER_GRACE_SECONDS"] == 7
-    assert cfg["RECOVERY_BANNER_GRACE_SECONDS"] == 9
+    # Tuning and MA credentials are web-UI settings now, not add-on options.
+    assert "PREFER_SBC_CODEC" not in cfg
+    assert "PULSE_LATENCY_MSEC" not in cfg
+    assert "STARTUP_BANNER_GRACE_SECONDS" not in cfg
+    assert "MA_API_TOKEN" not in cfg
     assert cfg["UPDATE_CHANNEL"] == "stable"
 
 
@@ -502,6 +589,18 @@ def test_translation_uses_installed_addon_track(tmp_path):
             ma_api_token="tok123",
             ma_auto_silent_auth=False,
         ),
+    )
+
+    _write_json(
+        tmp_path / "config.json",
+        {
+            "PREFER_SBC_CODEC": True,
+            "PULSE_LATENCY_MSEC": 100,
+            "BT_CHECK_INTERVAL": 30,
+            "MA_API_URL": "http://ma:8095",
+            "MA_API_TOKEN": "tok123",
+            "MA_AUTO_SILENT_AUTH": False,
+        },
     )
 
     with (
@@ -642,23 +741,43 @@ def test_translation_drops_legacy_global_pairing_flags(tmp_path):
 
 
 def test_translation_preserves_other_config_only_settings(tmp_path):
-    """Same gap affects every other web-UI-managed field that the
-    addon schema doesn't expose: AUTH_ENABLED, BRUTE_FORCE_PROTECTION,
-    MA_WEBSOCKET_MONITOR, AUTO_UPDATE, CHECK_UPDATES, SMOOTH_RESTART,
-    TRUSTED_PROXIES.  All reach config.json via POST /api/config from
-    the bridge UI.  Pin them here so addon restarts can't silently
-    clobber operator choices, and surface the regression now so we
-    don't have to re-discover it per flag."""
+    """Any Web UI setting outside the minimal HA add-on bootstrap options
+    survives every add-on restart untouched, while retired legacy keys like
+    SMOOTH_RESTART are cleaned up."""
     _write_json(
         tmp_path / "config.json",
         {
             "AUTH_ENABLED": True,
             "BRUTE_FORCE_PROTECTION": False,
-            "MA_WEBSOCKET_MONITOR": False,
             "AUTO_UPDATE": True,
             "CHECK_UPDATES": False,
             "SMOOTH_RESTART": False,
             "TRUSTED_PROXIES": ["10.0.0.1", "10.0.0.2"],
+            "BT_CHURN_THRESHOLD": 4,
+            "BT_CHURN_WINDOW": 120.0,
+            "MA_AUTH_PROVIDER": "ha",
+            "MA_USERNAME": "renso",
+            "MA_TOKEN_INSTANCE_HOSTNAME": "ma.local",
+            "MA_TOKEN_LABEL": "bridge",
+            "SINK_RETRY_COUNT": 8,
+            "SENDSPIN_STRICT_SSRF": True,
+            "SENDSPIN_PLAYOUT_DEBUG": True,
+            "SENDSPIN_AIR_DEBUG": True,
+            "PLAYOUT_RATE": True,
+            "HA_CORE_URL": "https://ha.local:8443",
+            "SENDSPIN_SOURCE_NODE": "alsa_input.usb",
+            "HA_INTEGRATION": {
+                "enabled": True,
+                "mode": "rest",
+                "mqtt": {"broker": "auto", "port": 1883, "client_id": "custom-id"},
+                "rest": {
+                    "advertise_mdns": True,
+                    "supervisor_pair": True,
+                    "advertise_host": "10.0.0.5",
+                    "advertise_port": 8081,
+                },
+            },
+            "CUSTOM_FUTURE_WEB_UI_KEY": {"enabled": True},
             "BLUETOOTH_DEVICES": [],
         },
     )
@@ -671,13 +790,44 @@ def test_translation_preserves_other_config_only_settings(tmp_path):
         main()
 
     cfg = _read_json(tmp_path / "config.json")
+    assert "SMOOTH_RESTART" not in cfg
     assert cfg["AUTH_ENABLED"] is True
     assert cfg["BRUTE_FORCE_PROTECTION"] is False
-    assert cfg["MA_WEBSOCKET_MONITOR"] is False
     assert cfg["AUTO_UPDATE"] is True
     assert cfg["CHECK_UPDATES"] is False
-    assert cfg["SMOOTH_RESTART"] is False
     assert cfg["TRUSTED_PROXIES"] == ["10.0.0.1", "10.0.0.2"]
+    assert cfg["BT_CHURN_THRESHOLD"] == 4
+    assert cfg["BT_CHURN_WINDOW"] == 120.0
+    assert cfg["MA_AUTH_PROVIDER"] == "ha"
+    assert cfg["MA_USERNAME"] == "renso"
+    assert cfg["MA_TOKEN_INSTANCE_HOSTNAME"] == "ma.local"
+    assert cfg["MA_TOKEN_LABEL"] == "bridge"
+    assert cfg["SINK_RETRY_COUNT"] == 8
+    assert cfg["SENDSPIN_STRICT_SSRF"] is True
+    assert cfg["SENDSPIN_PLAYOUT_DEBUG"] is True
+    assert cfg["SENDSPIN_AIR_DEBUG"] is True
+    assert cfg["PLAYOUT_RATE"] is True
+    assert cfg["HA_CORE_URL"] == "https://ha.local:8443"
+    assert cfg["SENDSPIN_SOURCE_NODE"] == "alsa_input.usb"
+    assert cfg["HA_INTEGRATION"]["mqtt"]["client_id"] == "custom-id"
+    assert cfg["HA_INTEGRATION"]["rest"]["advertise_host"] == "10.0.0.5"
+    assert cfg["HA_INTEGRATION"]["rest"]["advertise_port"] == 8081
+    assert cfg["CUSTOM_FUTURE_WEB_UI_KEY"] == {"enabled": True}
+
+
+def test_default_sendspin_port_is_8927_when_option_omitted(tmp_path):
+    opts = _minimal_options()
+    del opts["sendspin_port"]
+    _write_json(tmp_path / "options.json", opts)
+
+    with (
+        patch("scripts.translate_ha_config._detect_adapters", return_value=[]),
+        patch("scripts.translate_ha_config.get_self_delivery_channel", return_value="stable"),
+    ):
+        main()
+
+    cfg = _read_json(tmp_path / "config.json")
+    assert cfg["SENDSPIN_PORT"] == 8927
 
 
 def test_translation_preserves_existing_startup_banner_grace_when_option_omitted(tmp_path):
@@ -747,3 +897,190 @@ def test_merge_adapters_matches_mac_case_insensitively():
     result = _merge_adapters(detected, user)
     assert len(result) == 1
     assert result[0]["name"] == "Living Room"
+
+
+# ── v6 players ───────────────────────────────────────────────────────────
+
+
+def test_v6_players_survive_and_options_devices_are_ignored(tmp_path, capsys):
+    # A speaker removed in the UI does not come back from options.json.
+    existing = {
+        "CONFIG_SCHEMA_VERSION": 6,
+        "players": [{"id": "p1", "name": "Kept", "backend": {"type": "bluetooth_a2dp", "mac": "11:22:33:44:55:66"}}],
+        "PLAYER_STATE": {"p1": {"volume": 33}},
+    }
+    _write_json(tmp_path / "config.json", existing)
+    _write_json(tmp_path / "options.json", _minimal_options())  # still lists AA:BB:CC:DD:EE:FF
+
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+
+    cfg = _read_json(tmp_path / "config.json")
+    assert cfg["players"] == existing["players"]
+    assert cfg["PLAYER_STATE"] == {"p1": {"volume": 33}}
+    assert "BLUETOOTH_DEVICES" not in cfg
+    assert "bluetooth_devices" in capsys.readouterr().out
+
+
+def test_first_start_after_upgrade_hands_legacy_devices_to_the_bridge(tmp_path, monkeypatch):
+    _write_json(tmp_path / "config.json", {"CONFIG_SCHEMA_VERSION": 5, "LAST_VOLUMES": {"AA:BB:CC:DD:EE:FF": 50}})
+    _write_json(tmp_path / "options.json", _minimal_options())
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+
+    import sendspin_bridge.config as config
+
+    monkeypatch.setattr(config, "CONFIG_DIR", tmp_path)
+    monkeypatch.setattr(config, "CONFIG_FILE", tmp_path / "config.json")
+    loaded = config.load_config()
+    assert [p["backend"]["mac"] for p in loaded["players"]] == ["AA:BB:CC:DD:EE:FF"]
+    pid = loaded["players"][0]["id"]
+    assert loaded["PLAYER_STATE"][pid]["volume"] == 50
+
+
+def test_addon_schema_has_no_device_list():
+    # PyYAML is not a project dependency: scan the top-level blocks by indentation.
+    lines = (Path(__file__).resolve().parents[2] / "ha-addon" / "config.yaml").read_text().splitlines()
+    for section in ("options", "schema"):
+        start = lines.index(f"{section}:")
+        block = []
+        for line in lines[start + 1 :]:
+            if line and not line.startswith((" ", "#")):
+                break
+            block.append(line)
+        assert not any(line.startswith("  bluetooth_devices:") for line in block), section
+
+
+# ── upgrade: schema dropped bluetooth_devices (Supervisor strips unknown options) ──
+
+
+def _v5_config_with_two_devices() -> dict:
+    return {
+        "CONFIG_SCHEMA_VERSION": 5,
+        "BLUETOOTH_DEVICES": [
+            {
+                "mac": "AA:BB:CC:DD:EE:FF",
+                "player_name": "One",
+                "enabled": True,
+                "static_delay_ms": 120,
+                "released": True,
+                "room_id": "kitchen",
+            },
+            {"mac": "11:22:33:44:55:66", "player_name": "Two", "enabled": True},
+        ],
+        "LAST_VOLUMES": {"AA:BB:CC:DD:EE:FF": 40, "11:22:33:44:55:66": 70},
+    }
+
+
+def _translate_then_load(tmp_path, monkeypatch, options: dict):
+    _write_json(tmp_path / "options.json", options)
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+
+    import sendspin_bridge.config as config
+
+    monkeypatch.setattr(config, "CONFIG_DIR", tmp_path)
+    monkeypatch.setattr(config, "CONFIG_FILE", tmp_path / "config.json")
+    return config.load_config()
+
+
+@pytest.mark.parametrize("with_empty_option", [False, True])
+def test_upgrade_without_device_option_keeps_v5_speakers(tmp_path, monkeypatch, with_empty_option):
+    _write_json(tmp_path / "config.json", _v5_config_with_two_devices())
+    options = _minimal_options()
+    del options["bluetooth_devices"]
+    if with_empty_option:
+        options["bluetooth_devices"] = []
+
+    loaded = _translate_then_load(tmp_path, monkeypatch, options)
+
+    by_mac = {p["backend"]["mac"]: p for p in loaded["players"]}
+    assert set(by_mac) == {"AA:BB:CC:DD:EE:FF", "11:22:33:44:55:66"}
+    one = by_mac["AA:BB:CC:DD:EE:FF"]
+    assert one["static_delay_ms"] == 120
+    assert one["room_id"] == "kitchen"
+    assert loaded["PLAYER_STATE"][one["id"]]["released"] is True
+    assert loaded["PLAYER_STATE"][one["id"]]["volume"] == 40
+    assert loaded["PLAYER_STATE"][by_mac["11:22:33:44:55:66"]["id"]]["volume"] == 70
+
+
+def test_fresh_install_without_devices_has_no_players(tmp_path, monkeypatch):
+    options = _minimal_options()
+    del options["bluetooth_devices"]
+    loaded = _translate_then_load(tmp_path, monkeypatch, options)
+    assert loaded["players"] == []
+
+
+def test_warm_hold_seconds_of_a_speaker_preserved_across_addon_restart(tmp_path):
+    """Per-speaker warm_hold_seconds is a web UI setting, not an add-on option."""
+    existing = {"BLUETOOTH_DEVICES": [{"mac": "AA:BB:CC:DD:EE:FF", "warm_hold_seconds": 90}]}
+    _write_json(tmp_path / "config.json", existing)
+    _write_json(tmp_path / "options.json", _minimal_options())
+
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+
+    devs = {d["mac"]: d for d in _read_json(tmp_path / "config.json")["BLUETOOTH_DEVICES"]}
+    assert devs["AA:BB:CC:DD:EE:FF"]["warm_hold_seconds"] == 90
+
+
+def test_playout_settings_have_defaults_and_a_web_ui_choice_survives_addon_restart(tmp_path):
+    _write_json(tmp_path / "options.json", _minimal_options())
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+    cfg = _read_json(tmp_path / "config.json")
+    assert cfg["COMPENSATE_OUTPUT_LATENCY"] is True
+    assert cfg["PLAYOUT_DIAG"] is False
+
+    _write_json(tmp_path / "config.json", {"COMPENSATE_OUTPUT_LATENCY": False, "PLAYOUT_DIAG": True})
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+    cfg = _read_json(tmp_path / "config.json")
+    assert cfg["COMPENSATE_OUTPUT_LATENCY"] is False
+    assert cfg["PLAYOUT_DIAG"] is True
+
+
+def test_playout_sync_enabled_of_a_speaker_preserved_across_addon_restart(tmp_path):
+    """The per-speaker opt-out is a web UI setting, not an add-on option."""
+    existing = {"BLUETOOTH_DEVICES": [{"mac": "AA:BB:CC:DD:EE:FF", "playout_sync_enabled": False}]}
+    _write_json(tmp_path / "config.json", existing)
+    _write_json(tmp_path / "options.json", _minimal_options())
+
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+
+    devs = {d["mac"]: d for d in _read_json(tmp_path / "config.json")["BLUETOOTH_DEVICES"]}
+    assert devs["AA:BB:CC:DD:EE:FF"]["playout_sync_enabled"] is False
+
+
+def test_playout_sync_enabled_preserved_for_a_v6_players_config(tmp_path):
+    """A config.json already at schema v6 keeps the per-speaker opt-out too."""
+    from tests.support.config_v6 import v6_config
+
+    existing = v6_config([{"mac": "AA:BB:CC:DD:EE:FF", "player_name": "Speaker", "playout_sync_enabled": False}])
+    _write_json(tmp_path / "config.json", existing)
+    _write_json(tmp_path / "options.json", _minimal_options())
+
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+
+    cfg = _read_json(tmp_path / "config.json")
+    players = cfg.get("players") or []
+    stored = [p for p in players if (p.get("backend") or {}).get("mac") == "AA:BB:CC:DD:EE:FF"]
+    legacy = [d for d in cfg.get("BLUETOOTH_DEVICES", []) if d.get("mac") == "AA:BB:CC:DD:EE:FF"]
+    assert (stored or legacy)[0]["playout_sync_enabled"] is False
+
+
+def test_source_input_gain_survives_addon_restart(tmp_path):
+    _write_json(
+        tmp_path / "config.json",
+        {"SENDSPIN_SOURCE_INPUT_STATE": {"local:alsa_input.line": {"volume": 35, "muted": True}}},
+    )
+    _write_json(tmp_path / "options.json", _minimal_options())
+
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+
+    assert _read_json(tmp_path / "config.json")["SENDSPIN_SOURCE_INPUT_STATE"] == {
+        "local:alsa_input.line": {"volume": 35, "muted": True}
+    }

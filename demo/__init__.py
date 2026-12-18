@@ -1,7 +1,7 @@
 """Demo mode — run the web UI against a canonical nine-player demo stand.
 
 Usage:
-    DEMO_MODE=true python sendspin_client.py
+    DEMO_MODE=true python -m sendspin_bridge
 
 All hardware-dependent layers (BlueZ, D-Bus, PulseAudio, Music Assistant,
 and per-device subprocesses) are replaced with deterministic mocks so the
@@ -13,7 +13,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import subprocess as _real_subprocess
+import re
 import sys
 import threading
 import time
@@ -25,19 +25,366 @@ from typing import Any, cast
 logger = logging.getLogger(__name__)
 
 
+# ---------------------------------------------------------------------------
+# Demo audio state (the Hardware page's audio half and the safe commands)
+# ---------------------------------------------------------------------------
+
+_DEMO_BLUEZ_NAME_RE = re.compile(r"(?P<address>[0-9A-F]{2}(?:_[0-9A-F]{2}){5})")
+
+_demo_audio_lock = threading.RLock()
+_demo_sink_volume: dict[str, int] = {}
+_demo_sink_muted: dict[str, bool] = {}
+_demo_sink_suspended: dict[str, bool] = {}
+_demo_default_sink: str | None = None
+_demo_audio_ready = False
+
+
+def _demo_name_mac(name: str) -> str:
+    """The MAC embedded in a demo ``bluez_card.*`` / ``bluez_output.*`` name."""
+    match = _DEMO_BLUEZ_NAME_RE.search(str(name).upper())
+    return match.group("address").replace("_", ":") if match else ""
+
+
+def _demo_audio_state() -> None:
+    """Seed the in-memory volume/mute state once, from the fixture stand."""
+    global _demo_audio_ready, _demo_default_sink
+    with _demo_audio_lock:
+        if _demo_audio_ready:
+            return
+        from demo.fixtures import DEMO_CARDS, DEMO_DEVICE_STATUS
+
+        for card in DEMO_CARDS:
+            for endpoint in card.get("endpoints", []):
+                if endpoint.get("kind") != "sink":
+                    continue
+                name = str(endpoint["name"])
+                status = DEMO_DEVICE_STATUS.get(_demo_name_mac(name), {})
+                _demo_sink_volume[name] = int(status.get("volume", 50))
+                _demo_sink_muted[name] = bool(status.get("muted", False))
+                _demo_sink_suspended[name] = False
+        _demo_default_sink = next(iter(_demo_sink_volume), None)
+        _demo_audio_ready = True
+
+
+def _demo_local_sinks() -> list[Any]:
+    """The fixture sinks as ``LocalSink`` objects, with the live demo state."""
+    from sendspin_bridge.services.audio.sink_inventory import LocalSink
+
+    _demo_audio_state()
+    from demo.fixtures import DEMO_CARDS
+
+    result: list[LocalSink] = []
+    with _demo_audio_lock:
+        for card in DEMO_CARDS:
+            ports = card.get("ports") or []
+            port = next((item for item in ports if item.get("active")), ports[0] if ports else {})
+            for endpoint in card.get("endpoints", []):
+                if endpoint.get("kind") != "sink":
+                    continue
+                name = str(endpoint["name"])
+                result.append(
+                    LocalSink(
+                        name=name,
+                        description=str(port.get("description") or name),
+                        state="suspended" if _demo_sink_suspended.get(name) else "idle",
+                        sample_spec="s16le 2ch 48000Hz",
+                        muted=bool(_demo_sink_muted.get(name, False)),
+                        volume=int(_demo_sink_volume.get(name, 50)),
+                        active_port=str(port.get("name") or "") or None,
+                        active_port_available="available" if port.get("available", True) else "not available",
+                        identifiers={},
+                    )
+                )
+    return result
+
+
+def _demo_local_sources() -> list[Any]:
+    """The fixture sources as ``LocalSource`` objects."""
+    from demo.fixtures import DEMO_SOURCES
+    from sendspin_bridge.services.audio.sink_inventory import LocalSource
+
+    result: list[LocalSource] = []
+    for index, source in enumerate(DEMO_SOURCES):
+        raw_state = str(source.get("state") or "").strip().lower()
+        result.append(
+            LocalSource(
+                name=str(source["name"]),
+                description=str(source.get("description") or ""),
+                state=raw_state if raw_state in {"running", "idle", "suspended"} else "unknown",
+                sample_spec="s16le 2ch 44100Hz",
+                muted=False,
+                volume=100,
+                index=index,
+            )
+        )
+    return result
+
+
+def _demo_local_cards() -> list[Any]:
+    """The fixture cards as ``LocalCard`` objects, with their endpoints attached."""
+    from demo.fixtures import DEMO_CARDS
+    from sendspin_bridge.services.audio.sink_inventory import CardPort, CardProfile, LocalCard
+
+    sink_names = [sink.name for sink in _demo_local_sinks()]
+    source_names = [source.name for source in _demo_local_sources()]
+    result: list[LocalCard] = []
+    for index, card in enumerate(DEMO_CARDS):
+        card_name = str(card["name"])
+        profiles = tuple(
+            CardProfile(
+                name=str(profile.get("name", "")),
+                description=str(profile.get("description", "")),
+                available=bool(profile.get("available", True)),
+            )
+            for profile in card.get("profiles", [])
+            if profile.get("name")
+        )
+        ports = tuple(
+            CardPort(
+                name=str(port.get("name", "")),
+                description=str(port.get("description", "")),
+                available=bool(port.get("available", True)),
+                active=bool(port.get("active", False)),
+            )
+            for port in card.get("ports", [])
+            if port.get("name")
+        )
+        endpoints = {str(endpoint.get("name") or "") for endpoint in card.get("endpoints", [])}
+        card_mac = _demo_name_mac(card_name)
+        result.append(
+            LocalCard(
+                name=card_name,
+                driver=str(card.get("driver") or ""),
+                active_profile=str(card.get("active_profile") or "") or None,
+                profiles=profiles,
+                ports=ports,
+                sink_names=tuple(name for name in sink_names if name in endpoints),
+                source_names=tuple(name for name in source_names if _demo_name_mac(name) == card_mac),
+                index=index,
+            )
+        )
+    return result
+
+
+def _demo_audio_facts() -> Any:
+    """One ``AudioFacts`` assembled from the fixture cards, sinks and sources."""
+    from sendspin_bridge.services.hardware.inventory import CaptureFacts, build_audio_facts
+
+    sources = _demo_local_sources()
+    capture = (
+        CaptureFacts(kind="pulse_source", node=sources[0].name)
+        if sources
+        else CaptureFacts(kind="unavailable", reason="The demo stand has no capture source.")
+    )
+    return build_audio_facts(
+        _demo_local_cards(),
+        _demo_local_sinks(),
+        sources,
+        capture,
+        default_sink=_demo_default_sink,
+    )
+
+
+def _demo_invalidate_hardware() -> None:
+    from sendspin_bridge.services.hardware import inventory as _inventory
+
+    _inventory.clear_cache()
+
+
+def _demo_pulse_list_sinks() -> list[dict[str, Any]]:
+    """The audio server's sink list: connected demo speakers, with live volume/mute."""
+    from demo.fixtures import DEMO_DEVICE_STATUS
+
+    listed: list[dict[str, Any]] = []
+    for sink in _demo_local_sinks():
+        status = DEMO_DEVICE_STATUS.get(_demo_name_mac(sink.name), {})
+        if not status.get("bluetooth_connected"):
+            continue
+        if not status.get("bt_management_enabled", True):
+            continue
+        listed.append(
+            {
+                "name": sink.name,
+                "description": sink.description,
+                "volume": sink.volume,
+                "muted": sink.muted,
+            }
+        )
+    return listed
+
+
+def _demo_set_sink_volume(sink_name: str, volume_pct: int) -> bool:
+    _demo_audio_state()
+    with _demo_audio_lock:
+        _demo_sink_volume[sink_name] = int(volume_pct)
+    _demo_invalidate_hardware()
+    return True
+
+
+def _demo_set_sink_mute(sink_name: str, muted: object) -> bool:
+    _demo_audio_state()
+    with _demo_audio_lock:
+        _demo_sink_muted[sink_name] = bool(muted)
+    _demo_invalidate_hardware()
+    return True
+
+
+def _demo_suspend_sink(sink_name: str, suspend: bool) -> bool:
+    _demo_audio_state()
+    with _demo_audio_lock:
+        _demo_sink_suspended[sink_name] = bool(suspend)
+    _demo_invalidate_hardware()
+    return True
+
+
+def _demo_set_default_sink(sink_name: str) -> bool:
+    global _demo_default_sink
+    _demo_audio_state()
+    with _demo_audio_lock:
+        _demo_default_sink = sink_name
+    _demo_invalidate_hardware()
+    return True
+
+
+def _demo_install_audio() -> None:
+    """Point the audio helpers, the command state and the inventory at the demo stand.
+
+    Idempotent: ``install()`` calls it before the legacy routes bind their
+    imports, and ``install_inventory()`` calls it again so a test that only
+    installs the inventory still gets working commands.
+    """
+    from sendspin_bridge.services.audio import pulse as _sp
+
+    _demo_audio_state()
+    _sp.list_sinks = _demo_pulse_list_sinks  # type: ignore[assignment]
+    _sp.get_sink_description = lambda _name: "Demo audio output"  # type: ignore[assignment]
+    _sp.get_server_name = lambda: "pulseaudio (demo)"  # type: ignore[assignment]
+    _sp.set_sink_volume = _demo_set_sink_volume  # type: ignore[assignment]
+    _sp.get_sink_volume = lambda name: _demo_sink_volume.get(name, 50)  # type: ignore[assignment]
+    _sp.set_sink_mute = _demo_set_sink_mute  # type: ignore[assignment]
+    _sp.get_sink_mute = lambda name: _demo_sink_muted.get(name, False)  # type: ignore[assignment]
+    _sp.suspend_sink = _demo_suspend_sink  # type: ignore[assignment]
+    _sp.set_default_sink = _demo_set_default_sink  # type: ignore[assignment]
+
+    # The Default badge on the audio page comes from the server's own answer, so
+    # the demo has to answer it too — otherwise the stand shows no default at all.
+    async def _demo_aget_default_sink_name() -> str | None:
+        return _demo_default_sink
+
+    _sp.aget_default_sink_name = _demo_aget_default_sink_name  # type: ignore[assignment]
+    _sp.get_default_sink_name = lambda: _demo_default_sink  # type: ignore[assignment]
+
+
+def build_demo_config() -> dict[str, Any]:
+    """The canonical config demo mode seeds into its isolated config directory.
+
+    The fixtures are the legacy ``BLUETOOTH_DEVICES`` shape (they are the
+    screenshot stand's source of truth); the real migration turns them into
+    ``players`` exactly as it does for an operator's file, so demo mode never
+    carries a second config schema of its own.
+    """
+    from demo.fixtures import (
+        DEMO_ADAPTERS,
+        DEMO_DEVICES,
+        DEMO_MA_TOKEN,
+        DEMO_MA_URL,
+    )
+    from sendspin_bridge.config import CONFIG_SCHEMA_VERSION, migrate_config_payload
+
+    base: dict[str, Any] = {
+        "CONFIG_SCHEMA_VERSION": CONFIG_SCHEMA_VERSION,
+        "BLUETOOTH_DEVICES": deepcopy(DEMO_DEVICES),
+        "BLUETOOTH_ADAPTERS": deepcopy(DEMO_ADAPTERS),
+        "AUTH_ENABLED": False,
+        "CHECK_UPDATES": True,
+        "UPDATE_CHANNEL": "stable",
+        "AUTO_UPDATE": False,
+        "BRIDGE_NAME": os.getenv("BRIDGE_NAME") or "DEMO",
+        # Always inject canonical MA credentials in demo mode.
+        "MA_API_URL": DEMO_MA_URL,
+        "MA_API_TOKEN": DEMO_MA_TOKEN,
+        # Demo MA state and commands are fully simulated in-process.  Disable
+        # the production websocket monitor so bootstrap can never leak a real
+        # connection attempt to the intentionally fake demo-ma.local host.
+        "MA_WEBSOCKET_MONITOR": False,
+        "DUPLICATE_DEVICE_CHECK": False,
+        # The phone source is part of the stand: the Hardware page's source
+        # strip must be present, and the orchestrator's start call is served
+        # by the demo manager below.
+        "SENDSPIN_SOURCE": True,
+    }
+    return migrate_config_payload(base).normalized_config
+
+
+def _demo_source_node() -> str | None:
+    """The capture node the demo phone streams into, or ``None``."""
+    from demo.fixtures import DEMO_SOURCES
+
+    return str(DEMO_SOURCES[0]["name"]) if DEMO_SOURCES else None
+
+
+def _demo_publish_source(enabled: bool = True) -> None:
+    """Publish the demo phone source's runtime snapshot."""
+    from demo.fixtures import DEMO_BT_DEVICE_INFO
+    from sendspin_bridge.services.source import state as _source_state
+
+    node = _demo_source_node()
+    phone_mac = str(DEMO_BT_DEVICE_INFO[0]["mac"]) if DEMO_BT_DEVICE_INFO else None
+    _source_state.publish(
+        enabled=enabled,
+        state="streaming" if enabled else "off",
+        phone=node if enabled else None,
+        phone_mac=phone_mac if enabled else None,
+        paired_phone_mac=phone_mac if enabled else None,
+        streaming=enabled,
+        server="ws://demo-ma.local:8927/sendspin" if enabled else None,
+        ma_connected=enabled,
+        ma_paired=enabled,
+        ma_pairing_code=None,
+        ma_pairing_until=0.0,
+        ma_error=None,
+        error=None,
+    )
+
+
 def install() -> None:
     """Monkey-patch all hardware-dependent modules for demo mode.
 
-    Must be called at the very beginning of ``main()`` before any
-    BluetoothManager or SendspinClient instances are created and before
-    ``web_interface`` is imported (so that route modules pick up the
-    patched functions).
+    Must be called before the bridge's config is loaded and before any
+    BluetoothManager or SendspinClient instances are created.
     """
+    # ------------------------------------------------------------------
+    # 0. Isolate the config directory and seed it with the fixture stand
+    # ------------------------------------------------------------------
+    # The rest of the app keeps using the real config layer; only the path it
+    # reads and writes is redirected, so API saves, migrations and runtime
+    # state all behave exactly as they do in production.
+    import sendspin_bridge.config as _config_mod
+
+    _demo_config_dir = Path(os.getenv("SENDSPIN_DEMO_CONFIG_DIR") or "/tmp/sendspin-demo-config")
+    _demo_config_file = _demo_config_dir / "config.json"
+    os.environ["CONFIG_DIR"] = str(_demo_config_dir)
+    _config_mod.CONFIG_DIR = _demo_config_dir
+    _config_mod.CONFIG_FILE = _demo_config_file
+
+    def _seed_demo_config() -> None:
+        _config_mod.write_config_file(
+            build_demo_config(),
+            config_file=_demo_config_file,
+            config_dir=_demo_config_dir,
+        )
+
+    _seed_demo_config()
+
     # ------------------------------------------------------------------
     # 1. Patch BluetoothManager class
     # ------------------------------------------------------------------
     import sendspin_bridge.bluetooth.manager as bluetooth_manager
-    import sendspin_bridge.bridge.state as _st
+    import sendspin_bridge.services.bluetooth.adapter_names as _adapter_names
+    import sendspin_bridge.services.bluetooth.device_registry as _device_registry
+    import sendspin_bridge.services.lifecycle.async_job_state as _async_job_state
+    import sendspin_bridge.services.lifecycle.bridge_runtime_state as _bridge_runtime_state
+    import sendspin_bridge.services.music_assistant.ma_runtime_state as _ma_runtime_state
     from demo.bt_manager import DemoBluetoothManager
     from demo.fixtures import (
         DEMO_ADAPTER_NAMES,
@@ -45,7 +392,6 @@ def install() -> None:
         DEMO_BT_DEVICE_INFO,
         DEMO_DEVICE_STATUS,
         DEMO_DEVICES,
-        DEMO_DISPLAY_VERSION,
         DEMO_LOG_LINES,
         DEMO_MA_ALL_GROUPS,
         DEMO_MA_NAME_MAP,
@@ -60,6 +406,7 @@ def install() -> None:
         DEMO_UPDATE_INFO,
         _ma_now_playing_entry,
         demo_player_id_for_name,
+        demo_track_meta,
         get_demo_adapter,
     )
 
@@ -67,7 +414,6 @@ def install() -> None:
     _demo_state_lock = threading.RLock()
     _demo_runtime_scan_results = deepcopy(DEMO_SCAN_RESULTS)
     _demo_runtime_paired_devices = deepcopy(DEMO_PAIRED_DEVICES)
-    _demo_runtime_config: dict[str, Any] | None = None
     _canonical_bt_info_macs = {str(item["mac"]).upper() for item in DEMO_BT_DEVICE_INFO}
 
     def _demo_enabled() -> bool:
@@ -109,17 +455,18 @@ def install() -> None:
             return deepcopy(_demo_runtime_bt_device_info)
 
     def _current_demo_excluded_scan_macs() -> set[str]:
+        from sendspin_bridge.config import load_config
+        from sendspin_bridge.config.players import device_entries
+
         with _demo_state_lock:
-            configured_macs = {
-                str(device.get("mac") or "").upper()
-                for device in (_demo_runtime_config or {}).get("BLUETOOTH_DEVICES", [])
-                if str(device.get("mac") or "").strip()
-            }
             paired_macs = {
                 str(device.get("mac") or "").upper()
                 for device in _demo_runtime_paired_devices
                 if str(device.get("mac") or "").strip()
             }
+        configured_macs = {
+            str(device.get("mac") or "").upper() for device in device_entries(load_config()) if device.get("mac")
+        }
         return configured_macs | paired_macs
 
     def _find_demo_device(mac: str) -> dict[str, Any] | None:
@@ -131,7 +478,7 @@ def install() -> None:
                         return deepcopy(item)
         return None
 
-    _st.set_runtime_mode_info(
+    _bridge_runtime_state.set_runtime_mode_info(
         {
             "mode": "demo",
             "is_mocked": True,
@@ -174,12 +521,14 @@ def install() -> None:
             ],
         }
     )
-    _st.set_ma_api_credentials(DEMO_MA_URL, DEMO_MA_TOKEN)
-    _st.set_ma_server_version(str(DEMO_MA_SERVER_INFO["version"]))
-    _st.set_ma_groups(deepcopy(DEMO_MA_NAME_MAP), deepcopy(DEMO_MA_ALL_GROUPS))
-    _st.set_ma_connected(True)
-    _st.replace_ma_now_playing({queue_id: deepcopy(data) for queue_id, data in DEMO_MA_NOW_PLAYING.items()})
-    _st.set_update_available(deepcopy(DEMO_UPDATE_INFO))
+    _ma_runtime_state.set_ma_api_credentials(DEMO_MA_URL, DEMO_MA_TOKEN)
+    _ma_runtime_state.set_ma_server_version(str(DEMO_MA_SERVER_INFO["version"]))
+    _ma_runtime_state.set_ma_groups(deepcopy(DEMO_MA_NAME_MAP), deepcopy(DEMO_MA_ALL_GROUPS))
+    _ma_runtime_state.set_ma_connected(True)
+    _ma_runtime_state.replace_ma_now_playing(
+        {queue_id: deepcopy(data) for queue_id, data in DEMO_MA_NOW_PLAYING.items()}
+    )
+    _async_job_state.set_update_available(deepcopy(DEMO_UPDATE_INFO))
 
     demo_dbus_path = "/tmp/sendspin-demo-dbus.sock"
     try:
@@ -194,11 +543,6 @@ def install() -> None:
     import sendspin_bridge.bridge.client as _bridge_client_mod
 
     _bridge_client_mod.BluetoothManager = DemoBluetoothManager  # type: ignore[attr-defined]
-    # Also patch the already-imported name in __main__ (legacy sendspin_client.py path).
-    # When running as `python -m sendspin_bridge` __main__ has no BluetoothManager, skip.
-    _sc_mod = sys.modules.get("__main__")
-    if _sc_mod and hasattr(_sc_mod, "BluetoothManager"):
-        _sc_mod.BluetoothManager = DemoBluetoothManager  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------------
     # 2. Patch services.bluetooth
@@ -236,71 +580,15 @@ def install() -> None:
     _sbt.bt_remove_device = _demo_bt_remove_device
 
     # ------------------------------------------------------------------
-    # 3. Patch services.pulse (sync wrappers used by routes/api.py)
+    # 3. Patch services.pulse (the audio commands behind the Hardware page)
     # ------------------------------------------------------------------
-    import sendspin_bridge.services.audio.pulse as _sp
-
-    def _demo_status_for(mac: str) -> dict[str, Any]:
-        status = DEMO_DEVICE_STATUS.get(mac)
-        return status if isinstance(status, dict) else {}
-
-    _sp.list_sinks = lambda: [
-        {
-            "name": f"bluez_output.{str(d['mac']).replace(':', '_')}.1",
-            "description": d.get("player_name", d["mac"]),
-        }
-        for d in DEMO_DEVICES
-        if _demo_status_for(str(d["mac"])).get("bluetooth_connected")
-        and _demo_status_for(str(d["mac"])).get("bt_management_enabled", True)
-    ]
-    # Stateful sink volume/mute so API reads back correct values
-    _demo_sink_vol: dict[str, int] = {
-        f"bluez_output.{str(d['mac']).replace(':', '_')}.1": int(_demo_status_for(str(d["mac"])).get("volume", 100))
-        for d in DEMO_DEVICES
-    }
-    _demo_sink_mute: dict[str, bool] = {
-        f"bluez_output.{str(d['mac']).replace(':', '_')}.1": bool(_demo_status_for(str(d["mac"])).get("muted", False))
-        for d in DEMO_DEVICES
-    }
-
-    def _sp_set_volume(sink_name: str, volume_pct: int) -> bool:
-        _demo_sink_vol[sink_name] = volume_pct
-        return True
-
-    def _sp_get_volume(sink_name: str) -> int:
-        return _demo_sink_vol.get(sink_name, 100)
-
-    def _sp_set_mute(sink_name: str, muted: object) -> bool:
-        _demo_sink_mute[sink_name] = bool(muted)
-        return True
-
-    def _sp_get_mute(sink_name: str) -> bool:
-        return _demo_sink_mute.get(sink_name, False)
-
-    _sp.set_sink_volume = _sp_set_volume
-    _sp.get_sink_volume = _sp_get_volume
-    _sp.set_sink_mute = _sp_set_mute
-    _sp.get_sink_mute = _sp_get_mute
-    _sp.get_sink_description = lambda sink_name: "Demo BT Speaker"
-    _sp.get_server_name = lambda: "pulseaudio (demo)"
-
-    # Also patch names already imported into routes.api (from X import Y binds locally)
-    import sendspin_bridge.web.routes.api as _api_mod
-
-    _api_mod.set_sink_volume = _sp_set_volume
-    _api_mod.set_sink_mute = _sp_set_mute
-    _api_mod.get_sink_mute = _sp_get_mute
-
-    import sendspin_bridge.web.routes.api_status as _api_status_mod
-
-    _api_status_mod.get_server_name = _sp.get_server_name
-    _api_status_mod.list_sinks = _sp.list_sinks
+    # Volume/mute/suspend/default-sink state is shared with the Hardware page's
+    # audio half, so a command and a read describe the same sink.
+    _demo_install_audio()
 
     # ------------------------------------------------------------------
     # 4. Patch SendspinClient methods
     # ------------------------------------------------------------------
-    # Import directly so the patch works with both the legacy monolithic entry
-    # point (where SendspinClient lived in __main__) and `python -m sendspin_bridge`.
     import sendspin_bridge.bridge.client as _client_mod
 
     _SendspinClient = _client_mod.SendspinClient
@@ -352,6 +640,7 @@ def install() -> None:
                 "audio_format": initial.get("audio_format"),
                 "current_track": initial.get("current_track"),
                 "current_artist": initial.get("current_artist"),
+                **demo_track_meta(initial.get("current_track")),
                 "track_duration_ms": initial.get("track_duration_ms"),
                 "track_progress_ms": initial.get("track_progress_ms"),
                 "battery_level": initial.get("battery_level"),
@@ -407,8 +696,7 @@ def install() -> None:
             # Propagate to other group members (in real system MA does this via WS)
             gid = self.status.get("group_id")
             if gid:
-                with _st.clients_lock:
-                    peers = list(_st.clients)
+                peers = _device_registry.get_active_clients_snapshot()
                 for peer in peers:
                     if peer is not self and peer.status.get("group_id") == gid:
                         peer._update_status({"playing": is_play, "audio_streaming": is_play})
@@ -428,6 +716,8 @@ def install() -> None:
                 "audio_streaming": False,
                 "current_track": None,
                 "current_artist": None,
+                "current_album": None,
+                "track_color": None,
                 "audio_format": None,
                 "reanchoring": False,
                 "group_name": None,
@@ -446,19 +736,31 @@ def install() -> None:
     _SendspinClient.stop_sendspin = _demo_stop_sendspin
 
     # ------------------------------------------------------------------
-    # 5. Patch routes.api_bt (scan, paired, adapters)
+    # 5. Patch the Bluetooth use cases (discovery, pairing, adapters)
     # ------------------------------------------------------------------
-    import sendspin_bridge.web.routes.api_bt as _abt
+    # The v3 API reads BlueZ through application.bluetooth, not through the
+    # deleted Flask route module.  Patching the use cases keeps the job
+    # machinery, the adapter lease and the response models intact while the
+    # answers come from the fixture stand.
+    import sendspin_bridge.application.bluetooth as _app_bt
 
-    _original_run_bt_scan = _abt._run_bt_scan
-    _original_run_standalone_pair = _abt._run_standalone_pair
+    _original_scan = _app_bt._scan
+    _original_run_standalone_pair = _app_bt._run_standalone_pair
+    _demo_adapter_macs = [str(adapter["mac"]) for adapter in DEMO_ADAPTERS]
 
-    def _demo_run_bt_scan(job_id: str, adapter: str = "", audio_only: bool = True) -> None:
+    def _demo_list_bt_adapters(timeout: int = 5) -> list[str]:
+        return list(_demo_adapter_macs) if _demo_enabled() else _original_list_bt_adapters(timeout=timeout)
+
+    _sbt.list_bt_adapters = _demo_list_bt_adapters  # type: ignore[assignment]
+    _app_bt.list_bt_adapters = _demo_list_bt_adapters  # type: ignore[assignment]
+    # The adapter ids are synthetic hciN labels in fixture order; sysfs on a
+    # dev host would otherwise re-map them to whatever radio is installed.
+    _app_bt.build_hci_map = lambda: {}  # type: ignore[assignment]
+    _app_bt._last_scan_completed = 0.0
+
+    def _demo_scan(adapter: str, audio_only: bool) -> dict[str, Any]:
         if not _demo_enabled():
-            _original_run_bt_scan(job_id, adapter, audio_only)
-            return
-        from sendspin_bridge.bridge.state import finish_scan_job
-
+            return _original_scan(adapter, audio_only)
         time.sleep(1.5)
         selected_adapter = str(get_demo_adapter(adapter)["id"]) if adapter else ""
         excluded_macs = _current_demo_excluded_scan_macs()
@@ -477,47 +779,42 @@ def install() -> None:
                 entry.setdefault("supports_import", entry.get("audio_capable", True))
                 entry.setdefault("kind", "audio" if entry.get("audio_capable", True) else "other")
                 devices.append(entry)
-        finish_scan_job(
-            job_id,
-            {
-                "devices": devices,
-                "stats": {
-                    "total_candidates": len(devices),
-                    "returned_candidates": len(devices),
-                    "audio_candidates": sum(1 for item in devices if item.get("audio_capable", True)),
-                    "audio_only": audio_only,
-                },
+        return {
+            "devices": devices,
+            "stats": {
+                "total_candidates": len(devices),
+                "returned_candidates": len(devices),
+                "audio_candidates": sum(1 for item in devices if item.get("audio_capable", True)),
+                "audio_only": audio_only,
             },
-        )
+        }
 
     def _demo_run_standalone_pair(
-        job_id: str,
         mac: str,
         adapter: str,
         *,
-        quiesce: bool = False,
-        no_input_no_output_agent: bool | None = None,
-    ) -> None:
+        quiesce_adapter: bool = False,
+        no_input_no_output_agent: bool = False,
+        allow_hfp_profile: bool = False,
+    ) -> dict[str, Any]:
         if not _demo_enabled():
-            _original_run_standalone_pair(
-                job_id,
+            return _original_run_standalone_pair(
                 mac,
                 adapter,
-                quiesce=quiesce,
+                quiesce_adapter=quiesce_adapter,
                 no_input_no_output_agent=no_input_no_output_agent,
+                allow_hfp_profile=allow_hfp_profile,
             )
-            return
-        del quiesce, no_input_no_output_agent  # demo mode ignores per-pair flags
-        from sendspin_bridge.bridge.state import finish_scan_job
-
-        del adapter
+        del quiesce_adapter, no_input_no_output_agent, allow_hfp_profile
         nonlocal _demo_runtime_paired_devices, _demo_runtime_bt_device_info
         normalized = str(mac or "").strip().upper()
+        del adapter  # the demo stand pairs on whichever controller owns the device
         time.sleep(2.0)
         device = _find_demo_device(normalized)
         if not device:
-            finish_scan_job(job_id, {"success": False, "mac": normalized, "error": "Demo device not found"})
-            return
+            from sendspin_bridge.application.errors import UseCaseError
+
+            raise UseCaseError(422, "pairing_failed", "Demo device not found")
         with _demo_state_lock:
             existing = next(
                 (item for item in _demo_runtime_paired_devices if str(item.get("mac") or "").upper() == normalized),
@@ -536,307 +833,106 @@ def install() -> None:
                 )
             _demo_runtime_bt_device_info = _build_demo_bt_device_info(_demo_runtime_paired_devices)
         logger.info("[demo] Standalone pair %s: OK", normalized)
-        finish_scan_job(job_id, {"success": True, "mac": normalized})
+        return {"mac": normalized, "paired": True, "agent_telemetry": {}}
 
-    _abt._run_bt_scan = _demo_run_bt_scan
-    _abt._run_standalone_pair = _demo_run_standalone_pair
-    _original_api_bt_list_adapters = _abt.list_bt_adapters
-    _abt.list_bt_adapters = (  # type: ignore[assignment]
-        lambda timeout=5: (
-            [str(adapter["mac"]) for adapter in DEMO_ADAPTERS]
-            if _demo_enabled()
-            else _original_api_bt_list_adapters(timeout=timeout)
-        )
-    )
+    _app_bt._scan = _demo_scan
+    _app_bt._run_standalone_pair = _demo_run_standalone_pair
 
-    # Replace subprocess module reference in api_bt so that handlers
-    # calling subprocess.run(["bluetoothctl"], ...) get fake output.
-    class _DemoSubprocess:
-        """Intercept bluetoothctl subprocess calls in routes.api_bt."""
+    def _demo_list_adapters() -> list[dict[str, Any]]:
+        return [
+            {
+                "id": str(adapter["id"]),
+                "mac": str(adapter["mac"]),
+                "name": str(adapter["name"]),
+                "powered": bool(adapter.get("powered", True)),
+                "live_class": None,
+            }
+            for adapter in DEMO_ADAPTERS
+        ]
 
-        def __getattr__(self, name: str) -> Any:
-            return getattr(_real_subprocess, name)
+    _app_bt.list_adapters = _demo_list_adapters
 
-        def run(self, args: Any, *a: Any, **kw: Any) -> _real_subprocess.CompletedProcess:  # type: ignore[type-arg]
-            if not _demo_enabled():
-                return _real_subprocess.run(args, *a, **kw)
-            if args == ["bluetoothctl"]:
-                input_text = kw.get("input", "")
-                if "devices" in input_text:
-                    return self._paired_output()
-                if "show" in input_text:
-                    return self._adapter_output(input_text)
-                if "info " in input_text:
-                    return self._info_output(input_text)
-            if args == ["bluetoothctl", "list"]:
-                return self._adapter_list_output()
-            if args == ["bluetoothctl", "devices", "Paired"]:
-                return self._paired_devices_output()
-            if args == ["bluetoothctl", "--version"]:
-                return _real_subprocess.CompletedProcess(args, 0, stdout="bluetoothctl: 5.72-demo\n", stderr="")
-            if args == ["systemctl", "is-active", "bluetooth"]:
-                return _real_subprocess.CompletedProcess(args, 0, stdout="active\n", stderr="")
-            if args == ["systemctl", "restart", "sendspin-client"]:
-                _simulate_demo_restart()
-                return _real_subprocess.CompletedProcess(args, 0, stdout="demo restart complete\n", stderr="")
-            if args == ["pactl", "info"]:
-                return _real_subprocess.CompletedProcess(
-                    args,
-                    0,
-                    stdout="Server Name: pulseaudio (demo)\nDefault Sink: bluez_output.AA_BB_CC_DD_EE_01.1\n",
-                    stderr="",
-                )
-            if args == ["pactl", "list", "sink-inputs"]:
-                return self._sink_inputs_output()
-            if args == ["pulseaudio", "--version"]:
-                return _real_subprocess.CompletedProcess(args, 0, stdout="pulseaudio 17.0-demo\n", stderr="")
-            if args == ["pipewire", "--version"]:
-                return _real_subprocess.CompletedProcess(args, 127, stdout="", stderr="pipewire not installed\n")
-            if args[:3] == ["git", "describe", "--tags"]:
-                return _real_subprocess.CompletedProcess(args, 0, stdout=f"{DEMO_DISPLAY_VERSION}\n", stderr="")
-            return _real_subprocess.run(args, *a, **kw)
+    def _demo_known_devices(*, named_only: bool = True) -> list[dict[str, Any]]:
+        devices: list[dict[str, Any]] = []
+        for item in _current_demo_paired_devices():
+            mac = str(item.get("mac") or "").upper()
+            if not mac:
+                continue
+            if named_only and not item.get("name"):
+                continue
+            devices.append({"mac": mac, "name": str(item.get("name") or mac), "adapters": []})
+        return devices
 
-        def _paired_output(self) -> _real_subprocess.CompletedProcess:  # type: ignore[type-arg]
-            del self
-            lines = [f"Device {d['mac']} {d['name']}" for d in _current_demo_paired_devices()]
-            return _real_subprocess.CompletedProcess(["bluetoothctl"], 0, stdout="\n".join(lines), stderr="")
+    def _demo_device_info(mac: str, adapter: str = "") -> dict[str, Any]:
+        del adapter
+        normalized = str(mac or "").strip().upper()
+        info = next((item for item in _current_demo_bt_device_info() if item["mac"] == normalized), None)
+        if info is None:
+            return {"mac": normalized, "raw": []}
+        fields = {key: value for key, value in info.items() if key != "mac"}
+        raw = [f"Device {info['mac']} {info['name']}"] + [f"\t{key}: {value}" for key, value in fields.items()]
+        return {"mac": info["mac"], "raw": raw, **fields}
 
-        def _paired_devices_output(self) -> _real_subprocess.CompletedProcess:  # type: ignore[type-arg]
-            del self
-            lines = [f"Device {d['mac']} {d['name']}" for d in _current_demo_paired_devices()]
-            return _real_subprocess.CompletedProcess(
-                ["bluetoothctl", "devices", "Paired"], 0, stdout="\n".join(lines), stderr=""
-            )
-
-        @staticmethod
-        def _adapter_list_output() -> _real_subprocess.CompletedProcess:  # type: ignore[type-arg]
-            lines = []
-            for idx, adapter in enumerate(DEMO_ADAPTERS):
-                suffix = " [default]" if idx == 0 else ""
-                lines.append(f"Controller {adapter['mac']} {adapter['name']}{suffix}")
-            return _real_subprocess.CompletedProcess(["bluetoothctl", "list"], 0, stdout="\n".join(lines), stderr="")
-
-        @staticmethod
-        def _adapter_output(input_text: str) -> _real_subprocess.CompletedProcess:  # type: ignore[type-arg]
-            # Match both the legacy ``select <MAC>; show`` recipe and the
-            # new ``show <MAC>`` form ``services.bluetooth.get_adapter_alias``
-            # uses (issue #193 fix).  Falling back to the first DEMO_ADAPTER
-            # would re-introduce the alias-swap bug under demo mode.
-            selected = ""
-            for line in str(input_text).splitlines():
-                stripped = line.strip()
-                if stripped.startswith("select "):
-                    selected = stripped.split(" ", 1)[1].strip()
-                    break
-                if stripped.startswith("show "):
-                    selected = stripped.split(" ", 1)[1].strip()
-                    break
-            adapter_info = get_demo_adapter(selected)
-            mac = str(adapter_info["mac"])
-            name = str(adapter_info["name"])
-            powered = "yes" if adapter_info.get("powered", True) else "no"
-            pairable = "yes" if adapter_info.get("pairable", True) else "no"
-            discoverable = "yes" if adapter_info.get("discoverable", False) else "no"
-            stdout = (
-                f"Controller {mac} {name}\n"
-                f"\tPowered: {powered}\n"
-                f"\tAlias: {name}\n"
-                f"\tDiscoverable: {discoverable}\n"
-                f"\tPairable: {pairable}\n"
-            )
-            return _real_subprocess.CompletedProcess(["bluetoothctl"], 0, stdout=stdout, stderr="")
-
-        def _info_output(self, input_text: str) -> _real_subprocess.CompletedProcess:  # type: ignore[type-arg]
-            del self
-            selected_mac = ""
-            for line in str(input_text).splitlines():
-                if line.startswith("info "):
-                    selected_mac = line.split(" ", 1)[1].strip().upper()
-                    break
-            device = next(
-                (item for item in _current_demo_bt_device_info() if str(item.get("mac", "")).upper() == selected_mac),
-                None,
-            )
-            if not device:
-                return _real_subprocess.CompletedProcess(["bluetoothctl"], 0, stdout="", stderr="")
-            stdout = (
-                f"Device {device['mac']} {device['name']}\n"
-                f"\tPaired: {device.get('paired', 'yes')}\n"
-                f"\tBonded: {device.get('bonded', 'yes')}\n"
-                f"\tTrusted: {device.get('trusted', 'yes')}\n"
-                f"\tBlocked: {device.get('blocked', 'no')}\n"
-                f"\tConnected: {device.get('connected', 'no')}\n"
-                f"\tIcon: {device.get('icon', 'audio-card')}\n"
-            )
-            return _real_subprocess.CompletedProcess(["bluetoothctl"], 0, stdout=stdout, stderr="")
-
-        @staticmethod
-        def _sink_inputs_output() -> _real_subprocess.CompletedProcess:  # type: ignore[type-arg]
-            blocks = []
-            sink_input_id = 40
-            for device in DEMO_DEVICES:
-                mac = str(device["mac"])
-                status = DEMO_DEVICE_STATUS.get(mac, {})
-                if not status.get("playing"):
-                    continue
-                sink_input_id += 1
-                sink_name = f"bluez_output.{mac.replace(':', '_')}.1"
-                blocks.extend(
-                    [
-                        f"Sink Input #{sink_input_id}",
-                        f"Sink: {sink_name}",
-                        "State: RUNNING",
-                        "application.name = Sendspin Bridge",
-                        "application.process.binary = python3",
-                        f"media.name = {status.get('current_track', 'Demo Track')}",
-                        f"media.title = {status.get('current_artist', 'Demo Artist')}",
-                        "",
-                    ]
-                )
-            return _real_subprocess.CompletedProcess(
-                ["pactl", "list", "sink-inputs"], 0, stdout="\n".join(blocks).strip(), stderr=""
-            )
-
-    _demo_subprocess = _DemoSubprocess()
-    _abt.subprocess = _demo_subprocess  # type: ignore[assignment]
-    # services.bluetooth.get_adapter_alias (added in #193 fix) is now the
-    # path the /api/bt/adapters route uses, so the demo intercept must
-    # also patch services.bluetooth.subprocess — otherwise the helper
-    # falls back to a real bluetoothctl invocation that doesn't exist
-    # in the test runner and the endpoint returns hci-prefixed labels.
-    _sbt.subprocess = _demo_subprocess  # type: ignore[assignment]
-    _api_status_mod.subprocess = _demo_subprocess  # type: ignore[assignment]
-    _api_mod.subprocess = _demo_subprocess  # type: ignore[assignment]
-    # Fall back to api_config's _detect_runtime if a prior test's monkeypatch
-    # teardown stripped the re-imported alias from the api module (the
-    # `from X import Y` binding can disappear under pytest's restore logic
-    # if a sibling test set it with raising=False).
-    import sendspin_bridge.web.routes.api_config as _api_config_for_runtime
-
-    _original_api_detect_runtime = getattr(_api_mod, "_detect_runtime", _api_config_for_runtime._detect_runtime)
-    _api_mod._detect_runtime = lambda: "systemd" if _demo_enabled() else _original_api_detect_runtime()  # type: ignore[assignment]
-    _abt._last_scan_completed = 0.0
+    _app_bt.known_devices = _demo_known_devices
+    _app_bt.device_info = _demo_device_info
 
     # ------------------------------------------------------------------
     # 6. Patch state module
     # ------------------------------------------------------------------
-    _st.get_adapter_name = lambda mac: _adapter_names_by_mac.get(str(mac).upper())  # type: ignore[assignment]
+    _adapter_names.get_adapter_name = lambda mac: _adapter_names_by_mac.get(str(mac).upper())  # type: ignore[assignment]
 
     # ------------------------------------------------------------------
-    # 7. Inject demo devices + MA credentials into config
+    # 7. Config, runtime label, updates and the emulated restart
     # ------------------------------------------------------------------
-    from sendspin_bridge.config import load_config
+    # The config layer resolves CONFIG_FILE at call time, so redirecting the
+    # module global is enough for load_config/update_config/write_config_file
+    # everywhere.  ``application.config`` and the HA command helpers bound the
+    # value at import time and are redirected explicitly.
+    import sendspin_bridge.application.bridge_control as _bridge_control
+    import sendspin_bridge.application.config as _app_config
+    import sendspin_bridge.application.system as _app_system
+    import sendspin_bridge.services.bluetooth.bt_commands as _bt_commands
 
-    _cfg = load_config()
-    import sendspin_bridge.config as _config_mod
+    _app_config.CONFIG_FILE = _demo_config_file  # type: ignore[assignment]
+    _bt_commands.CONFIG_FILE = _demo_config_file  # type: ignore[assignment]
+    _original_detect_runtime = _app_config._detect_runtime
+    _app_config._detect_runtime = lambda: "systemd" if _demo_enabled() else _original_detect_runtime()  # type: ignore[assignment]
+    _original_system_detect_runtime = _app_system._detect_runtime
+    _app_system._detect_runtime = (  # type: ignore[assignment]
+        lambda: "systemd" if _demo_enabled() else _original_system_detect_runtime()
+    )
+    _original_bridge_detect_runtime = _bridge_control.detect_runtime
+    _bridge_control.detect_runtime = (  # type: ignore[assignment]
+        lambda: "systemd" if _demo_enabled() else _original_bridge_detect_runtime()
+    )
+    _original_detect_installation = _bridge_runtime_state.detect_installation_type
+    _bridge_runtime_state.detect_installation_type = (  # type: ignore[assignment]
+        lambda: "systemd" if _demo_enabled() else _original_detect_installation()
+    )
 
-    _original_load = _config_mod.load_config
-    _original_write_config_file = _config_mod.write_config_file
-    _original_update_config = _config_mod.update_config
-
-    def _build_demo_base_config() -> dict:
-        result = _original_load()
-        result["BLUETOOTH_DEVICES"] = deepcopy(DEMO_DEVICES)
-        result["BLUETOOTH_ADAPTERS"] = deepcopy(DEMO_ADAPTERS)
-        result["AUTH_ENABLED"] = False
-        result["CHECK_UPDATES"] = True
-        result["UPDATE_CHANNEL"] = "stable"
-        result["AUTO_UPDATE"] = False
-        if not result.get("BRIDGE_NAME"):
-            result["BRIDGE_NAME"] = "DEMO"
-        # Always inject canonical MA credentials in demo mode.
-        result["MA_API_URL"] = DEMO_MA_URL
-        result["MA_API_TOKEN"] = DEMO_MA_TOKEN
-        # Demo MA state and commands are fully simulated in-process.  Disable
-        # the production websocket monitor so bootstrap can never leak a real
-        # connection attempt to the intentionally fake demo-ma.local host.
-        result["MA_WEBSOCKET_MONITOR"] = False
-        result["DUPLICATE_DEVICE_CHECK"] = False
-        return result
-
-    _demo_canonical_config = _build_demo_base_config()
-    _demo_runtime_config = deepcopy(_demo_canonical_config)
-    _demo_config_dir = Path(os.getenv("SENDSPIN_DEMO_CONFIG_DIR") or "/tmp/sendspin-demo-config")
-    _demo_config_file = _demo_config_dir / "config.json"
-    os.environ["CONFIG_DIR"] = str(_demo_config_dir)
-    _config_mod.CONFIG_DIR = _demo_config_dir
-    _config_mod.CONFIG_FILE = _demo_config_file
-    if _sc_mod and hasattr(_sc_mod, "CONFIG_FILE"):
-        _sc_mod.CONFIG_FILE = _demo_config_file  # type: ignore[attr-defined]
-    bluetooth_manager.CONFIG_FILE = _demo_config_file  # type: ignore[attr-defined]
-    _sbt._CONFIG_FILE = _demo_config_file  # type: ignore[attr-defined]
-
-    def _reset_demo_runtime_state() -> None:
-        nonlocal \
-            _demo_runtime_config, \
-            _demo_runtime_scan_results, \
-            _demo_runtime_paired_devices, \
-            _demo_runtime_bt_device_info
-        with _demo_state_lock:
-            _demo_runtime_config = deepcopy(_demo_canonical_config)
-            _demo_runtime_scan_results = deepcopy(DEMO_SCAN_RESULTS)
-            _demo_runtime_paired_devices = deepcopy(DEMO_PAIRED_DEVICES)
-            _demo_runtime_bt_device_info = _build_demo_bt_device_info(_demo_runtime_paired_devices)
-
-    def _demo_load_config() -> dict:
-        if not _demo_enabled():
-            return _original_load()
-        with _demo_state_lock:
-            return deepcopy(_demo_runtime_config if _demo_runtime_config is not None else _demo_canonical_config)
-
-    def _demo_write_config_file(config: dict, *, config_file=None, config_dir=None) -> None:
-        if not _demo_enabled():
-            _original_write_config_file(config, config_file=config_file, config_dir=config_dir)
-            return
-        del config_file, config_dir
-        nonlocal _demo_runtime_config
-        with _demo_state_lock:
-            _demo_runtime_config = deepcopy(config)
-
-    def _demo_update_config(mutator) -> dict[str, Any] | None:
-        if not _demo_enabled():
-            return _original_update_config(mutator)
-        nonlocal _demo_runtime_config
-        with _demo_state_lock:
-            current = deepcopy(_demo_runtime_config if _demo_runtime_config is not None else _demo_canonical_config)
-            mutator(current)
-            _demo_runtime_config = current
-            return deepcopy(current)
-
-    _config_mod.load_config = _demo_load_config
-    _config_mod.write_config_file = _demo_write_config_file  # type: ignore[assignment]
-    _config_mod.update_config = _demo_update_config  # type: ignore[assignment]
-    if _sc_mod and hasattr(_sc_mod, "load_config"):
-        _sc_mod.load_config = _demo_load_config  # type: ignore[attr-defined]
-    import sendspin_bridge.bridge.orchestrator as _bridge_orchestrator
-    import sendspin_bridge.web.routes.api_config as _api_config_mod
-
-    _bridge_orchestrator.load_config = _demo_load_config
-    if hasattr(_bridge_orchestrator, "CONFIG_FILE"):
-        _bridge_orchestrator.CONFIG_FILE = _demo_config_file  # type: ignore[attr-defined]
-    _api_config_mod.load_config = _demo_load_config
-    _api_config_mod.CONFIG_FILE = _demo_config_file  # type: ignore[assignment]
-    _api_config_mod.write_config_file = _demo_write_config_file  # type: ignore[assignment]
-    _api_config_mod.update_config = _demo_update_config  # type: ignore[assignment]
-    _original_sync_ha_options = _api_config_mod._sync_ha_options
-    _original_read_log_lines = _api_config_mod._read_log_lines
-    _api_config_mod._sync_ha_options = (  # type: ignore[assignment]
+    _original_sync_ha_options = _app_config._sync_ha_options
+    _app_config._sync_ha_options = (  # type: ignore[assignment]
         lambda config: None if _demo_enabled() else _original_sync_ha_options(config)
     )
-    _abt.load_config = _demo_load_config
-    if hasattr(_abt, "CONFIG_FILE"):
-        _abt.CONFIG_FILE = _demo_config_file  # type: ignore[assignment]
-    _api_config_mod._read_log_lines = (  # type: ignore[assignment]
+    _original_read_log_lines = _app_system._read_log_lines
+    _app_system._read_log_lines = (  # type: ignore[assignment]
         lambda runtime, lines: (
             list(DEMO_LOG_LINES)[-lines:] if _demo_enabled() else _original_read_log_lines(runtime, lines)
         )
     )
-    _api_config_mod.subprocess = _demo_subprocess  # type: ignore[assignment]
+
+    def _reset_demo_runtime_state() -> None:
+        nonlocal _demo_runtime_scan_results, _demo_runtime_paired_devices, _demo_runtime_bt_device_info
+        with _demo_state_lock:
+            _demo_runtime_scan_results = deepcopy(DEMO_SCAN_RESULTS)
+            _demo_runtime_paired_devices = deepcopy(DEMO_PAIRED_DEVICES)
+            _demo_runtime_bt_device_info = _build_demo_bt_device_info(_demo_runtime_paired_devices)
+        _seed_demo_config()
 
     def _simulate_demo_restart() -> None:
         if not _demo_enabled():
             return
-        from sendspin_bridge.bridge.state import (
+        from sendspin_bridge.services.lifecycle.bridge_runtime_state import (
             complete_startup_progress,
             reset_startup_progress,
             update_startup_progress,
@@ -878,33 +974,33 @@ def install() -> None:
         complete_startup_progress(
             "Demo restart complete",
             details={
-                "active_clients": len(_st.clients),
+                "active_clients": len(_device_registry.get_active_clients_snapshot()),
                 "ma_monitor_enabled": True,
                 "demo_mode": True,
                 "emulated_restart": True,
             },
         )
 
-    def _demo_api_restart():
+    def _demo_restart_override() -> None:
         if not _demo_enabled():
-            return None
-        from flask import jsonify
+            return
 
         def _run_demo_restart() -> None:
             time.sleep(0.1)
             _simulate_demo_restart()
 
         threading.Thread(target=_run_demo_restart, daemon=True, name="demo-restart").start()
-        return jsonify({"success": True, "runtime": "systemd", "emulated": True})
 
-    _api_mod._restart_override = _demo_api_restart  # type: ignore[assignment]
+    _bridge_control.restart_override = _demo_restart_override
 
     # ------------------------------------------------------------------
     # 8. Patch diagnostics / bugreport helpers
     # ------------------------------------------------------------------
+    import sendspin_bridge.application.diagnostics as _diag
+
     def _demo_collect_subprocess_info() -> list[dict]:
         info = []
-        for idx, client in enumerate(_st.clients, start=1):
+        for idx, client in enumerate(_device_registry.get_active_clients_snapshot(), start=1):
             status = getattr(client, "status", {}) or {}
             is_running = (
                 client.is_running() if hasattr(client, "is_running") else bool(getattr(client, "_daemon_proc", None))
@@ -921,38 +1017,62 @@ def install() -> None:
                     "reconnect_attempt": status.get("reconnect_attempt", 0),
                     "last_error": status.get("last_error"),
                     "last_error_at": status.get("last_error_at"),
+                    "process_rss_mb": None,
                 }
             )
         return info
 
     def _demo_collect_preflight_status() -> dict:
+        """The host diagnostics probes against, answered by the fixture stand."""
+        paired = len(_current_demo_paired_devices())
         return {
+            "status": "ok",
+            "failed_collections": [],
+            "collections_status": {
+                "audio": {"status": "ok", "count": len(DEMO_DEVICES)},
+                "bluetooth": {"status": "ok", "count": paired},
+                "memory": {"status": "ok"},
+                "config_writable": {"status": "ok"},
+            },
             "platform": "demo",
             "audio": {
                 "system": "pulseaudio",
                 "socket": "unix:/tmp/sendspin-demo-pulse.sock",
+                "socket_exists": True,
+                "socket_reachable": True,
                 "sinks": len(DEMO_DEVICES),
+                "last_error": None,
             },
             "bluetooth": {
                 "controller": True,
                 "adapter": DEMO_ADAPTERS[0]["mac"],
-                "paired_devices": len(_current_demo_paired_devices()),
+                "paired_devices": paired,
+                "daemon": "active",
             },
             "dbus": True,
             "memory_mb": 512,
-            "version": _api_status_mod.VERSION,
+            "config_writable": {
+                "status": "ok",
+                "writable": True,
+                "remediation": None,
+                "config_dir": str(_demo_config_dir),
+                "uid": getattr(os, "getuid", lambda: 0)(),
+            },
+            "version": _diag.VERSION,
         }
 
-    _original_collect_preflight_status = _api_status_mod._collect_preflight_status
-    _api_status_mod._collect_preflight_status = (  # type: ignore[assignment]
+    _original_collect_preflight_status = _diag._collect_preflight_status
+    _diag._collect_preflight_status = (  # type: ignore[assignment]
         lambda: _demo_collect_preflight_status() if _demo_enabled() else _original_collect_preflight_status()
     )
-    _api_status_mod._collect_recent_logs = lambda n=100: list(DEMO_LOG_LINES)[-n:]
-    _original_collect_bt_device_info = _api_status_mod._collect_bt_device_info
-    _api_status_mod._collect_bt_device_info = (  # type: ignore[assignment]
+    # The sampler may have measured the real host before demo mode installed.
+    _diag.reset_preflight_probe()
+    _diag._collect_recent_logs = lambda n=100: list(DEMO_LOG_LINES)[-n:]  # type: ignore[assignment]
+    _original_collect_bt_device_info = _diag._collect_bt_device_info
+    _diag._collect_bt_device_info = (  # type: ignore[assignment]
         lambda: _current_demo_bt_device_info() if _demo_enabled() else _original_collect_bt_device_info()
     )
-    _api_status_mod._collect_subprocess_info = _demo_collect_subprocess_info
+    _diag._collect_subprocess_info = _demo_collect_subprocess_info  # type: ignore[assignment]
 
     # Never import the real audio modules in demo mode.  PortAudio probing can
     # block indefinitely on a headless host before we get a chance to patch
@@ -1017,8 +1137,7 @@ def install() -> None:
 
     def _sync_queue_state_to_clients(queue_id: str, now_playing: dict[str, object]) -> None:
         """Mirror demo queue changes back onto runtime device status fields."""
-        with _st.clients_lock:
-            peers = list(_st.clients)
+        peers = _device_registry.get_active_clients_snapshot()
         track_duration_ms = _seconds_value_to_ms(now_playing.get("duration"), None)
         track_progress_ms = _seconds_value_to_ms(now_playing.get("elapsed"), 0) or 0
         for peer in peers:
@@ -1027,6 +1146,7 @@ def install() -> None:
                     {
                         "current_track": now_playing.get("track"),
                         "current_artist": now_playing.get("artist"),
+                        **demo_track_meta(now_playing.get("track")),
                         "track_duration_ms": track_duration_ms,
                         "track_progress_ms": track_progress_ms,
                         "playing": now_playing.get("state") == "playing",
@@ -1041,13 +1161,13 @@ def install() -> None:
         async def run(self) -> None:
             import time as _time
 
-            _st.set_ma_connected(True)
+            _ma_runtime_state.set_ma_connected(True)
             # Populate initial now-playing
             for sg_id, np_data in DEMO_MA_NOW_PLAYING.items():
                 data = dict(np_data)
                 data["elapsed_updated_at"] = _time.time()
-                _st.set_ma_now_playing_for_group(sg_id, data)
-            _st.set_ma_server_version(str(DEMO_MA_SERVER_INFO["version"]))
+                _ma_runtime_state.set_ma_now_playing_for_group(sg_id, data)
+            _ma_runtime_state.set_ma_server_version(str(DEMO_MA_SERVER_INFO["version"]))
             logger.info("[demo] MA monitor connected (simulated)")
             # Keep alive
             while True:
@@ -1070,7 +1190,7 @@ def install() -> None:
         if not sg_id:
             return {"accepted": False, "queue_id": "", "error": "no queue available"}
 
-        np = _st.get_ma_now_playing_for_group(sg_id) or {}
+        np = _ma_runtime_state.get_ma_now_playing_for_group(sg_id) or {}
         queue_name = str(np.get("syncgroup_name") or sg_id)
         current_index = int(np.get("queue_index", 0) or 0)
         connected = bool(np.get("connected", True))
@@ -1116,7 +1236,7 @@ def install() -> None:
 
         accepted_at = _time.time()
         np["elapsed_updated_at"] = accepted_at
-        _st.set_ma_now_playing_for_group(sg_id, np)
+        _ma_runtime_state.set_ma_now_playing_for_group(sg_id, np)
         _sync_queue_state_to_clients(sg_id, np)
         logger.debug("[demo] queue cmd: %s value=%s → %s", action, value, sg_id)
         return {
@@ -1166,6 +1286,184 @@ def install() -> None:
         return payload
 
     _update_checker.check_latest_version = _demo_check_latest_version
-    _api_config_mod.check_latest_version = _demo_check_latest_version
+    _app_system.check_latest_version = _demo_check_latest_version  # type: ignore[assignment]
 
+    install_inventory()
     logger.info("🎭 Demo mode installed — all hardware interactions are simulated")
+
+
+def _demo_install_source() -> None:
+    """Point the phone source's runtime snapshot and lifecycle at the stand.
+
+    The read models (``/hardware``'s source strip and ``/status``) read the
+    source's runtime snapshot, and the orchestrator starts the real capture
+    server from config.  Publishing the fixture node and serving start/stop
+    locally keeps both surfaces truthful without opening a capture pipeline.
+    """
+    from sendspin_bridge.services.source import manager as _source_manager
+    from sendspin_bridge.services.source import state as _source_state
+
+    _demo_publish_source(True)
+
+    async def _demo_source_start(*_args: Any, **_kwargs: Any) -> dict[str, Any]:
+        _demo_publish_source(True)
+        return {"started": True, "server": "ws://demo-ma.local:8927/sendspin"}
+
+    async def _demo_source_stop() -> dict[str, Any]:
+        _demo_publish_source(False)
+        return {"started": False}
+
+    class _DemoSourceClient:
+        """The pairing surface the source panel uses, served by the stand."""
+
+        async def open_ma_pairing(self) -> dict[str, Any]:
+            return {"code": "12345678", "seconds_left": 300, "client_id": "demo"}
+
+        async def cancel_ma_pairing(self, *, forget: bool = False) -> None:
+            del forget
+            _demo_publish_source(True)
+
+    _source_manager.start = _demo_source_start  # type: ignore[assignment]
+    _source_manager.stop = _demo_source_stop  # type: ignore[assignment]
+    _source_manager.running = lambda: _source_state.snapshot().enabled  # type: ignore[assignment]
+    _source_manager.client = lambda: _DemoSourceClient()  # type: ignore[assignment]
+
+    # The pairing window normally opens discoverable/pairable mode through the
+    # real BlueZ agent.  The demo has no adapter to open, so it publishes the
+    # window on the same typed snapshot the status read uses: the strip counts
+    # down, the countdown survives a page reload, and "Stop pairing" closes it.
+    from demo.fixtures import DEMO_ADAPTERS
+    from sendspin_bridge.services.source import pairing as _source_pairing
+
+    async def _demo_open_window(seconds: int = _source_pairing.PAIRING_WINDOW_S) -> dict[str, Any]:
+        _source_state.publish(
+            pairing_until=time.time() + max(30, int(seconds)),
+            pairing_adapters=(str(DEMO_ADAPTERS[0]["mac"]),),
+            pairing_error=None,
+        )
+        return _source_pairing.pairing_status()
+
+    async def _demo_close_window() -> dict[str, Any]:
+        _source_state.publish(pairing_until=0.0, pairing_adapters=(), pairing_error=None)
+        return _source_pairing.pairing_status()
+
+    _source_pairing.open_window = _demo_open_window  # type: ignore[assignment]
+    _source_pairing.close_window = _demo_close_window  # type: ignore[assignment]
+
+
+def install_inventory() -> None:
+    """Point the hardware reader, the audio commands and the source at the demo fixtures.
+
+    The orchestrator installs this *after* the D-Bus resolver, so a later
+    ``set_bluez()`` cannot put the real host back in front of the page.  The
+    reader's refresh is replaced rather than its transport, so no bus and no
+    ``bluetoothctl`` is ever asked — the demo stand is the only answer.  The
+    audio helpers and the source runtime are installed here too: a test that
+    only wants the inventory still gets working volume, mute, suspend and
+    source reads.
+    """
+    from sendspin_bridge.services.hardware import inventory as _inventory
+
+    _demo_install_audio()
+    _demo_install_source()
+    _inventory._refresh = _demo_inventory_refresh
+    _inventory.clear_cache()
+
+
+def _demo_inventory_refresh():
+    """Build one :class:`InventoryRead` from the demo fixture stand."""
+    from datetime import UTC, datetime
+
+    from demo.fixtures import (
+        DEMO_ADAPTERS,
+        DEMO_BT_DEVICE_INFO,
+        DEMO_DEVICE_STATUS,
+        DEMO_DEVICES,
+    )
+    from sendspin_bridge.bluetooth.address import DeviceAddress
+    from sendspin_bridge.services.hardware import inventory as _inventory
+    from sendspin_bridge.services.hardware.capabilities import build_capabilities
+    from sendspin_bridge.services.hardware.inventory import (
+        ControllerFacts,
+        DeviceFacts,
+        InventoryRead,
+    )
+    from sendspin_bridge.services.hardware.roles import DeviceLink, infer_roles
+
+    def _yes(value: object) -> bool:
+        return str(value or "").strip().lower() in ("yes", "1", "true")
+
+    adapter_by_id = {str(adapter["id"]): adapter for adapter in DEMO_ADAPTERS}
+    adapter_for_device: dict[str, dict] = {}
+    for device in DEMO_DEVICES:
+        address = DeviceAddress.parse(device.get("mac"))
+        if address is None:
+            continue
+        adapter_for_device[address.colons] = adapter_by_id.get(str(device.get("adapter")), DEMO_ADAPTERS[0])
+
+    devices_by_adapter: dict[str, list[str]] = {}
+    devices: list[DeviceFacts] = []
+    for entry in DEMO_BT_DEVICE_INFO:
+        address = DeviceAddress.parse(entry.get("mac"))
+        if address is None:
+            continue
+        mac = address.colons
+        adapter = adapter_for_device.get(mac, DEMO_ADAPTERS[0])
+        devices_by_adapter.setdefault(str(adapter["id"]), []).append(mac)
+        status = DEMO_DEVICE_STATUS.get(mac, {})
+        connected = _yes(entry.get("connected"))
+        transport_state = "active" if connected and bool(status.get("audio_streaming")) else None
+        battery = status.get("battery_level")
+        rssi = status.get("rssi_dbm")
+        devices.append(
+            DeviceFacts(
+                mac=mac,
+                name=str(entry.get("name") or mac),
+                alias=str(entry.get("name") or mac),
+                paired=_yes(entry.get("paired")),
+                bonded=_yes(entry.get("bonded")),
+                trusted=_yes(entry.get("trusted")),
+                blocked=_yes(entry.get("blocked")),
+                connected=connected,
+                controller_macs=(str(adapter["mac"]).upper(),),
+                uuids=(),
+                modalias=None,
+                services_resolved=None,
+                battery_pct=int(battery) if isinstance(battery, int) else None,
+                rssi_delta_db=int(rssi) if isinstance(rssi, int) else None,
+                rssi_at=None,
+                transport_state=transport_state,
+                roles=tuple(infer_roles(DeviceLink(mac, transport_state=transport_state), (), None)),
+            )
+        )
+
+    controllers = [
+        ControllerFacts(
+            id=str(adapter["id"]),
+            id_synthetic=False,
+            mac=str(adapter["mac"]).upper(),
+            name=str(adapter["name"]),
+            alias=str(adapter["name"]),
+            powered=bool(adapter.get("powered", True)),
+            present=True,
+            class_of_device=None,
+            device_macs=tuple(devices_by_adapter.get(str(adapter["id"]), ())),
+        )
+        for adapter in DEMO_ADAPTERS
+    ]
+    return InventoryRead(
+        as_of=datetime.now(tz=UTC).isoformat(),
+        stale=False,
+        stale_after_s=int(_inventory._TTL_S),
+        capabilities=build_capabilities(
+            bluetooth=True,
+            dbus=True,
+            server_name="pulseaudio (demo)",
+            capture=True,
+            default_sink=True,
+        ),
+        controllers=tuple(controllers),
+        devices=tuple(devices),
+        degraded=(),
+        audio=_demo_audio_facts(),
+    )

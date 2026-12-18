@@ -26,30 +26,24 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 # Keys ``_sync_ha_options`` always pushes to Supervisor.  Keep this list
 # in sync with ``routes/api_config.py:_sync_ha_options``; the test below
 # checks every entry against every addon config.
+# Audio tuning and Music Assistant credentials left the add-on form: the web
+# UI owns them, so Supervisor must not mirror them back into options.json.
 ALWAYS_PUSHED_KEYS: tuple[str, ...] = (
     "sendspin_server",
     "sendspin_port",
     "bridge_name",
-    "ha_area_name_assist_enabled",
     "tz",
-    "pulse_latency_msec",
-    "startup_banner_grace_seconds",
-    "recovery_banner_grace_seconds",
-    "prefer_sbc_codec",
-    "disable_pa_rescue_streams",  # the one that broke in #user-report
-    "bt_check_interval",
-    "bt_max_reconnect_fails",
-    "ma_auto_silent_auth",
-    "bluetooth_devices",
-    "bluetooth_adapters",
 )
 
-# These keys are in ``_sync_ha_options`` but intentionally absent from
-# the schema because translate_ha_config doesn't read them back (the
-# HA-addon runtime hardcodes the underlying behaviour, e.g. AUTH_ENABLED
-# is always-on under HA addon mode).  Listed here so the diff against
-# ``_sync_ha_options`` is explicit and reviewable.
-INTENTIONALLY_NOT_IN_SCHEMA: tuple[str, ...] = ("auth_enabled",)
+# Settings owned by the Web UI or hardcoded in HA add-on runtime must stay
+# absent from the add-on's options/schema so Supervisor never overwrites them.
+INTENTIONALLY_NOT_IN_SCHEMA: tuple[str, ...] = (
+    "auth_enabled",
+    "ha_integration",
+    "bluetooth_adapters",
+    "bt_max_reconnect_fails",
+    "ha_area_name_assist_enabled",
+)
 
 ADDON_CONFIG_FILES: tuple[Path, ...] = (
     REPO_ROOT / "ha-addon" / "config.yaml",
@@ -88,32 +82,8 @@ def _read_section_keys(yaml_path: Path, section: str) -> set[str]:
     return keys
 
 
-def _major_version(version: str | None) -> int | None:
-    if not version:
-        return None
-    head = version.strip().lstrip("v").split(".", 1)[0]
-    return int(head) if head.isdigit() else None
-
-
-def _read_addon_version(yaml_path: Path) -> str | None:
-    for line in yaml_path.read_text().splitlines():
-        m = re.match(r'^version\s*:\s*["\']?([^"\'\s]+)["\']?', line)
-        if m:
-            return m.group(1)
-    return None
-
-
-def _skip_if_cross_major(addon_config: Path) -> None:
-    repo_major = _major_version((REPO_ROOT / "VERSION").read_text())
-    addon_version = _read_addon_version(addon_config)
-    addon_major = _major_version(addon_version)
-    if repo_major is not None and addon_major is not None and addon_major != repo_major:
-        pytest.skip(f"{addon_config.parent.name} is on v{addon_version} (major {addon_major}.x != repo {repo_major}.x)")
-
-
 @pytest.mark.parametrize("addon_config", ADDON_CONFIG_FILES, ids=lambda p: p.parent.name)
 def test_addon_config_options_section_includes_every_pushed_key(addon_config):
-    _skip_if_cross_major(addon_config)
     options_keys = _read_section_keys(addon_config, "options")
     missing = [k for k in ALWAYS_PUSHED_KEYS if k not in options_keys]
     assert not missing, (
@@ -125,7 +95,6 @@ def test_addon_config_options_section_includes_every_pushed_key(addon_config):
 
 @pytest.mark.parametrize("addon_config", ADDON_CONFIG_FILES, ids=lambda p: p.parent.name)
 def test_addon_config_schema_section_includes_every_pushed_key(addon_config):
-    _skip_if_cross_major(addon_config)
     schema_keys = _read_section_keys(addon_config, "schema")
     missing = [k for k in ALWAYS_PUSHED_KEYS if k not in schema_keys]
     assert not missing, (
@@ -137,7 +106,6 @@ def test_addon_config_schema_section_includes_every_pushed_key(addon_config):
 
 @pytest.mark.parametrize("addon_config", ADDON_CONFIG_FILES, ids=lambda p: p.parent.name)
 def test_intentionally_unmapped_keys_are_absent_from_schema(addon_config):
-    _skip_if_cross_major(addon_config)
     # Sanity check the documented exemptions list — if someone adds
     # ``auth_enabled`` to the schema in future, this test fires and the
     # exemption needs revisiting (and possibly a translate_ha_config

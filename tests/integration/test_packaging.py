@@ -169,6 +169,13 @@ def test_dependency_prs_build_and_smoke_test_the_docker_image():
     assert "scripts/check_container_runtime.py" in workflow
 
 
+def test_wheel_ships_the_bridge_package():
+    pyproject = tomllib.loads((Path(__file__).resolve().parents[2] / "pyproject.toml").read_text())
+    assert pyproject["tool"]["hatch"]["build"]["targets"]["wheel"]["packages"] == [
+        "src/sendspin_bridge",
+    ]
+
+
 def test_entrypoint_degrades_gracefully_without_optional_capabilities(tmp_path):
     """Least-privilege containers without CAP_NET_ADMIN/CAP_NET_RAW must still start (#607)."""
     import os

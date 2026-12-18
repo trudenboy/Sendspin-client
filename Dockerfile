@@ -15,10 +15,19 @@ FROM ghcr.io/astral-sh/uv:0.13.17 AS uv-default
 # the same pinned uv version from its PyPI armv7 wheel instead.
 # Selected by passing --build-arg UV_STAGE=uv-armv7 in the release workflow.
 FROM python:3.13-slim AS uv-armv7
-RUN pip install --no-cache-dir --root-user-action=ignore "uv==0.13.13" && \
+RUN pip install --no-cache-dir --root-user-action=ignore "uv==0.13.17" && \
     cp "$(command -v uv)" /uv
 
 FROM ${UV_STAGE} AS uv-source
+
+# The web UI (Vue SPA). JavaScript is architecture-independent, so it is
+# built once on the build host and copied into every platform's image.
+FROM --platform=$BUILDPLATFORM node:22.20.0-slim AS ui
+WORKDIR /ui
+COPY ui/package.json ui/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY ui/ ./
+RUN npm run build
 
 FROM python:3.13-slim AS builder
 
@@ -71,6 +80,7 @@ RUN if [ "${TARGETARCH}${TARGETVARIANT}" = "armv7" ]; then \
 # /install prefix the runtime stage will pick up via `COPY --from=builder`.
 # --no-deps because everything is already in layer 1.
 COPY src/ /build/src/
+COPY --from=ui /ui/dist /build/src/sendspin_bridge/spa
 COPY pyproject.toml VERSION /build/
 RUN uv pip install --system --no-cache --no-deps --prefix=/install /build
 
@@ -125,7 +135,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && if [ "${TARGETARCH}${TARGETVARIANT}" = "armv7" ]; then \
         apt-get install -y --no-install-recommends \
-            libjpeg62-turbo libpng16-16t64 libtiff6 libwebp7 libfreetype6; \
+            libjpeg62-turbo libpng16-16t64 libtiff6 libwebp7 libfreetype6 \
+            libopenblas0-pthread libgfortran5 libatomic1 libwebpdemux2 libavif16 libopenjp2-7 liblcms2-2; \
     fi \
     && rm -rf /var/lib/apt/lists/*
 

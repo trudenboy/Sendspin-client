@@ -32,8 +32,9 @@ from sendspin_bridge.bluetooth.reconnect_policy import (
     ReleaseManagement,
     TryAdapterRecovery,
 )
-from sendspin_bridge.bluetooth.uuids import A2DP_SINK_UUID, AUDIO_SINK_UUIDS
+from sendspin_bridge.bluetooth.uuids import A2DP_SINK_UUID, A2DP_SOURCE_UUID, AUDIO_SINK_UUIDS, describe_uuids
 from sendspin_bridge.services.bluetooth import COMMON_BT_PAIR_PINS, bt_rssi_mgmt
+from sendspin_bridge.services.bluetooth.headset import owns_link
 
 # v2.63.0-rc.7 — RSSI background refresh restored via the kernel mgmt
 # socket (``MGMT_OP_GET_CONN_INFO`` opcode 0x0031), wrapped in
@@ -84,10 +85,30 @@ _AUTO_RECLAIM_QUIET_S = 60.0
 # (6x safety margin so transient mgmt contention doesn't grey out
 # every chip).
 _RSSI_REFRESH_INTERVAL_S = 5.0
+# A link with no audio sink is reconnected at most this often (#476): a speaker that
+# never offers a sink must not loop.
+SINK_RECONNECT_TRIES = 2
+SINK_RECONNECT_WINDOW_S = 600.0
 # After this many consecutive failed connect attempts where BlueZ has no current
 # device object, force-remove the stale BlueZ entry so the next reconnect cycle
 # can escalate to pair_device (KALLSUP-class loop, #162).
 _PAIRED_UNKNOWN_THRESHOLD = 3
+
+# BlueZ answers that say "not now" rather than "no": the request may work a
+# moment later (another connect still running, the adapter busy, no reply).
+_TRANSIENT_PROFILE_ERRORS = ("inprogress", "in progress", "busy", "timeout", "timed out", "noreply", "no reply")
+
+# #476: right after pairing an Echo answers the sink request with
+# ``br-connection-busy`` and accepts it a few seconds later. Retry on this
+# schedule (seconds) while the link stays up; exhausting it means this
+# connection refuses to be a speaker.
+_EARLY_FLIP_RETRY_DELAYS_S = (0.5, 1.0, 2.0, 4.0, 8.0)
+
+
+def _is_transient_profile_refusal(reason: str | None) -> bool:
+    """Is a refused ConnectProfile worth retrying shortly (#476)?"""
+    text = (reason or "").lower()
+    return any(marker in text for marker in _TRANSIENT_PROFILE_ERRORS)
 
 
 def install_dbus_hci_resolver(transport_factory=None) -> None:
@@ -138,6 +159,7 @@ class BluetoothManager:
         prefer_sbc: bool = False,
         check_interval: int = 10,
         max_reconnect_fails: int = 0,
+        allow_hfp: bool = False,
         on_sink_found: Callable[[str, int | None], None] | None = None,
         on_connected: Callable[[], None] | None = None,
         on_disconnected: Callable[[], None] | None = None,
@@ -187,6 +209,27 @@ class BluetoothManager:
         self.last_check: float = 0
         # Experimental sink-recovery flags (off by default; enabled per-bridge via config)
         self._enable_a2dp_dance = bool(enable_a2dp_dance)
+        # Per-speaker permission for the headset (HFP/HSP) card profile. Off by
+        # default: playback stays A2DP and the card is switched back when
+        # PipeWire restores a saved headset profile (#476 follow-up).
+        self.allow_hfp = bool(allow_hfp)
+        # The early role flip (#476) runs once per connection, from whichever
+        # path sees the link first: the connect loop or the monitor.
+        # Held for the whole attempt, so a caller that may wait can.  The
+        # attempt is keyed to the connection transition it was made on.
+        self._early_flip_lock = threading.Lock()
+        self._early_flip_seq: int | None = None
+        # A link that came up without an audio sink is disconnected once and reconnected so the
+        # role flip and the profile switch run again (#476), bounded per window.
+        self._sink_reconnect_tries = 0
+        self._sink_reconnect_since = 0.0
+        # When a transient refusal or unknown services leave the flip pending,
+        # this is when to ask again (monotonic) and how far down the back-off
+        # ladder we are. Both reset on every connection transition.
+        self._early_flip_retry_at: float | None = None
+        self._early_flip_retry_index = 0
+        # Why the last late role flip was refused (None: accepted or not run).
+        self._last_role_flip_refusal: str | None = None
         self._enable_pa_module_reload = bool(enable_pa_module_reload)
         # EXPERIMENTAL_ADAPTER_AUTO_RECOVERY — gates the last-ditch
         # bluetooth-auto-recovery ladder call in _handle_reconnect_failure.
@@ -234,7 +277,7 @@ class BluetoothManager:
         self.paired: bool | None = None
         self._connect_lock = threading.Lock()  # prevents concurrent connect_device() calls
         self._cancel_reconnect = threading.Event()
-        self._standby_wake_event: asyncio.Event | None = None  # set by _wake_from_standby to unblock monitor
+        self._standby_wake_event: asyncio.Event | None = None  # set by wake_from_standby to unblock monitor
         # Counts consecutive connect_device() failures where BlueZ has no
         # current device object (is_device_paired() returns None). After
         # _PAIRED_UNKNOWN_THRESHOLD consecutive observations we force-remove
@@ -245,6 +288,9 @@ class BluetoothManager:
         # link without one is not a recovered speaker: a JBL PartyBox powered
         # off on mains accepts the ACL link and never offers A2DP (#414).
         self.audio_sink_ready = False
+        self.a2dp_available: bool | None = None
+        self.hfp_available: bool | None = None
+        self.profile_mode: str = "unknown"
         # Reconnect attempts since the speaker last had a sink. Lives here,
         # not in the monitor cycle, because a sinkless "successful" connect
         # ends the cycle and would otherwise restart the count every time.
@@ -746,17 +792,121 @@ class BluetoothManager:
 
     def configure_bluetooth_audio(self) -> bool:
         """Configure host's PipeWire/PulseAudio to use the Bluetooth device as audio output"""
+        from sendspin_bridge.services.bluetooth.headset import get_headset_profiles
+
+        with get_headset_profiles().automatic_audio(self.mac_address) as allowed:
+            return self._configure_bluetooth_audio_owned() if allowed else False
+
+    def _recover_sink_after_connect(self) -> bool:
+        """Ask a freshly connected speaker for an A2DP sink, and prove it.
+
+        The role flip and the disconnect/reconnect dance change profiles and
+        can drop the link, so the whole recovery runs under the Source feed's
+        automatic-audio fence: while a capture owns the card, the fenced
+        configure's ``False`` means "not ours to try", never "no sink", and the
+        dance must not tear a live HFP call down.
+        """
+        from sendspin_bridge.services.bluetooth.headset import get_headset_profiles
+
+        with get_headset_profiles().automatic_audio(self.mac_address) as allowed:
+            if not allowed:
+                logger.debug(
+                    "[%s] Link is owned by the Source capture — leaving its profile alone",
+                    self.device_name,
+                )
+                return False
+            # Workaround for bluez/bluez#1922 (5.86 dual-role A2DP regression):
+            # after the generic Connect() succeeds, also ask BlueZ explicitly
+            # for A2DP Sink. On an unaffected stack this is a cheap no-op
+            # ("AlreadyConnected"); on the buggy path it can force the sink
+            # profile to register where auto-select failed.
+            self._force_a2dp_sink_profile()
+            if self._abort_connect_if_cancelled():
+                return False
+            # Configure audio routing. If no sink appears (same regression
+            # class) try one disconnect→reconnect dance before surrendering
+            # — some users report the profile registers on the 2nd connect.
+            # The dance is experimental/opt-in because on some headless setups
+            # it hurts more than it helps (see #174 / forum #78).
+            sink_ok = self.configure_bluetooth_audio()
+            if owns_link(self.mac_address):
+                # A capture took the card while the configure ran; its drain is
+                # waiting for this lock. The profile belongs to it now.
+                logger.debug(
+                    "[%s] Source capture took the link during configuration — leaving it alone",
+                    self.device_name,
+                )
+                return False
+            if (
+                not sink_ok
+                and self._enable_a2dp_dance
+                and self._a2dp_dance_remaining > 0
+                and not self._abort_connect_if_cancelled()
+            ):
+                self._a2dp_dance_remaining -= 1
+                # A speaker that streams to the host instead (#476) gets
+                # its roles swapped first; the dance is the fallback.
+                dual_role = self._is_dual_role_speaker()
+                self._last_role_flip_refusal = None
+                flipped = self._a2dp_role_flip(dual_role)
+                if flipped:
+                    sink_ok = self.configure_bluetooth_audio()
+                if not sink_ok and not self._abort_connect_if_cancelled():
+                    skip_reason = self._dance_skip_reason(dual_role, flipped)
+                    if skip_reason:
+                        logger.warning(
+                            "[%s] Skipping the disconnect/reconnect dance: %s",
+                            self.device_name,
+                            skip_reason,
+                        )
+                    elif self._a2dp_recovery_dance():
+                        sink_ok = self.configure_bluetooth_audio()
+            # Last resort: reload module-bluez5-discover to force PA to
+            # re-publish the bluez_card/bluez_sink hierarchy. Gated on its
+            # own experimental flag because it briefly drops every other
+            # active BT sink on the bridge.
+            if (
+                not sink_ok
+                and self._enable_pa_module_reload
+                and not self._abort_connect_if_cancelled()
+                and self._reload_pa_bluez5_module()
+            ):
+                sink_ok = self.configure_bluetooth_audio()
+            return sink_ok
+
+    def _configure_bluetooth_audio_owned(self) -> bool:
         if self._reconnect_cancelled():
             return False
-        self.audio_sink_ready = bt_audio.configure_bluetooth_audio(
+        profile = bt_audio.card_profile_state(DeviceAddress.require(self.mac_address).underscores)
+        if profile is not None:
+            self.a2dp_available = profile.a2dp_available
+            self.hfp_available = profile.hfp_available
+            self.profile_mode = profile.mode
+        # #476: with an Echo the card sits in ``a2dp_source`` (or ``off``) and
+        # ``pactl set-card-profile a2dp_sink`` answers "Input/output error"
+        # until BlueZ has connected the sink profile. Ask for it first — this
+        # is also the path a reconnect takes, which never sees the connect
+        # loop's early flip. UUIDs may still be unknown here; the card itself
+        # is proof enough that a sink is expected.
+        if self.connected and self.early_role_flip_pending:
+            self.early_a2dp_role_flip(allow_unknown_uuids=True)
+        ready = bt_audio.configure_bluetooth_audio(
             mac_address=self.mac_address,
             prefer_sbc=self.prefer_sbc,
             on_sink_found=self.on_sink_found,
             host=self.host,
             wait_with_cancel=self._wait_with_cancel,
             device=self.device,
+            link_alive=self.is_device_connected,
+            allow_hfp=self.allow_hfp,
             logger=logger,
         )
+        profile = bt_audio.card_profile_state(DeviceAddress.require(self.mac_address).underscores)
+        if profile is not None:
+            self.a2dp_available = profile.a2dp_available
+            self.hfp_available = profile.hfp_available
+            self.profile_mode = profile.mode
+        self.audio_sink_ready = bool(ready and (profile is None or profile.a2dp_available or self.allow_hfp))
         return self.audio_sink_ready
 
     def connect_device(self) -> bool:
@@ -790,6 +940,13 @@ class BluetoothManager:
             self._paired_unknown_count = 0
             if self._abort_connect_if_cancelled():
                 return False
+            if owns_link(self.mac_address):
+                # The Source feed owns the card (HFP microphone, or a restore
+                # in flight): its profile is not ours to flip or reconfigure.
+                logger.debug("[%s] Link is owned by the Source capture — leaving its profile alone", self.device_name)
+                return True
+            # An Echo that connected on its own (#476).
+            self.early_a2dp_role_flip(wait=2.0)
             # Ensure audio is configured
             self.configure_bluetooth_audio()
             return not self._abort_connect_if_cancelled()
@@ -834,6 +991,20 @@ class BluetoothManager:
                 self._paired_unknown_count = 0
                 if self._abort_connect_if_cancelled():
                     return False
+                if owns_link(self.mac_address):
+                    # A call was already running when the link came back: the
+                    # Source feed keeps the card on HFP and restores A2DP (and
+                    # the Player) itself. Nothing here is ours to change.
+                    logger.debug(
+                        "[%s] Link is owned by the Source capture — leaving its profile alone", self.device_name
+                    )
+                    return True
+                # A dual-role speaker (an Echo, #476) picks its role as the
+                # link comes up: ask for its sink before it opens its own
+                # source stream towards the host.
+                self.early_a2dp_role_flip(wait=2.0)
+                if self._abort_connect_if_cancelled():
+                    return False
                 # Wait (up to 10s) for BlueZ to finish SDP resolution before
                 # poking audio. Prevents all downstream profile/sink work from
                 # racing an uninitialized Device1. Non-blocking: we proceed
@@ -852,40 +1023,16 @@ class BluetoothManager:
                     )
                 if self._abort_connect_if_cancelled():
                     return False
-                # Workaround for bluez/bluez#1922 (5.86 dual-role A2DP regression):
-                # after the generic Connect() succeeds, also ask BlueZ explicitly
-                # for A2DP Sink. On an unaffected stack this is a cheap no-op
-                # ("AlreadyConnected"); on the buggy path it can force the sink
-                # profile to register where auto-select failed.
-                self._force_a2dp_sink_profile()
-                if self._abort_connect_if_cancelled():
-                    return False
-                # Configure audio routing. If no sink appears (same regression
-                # class) try one disconnect→reconnect dance before surrendering
-                # — some users report the profile registers on the 2nd connect.
-                # The dance is experimental/opt-in because on some headless setups
-                # it hurts more than it helps (see #174 / forum #78).
-                sink_ok = self.configure_bluetooth_audio()
-                if (
-                    not sink_ok
-                    and self._enable_a2dp_dance
-                    and self._a2dp_dance_remaining > 0
-                    and not self._abort_connect_if_cancelled()
-                ):
-                    self._a2dp_dance_remaining -= 1
-                    if self._a2dp_recovery_dance():
-                        sink_ok = self.configure_bluetooth_audio()
-                # Last resort: reload module-bluez5-discover to force PA to
-                # re-publish the bluez_card/bluez_sink hierarchy. Gated on its
-                # own experimental flag because it briefly drops every other
-                # active BT sink on the bridge.
-                if (
-                    not sink_ok
-                    and self._enable_pa_module_reload
-                    and not self._abort_connect_if_cancelled()
-                    and self._reload_pa_bluez5_module()
-                ):
-                    sink_ok = self.configure_bluetooth_audio()
+                # Which roles the speaker offers — an Echo lists Audio Source
+                # next to Audio Sink — so a "missing sink" report shows it.
+                logger.info(
+                    "[%s] Speaker offers: %s",
+                    self.device_name,
+                    describe_uuids(self.device.uuids_blocking()),
+                )
+                # No usable sink here is not a connect failure: the monitor
+                # decides what that means once this returns (#476).
+                self._recover_sink_after_connect()
                 return not self._abort_connect_if_cancelled()
 
         excerpt = connect_result.detail
@@ -1021,8 +1168,12 @@ class BluetoothManager:
             self.connected = value
             if not value:
                 self.audio_sink_ready = False
+                self.profile_mode = "unknown"
             self._transition_seq += 1
             sequence = self._transition_seq
+            # A new connection gets a fresh early-flip retry ladder; a link
+            # that just dropped must not keep a retry scheduled.
+            self._clear_early_flip_retry()
         # The sampled host probe (paired devices, sinks) is stale from here on.
         from sendspin_bridge.services.diagnostics import preflight_status
 
@@ -1093,6 +1244,233 @@ class BluetoothManager:
                 direction,
                 exc,
             )
+
+    def _is_dual_role_speaker(self) -> bool:
+        """Does the speaker list both Audio Source and Audio Sink (an Echo, #476)?"""
+        uuids = {uuid.lower() for uuid in self.device.uuids_blocking()}
+        return A2DP_SOURCE_UUID in uuids and A2DP_SINK_UUID in uuids
+
+    @property
+    def connect_in_progress(self) -> bool:
+        """Is a bridge-started connect running (it owns the early role flip then)?"""
+        return self._connect_lock.locked()
+
+    def _connect_sink_profile_logged(self, label: str) -> bool:
+        """``ConnectProfile(Audio Sink)``, with its outcome logged under *label*."""
+        connected = self.device.connect_profile_blocking(A2DP_SINK_UUID)
+        logger.warning(
+            "[%s] %s: %s",
+            self.device_name,
+            label,
+            "accepted" if connected else f"refused ({self.device.last_error or 'no reason given'})",
+        )
+        return connected
+
+    @property
+    def sink_recovery_enabled(self) -> bool:
+        """Whether a sinkless link may be reconnected once (#476)."""
+        return self._enable_a2dp_dance
+
+    def request_sink_reconnect(self) -> bool:
+        """Drop a link that has no audio sink so the next attempt can get one.
+
+        Returns whether the disconnect was made. At most ``SINK_RECONNECT_TRIES`` per
+        ``SINK_RECONNECT_WINDOW_S``: a speaker that simply has no sink profile must not loop.
+        """
+
+        if owns_link(self.mac_address):
+            # The Source feed owns the card (HFP microphone, or a restore in
+            # flight); dropping the link here would end the call.
+            logger.debug(
+                "[%s] Not reconnecting for a missing sink — the Source feed owns this link",
+                self.device_name,
+            )
+            return False
+        now = time.monotonic()
+        if now - self._sink_reconnect_since > SINK_RECONNECT_WINDOW_S:
+            self._sink_reconnect_since = now
+            self._sink_reconnect_tries = 0
+        if self._sink_reconnect_tries >= SINK_RECONNECT_TRIES:
+            logger.warning("[%s] Still no audio sink; not reconnecting again for a while", self.device_name)
+            return False
+        self._sink_reconnect_tries += 1
+        logger.info(
+            "[%s] Link is up without an audio sink — reconnecting to ask for the sink profile", self.device_name
+        )
+        return self.disconnect_device()
+
+    @property
+    def early_role_flip_pending(self) -> bool:
+        """Is the early role flip on and not yet made for the current connection?"""
+        return self._enable_a2dp_dance and self._early_flip_seq != self._transition_seq
+
+    @property
+    def early_flip_retry_delay(self) -> float | None:
+        """Seconds until the next early-flip retry, or ``None`` when none is due.
+
+        A transient refusal (BlueZ busy right after pairing) or unknown
+        services leave the flip pending; the monitor re-asks when this
+        reaches zero (#476).
+        """
+        if self._early_flip_retry_at is None or not self.early_role_flip_pending:
+            return None
+        return max(0.0, self._early_flip_retry_at - time.monotonic())
+
+    @property
+    def early_flip_retry_due(self) -> bool:
+        """Is a scheduled early-flip retry due now (#476)?"""
+        delay = self.early_flip_retry_delay
+        return delay is not None and delay <= 0.0
+
+    def _schedule_early_flip_retry(self) -> float | None:
+        """Ask again after a growing pause; ``None`` once the ladder is spent."""
+        if self._early_flip_retry_index >= len(_EARLY_FLIP_RETRY_DELAYS_S):
+            self._early_flip_retry_at = None
+            return None
+        delay = _EARLY_FLIP_RETRY_DELAYS_S[self._early_flip_retry_index]
+        self._early_flip_retry_index += 1
+        self._early_flip_retry_at = time.monotonic() + delay
+        return delay
+
+    def _clear_early_flip_retry(self) -> None:
+        self._early_flip_retry_at = None
+        self._early_flip_retry_index = 0
+
+    def early_a2dp_role_flip(self, *, wait: float = 0.0, allow_unknown_uuids: bool = False) -> bool:
+        """Ask a dual-role speaker for its sink as soon as the link is up.
+
+        An Echo picks its role per connection; once it has opened its own
+        source stream towards the host it refuses the sink (#476). Asking
+        right after ``Connected`` — before SDP resolution and the sink lookup
+        — gives it the chance to pick the speaker role. The source profile is
+        left alone. Only with the experimental sink recovery on, and once per
+        connection: the connect loop and the monitor both call it, whichever
+        sees the link first wins. The attempt is not used up while BlueZ does
+        not know the speaker's services yet, nor when the refusal is
+        transient (in progress, busy, no reply): both schedule a retry.
+
+        *allow_unknown_uuids* asks anyway when BlueZ has not resolved the
+        speaker's services yet — the audio path does, because the card profile
+        it is about to switch is itself proof that a sink should be there.
+
+        *wait* bounds how long to wait for an attempt another path has in
+        flight; ``0`` returns at once. Blocking: call it off the loop.
+        """
+        from sendspin_bridge.services.bluetooth.headset import get_headset_profiles
+
+        with get_headset_profiles().automatic_audio(self.mac_address) as allowed:
+            if not allowed:
+                return False
+            return self._early_a2dp_role_flip_owned(wait=wait, allow_unknown_uuids=allow_unknown_uuids)
+
+    def _early_a2dp_role_flip_owned(self, *, wait: float, allow_unknown_uuids: bool) -> bool:
+        if not self.early_role_flip_pending:
+            return False
+        acquired = self._early_flip_lock.acquire(timeout=wait) if wait > 0 else self._early_flip_lock.acquire(False)
+        if not acquired:
+            return False
+        try:
+            if not self.early_role_flip_pending:
+                return False
+            uuids = {uuid.lower() for uuid in self.device.uuids_blocking()}
+            if not uuids and not allow_unknown_uuids:
+                logger.debug(
+                    "[%s] Early role flip skipped: the speaker's UUIDs are not known yet — retrying when BlueZ resolves them",
+                    self.device_name,
+                )
+                self._schedule_early_flip_retry()
+                return False
+            claimed_at = self._transition_seq
+            self._early_flip_seq = claimed_at
+            if uuids and (A2DP_SOURCE_UUID not in uuids or A2DP_SINK_UUID not in uuids):
+                # A speaker that cannot be a source never has both roles.
+                self._clear_early_flip_retry()
+                return False
+            if self._connect_sink_profile_logged("Early Audio Sink ConnectProfile (source kept)"):
+                self._clear_early_flip_retry()
+                return True
+            reason = self.device.last_error
+            if _is_transient_profile_refusal(reason):
+                if self._early_flip_seq == claimed_at:
+                    self._early_flip_seq = None
+                retry_in = self._schedule_early_flip_retry()
+                if retry_in is None:
+                    logger.debug(
+                        "[%s] Early role flip refusal is transient (%s) — retry ladder spent for this connection",
+                        self.device_name,
+                        reason,
+                    )
+                else:
+                    logger.debug(
+                        "[%s] Early role flip refusal is transient (%s) — retrying in %.1fs",
+                        self.device_name,
+                        reason,
+                        retry_in,
+                    )
+            else:
+                # A hard refusal uses up the flip for this connection.
+                self._clear_early_flip_retry()
+            return False
+        finally:
+            self._early_flip_lock.release()
+
+    def _a2dp_role_flip(self, dual_role: bool | None = None) -> bool:
+        """Ask a dual-role speaker to accept audio instead of sending it.
+
+        An Echo is an audio sink and an audio source. Connected to the bridge
+        it can open the A2DP stream towards the host and never connect its own
+        sink profile, so PulseAudio refuses ``a2dp_sink`` with "Not connected"
+        (#476). First the sink profile is requested with the source profile
+        still up; only when that is refused is the source profile dropped and
+        the sink requested again. *dual_role* is what the caller already knows
+        (read from BlueZ when ``None``). Returns ``True`` when a sink profile
+        request was accepted; ``False`` when skipped or refused — a refusal's
+        reason is kept in ``_last_role_flip_refusal``.
+        """
+        if dual_role is None:
+            dual_role = self._is_dual_role_speaker()
+        if not dual_role:
+            return False
+        logger.warning(
+            "[%s] No A2DP sink and the speaker is also an audio source — asking it to accept audio instead",
+            self.device_name,
+        )
+        if self._connect_sink_profile_logged("Audio Sink ConnectProfile (source kept)"):
+            return self._wait_with_cancel(2)
+        if not self.device.disconnect_profile_blocking(A2DP_SOURCE_UUID):
+            logger.warning(
+                "[%s] Audio Source DisconnectProfile: refused (%s)",
+                self.device_name,
+                self.device.last_error or "no reason given",
+            )
+        else:
+            logger.warning("[%s] Audio Source DisconnectProfile: accepted", self.device_name)
+        if not self._wait_with_cancel(1):
+            return False
+        connected = self._connect_sink_profile_logged("Audio Sink ConnectProfile (after dropping the source)")
+        if not connected:
+            self._last_role_flip_refusal = self.device.last_error or "no reason given"
+        if not self._wait_with_cancel(2):
+            return False
+        return connected
+
+    def _dance_skip_reason(self, dual_role: bool, flipped: bool) -> str | None:
+        """Why the disconnect/reconnect dance must not run, or ``None``.
+
+        Narrow on purpose: only a speaker that is also an audio source, that
+        refused the role flip, and whose link is gone afterwards. That is the
+        reporter's Echo (#476): it refused, dropped the link, and the dance's
+        reconnects then locked it out until it was paired again. A refusal on
+        a link that stays up — transient or not — still gets the dance.
+        """
+        if not dual_role or flipped or self._last_role_flip_refusal is None:
+            return None
+        if self.is_device_connected():
+            return None
+        return (
+            f"the speaker is also an audio source, refused the role flip ({self._last_role_flip_refusal}) "
+            "and dropped the link — reconnecting such a speaker locks it out until it is paired again"
+        )
 
     def _a2dp_recovery_dance(self) -> bool:
         """Disconnect → wait → reconnect to nudge BlueZ into registering A2DP Sink.
@@ -1460,9 +1838,9 @@ class BluetoothManager:
     ) -> None:
         if not self.host:
             return
-        import sendspin_bridge.bridge.state as _state
+        from sendspin_bridge.services.diagnostics import device_events
 
-        _state.publish_device_event(
+        device_events.publish_device_event(
             getattr(self.host, "player_id", "") or self.device_name,
             event_type,
             level=level,

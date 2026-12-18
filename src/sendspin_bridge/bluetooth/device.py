@@ -287,6 +287,20 @@ class BluetoothDevice:
         self._remember(None)
         return True
 
+    async def disconnect_profile(self, uuid: str) -> bool:
+        """Ask BlueZ to stop one profile, leaving the rest of the link up."""
+        interface = await self._device_interface()
+        if interface is None:
+            self._remember("device not on the bus")
+            return False
+        try:
+            await interface.call_disconnect_profile(uuid)
+        except Exception as exc:
+            self._remember(str(exc))
+            return False
+        self._remember(None)
+        return True
+
     # -- the same questions, for callers with no loop of their own --------
     #
     # Thirty-six of the call sites this module replaces are plain synchronous
@@ -350,7 +364,36 @@ class BluetoothDevice:
                 return False
 
     def connect_profile_blocking(self, uuid: str, *, timeout: float = _BLOCKING_TIMEOUT_S) -> bool:
-        return bool(self._blocking(self.connect_profile(uuid), timeout=timeout, default=False))
+        return self._profile_call_blocking(self.connect_profile(uuid), timeout=timeout)
+
+    def disconnect_profile_blocking(self, uuid: str, *, timeout: float = _BLOCKING_TIMEOUT_S) -> bool:
+        return self._profile_call_blocking(self.disconnect_profile(uuid), timeout=timeout)
+
+    def _profile_call_blocking(self, call: Any, *, timeout: float) -> bool:
+        """Run a profile call on the loop and keep its reason for *this* thread.
+
+        The call remembers why it failed on the loop's thread; the caller
+        reads ``last_error`` from its own, so the reason is carried back here.
+        No answer at all (no loop, or none within *timeout*) is a reason too.
+        """
+
+        async def _with_reason() -> tuple[bool, str | None]:
+            ok = await call
+            return bool(ok), self.last_error
+
+        try:
+            result = self._blocking(_with_reason(), timeout=timeout, default=None)
+        finally:
+            # ``_blocking`` closes the wrapper when it cannot run it; the call
+            # inside was then never started and must not warn as un-awaited.
+            if inspect.getcoroutinestate(call) == inspect.CORO_CREATED:
+                call.close()
+        if result is None:
+            self._remember(f"no reply from BlueZ within {timeout:.0f}s")
+            return False
+        ok, reason = result
+        self._remember(None if ok else reason)
+        return ok
 
     def identity_blocking(self, *, timeout: float = _BLOCKING_TIMEOUT_S) -> DeviceIdentity:
         return self._blocking(self.identity(), timeout=timeout, default=DeviceIdentity(name="", modalias=None))
@@ -361,24 +404,7 @@ class BluetoothDevice:
         return self._blocking(self.transport_snapshot(), timeout=timeout, default=BluetoothTransportSnapshot())
 
     def disconnect_blocking(self, *, timeout: float = _BLOCKING_TIMEOUT_S) -> bool:
-        call = self.disconnect()
-
-        async def _with_reason() -> tuple[bool, str | None]:
-            ok = await call
-            return bool(ok), self.last_error
-
-        wrapped = _with_reason()
-        try:
-            result = self._blocking(wrapped, timeout=timeout, default=None)
-        finally:
-            if inspect.getcoroutinestate(call) == inspect.CORO_CREATED:
-                call.close()
-        if result is None:
-            self._remember(f"no reply from BlueZ within {timeout:.0f}s")
-            return False
-        ok, reason = result
-        self._remember(None if ok else reason)
-        return ok
+        return self._profile_call_blocking(self.disconnect(), timeout=timeout)
 
     def _blocking(self, coro: Any, *, timeout: float, default: Any) -> Any:
         """Run *coro* on the bridge loop and wait for it.
@@ -388,7 +414,7 @@ class BluetoothDevice:
         always read them as "don't know".  Raises when called *from* the loop:
         waiting there is a deadlock, and a deadlock is a programming error.
         """
-        from sendspin_bridge.bridge import state as _state
+        from sendspin_bridge.services.lifecycle import bridge_runtime_state
 
         try:
             asyncio.get_running_loop()
@@ -400,7 +426,7 @@ class BluetoothDevice:
                 f"{type(self).__name__}.*_blocking() called from the event loop — await the async method instead"
             )
 
-        loop = _state.get_main_loop()
+        loop = bridge_runtime_state.get_main_loop()
         if loop is None or not loop.is_running():
             coro.close()
             return default

@@ -389,7 +389,7 @@ async def test_inner_dbus_monitor_heartbeat_detects_missed_disconnect(bt_manager
         bt_manager.host = MagicMock()
         bt_manager.host.get_status_value = MagicMock(return_value=False)
         bt_manager.host.is_subprocess_running = MagicMock(return_value=False)
-        bt_manager.host.send_subprocess_command = AsyncMock()
+        bt_manager.host.send_command = AsyncMock()
         bt_manager.host.stop_subprocess = AsyncMock()
 
         await _inner_dbus_monitor(bt_manager, device, disconnect_event, asyncio.Event(), loop)
@@ -421,6 +421,10 @@ async def test_inner_dbus_monitor_successful_reconnect_starts_subprocess(bt_mana
     # be coupled to the exact number of executor calls.
     async def _mock_run_in_executor(executor, fn, *args):
         return fn(*args)
+
+    # A successful connect configures audio, so the sink is ready by the time
+    # the monitor decides whether to start the player (#476).
+    bt_manager.audio_sink_ready = True
 
     with (
         patch("sendspin_bridge.bluetooth.manager._bt_executor", new=None),
@@ -538,7 +542,8 @@ async def test_inner_dbus_monitor_connect_event_wakes_backoff(bt_manager):
 
     # is_device_paired → True, connect_device → False (forces the
     # failed-reconnect branch where the backoff sleep lives).
-    executor_results = iter([True, False])
+    # is_device_paired, handle_reconnect_failure, connect_device, configure audio.
+    executor_results = iter([True, False, False, True])
 
     async def _mock_run_in_executor(executor, fn, *args):
         try:
@@ -823,7 +828,7 @@ async def test_inner_dbus_monitor_restarts_daemon_it_stopped_after_deferred_reco
     bt_manager.host = MagicMock()
     bt_manager.host.get_status_value = MagicMock(return_value=False)
     bt_manager.host.is_subprocess_running = MagicMock(side_effect=lambda: running["alive"])
-    bt_manager.host.send_subprocess_command = AsyncMock()
+    bt_manager.host.send_command = AsyncMock()
 
     async def _stop():
         running["alive"] = False
@@ -1073,4 +1078,68 @@ async def test_a_speaker_in_standby_is_not_started_by_the_link_check(bt_manager)
     with patch("sendspin_bridge.bluetooth.monitor._standby_sleep", side_effect=_standby_then_stop):
         await _inner_dbus_monitor(bt_manager, AsyncMock(), asyncio.Event(), asyncio.Event(), loop)
 
+    bt_manager.host.start_subprocess.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_a_link_that_dies_during_audio_setup_reconnects_without_waiting(bt_manager):
+    """The disconnect that arrives mid-setup must not be swallowed (#476).
+
+    A just-paired speaker drops the link while ``configure_bluetooth_audio``
+    is still running.  The signal is set, but the connected branch clears it
+    before waiting — and the heartbeat never re-raises it because
+    ``mgr.connected`` is already False.  Reported as a 30 s gap before the
+    first reconnect.
+    """
+    from sendspin_bridge.bluetooth.monitor import _inner_dbus_monitor
+
+    bt_manager.connected = True
+    bt_manager.management_enabled = True
+    bt_manager._early_flip_seq = bt_manager._transition_seq  # no role flip in this test
+    bt_manager.host = MagicMock()
+    bt_manager.host.get_status_value = MagicMock(return_value=False)
+    bt_manager.host.is_subprocess_running = MagicMock(return_value=False)
+    bt_manager.host.start_subprocess = AsyncMock()
+
+    disconnect_event = asyncio.Event()
+    order: list[str] = []
+
+    def _link_drops_while_configuring() -> bool:
+        bt_manager.connected = False
+        disconnect_event.set()
+        return False
+
+    async def _mock_run_in_executor(executor, fn, *args):
+        return fn(*args)
+
+    async def _no_wait(*_args, **_kwargs):
+        order.append("wait")
+        raise TimeoutError
+
+    loop = asyncio.get_running_loop()
+
+    with (
+        patch("sendspin_bridge.bluetooth.manager._bt_executor", new=None),
+        patch.object(loop, "run_in_executor", side_effect=_mock_run_in_executor),
+        patch.object(bt_manager, "configure_bluetooth_audio", side_effect=_link_drops_while_configuring),
+        patch.object(bt_manager, "is_device_paired", return_value=True),
+        patch.object(
+            bt_manager, "handle_reconnect_failure", side_effect=lambda _attempt: order.append("connect") or True
+        ),
+        patch.object(bt_manager, "_reconnect_cancelled", return_value=False),
+        patch("sendspin_bridge.bluetooth.monitor.asyncio.wait_for", side_effect=_no_wait),
+        patch("sendspin_bridge.bluetooth.monitor._correct_other_devices_routing", new_callable=AsyncMock),
+        patch("sendspin_bridge.bluetooth.monitor.asyncio.sleep", new_callable=AsyncMock),
+        patch("sendspin_bridge.bluetooth.monitor.asyncio.ensure_future"),
+    ):
+        await _inner_dbus_monitor(
+            bt_manager,
+            attach(bt_manager, bluez_knowing(bt_manager, connected=True)),
+            disconnect_event,
+            asyncio.Event(),
+            loop,
+        )
+
+    # The reconnect happens before any heartbeat wait.
+    assert order == ["connect"]
     bt_manager.host.start_subprocess.assert_not_awaited()

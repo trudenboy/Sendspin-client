@@ -24,7 +24,7 @@ repos:
       - id: ruff-format
 
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.13
+    rev: 0.13.17
     hooks:
       # `uv lock --check` — fail if uv.lock is out of sync with pyproject.toml.
       - id: uv-lock
@@ -52,7 +52,7 @@ repos:
         require_serial: true
         # Match CI's src-only mypy scope. Explicit filenames bypass mypy's
         # [tool.mypy].exclude policy, so retain its excluded source trees too.
-        files: ^src/sendspin_bridge/
+        files: ^src/(sendspin_bridge|sendspin_sync)/
         exclude: "(sendspin-cli/|scripts/|custom_components/)"
 
       - id: lint-changelog

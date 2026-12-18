@@ -1,0 +1,2720 @@
+{
+  "app": {
+    "title": "Sendspin Bridge",
+    "ma": "Music Assistant"
+  },
+  "header": {
+    "bugReport": "Relatar erro",
+    "docs": "Documentação",
+    "github": "Repositório GitHub",
+    "help": "Ajuda",
+    "preferences": "Preferências",
+    "display": "Exibição",
+    "language": "Idioma",
+    "theme": "Tema",
+    "themes": {
+      "auto": "Automático",
+      "light": "Claro",
+      "dark": "Escuro"
+    },
+    "openDiagnostics": "Abrir diagnóstico",
+    "sponsor": "Patrocinar",
+    "sponsorHint": "Apoie o projeto",
+    "bridgeName": "Esta bridge",
+    "runtimeRow": "Ambiente da bridge",
+    "hostname": "Nome do host",
+    "ipAddress": "Endereço IP",
+    "upFor": "ativo há {uptime}",
+    "speakersConnected": "{n}/{total} Bluetooth conectados",
+    "runtime": {
+      "ha_addon": "Complemento do Home Assistant",
+      "docker": "Docker",
+      "lxc": "LXC",
+      "systemd": "systemd",
+      "standalone": "Independente"
+    },
+    "resetTechnicalDetails": "Usar padrão da bridge para detalhes técnicos"
+  },
+  "status": {
+    "kind": {
+      "audio_link": "Link de áudio",
+      "ma_account": "Conta do Music Assistant",
+      "bluetooth": "Conexão Bluetooth"
+    },
+    "hint": {
+      "audio_link": "O link de áudio é o fluxo entre este reprodutor e o Music Assistant",
+      "ma_account": "A conta do Music Assistant é o login da bridge na API do Music Assistant",
+      "bluetooth": "A conexão Bluetooth é a ligação entre a bridge e a caixa de som"
+    },
+    "audio_link": {
+      "connected": "Conectado",
+      "streaming": "Reproduzindo",
+      "foreign": "Outro servidor",
+      "disconnected": "Sem conexão",
+      "unavailable": "Indisponível"
+    },
+    "ma_account": {
+      "signed_in": "Conectado",
+      "signed_out": "Desconectado",
+      "not_configured": "Não configurado"
+    },
+    "bluetooth": {
+      "connected": "Conectado",
+      "connecting": "Conectando",
+      "disconnected": "Desconectado",
+      "standby": "Em espera",
+      "released": "Liberado",
+      "disabled": "Desativado",
+      "not_paired": "Não pareado"
+    },
+    "reason": {
+      "reconnecting": "A bridge está reconectando",
+      "user": "Liberada por você",
+      "auto": "Liberada automaticamente após problemas repetidos de conexão",
+      "foreign_server": "O reprodutor está em um Music Assistant diferente do desta bridge",
+      "bluetooth_down": "Aguardando a conexão Bluetooth",
+      "standby": "A caixa de som está em espera",
+      "released": "A caixa de som está liberada",
+      "disabled": "O reprodutor está desativado",
+      "unreachable_or_rejected": "O Music Assistant está inacessível ou recusou o login"
+    },
+    "bluetoothSummary": "{n}/{total} Bluetooth conectados",
+    "sectionTitle": "Estados de conexão",
+    "accountRow": "Conta do Music Assistant",
+    "speakersTitle": "Caixas de som"
+  },
+  "device": {
+    "role": {
+      "output": "Saída",
+      "input": "Entrada",
+      "bluetooth": "Bluetooth",
+      "disabled": "Desativado"
+    },
+    "context": {
+      "playing": "Reproduzindo",
+      "nothingPlaying": "Nada em reprodução",
+      "disabled": "Este reprodutor está desativado"
+    },
+    "microphone": "Microfone",
+    "microphoneMode": "Modo microfone — a reprodução A2DP está pausada",
+    "a2dpUnavailable": "O áudio A2DP está indisponível",
+    "a2dpUnavailableHint": "O host registrou apenas um perfil HFP/chamada para este dispositivo. Não é possível reproduzir música até que o A2DP retorne.",
+    "retryA2dp": "Tentar A2DP novamente",
+    "status": {
+      "connected": "Conectado",
+      "streaming": "Reproduzindo",
+      "ready": "Pronto",
+      "connecting": "Conectando",
+      "error": "Erro",
+      "offline": "Offline",
+      "standby": "Em espera",
+      "idle": "Ocioso",
+      "degraded": "Problema",
+      "recovering": "Reconectando…",
+      "transitioning": "Conectando…",
+      "disabled": "Desativado",
+      "released": "Liberado",
+      "output_missing": "Saída ausente",
+      "buffering": "Carregando buffer",
+      "sink_muted": "Silenciado pelo sistema",
+      "stopping": "Parando",
+      "reconnecting": "Reconectando",
+      "autoReleased": "Liberado automaticamente",
+      "autoReleasedTitle": "A bridge liberou esta caixa de som após problemas repetidos de conexão. Retome-a para tentar novamente.",
+      "standbyFor": "{state} · {elapsed}",
+      "standbySince": "Em espera desde {time}"
+    },
+    "actions": {
+      "reconnect": "Reconectar",
+      "disconnect": "Desconectar",
+      "remove": "Remover",
+      "wake": "Despertar",
+      "standby": "Espera",
+      "enable": "Ativar",
+      "disable": "Desativar",
+      "details": "Detalhes",
+      "enableFailed": "Não foi possível ativar ou desativar o reprodutor",
+      "volumeFailed": "Não foi possível alterar o volume de {name}",
+      "muteFailed": "Não foi possível silenciar ou reativar o som de {name}",
+      "releaseFailed": "Não foi possível liberar {name}",
+      "claimFailed": "Não foi possível retomar {name}",
+      "forget": "Esquecer vínculo Bluetooth",
+      "forgetConfirm": "Esquecer o vínculo Bluetooth? A caixa de som precisará ser pareada novamente.",
+      "repair": "Parear novamente",
+      "claim": "Usar esta bridge como fonte",
+      "reconnectFailed": "Falha ao reconectar",
+      "forgetTitle": "Esquecer {name}?",
+      "more": "Mais ações para {name}"
+    },
+    "battery": "Bateria {level}%",
+    "backend": {
+      "bluetooth_a2dp": "Bluetooth A2DP",
+      "local_sink": "Áudio local",
+      "usb_audio": "Áudio USB",
+      "virtual_sink": "Saída virtual",
+      "snapcast_client": "Snapcast",
+      "vban": "VBAN",
+      "le_audio": "LE Audio"
+    },
+    "select": "Selecionar {name}",
+    "chips": {
+      "sync": {
+        "label": "Sincronização",
+        "reanchoring": "Ressincronizando",
+        "errorMs": "{ms} ms",
+        "title": "Reprodução sincronizada com o grupo",
+        "reanchoringTitle": "Ressincronizando o tempo do fluxo",
+        "count": "×{count}",
+        "countTitle": "Ressincronizações: {count} nesta sessão · {m5} em 5 min · {m30} em 30 min",
+        "playout": "Reprodução",
+        "playoutTitle": "Erro de reprodução medido na saída da caixa de som",
+        "settling": "Estabilizando",
+        "settlingTitle": "A sincronização está estabilizando; o erro é exibido conforme medido e conta como estável em no máximo {s} s",
+        "jumpsTitle": "Saltos de reprodução: {count} nesta sessão"
+      },
+      "signal": {
+        "value": "{value} Δ dB",
+        "title": "Sinal a {value} Δ dB da faixa ideal de recepção do adaptador",
+        "tier": {
+          "excellent": "Sinal excelente",
+          "strong": "Sinal forte",
+          "fair": "Sinal razoável",
+          "poor": "Sinal fraco",
+          "bad": "Sinal ruim",
+          "stale": "Leitura de sinal desatualizada"
+        },
+        "staleTitle": "A última leitura de sinal ({value} Δ dB) tem mais de 30 s"
+      },
+      "group": {
+        "title": "Grupo do Music Assistant {name}",
+        "external": "mais {n} em outras bridges",
+        "openAction": "Abrir no Music Assistant",
+        "leave": "Sair do grupo"
+      },
+      "adapter": {
+        "title": "Adaptador {name} ({hci}) · {state}",
+        "open": "Abrir adaptador {name} nas Configurações",
+        "state": {
+          "connected": "Bluetooth conectado",
+          "disconnected": "Bluetooth desconectado",
+          "reconnecting": "Bluetooth reconectando",
+          "released": "Bluetooth liberado",
+          "autoReleased": "Bluetooth liberado automaticamente após problemas de conexão",
+          "disabled": "Caixa de som desativada"
+        }
+      },
+      "output": {
+        "title": "Saída de áudio {name}"
+      },
+      "transfer": {
+        "ready": "Troca de cômodo",
+        "notReady": "Não pronto",
+        "readyTitle": "Pronto para trocar de cômodo",
+        "notReadyTitle": "Não está pronto para trocar de cômodo: {reason}",
+        "reasons": {
+          "ready": "pronto",
+          "disabled": "caixa de som desativada",
+          "bt_management_disabled": "Bluetooth liberado",
+          "stopping": "parando",
+          "reconnecting": "reconectando",
+          "music_assistant_reconnecting": "Music Assistant reconectando",
+          "reanchoring": "ressincronizando",
+          "output_missing": "saída ausente",
+          "daemon_unavailable": "reprodutor não está em execução",
+          "bluetooth_disconnected": "Bluetooth desconectado",
+          "music_assistant_disconnected": "Music Assistant desconectado",
+          "sink_missing": "sem destino de áudio"
+        }
+      },
+      "blocked": {
+        "why": "Por quê?",
+        "needs": "Requer: {list}",
+        "openDiagnostics": "Abrir diagnóstico",
+        "sinkMutedReason": "A saída de áudio está silenciada no nível do sistema, portanto nenhum som será reproduzido. Ative o som no controle de volume.",
+        "title": {
+          "sink_muted": "Silenciado pelo sistema",
+          "reconnect": "Reconexão indisponível",
+          "toggle_bt_management": "Liberação indisponível",
+          "play_pause": "Reprodução indisponível",
+          "volume": "Volume indisponível",
+          "queue_control": "Controles da fila indisponíveis"
+        },
+        "deps": {
+          "bt_management_enabled": "Bluetooth gerenciado por esta bridge",
+          "bluetooth_paired": "Pareamento Bluetooth",
+          "reconnect_idle": "Conclusão da reconexão",
+          "device_not_stopping": "Conclusão da parada do reprodutor",
+          "sendspin_connected": "Link do Sendspin",
+          "audio_sink": "Um destino de áudio",
+          "ma_connected": "Link do Music Assistant",
+          "ma_player_registered": "Reprodutor registrado no Music Assistant"
+        },
+        "summary": "Alguns controles estão indisponíveis"
+      },
+      "backend": {
+        "bluetooth": "Caixa de som Bluetooth",
+        "output": "Saída de áudio"
+      },
+      "server": {
+        "title": "Link de áudio para Music Assistant {where}",
+        "foreign": "O link de áudio vai para {where} — não para o Music Assistant desta bridge"
+      }
+    },
+    "elapsed": {
+      "underMinute": "<1 min",
+      "minutes": "{n} min",
+      "hours": "{h} h {m} min"
+    },
+    "pairingPin": {
+      "title": "Código de pareamento",
+      "waiting": "Janela de pareamento aberta — insira o código no servidor",
+      "copy": "Copiar código de pareamento",
+      "copied": "Copiado",
+      "trustHint": "Confie apenas em um código que apareceu depois que você abriu o pareamento para esta caixa de som.",
+      "close": "Fechar janela de pareamento",
+      "aborted": "Pareamento interrompido: {reason}"
+    },
+    "multichannel": "Multicanal: {value}",
+    "detail": {
+      "nowPlaying": "Tocando agora",
+      "album": "Álbum",
+      "albumArtist": "Artista do álbum",
+      "year": "Ano",
+      "trackNumber": "Faixa nº",
+      "playbackSpeed": "Velocidade de reprodução",
+      "seekRange": "Intervalo de busca",
+      "multichannel": "Grupo multicanal",
+      "serverClientName": "Nome do servidor"
+    }
+  },
+  "config": {
+    "ma": "Music Assistant",
+    "save": "Salvar",
+    "adapterPowered": "Ligado",
+    "adapterOff": "Desligado",
+    "noAdapters": "Nenhum adaptador detectado",
+    "passwordMismatch": "As senhas não coincidem",
+    "invalidJson": "JSON inválido"
+  },
+  "diagnostics": {
+    "tabs": {
+      "logs": "Logs",
+      "system": "Sistema",
+      "overview": "Visão geral"
+    },
+    "health": {
+      "title": "Saúde da Bridge",
+      "healthy": "Saudável",
+      "degraded": "Degradado",
+      "error": "Erro",
+      "unknown": "Desconhecido",
+      "audio": "Backend de áudio",
+      "bluetooth": "Controlador BT",
+      "dbus": "D-Bus",
+      "memory": "Memória",
+      "check": {
+        "ok": "OK",
+        "warning": "Atenção",
+        "error": "Problema",
+        "unknown": "Desconhecido"
+      }
+    },
+    "events": {
+      "loadMore": "Carregar mais",
+      "empty": "Nenhum evento",
+      "emptyDesc": "Nenhum evento foi registrado ainda."
+    },
+    "recovery": {
+      "title": "Orientações de recuperação",
+      "runChecks": "Executar verificações",
+      "noIssues": "Tudo certo",
+      "noIssuesDesc": "Nenhum problema detectado. Todos os sistemas estão operando normalmente."
+    },
+    "copy": "Copiar",
+    "copied": "Copiado!",
+    "copyFailed": "Falha ao copiar",
+    "downloadCsv": "Baixar CSV",
+    "audioSink": "Saída de áudio",
+    "codec": "Codec",
+    "sampleRate": "Taxa de amostragem",
+    "reanchorCount": "Ressincronizações",
+    "logs": {
+      "title": "Logs do aplicativo",
+      "logLevel": "Nível de log",
+      "autoScroll": "Rolagem automática",
+      "refresh": "Atualizar",
+      "download": "Baixar",
+      "apply": "Aplicar",
+      "search": "Pesquisar logs…",
+      "showingLines": "Exibindo {shown} de {total} linhas",
+      "noLogs": "Nenhuma entrada de log",
+      "loadFailed": "Não foi possível carregar os logs.",
+      "levelApplied": "Registrando logs no nível {level}",
+      "levelFailed": "Não foi possível alterar o nível de log",
+      "copyLine": "Copiar linha",
+      "live": "Ao vivo",
+      "lines": "Linhas"
+    },
+    "timeline": {
+      "title": "Eventos recentes"
+    }
+  },
+  "ma": {
+    "login": {
+      "title": "Conectar ao Music Assistant",
+      "step1": "Etapa 1: Endereço do servidor",
+      "step2": "Etapa 2: Entre com sua conta do Music Assistant",
+      "serverUrl": "URL do servidor",
+      "serverUrlPlaceholder": "http://192.168.1.100:8095",
+      "discover": "Descoberta automática",
+      "token": "Token",
+      "submit": "Conectar",
+      "failed": "Falha na conexão. Verifique suas credenciais.",
+      "username": "Nome de usuário",
+      "password": "Senha",
+      "withHa": "Entrar com o Home Assistant",
+      "connected": "Conectado ao Music Assistant em {url}",
+      "useToken": "Usar um token em vez disso",
+      "maToken": "Token do Music Assistant",
+      "maTokenHint": "Crie um token de longa duração em Music Assistant → Configurações → Perfil e cole-o aqui.",
+      "tokenSubmit": "Conectar com token",
+      "tokenFailed": "O Music Assistant não aceitou o token.",
+      "noServers": "Nenhum servidor Music Assistant foi encontrado na rede. Informe o endereço acima."
+    },
+    "groups": {
+      "members": "membros",
+      "empty": "Nenhum grupo de sincronização",
+      "emptyDesc": "Nenhum grupo de sincronização do Music Assistant encontrado. Descubra grupos para começar.",
+      "discover": "Descobrir grupos",
+      "create": "Criar um grupo no Music Assistant"
+    },
+    "nowPlaying": {
+      "artwork": "Capa do álbum",
+      "artworkPreview": "Pré-visualização da capa",
+      "artworkClose": "Fechar",
+      "noTrack": "Nada em reprodução",
+      "prev": "Faixa anterior",
+      "playPause": "Reproduzir / Pausar",
+      "next": "Próxima faixa",
+      "notPlaying": "Sem reprodução — última reproduzida"
+    },
+    "autoConnecting": "Conectando ao Music Assistant...",
+    "openInMA": "Abrir no Music Assistant",
+    "silentAuthFailed": "Falha na conexão automática, faça login manualmente"
+  },
+  "login": {
+    "title": "Entrar",
+    "password": "Senha",
+    "passwordPlaceholder": "Digite sua senha",
+    "submit": "Entrar",
+    "failed": "Senha inválida. Tente novamente.",
+    "username": "Nome de usuário",
+    "code": "Código de autenticação",
+    "codePrompt": "Digite o código de {module}",
+    "codeSubmit": "Verificar",
+    "method": {
+      "password": "Senha da Bridge",
+      "ma": "Conta do Music Assistant",
+      "ha_via_ma": "Conta do Home Assistant",
+      "ha": "Conta do Home Assistant"
+    }
+  },
+  "devices": {
+    "addDevice": "Adicionar dispositivo",
+    "empty": {
+      "title": "Nenhum reprodutor ainda",
+      "description": "Procure caixas de som Bluetooth ou adicione um reprodutor manualmente."
+    },
+    "viewGrid": "Visualização em grade",
+    "viewList": "Visualização em lista",
+    "allAdapters": "Todos os adaptadores",
+    "allGroups": "Todos os grupos",
+    "selected": "{count} de {total} selecionados",
+    "noneSelected": "0 selecionados",
+    "selectAll": "Selecionar tudo",
+    "groupVolume": "Volume do grupo",
+    "muteAll": "Silenciar tudo",
+    "pauseAll": "Pausar tudo",
+    "reconnectAll": "Reconectar tudo",
+    "list": {
+      "name": "Nome",
+      "status": "Status",
+      "volume": "Volume",
+      "transport": "Transporte",
+      "adapter": "Adaptador",
+      "actions": "Ações",
+      "expand": "Mostrar detalhes de {name}",
+      "collapse": "Ocultar detalhes de {name}",
+      "quickActions": "Ações rápidas"
+    },
+    "bulk": {
+      "power_save": {
+        "label": "Economia de energia",
+        "title": "Ativar economia de energia para {count} de {total} selecionados (o Bluetooth permanece conectado)"
+      },
+      "standby": {
+        "label": "Espera",
+        "title": "Desconectar o Bluetooth em {count} de {total} selecionados para economizar a bateria das caixas de som",
+        "confirmTitle": "Colocar {count} caixa(s) de som em espera?",
+        "confirmMessage": "O Bluetooth será desconectado e a reprodução será interrompida em: {names}. Reative-as pelo menu."
+      },
+      "release": {
+        "label": "Liberar",
+        "title": "Liberar {count} de {total} selecionados para que outros dispositivos possam usá-los",
+        "confirmTitle": "Liberar {count} caixa(s) de som?",
+        "confirmMessage": "A bridge deixa de gerenciar: {names}. Elas não serão reconectadas até que você as retome."
+      },
+      "failed": "Falha em {action} para: {names}",
+      "enable": {
+        "label": "Ativar",
+        "title": "Ativar {count} de {total} selecionados (reprodutores desativados)"
+      },
+      "remove": {
+        "label": "Remover",
+        "title": "Remover {count} de {total} selecionados (reprodutores desativados)",
+        "confirmTitle": "Remover {count} reprodutor(es)?",
+        "confirmMessage": "Os reprodutores desaparecerão do Music Assistant e os pareamentos Bluetooth serão removidos: {names}."
+      }
+    },
+    "sort": {
+      "label": "Ordenar por",
+      "activity": "Atividade",
+      "name": "Nome",
+      "status": "Status"
+    },
+    "backendFilter": {
+      "label": "Tipo de reprodutor",
+      "all": "Todos os reprodutores",
+      "bluetooth": "Caixas de som Bluetooth",
+      "output": "Saídas de áudio"
+    },
+    "sources": {
+      "title": "Fontes",
+      "add": "Adicionar fonte",
+      "empty": "Nenhuma fonte de áudio configurada ainda. Adicione uma fonte Bluetooth ou uma entrada de áudio local.",
+      "bluetooth": "Bluetooth",
+      "local": "Entrada local",
+      "headsetMicrophone": "Microfone do headset",
+      "available": "Disponível",
+      "streaming": "Transmitindo",
+      "error": "Erro",
+      "active": "Ativo",
+      "connected": "Conectado",
+      "monitor": "Áudio do sistema",
+      "unavailable": "Indisponível",
+      "paired": "Pareado",
+      "playsOn": "Reproduz em: {target}",
+      "rename": "Renomear",
+      "use": "Usar",
+      "remove": "Remover entrada",
+      "forget": "Esquecer dispositivo",
+      "removeTitle": "Remover {name}?",
+      "removeConsequence": "A fonte deixa de ficar disponível aqui. O dispositivo Bluetooth é esquecido pela bridge; o pareamento no Music Assistant é mantido.",
+      "removed": "Fonte removida",
+      "removeFailed": "Não foi possível remover a fonte.",
+      "useFailed": "Não foi possível trocar a fonte.",
+      "renameFailed": "Não foi possível renomear a fonte.",
+      "enterSourceMode": "Fonte",
+      "backToPlayback": "Voltar à reprodução",
+      "switchingToSource": "Alternando para fonte…",
+      "switchingToPlayback": "Voltando à reprodução…",
+      "sourceMode": "Modo fonte",
+      "waitingForStream": "Aguardando fluxo",
+      "capturing": "Capturando o microfone deste dispositivo",
+      "gain": "Ganho",
+      "mute": "Silenciar entrada",
+      "unmute": "Ativar som da entrada",
+      "level": "Nível de entrada",
+      "noSignal": "Sem sinal — verifique se o dispositivo está silenciado.",
+      "toggleFailed": "Não foi possível alternar o dispositivo entre o modo de reprodução e o modo fonte.",
+      "commandFailed": "A bridge recusou esse comando de entrada.",
+      "unavailableDisconnected": "Conecte o dispositivo para alternar os modos.",
+      "unavailableStandby": "Retire o dispositivo da espera para alternar os modos.",
+      "unavailableDisabled": "Ative o dispositivo para alternar os modos.",
+      "pressPlay": "Fonte alternada. Pressione Play no Music Assistant para iniciar na nova entrada."
+    },
+    "outputs": "Saídas",
+    "density": {
+      "label": "Densidade de exibição",
+      "comfortable": "Visualização confortável",
+      "compact": "Visualização compacta"
+    }
+  },
+  "drawer": {
+    "tabs": {
+      "overview": "Visão geral",
+      "config": "Configurações",
+      "timing": "Temporização",
+      "history": "Histórico"
+    },
+    "status": {
+      "playerState": "Estado",
+      "audioSink": "Destino de áudio",
+      "codec": "Codec",
+      "reportedDelay": "Latência informada",
+      "reportedDelayHint": "Latência informada pela caixa de som via Bluetooth (A2DP Delay Reporting). Valor informativo: relatado pela caixa de som, não medido.",
+      "sampleRate": "Taxa de amostragem"
+    },
+    "config": {
+      "name": "Nome",
+      "mac": "Endereço MAC",
+      "adapter": "Adaptador",
+      "port": "Porta de escuta",
+      "delay": "Compensação de latência da caixa de som",
+      "enabled": "Ativado",
+      "save": "Salvar",
+      "saveFailed": "Falha ao salvar a configuração",
+      "enabledHelp": "Uma caixa de som desativada mantém suas configurações, mas não recebe um reprodutor.",
+      "playoutSync": "Sincronização de reprodução",
+      "playoutSyncHelp": "Desative para usar esta caixa de som como funcionava antes da sincronização de reprodução: apenas a saída de áudio simples, sem medição de reprodução.",
+      "notConfigured": "Esta caixa de som não está na configuração."
+    },
+    "events": {
+      "empty": "Nenhum evento registrado"
+    },
+    "signal": {
+      "port": "porta {port}",
+      "corrections": "{n} correção | {n} correções",
+      "subprocess": "Processo do reprodutor"
+    },
+    "actions": {
+      "more": "Mais ações",
+      "reconnect": "Reconectar",
+      "reconnectDone": "Reconectando",
+      "repair": "Parear novamente",
+      "repairDone": "Pareando novamente",
+      "pairing": "Permitir que o Music Assistant pareie",
+      "pairingDone": "O Music Assistant pode parear por um tempo",
+      "unmute": "Reativar som da saída de áudio",
+      "unmuteDone": "Som da saída de áudio reativado",
+      "release": "Ativar economia de energia",
+      "releaseDone": "Economia de energia ativada",
+      "resume": "Desativar economia de energia",
+      "resumeDone": "Economia de energia desativada"
+    },
+    "server": {
+      "title": "Servidor Music Assistant",
+      "name": "Nome",
+      "host": "Endereço",
+      "id": "ID do servidor",
+      "url": "URL",
+      "foreign": "O link de áudio vai para o Music Assistant em {where}, e não para o Music Assistant desta bridge. Outro servidor assumiu este reprodutor primeiro; reconecte o reprodutor para que o Music Assistant desta bridge possa assumi-lo.",
+      "refusedTitle": "Recusado",
+      "refusedCount": "{n} tentativas"
+    },
+    "troubleshoot": {
+      "label": "Solução de problemas"
+    },
+    "overview": {
+      "audioPath": "Caminho de áudio",
+      "events": "Últimos eventos",
+      "allEvents": "Todos os eventos →"
+    }
+  },
+  "volume": {
+    "mute": "Silenciar",
+    "unmute": "Reativar som",
+    "label": "Volume de {name}"
+  },
+  "bluetooth": {
+    "scan": {
+      "scanning": "Procurando…",
+      "pair": "Parear",
+      "unknown": "Dispositivo desconhecido",
+      "noDevices": "Nenhum dispositivo encontrado",
+      "adapter": "Adaptador",
+      "add": "Adicionar",
+      "added": "Nesta bridge",
+      "pairFailed": "Falha no pareamento: {reason}",
+      "quiesce": "Desconectar temporariamente outras caixas de som neste adaptador durante o pareamento",
+      "noIo": "Parear sem solicitação de PIN (Just Works) — para caixas de som que cancelam o pareamento",
+      "hfp": "Permitir também o perfil viva-voz (chamadas)"
+    },
+    "audioOnly": "Somente áudio",
+    "release": "Liberar caixa de som",
+    "reclaim": "Retomar caixa de som",
+    "released": "Liberada"
+  },
+  "common": {
+    "experimental": "Experimental",
+    "loading": "Carregando...",
+    "error": "Erro",
+    "retry": "Tentar novamente",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "close": "Fechar",
+    "search": "Pesquisar",
+    "noResults": "Nenhum resultado",
+    "no": "Não"
+  },
+  "update": {
+    "title": "Atualização de software",
+    "available": "Atualização disponível",
+    "badge": "Atualização v{version}",
+    "checkNow": "Verificar atualizações",
+    "upToDate": "Você está usando a versão mais recente",
+    "versionCompare": "Atualização de versão",
+    "instructions": "Instruções de atualização",
+    "releaseNotes": "Notas de lançamento",
+    "recheck": "Verificar novamente",
+    "viewRelease": "Notas de lançamento",
+    "applyNow": "Atualizar agora",
+    "confirmTitle": "Atualizar para a v{version}?",
+    "applyStarted": "Atualização iniciada — a bridge será reiniciada em breve",
+    "openHa": "Atualizar no HA",
+    "copyCommand": "Copiar comando",
+    "checking": "Verificando atualizações…",
+    "channel": "Canal",
+    "checkChannel": "Verificar"
+  },
+  "transport": {
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "next": "Próxima faixa",
+    "previous": "Faixa anterior",
+    "failed": "Falha no comando de reprodução",
+    "position": "Posição da faixa",
+    "shuffleOn": "Modo aleatório ativado — desativar",
+    "shuffleOff": "Modo aleatório desativado — ativar",
+    "repeat": {
+      "off": "Repetição desativada — repetir tudo",
+      "all": "Repetir tudo — repetir uma",
+      "one": "Repetir uma — desativar"
+    },
+    "queue": "Controles da fila",
+    "live": "Ao vivo",
+    "stop": "Parar",
+    "seekBackward10s": "Retroceder 10 segundos",
+    "seekForward10s": "Avançar 10 segundos",
+    "switchGroup": "Trocar de grupo",
+    "groupVolume": "Volume do grupo",
+    "groupMute": "Silenciar grupo",
+    "groupUnmute": "Reativar som do grupo",
+    "playbackSpeed": "Velocidade de reprodução {speed}"
+  },
+  "adapter": {
+    "turnOff": "Desligar",
+    "turnOn": "Ligar",
+    "confirmOffTitle": "Desligar o adaptador {adapter}?",
+    "confirmRebootTitle": "Reiniciar o adaptador {adapter}?",
+    "reboot": "Reiniciar",
+    "powerToggled": "Energia do adaptador alternada",
+    "powerFailed": "Falha ao alternar a energia do adaptador",
+    "rebooted": "Adaptador reiniciado",
+    "rebootFailed": "Falha ao reiniciar o adaptador",
+    "confirmNone": "Nenhuma caixa de som está usando no momento.",
+    "openInHardware": "Abrir em Hardware"
+  },
+  "hardware": {
+    "notConnected": "Não conectado",
+    "openDetailsShort": "Detalhes",
+    "context": {
+      "sourceOnly": "Dispositivo Bluetooth apenas de fonte",
+      "bond": "Vinculação Bluetooth"
+    },
+    "subtitle": "Os adaptadores Bluetooth, os dispositivos vinculados a eles e o áudio deste host.",
+    "refresh": "Atualizar",
+    "stale": "Os dados podem estar desatualizados",
+    "controllers": "Controladores Bluetooth",
+    "devices": "Dispositivos Bluetooth",
+    "noControllers": "Nenhum controlador Bluetooth encontrado",
+    "noDevices": "Nenhum dispositivo Bluetooth pareado",
+    "deviceCount": "Dispositivos: {n}",
+    "powered": "Ligado",
+    "poweredOff": "Desligado",
+    "connected": "Conectado",
+    "paired": "Pareado",
+    "trusted": "Confiável",
+    "roleOutput": "Reproduz áudio",
+    "roleInput": "Recebe áudio",
+    "battery": "Bateria: {pct}%",
+    "rssi": "{db} dB",
+    "signal": "Sinal: {db} dB",
+    "addAsSpeaker": "Adicionar como caixa de som",
+    "addSpeakerFailed": "Não foi possível adicionar {name} como caixa de som.",
+    "forgotBond": "Vínculo Bluetooth de {name} esquecido.",
+    "forgetFailed": "Não foi possível esquecer o vínculo: {reason}",
+    "forgetPlayer": "O vínculo dá suporte ao reprodutor {player}.",
+    "connect": "Conectar",
+    "disconnect": "Desconectar",
+    "pairDevice": "Parear um dispositivo",
+    "connectFailed": "Não foi possível conectar {name}: {reason}",
+    "disconnectFailed": "Não foi possível desconectar {name}: {reason}",
+    "bondInUseTitle": "Este vínculo está associado a um reprodutor",
+    "bondInUse": "Este vínculo está associado a um reprodutor; remova esse reprodutor antes de esquecer o vínculo.",
+    "openPlayer": "Abrir {player} no Início",
+    "btRefused": "O BlueZ recusou ({code})",
+    "btUnavailable": "a pilha Bluetooth não respondeu ({code})",
+    "player": "Reprodutor",
+    "controllerId": "Controlador",
+    "classOfDevice": "Classe do dispositivo",
+    "area": "Área",
+    "openDetails": "Mostrar detalhes de {name}",
+    "yes": "Sim",
+    "no": "Não",
+    "unknown": "Desconhecido",
+    "unavailable": {
+      "dbusTitle": "Este host não possui D-Bus",
+      "dbusBody": "O D-Bus não respondeu, portanto a bridge não consegue consultar o BlueZ sobre seus adaptadores.",
+      "bluetoothTitle": "Este host não possui Bluetooth legível",
+      "bluetoothBody": "A bridge não consegue detectar um adaptador Bluetooth neste host.",
+      "hardwareTitle": "Não é possível ler o hardware deste host",
+      "hardwareBody": "Nem o D-Bus nem o bluetoothctl responderam.",
+      "nextStep": "Verifique se a bridge consegue acessar a pilha Bluetooth do host e recarregue esta página.",
+      "reason": "Código do motivo: {reason}"
+    },
+    "unsupported": {
+      "title": "Esta bridge não pode informar o hardware",
+      "body": "Sua API não possui a rota /hardware. Atualize a bridge ou use as páginas Configurações e Diagnóstico."
+    },
+    "drawer": {
+      "overview": "Visão geral",
+      "technical": "Detalhes técnicos",
+      "power": "Energia",
+      "present": "Presente",
+      "area": "Área",
+      "classOfDevice": "Classe do dispositivo",
+      "deviceCount": "Dispositivos neste controlador",
+      "roles": "Funções do link",
+      "player": "Reprodutor",
+      "battery": "Bateria",
+      "rssi": "Sinal",
+      "bonded": "Vinculado",
+      "controllers": "Controladores que mantêm o vínculo",
+      "synthetic": "ID sintético (sem entrada no sysfs)",
+      "observedAt": "Observado em",
+      "id": "ID",
+      "mac": "MAC"
+    },
+    "audio": {
+      "title": "Áudio",
+      "cards": "Placas de áudio",
+      "outputs": "Saídas de áudio",
+      "inputs": "Entradas de áudio",
+      "noDevices": "Nenhum dispositivo de áudio",
+      "noDevicesBody": "O servidor de áudio respondeu e não informou nenhuma placa, saída ou entrada.",
+      "noCards": "Nenhuma placa de áudio",
+      "noOutputs": "Nenhuma saída de áudio",
+      "noInputs": "Nenhuma entrada de áudio",
+      "notReportedTitle": "Esta bridge não informa áudio",
+      "notReportedBody": "Sua API de hardware é anterior à parte de áudio. Atualize a bridge para ver placas, saídas e entradas.",
+      "unavailableTitle": "Não é possível ler o áudio deste host",
+      "unavailableBody": "Nenhum servidor compatível com PulseAudio respondeu, portanto as placas, saídas e entradas são desconhecidas.",
+      "captureUnavailableTitle": "A entrada do telefone está indisponível",
+      "captureUnavailableBody": "Não é possível capturar o telefone via Bluetooth neste host, portanto o fluxo da fonte não tem nada para reproduzir.",
+      "noDriver": "Sem driver",
+      "driver": "Driver",
+      "activeProfile": "Perfil ativo",
+      "profileCount": "Perfis",
+      "portCount": "Portas",
+      "profiles": "Perfis",
+      "profileActive": "Em uso",
+      "profileAvailable": "Disponível",
+      "profileUnavailable": "Indisponível",
+      "profileUnknown": "Disponibilidade desconhecida",
+      "profileSwitch": "Trocar perfil",
+      "profileSelectLabel": "Perfil",
+      "profileConfirmTitle": "Trocar {card} para o perfil {profile}?",
+      "profileConsequence": "Todas as saídas em {card} podem ficar sem som enquanto o novo perfil inicia.",
+      "profileConsequenceInUse": "Todas as saídas em {card} podem ficar sem som enquanto o novo perfil inicia, assim como {players}.",
+      "profileConfirm": "Trocar perfil",
+      "profileSwitched": "{card} agora usa o perfil {profile}.",
+      "detailStale": "O servidor de áudio não conseguiu atualizar esta leitura; ela pode não mostrar o estado mais recente.",
+      "profileManagedByConnection": "A conexão Bluetooth escolhe o perfil desta placa.",
+      "profileNone": "Sem perfil",
+      "ports": "Portas",
+      "portActive": "Ativa",
+      "portAvailable": "Disponível",
+      "portUnavailable": "Não disponível",
+      "portUnknown": "Disponibilidade desconhecida",
+      "portSwitch": "Trocar porta",
+      "portSelectLabel": "Porta",
+      "portConfirmTitle": "Trocar {name} para {port}?",
+      "portConsequence": "{name} pode ficar sem som enquanto a nova porta assume, assim como qualquer conteúdo reproduzido por ele.",
+      "portConsequenceInUse": "{name} pode ficar sem som enquanto a nova porta assume, assim como {player}, que está reproduzindo por ele.",
+      "portConfirm": "Trocar porta",
+      "portSwitched": "{name} agora usa a porta {port}.",
+      "endpoints": "Pontos de extremidade",
+      "output": "Saída",
+      "input": "Entrada",
+      "direction": "Direção",
+      "state": "Estado",
+      "stateRunning": "Em execução",
+      "stateIdle": "Ocioso",
+      "stateSuspended": "Pausado",
+      "stateUnavailable": "Indisponível",
+      "stateUnknown": "Desconhecido",
+      "activePort": "Porta ativa",
+      "portUnavailableReason": "A porta ativa não está disponível, portanto esta entrada não capta áudio.",
+      "inputUnavailable": "Esta entrada está indisponível; o servidor de áudio não informou o motivo.",
+      "outputPortUnavailableReason": "A porta ativa não está disponível, portanto esta saída não pode reproduzir áudio.",
+      "outputUnavailable": "Esta saída está indisponível; o servidor de áudio não informou o motivo.",
+      "volume": "Volume",
+      "muted": "Silenciado",
+      "inUse": "Usado por",
+      "default": "Padrão",
+      "setDefault": "Definir como padrão",
+      "defaultConfirmTitle": "Definir {name} como saída padrão?",
+      "defaultConsequence": "Todo som sem uma saída escolhida será reproduzido em {name}.",
+      "makeDefault": "Definir como padrão",
+      "defaultSet": "{name} agora é a saída padrão.",
+      "suspend": "Pausar",
+      "resume": "Retomar",
+      "suspendConfirmTitle": "Pausar {name}?",
+      "suspendConsequence": "Apenas {name} ficará em silêncio: ele permanece na lista e não reproduz nada até ser retomado.",
+      "suspended": "{name} pausado.",
+      "commandFailed": "Não foi possível alterar {name}: {reason}",
+      "kindMicrophone": "Microfone",
+      "kindLineIn": "Entrada de linha",
+      "kindMonitor": "Monitor",
+      "kindPhone": "Telefone via Bluetooth",
+      "monitorOf": "Monitora",
+      "owner": "Pertence a",
+      "ownerUnknown": "Não classificado",
+      "ownerCard": "Placa {card}",
+      "ownerBluetooth": "Dispositivo Bluetooth {mac}",
+      "ownerInternal": "A própria bridge",
+      "sampleSpec": "Formato de amostragem",
+      "identifierSerial": "Número de série",
+      "identifierBusPath": "Caminho do barramento",
+      "identifierVendorId": "ID do fabricante",
+      "identifierProductId": "ID do produto",
+      "identifierAlsaLongCardName": "Nome longo da placa ALSA"
+    },
+    "source": {
+      "errorCapture": "Não é possível capturar o áudio do telefone neste host.",
+      "errorCaptureNext": "A bridge precisa de nós de captura PipeWire para o telefone; verifique o backend de áudio do host.",
+      "errorHeadsetA2dp": "O microfone do headset foi liberado, mas sua saída de áudio Bluetooth não retornou.",
+      "errorHeadsetA2dpNext": "Reconecte o headset e tente novamente ativar a saída A2DP no cartão do dispositivo. O reprodutor permanece parado até funcionar.",
+      "errorNoAdapter": "Nenhum adaptador Bluetooth aceitou o modo de descoberta.",
+      "errorNoAgent": "A bridge não conseguiu registrar um agente de pareamento Bluetooth.",
+      "errorBluetoothNext": "Verifique os controladores Bluetooth acima e tente parear novamente.",
+      "errorNextStep": "Verifique as configurações da fonte em Configurações → Music Assistant e inicie a fonte novamente.",
+      "maOff": "A fonte está desligada. Ative-a para disponibilizar o telefone ao Music Assistant.",
+      "maError": "A conexão com o Music Assistant falhou.",
+      "maConnected": "Conectado. A reprodução e o roteamento são gerenciados no Music Assistant.",
+      "maReconnecting": "Pareado. Reconectando ao Music Assistant…",
+      "maConnectedShort": "conectado",
+      "maPairedShort": "pareado",
+      "maUnpairedShort": "não pareado",
+      "maCodeLabel": "Código de pareamento",
+      "maCodeHint": "Insira este código no Music Assistant. Ele permanece válido por {time}.",
+      "maPair": "Parear com o Music Assistant",
+      "maForget": "Esquecer pareamento",
+      "maForgetConfirmTitle": "Esquecer o pareamento com o Music Assistant?",
+      "maForgetConfirmBody": "A bridge precisará de um novo código antes que o Music Assistant possa reproduzir do telefone novamente.",
+      "maForgetDone": "Pareamento com o Music Assistant esquecido",
+      "maUnreachable": "O Music Assistant não está acessível.",
+      "maUnreachableNext": "Verifique se o Music Assistant está em execução e se SENDSPIN_SERVER aponta para ele; a bridge continuará tentando.",
+      "maPairingRequired": "É necessário um código de pareamento.",
+      "maRejected": "O Music Assistant rejeitou o código de pareamento.",
+      "maUnsupported": "Este Music Assistant não oferece uma fonte Sendspin.",
+      "maUnsupportedNext": "Atualize o Music Assistant para a versão 2.10 ou mais recente e ative o provedor de fonte Sendspin.",
+      "maPairingNext": "Abra uma janela de pareamento e insira o código no Music Assistant."
+    },
+    "sourceDevice": "Dispositivo de fonte",
+    "tabs": {
+      "bluetooth": "Bluetooth",
+      "audio": "Áudio"
+    },
+    "search": "Filtrar controladores, dispositivos ou áudio…",
+    "noMatches": "Nada corresponde a “{query}”."
+  },
+  "kit": {
+    "closeDialog": "Fechar diálogo",
+    "closeDrawer": "Fechar painel lateral",
+    "dismissNotification": "Dispensar notificação",
+    "removeBadge": "Remover",
+    "signalPath": "Caminho do sinal",
+    "selectAllRows": "Selecionar todas as linhas",
+    "clearSearch": "Limpar pesquisa",
+    "loading": "Carregando"
+  },
+  "sidebar": {
+    "collapse": "Recolher barra lateral",
+    "expand": "Expandir barra lateral"
+  },
+  "undo": {
+    "label": "Desfazer",
+    "handedOver": "{name} liberado. Ele não será reconectado até você retomá-lo.",
+    "disabled": "{name} desativado.",
+    "standby": "{name} em espera: Bluetooth desconectado, reprodução interrompida.",
+    "woke": "{name} despertado.",
+    "enabled": "{name} ativado.",
+    "muted": "Silenciado: {name}.",
+    "powerSave": "Economia de energia ativada: {name}.",
+    "btConnected": "{name} conectado.",
+    "btDisconnected": "{name} desconectado.",
+    "audioMuted": "{name} silenciado.",
+    "audioUnmuted": "Som de {name} reativado.",
+    "audioVolume": "Volume definido: {name}.",
+    "audioResumed": "Retomado: {name}."
+  },
+  "restart": {
+    "stopping": "Parando a bridge…",
+    "restarting": "Reiniciando a bridge…",
+    "ready": "Bridge reiniciada com sucesso",
+    "error": "Falha ao reiniciar",
+    "openLogs": "Abrir logs",
+    "dismiss": "Dispensar",
+    "updating": "Atualizando… a bridge será reiniciada",
+    "updated": "Atualizada, a bridge está de volta",
+    "updateFailed": "Falha na atualização",
+    "errorNext": "Abra os logs para ver o motivo e tente novamente.",
+    "updateTimedOut": "A atualização não foi concluída — abra os logs",
+    "updateTimedOutNext": "A bridge não voltou após 3 minutos. Abra os logs para ver onde a atualização parou; se a bridge ainda estiver na versão antiga, tente atualizar novamente."
+  },
+  "bugreport": {
+    "title": "Relatar um erro",
+    "hints": {
+      "min": "Pelo menos {n} caracteres."
+    },
+    "submitBy": {
+      "github": "Abrir issue no GitHub",
+      "proxy": "Enviar relatório",
+      "copy": "Copiar relatório"
+    },
+    "fileReport": "Relatar erro",
+    "fields": {
+      "title": "Título do problema",
+      "titlePlaceholder": "Breve descrição do problema",
+      "description": "Descrição",
+      "descPlaceholder": "O que aconteceu? O que você esperava que acontecesse?",
+      "email": "Seu e-mail (para acompanhamento)"
+    },
+    "errors": {
+      "titleShort": "O título deve ter pelo menos 5 caracteres",
+      "descShort": "A descrição deve ter pelo menos 10 caracteres",
+      "emailInvalid": "Informe um endereço de e-mail válido"
+    },
+    "method": {
+      "github": "GitHub",
+      "proxy": "Enviar",
+      "copy": "Copiar"
+    },
+    "diagnosticsPreview": "Dados de diagnóstico",
+    "autoAttached": "anexados automaticamente",
+    "loadingDiagnostics": "Carregando diagnóstico...",
+    "loadFailed": "Falha ao carregar dados de diagnóstico",
+    "submit": "Enviar relatório",
+    "download": "Baixar",
+    "submitted": "Relatório de erro enviado com sucesso",
+    "submitFailed": "Falha ao enviar o relatório de erro",
+    "copied": "Relatório copiado para a área de transferência",
+    "copyFailed": "Falha ao copiar para a área de transferência"
+  },
+  "settings": {
+    "title": "Configurações",
+    "showAdvanced": "Mostrar detalhes técnicos",
+    "unsaved": "Alterações não salvas",
+    "save": "Salvar",
+    "discard": "Descartar",
+    "saved": "Configurações salvas",
+    "restartNeeded": "Reinicie a bridge para aplicar algumas alterações",
+    "restartNow": "Reiniciar agora",
+    "restartConfirmTitle": "Reiniciar a bridge agora?",
+    "units": {
+      "ms": "ms",
+      "s": "s",
+      "min": "min",
+      "h": "h"
+    },
+    "auto": "Automático",
+    "embedded": {
+      "security": "Conectado pelo Home Assistant. O login e o acesso são gerenciados por lá.",
+      "updates": "As atualizações vêm da loja de complementos do Home Assistant."
+    },
+    "sections": {
+      "general": {
+        "title": "Geral",
+        "description": "Nome, fuso horário e logs."
+      },
+      "musicAssistant": {
+        "title": "Music Assistant",
+        "description": "Conexão com o servidor Music Assistant e como os reprodutores são controlados."
+      },
+      "audio": {
+        "title": "Áudio",
+        "description": "Opções de buffer e codec para reprodução via Bluetooth."
+      },
+      "bridgeSync": {
+        "title": "Sincronização da bridge",
+        "description": "Sincronização experimental de reprodução no nível da bridge, correção por sensor aéreo SBC e diagnóstico de clock. Desativado por padrão; a calibração padrão de sincronia é feita no Music Assistant."
+      },
+      "bluetooth": {
+        "title": "Bluetooth",
+        "description": "Adaptadores, reconexão e recuperação."
+      },
+      "homeAssistant": {
+        "title": "Home Assistant",
+        "description": "Entidades no Home Assistant e nomes de cômodos a partir de suas áreas."
+      },
+      "security": {
+        "title": "Segurança",
+        "description": "Login, sessões e tokens de API."
+      },
+      "updates": {
+        "title": "Atualizações",
+        "description": "Como a bridge encontra e instala novas versões."
+      },
+      "guidance": {
+        "title": "Orientações",
+        "description": "Quando o painel começa a exibir dicas de configuração e recuperação."
+      },
+      "backup": {
+        "title": "Backup",
+        "description": "Exportar, importar ou editar o arquivo de configuração."
+      },
+      "source": {
+        "title": "Fonte de áudio",
+        "description": "Opcionalmente aceita áudio Bluetooth de um telefone, tablet ou notebook e o disponibiliza para o Music Assistant como uma fonte."
+      }
+    },
+    "fields": {
+      "BRIDGE_NAME": {
+        "label": "Nome da bridge",
+        "help": "Exibido no Music Assistant ao lado de cada reprodutor. Deixe em branco para usar o nome do host.",
+        "addonHelp": "No complemento do Home Assistant, a própria opção bridge_name do complemento (aba Configuração) define isso a cada reinicialização. Altere por lá para manter a configuração."
+      },
+      "TZ": {
+        "label": "Fuso horário",
+        "help": "Nome IANA, por exemplo Europe/Berlin. Usado para horários de logs e eventos.",
+        "addonHelp": "No complemento do Home Assistant, a própria opção tz do complemento (aba Configuração) define isso a cada reinicialização. Altere por lá para manter a configuração."
+      },
+      "WEB_HOST": {
+        "label": "Endereço de escuta web",
+        "help": "Endereço IP ou localhost para esta interface web. Se vazio, usa a variável de ambiente WEB_HOST ou 0.0.0.0. Entra em vigor após reiniciar."
+      },
+      "WEB_PORT": {
+        "label": "Porta web",
+        "help": "Porta desta interface web. Se vazia, usa a variável de ambiente WEB_PORT ou 8080. Entra em vigor após reiniciar."
+      },
+      "LOG_LEVEL": {
+        "label": "Nível de log",
+        "help": "DEBUG registra muito mais detalhes; use enquanto estiver investigando um problema.",
+        "addonHelp": "No complemento do Home Assistant, a própria opção log_level do complemento (aba Configuração) define isso a cada reinicialização. Altere por lá para manter a configuração."
+      },
+      "SENDSPIN_SERVER": {
+        "label": "Servidor Music Assistant",
+        "help": "Nome do host ou endereço IP do Music Assistant, ou auto para encontrá-lo na rede.",
+        "addonHelp": "No complemento do Home Assistant, a própria opção sendspin_server do complemento (aba Configuração) define isso a cada reinicialização. Altere por lá para manter a configuração."
+      },
+      "SENDSPIN_PORT": {
+        "label": "Porta Sendspin",
+        "help": "Porta Sendspin do Music Assistant, normalmente 8927.",
+        "addonHelp": "No complemento do Home Assistant, a própria opção sendspin_port do complemento (aba Configuração) define isso a cada reinicialização. Altere por lá para manter a configuração."
+      },
+      "BASE_LISTEN_PORT": {
+        "label": "Porta do primeiro reprodutor",
+        "help": "As caixas de som escutam em portas consecutivas a partir desta. Se vazio, escolhe portas livres automaticamente.",
+        "addonHelp": "No complemento do Home Assistant, a própria opção base_listen_port do complemento (aba Configuração) define isso a cada reinicialização. Altere por lá para manter a configuração."
+      },
+      "SENDSPIN_PAIRING": {
+        "label": "Exigir pareamento",
+        "help": "O Music Assistant precisa informar um PIN antes de reproduzir nessas caixas de som."
+      },
+      "SENDSPIN_OWN_SERVER_ONLY": {
+        "label": "Apenas o Music Assistant desta bridge",
+        "help": "Recusa qualquer outro Music Assistant que tente assumir uma caixa de som. Aplica-se assim que a bridge conhecer seu próprio Music Assistant (um endereço de servidor ou a URL da API do Music Assistant)."
+      },
+      "MA_AUTO_SILENT_AUTH": {
+        "label": "Renovar login automaticamente",
+        "help": "Atualiza o login do Music Assistant em segundo plano quando ele expirar."
+      },
+      "MA_ADDON_SLUG": {
+        "label": "Complemento do Music Assistant de outro repositório",
+        "help": "Apenas para o complemento do Home Assistant. Deixe em branco para o complemento oficial do Music Assistant ou para um na pasta local de complementos. Para um de outro repositório, informe o slug para que a bridge possa autenticar por meio dele."
+      },
+      "DUPLICATE_DEVICE_CHECK": {
+        "label": "Avisar sobre caixas de som em outras bridges",
+        "help": "Pergunta ao Music Assistant se outra bridge já atende à mesma caixa de som."
+      },
+      "PULSE_LATENCY_MSEC": {
+        "label": "Buffer de áudio",
+        "help": "Valores maiores lidam melhor com hosts ocupados e máquinas virtuais; valores menores respondem mais rápido."
+      },
+      "PREFER_SBC_CODEC": {
+        "label": "Preferir codec SBC",
+        "help": "Usa SBC em vez de AAC ou aptX. Ajuda em caixas de som que engasgam com outros codecs."
+      },
+      "DISABLE_PA_RESCUE_STREAMS": {
+        "label": "Impedir que o PulseAudio mova fluxos",
+        "help": "Descarrega o module-rescue-streams para que uma caixa de som ao reconectar nunca pegue o áudio de outra."
+      },
+      "COMPENSATE_OUTPUT_LATENCY": {
+        "label": "Compensar a latência do buffer de áudio",
+        "help": "Reproduz no tempo certo independentemente da latência do PulseAudio. Desativado restaura a temporização antiga, atrasada por essa latência."
+      },
+      "PLAYOUT_SYNC": {
+        "label": "Sincronização de reprodução",
+        "help": "Desativado mantém a saída de áudio simples. Medir é experimental: mede o erro de reprodução na saída da caixa de som e o informa, sem corrigir. Medir e corrigir ajusta o posicionamento de cada início usando o sensor aéreo; requer o sensor aéreo experimental e, sem ele, comporta-se como medir. Entra em vigor após reiniciar as caixas de som.",
+        "options": {
+          "off": "Desativado",
+          "measure": "Apenas medir",
+          "loop": "Medir e corrigir"
+        }
+      },
+      "PLAYOUT_DIAG": {
+        "label": "Diagnóstico do clock de reprodução",
+        "help": "Registra também a taxa de clock própria do sink da caixa de som na linha minuto a minuto de Clock diag. A reprodução não é alterada."
+      },
+      "PULSE_SINK_RESET_ON_START": {
+        "label": "Redefinir saídas de áudio ao iniciar",
+        "help": "Pausa e retoma cada saída de áudio local uma vez antes que seu reprodutor inicie pela primeira vez. Ajuda quando uma saída inicia sem som."
+      },
+      "BT_CHECK_INTERVAL": {
+        "label": "Intervalo de verificação de conexão",
+        "help": "Com que frequência a bridge verifica se cada caixa de som ainda está conectada."
+      },
+      "BT_MAX_RECONNECT_FAILS": {
+        "label": "Tentativas de reconexão",
+        "help": "Falhas de reconexão seguidas antes de a bridge parar de tentar. 0 continua tentando."
+      },
+      "SHOW_TECHNICAL_DETAILS": {
+        "label": "Detalhes técnicos por padrão",
+        "help": "Mostra níveis de sinal, contadores de sincronização, IDs de servidor e configurações avançadas em navegadores que ainda não escolheram. Cada navegador pode alterar isso no menu de preferências."
+      },
+      "RSSI_BADGE": {
+        "label": "Intensidade do sinal",
+        "help": "Mostra a intensidade do sinal em tempo real em cada caixa de som conectada."
+      },
+      "BT_CHURN_THRESHOLD": {
+        "label": "Limite de ciclo de reconexão",
+        "help": "Ciclos de conexão/desconexão dentro da janela que fazem a bridge liberar uma caixa de som. 0 desativa esta opção."
+      },
+      "BT_CHURN_WINDOW": {
+        "label": "Janela do ciclo de reconexão",
+        "help": "Janela de tempo para contar esses ciclos."
+      },
+      "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE": {
+        "label": "Recuperar sink de áudio ausente",
+        "help": "Ativado por padrão. Solicita que uma caixa de som que também é fonte de áudio (como um Amazon Echo) aceite áudio assim que conectar, alterna uma placa de som deixada no perfil de fonte de volta para o de sink (tentando novamente por um instante, pois uma conexão recém-feita responde \"Input/output error\" até o BlueZ criar o sink) e, se a saída de áudio ainda não aparecer, reconecta a caixa de som até duas vezes em dez minutos."
+      },
+      "EXPERIMENTAL_PA_MODULE_RELOAD": {
+        "label": "Recarregar o módulo Bluetooth do PulseAudio",
+        "help": "Experimental. Último recurso quando o PulseAudio para de criar saídas Bluetooth."
+      },
+      "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY": {
+        "label": "Redefinir adaptador travado",
+        "help": "Experimental. Depois que as tentativas de reconexão se esgotarem, desliga e religa ou redefine o adaptador Bluetooth."
+      },
+      "EXPERIMENTAL_AIR_SENSOR": {
+        "label": "Sensor aéreo (caixas de som SBC)",
+        "help": "Experimental, opcional; requer reinicialização da bridge. Mede quando o áudio realmente sai pelo ar. Requer sincronização de reprodução no modo medir ou no modo loop, uma caixa de som Bluetooth SBC e CAP_NET_RAW. Mede no modo medir; corrige o posicionamento no modo loop.",
+        "disabledReason": "Ative primeiro a sincronização de reprodução (modo medir ou loop)."
+      },
+      "HA_INTEGRATION": {
+        "mode": {
+          "label": "Conexão com o Home Assistant",
+          "help": "MQTT publica entidades pelo seu broker; Integração usa a integração personalizada do Sendspin Bridge.",
+          "options": {
+            "off": "Desativado",
+            "mqtt": "MQTT",
+            "rest": "Integração"
+          }
+        },
+        "mqtt": {
+          "broker": {
+            "label": "Broker MQTT",
+            "help": "Nome do host ou IP, ou auto para usar o complemento Mosquitto."
+          },
+          "port": {
+            "label": "Porta MQTT",
+            "help": "Geralmente 1883, ou 8883 com TLS."
+          },
+          "tls": {
+            "label": "Usar TLS",
+            "help": "Criptografa a conexão com o broker."
+          },
+          "username": {
+            "label": "Usuário MQTT",
+            "help": "Deixe em branco quando o broker permitir clientes anônimos."
+          },
+          "password": {
+            "label": "Senha MQTT",
+            "help": "Armazenada na bridge e nunca mais exibida."
+          },
+          "discovery_prefix": {
+            "label": "Prefixo de descoberta",
+            "help": "Deve corresponder ao prefixo de descoberta MQTT do Home Assistant."
+          },
+          "client_id": {
+            "label": "ID do cliente",
+            "help": "Em branco gera um a partir da bridge."
+          }
+        },
+        "rest": {
+          "advertise_mdns": {
+            "label": "Anunciar na rede",
+            "help": "Permite que o Home Assistant descubra a bridge e ofereça a integração."
+          },
+          "supervisor_pair": {
+            "label": "Parear pelo Supervisor",
+            "help": "No Home Assistant OS, a integração obtém seu token sem precisar copiá-lo manualmente."
+          },
+          "advertise_host": {
+            "label": "Endereço anunciado",
+            "help": "O endereço que o Home Assistant usa para acessar a bridge. Defina-o quando a bridge estiver atrás de um proxy reverso ou NAT; em branco faz a detecção automática."
+          },
+          "advertise_port": {
+            "label": "Porta anunciada",
+            "help": "0 anuncia a porta da interface web."
+          }
+        }
+      },
+      "HA_AREA_NAME_ASSIST_ENABLED": {
+        "label": "Nomes de cômodos a partir das áreas",
+        "help": "Sugere nomes de cômodos para as caixas de som com base nas áreas do Home Assistant."
+      },
+      "AUTH_ENABLED": {
+        "label": "Exigir login",
+        "help": "Solicita uma senha ou conta antes de exibir esta interface.",
+        "disabledReason": "Defina uma senha primeiro."
+      },
+      "SESSION_TIMEOUT_HOURS": {
+        "label": "Duração da sessão",
+        "help": "Por quanto tempo uma sessão permanece ativa."
+      },
+      "BRUTE_FORCE_PROTECTION": {
+        "label": "Bloquear após falhas repetidas",
+        "help": "Bloqueia o login por um tempo após muitas senhas incorretas."
+      },
+      "BRUTE_FORCE_MAX_ATTEMPTS": {
+        "label": "Tentativas com falha permitidas",
+        "help": "Senhas incorretas dentro da janela antes de iniciar o bloqueio."
+      },
+      "BRUTE_FORCE_WINDOW_MINUTES": {
+        "label": "Janela de contagem",
+        "help": "Tempo durante o qual as tentativas com falha são contadas."
+      },
+      "BRUTE_FORCE_LOCKOUT_MINUTES": {
+        "label": "Duração do bloqueio",
+        "help": "Por quanto tempo o login permanece bloqueado."
+      },
+      "TRUSTED_PROXIES": {
+        "label": "Proxies confiáveis",
+        "help": "Um endereço IP por linha. Apenas estes podem informar à bridge o endereço real do cliente."
+      },
+      "CHECK_UPDATES": {
+        "label": "Verificar atualizações",
+        "help": "Procura novas versões em segundo plano."
+      },
+      "UPDATE_CHANNEL": {
+        "label": "Canal de atualização",
+        "help": "Estável para uso diário; versões candidatas a lançamento (RC) e betas chegam antes e podem apresentar falhas.",
+        "options": {
+          "stable": "Estável",
+          "rc": "Candidata a lançamento",
+          "beta": "Beta"
+        }
+      },
+      "AUTO_UPDATE": {
+        "label": "Instalar atualizações automaticamente",
+        "help": "Instala uma nova versão do canal escolhido assim que for encontrada."
+      },
+      "STARTUP_BANNER_GRACE_SECONDS": {
+        "label": "Período de carência na inicialização",
+        "help": "Aguarda esse tempo após iniciar antes de exibir dicas de configuração."
+      },
+      "RECOVERY_BANNER_GRACE_SECONDS": {
+        "label": "Período de carência na recuperação",
+        "help": "Aguarda esse tempo antes de sugerir correções para uma caixa de som que desconectou."
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "Nó de captura do PipeWire",
+        "help": "Fixa um nome de nó de origem do PipeWire para captura (vazio = automático). A variável de ambiente SENDSPIN_SOURCE_NODE tem prioridade."
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "Logs frequentes de resumo do playout",
+        "help": "Registra o resumo do motor de playout a cada 5 segundos em vez de uma vez por minuto. Entra em vigor ao reiniciar as caixas de som; SENDSPIN_PLAYOUT_DEBUG tem prioridade."
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "Logs de janela do sensor aéreo",
+        "help": "Registra cada janela de medição do sensor aéreo SBC para diagnóstico. Entra em vigor ao reiniciar as caixas de som; SENDSPIN_AIR_DEBUG tem prioridade."
+      },
+      "PLAYOUT_RATE": {
+        "label": "Controle dinâmico de taxa do sink",
+        "help": "Permite que o motor de playout ajuste dinamicamente a taxa de reamostragem em vez de apenas ajustar a posição do buffer. Entra em vigor ao reiniciar as caixas de som; PLAYOUT_RATE tem prioridade."
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "Tentativas de detecção da saída de áudio",
+        "help": "Quantas vezes consultar o PulseAudio/PipeWire pela saída Bluetooth após conectar (padrão 5). A variável SINK_RETRY_COUNT tem prioridade."
+      },
+      "HA_CORE_URL": {
+        "label": "Substituição da URL do Home Assistant Core",
+        "help": "URL explícita do Home Assistant Core para autenticação (vazio resolve automaticamente via Supervisor ou http://homeassistant:8123). HA_CORE_URL tem prioridade."
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "Proteção SSRF estrita",
+        "help": "Bloqueia requisições de saída do servidor para loopback e redes privadas (RFC1918), exceto caminhos do proxy do HA Supervisor. Recomendado apenas em redes não confiáveis; SENDSPIN_STRICT_SSRF tem prioridade."
+      }
+    },
+    "sectionsNav": "Seções",
+    "parts": {
+      "maConnection": {
+        "label": "Conta do Music Assistant",
+        "help": "Entre para que a bridge possa exibir grupos e o que está tocando agora, além de controlar a fila.",
+        "change": "Entrar novamente",
+        "signIn": "Entrar"
+      },
+      "sendspinTest": {
+        "label": "Conexão Sendspin",
+        "help": "Verifica se a bridge alcança o Music Assistant com o servidor e a porta acima.",
+        "run": "Testar",
+        "ok": "OK",
+        "failed": "Falhou"
+      },
+      "adapters": {
+        "label": "Adaptadores",
+        "help": "Dê aos adaptadores um nome fácil de reconhecer. A classe de dispositivo é uma solução alternativa para caixas de som que recusam computadores desconhecidos; deixe em branco a menos que precise.",
+        "name": "Nome",
+        "deviceClass": "Classe de dispositivo",
+        "deviceClassHelp": "Hexadecimal de seis dígitos, por exemplo 0x00010c (laptop). Em branco mantém o padrão do sistema."
+      },
+      "ha": {
+        "publisher": "Publicador MQTT",
+        "publisherHelp": "Publica a bridge e suas caixas de som como entidades do Home Assistant.",
+        "publisherBroker": "Conectado a {broker}.",
+        "mosquitto": "Complemento Mosquitto",
+        "mosquittoMissing": "O Home Assistant ainda não tem um broker MQTT. Instale o complemento Mosquitto e defina o broker como auto.",
+        "install": "Instalar",
+        "broker": "Broker",
+        "brokerHelp": "Encontre o broker automaticamente ou teste o endereço e as credenciais abaixo antes de salvar.",
+        "detect": "Detectar",
+        "test": "Testar",
+        "detected": "Broker encontrado e preenchido.",
+        "notDetected": "Nenhum broker encontrado; informe-o manualmente.",
+        "testOk": "O broker aceitou a conexão ({ms} ms).",
+        "testFailed": "O broker recusou a conexão.",
+        "component": "Integração Sendspin Bridge",
+        "componentSeen": "Último contato {when}.",
+        "componentMissing": "Instale a integração pelo HACS e adicione-a no Home Assistant.",
+        "installHacs": "Abrir no HACS",
+        "connected": "Conectado",
+        "mdns": "Anúncio de rede",
+        "mdnsHelp": "O Home Assistant encontra a bridge por meio deste anúncio.",
+        "announced": "Anunciado",
+        "notAnnounced": "Não anunciado"
+      },
+      "areaMap": {
+        "label": "Cômodos por adaptador",
+        "help": "As caixas de som em um adaptador recebem o cômodo dele. O ID da área é a última parte do endereço da área no Home Assistant (Configurações → Áreas).",
+        "areaId": "ID da área",
+        "areaName": "Nome do cômodo",
+        "tokenLabel": "Token de acesso do Home Assistant",
+        "tokenPlaceholder": "Cole um token de acesso temporário do HA…",
+        "fetchAreas": "Buscar áreas",
+        "applySuggestions": "Aplicar correspondências",
+        "lookupFailed": "Não foi possível carregar as áreas do Home Assistant.",
+        "loadedCount": "{count} áreas carregadas do Home Assistant.",
+        "pickArea": "Escolha uma área do Home Assistant",
+        "chooseArea": "Selecionar área…"
+      },
+      "password": {
+        "label": "Senha",
+        "set": "Uma senha está definida para entrar nesta interface.",
+        "notSet": "Nenhuma senha definida ainda. Crie uma antes de exigir login.",
+        "change": "Alterar",
+        "create": "Criar",
+        "current": "Senha atual",
+        "new": "Nova senha",
+        "confirm": "Repita a nova senha",
+        "tooShort": "Pelo menos 8 caracteres.",
+        "save": "Salvar senha",
+        "changed": "Senha salva"
+      },
+      "tokens": {
+        "label": "Tokens de API",
+        "help": "Para a integração do Home Assistant e seus próprios scripts: envie como Authorization: Bearer <token>.",
+        "once": "Copie este token agora. Ele não será exibido novamente.",
+        "copy": "Copiar",
+        "copied": "Token copiado",
+        "created": "criado {when}",
+        "lastUsed": "último uso {when}",
+        "revoke": "Revogar",
+        "revokeConfirm": "Revogar este token? Tudo o que o utiliza deixará de funcionar.",
+        "newLabel": "Nome do token",
+        "create": "Criar token"
+      },
+      "updates": {
+        "label": "Versão {version}",
+        "available": "A versão {version} está disponível.",
+        "upToDate": "Nenhuma versão mais recente encontrada neste canal.",
+        "check": "Verificar agora",
+        "install": "Atualizar"
+      },
+      "backup": {
+        "export": "Exportar",
+        "exportHelp": "Baixe a configuração sem senhas nem tokens.",
+        "download": "Baixar",
+        "import": "Importar",
+        "importHelp": "Substitua a configuração por um arquivo exportado anteriormente. Os segredos já presentes na bridge são mantidos.",
+        "choose": "Escolher arquivo",
+        "imported": "Configuração importada",
+        "confirmTitle": "Substituir a configuração?",
+        "confirmLabel": "Substituir",
+        "raw": "Editar como JSON",
+        "rawHelp": "Para chaves que esta tela não exibe. As alterações são salvas com o botão Salvar.",
+        "edit": "Editar",
+        "apply": "Aplicar"
+      },
+      "latency": {
+        "label": "Predefinições de buffer",
+        "recommended": "recomendado"
+      },
+      "maPairing": {
+        "label": "Pareamento com o Music Assistant",
+        "help": "O Music Assistant precisa confiar nesta bridge antes de poder reproduzir o áudio da fonte.",
+        "whereToEnter": "No Music Assistant: Configurações → Reprodutores → esta bridge → Configurar → Código de pareamento estático.",
+        "routing": "A reprodução e o roteamento permanecem no Music Assistant; a bridge apenas captura o áudio.",
+        "notPaired": "Ainda não pareado. Abra uma janela de pareamento e insira o código no Music Assistant."
+      },
+      "sourceMode": {
+        "label": "Fonte de áudio",
+        "help": "Captura áudio Bluetooth de um dispositivo pareado e o disponibiliza ao Music Assistant. Desativada por padrão; ao ativar, a fonte é iniciada imediatamente.",
+        "off": "A fonte está desativada. Ative-a para iniciar a captura da entrada de fonte selecionada.",
+        "failed": "Não foi possível iniciar a fonte. Verifique o Music Assistant e o servidor de áudio do host e tente novamente.",
+        "confirmTitle": "Desativar o modo de fonte?",
+        "confirmBody": "A entrada ativa é liberada e sua captura é interrompida. Os reprodutores voltam para a lista de caixas de som.",
+        "confirmDisable": "Desativar modo de fonte"
+      },
+      "sourceTarget": {
+        "label": "Reproduzir fonte em",
+        "help": "Escolha um reprodutor ou grupo do Music Assistant. “Escolher no Music Assistant” mantém o roteamento no MA; uma fila escolhida inicia a fonte lá automaticamente.",
+        "default": "Escolher no Music Assistant",
+        "groups": "Grupos",
+        "players": "Reprodutores",
+        "unavailable": "indisponível",
+        "apiUnavailable": "Adicione um token da API do Music Assistant para escolher um destino aqui. Até lá, selecione a fonte no Music Assistant.",
+        "apiUnavailableAction": "Configurações do Music Assistant",
+        "loading": "Carregando reprodutores do Music Assistant…",
+        "loadFailed": "Não foi possível carregar os reprodutores do Music Assistant.",
+        "saveFailed": "Não foi possível salvar o destino.",
+        "playFailed": "Não foi possível iniciar a fonte no destino selecionado.",
+        "note": "A fonte inicia neste reprodutor ou grupo quando um dispositivo começa a transmitir. Selecione “Escolher no Music Assistant” se preferir roteá-la por lá.",
+        "unsupported": "não suportado",
+        "unsupportedSelected": "Este reprodutor não aceita fontes de áudio ao vivo. Escolha outro reprodutor ou grupo."
+      },
+      "guidancePrefs": {
+        "showOnboarding": {
+          "label": "Mostrar lista de configuração",
+          "help": "Mostra as etapas de configuração inicial na página Dispositivos até que sejam concluídas ou ocultadas."
+        },
+        "showRecovery": {
+          "label": "Mostrar avisos de atenção e recuperação",
+          "help": "Exibe banners de orientação da bridge quando algo precisa de atenção."
+        },
+        "reset": {
+          "label": "Avisos ocultos",
+          "help": "Restaurar avisos e listas de verificação que foram dispensados neste navegador.",
+          "action": "Restaurar avisos ocultos",
+          "actionWithCount": "Restaurar ocultos ({count})"
+        }
+      }
+    },
+    "leaveConfirm": "Você tem configurações não salvas. Sair mesmo assim?",
+    "device": {
+      "name": {
+        "label": "Nome",
+        "help": "Exibido como o reprodutor no Music Assistant."
+      },
+      "backend": {
+        "adapter": {
+          "label": "Adaptador Bluetooth",
+          "help": "O adaptador que conecta esta caixa de som. Automático usa o adaptador padrão."
+        },
+        "sink": {
+          "label": "Saída de áudio",
+          "help": "A saída de som deste computador na qual este reprodutor reproduz. Saídas usadas por outro reprodutor não são oferecidas."
+        }
+      },
+      "room_name": {
+        "label": "Cômodo",
+        "help": "Exibido com o reprodutor e disponibilizado ao Home Assistant."
+      },
+      "room_id": {
+        "label": "ID da área no Home Assistant",
+        "help": "Vincula a caixa de som a uma área no Home Assistant."
+      },
+      "volume_controller": {
+        "label": "Controle de volume",
+        "help": "O PulseAudio altera o volume do sistema da caixa de som; em vez disso, o Sendspin ajusta a escala do fluxo de áudio.",
+        "options": {
+          "pa": "PulseAudio",
+          "sendspin": "Fluxo do Sendspin"
+        }
+      },
+      "listen_port": {
+        "label": "Porta do reprodutor",
+        "help": "Porta à qual o Music Assistant se conecta para esta caixa de som. Deixar vazio escolhe uma automaticamente."
+      },
+      "idle_mode": {
+        "label": "Quando ocioso",
+        "help": "O que a bridge faz enquanto nada está sendo reproduzido.",
+        "options": {
+          "default": "Permanecer conectado",
+          "power_save": "Economia de energia",
+          "auto_disconnect": "Desconectar",
+          "keep_alive": "Manter a caixa de som ativa"
+        }
+      },
+      "power_save_delay_minutes": {
+        "label": "Economia de energia após",
+        "help": "Ativar a economia de energia após esse tempo sem som."
+      },
+      "idle_disconnect_minutes": {
+        "label": "Desconectar após",
+        "help": "Desconectar o Bluetooth após esse tempo sem som. 0 nunca desconecta."
+      },
+      "start_in_standby": {
+        "label": "Iniciar em espera",
+        "help": "Manter o Bluetooth desconectado quando a bridge iniciar e conectar somente quando o Music Assistant reproduzir nesta caixa de som."
+      },
+      "keep_alive_method": {
+        "label": "Sinal para manter ativo",
+        "help": "Um tom inaudível de 2 Hz funciona para a maioria das caixas de som; o silêncio ajuda nas poucas que reagem ao tom.",
+        "options": {
+          "infrasound": "Tom inaudível",
+          "silence": "Silêncio",
+          "none": "Nenhum"
+        }
+      },
+      "keepalive_interval": {
+        "label": "Intervalo do sinal",
+        "help": "Tempo entre os pulsos para manter ativo."
+      },
+      "static_delay_ms": {
+        "label": "Compensação de latência da caixa de som",
+        "help": "Quanto tempo depois esta caixa de som reproduz o som. A bridge envia o áudio com essa antecedência para mantê-lo sincronizado com o grupo."
+      },
+      "min_buffer_ms": {
+        "label": "Buffer mínimo",
+        "help": "Áudio que a caixa de som mantém na fila durante a reprodução."
+      },
+      "required_lead_time_ms": {
+        "label": "Tempo de antecipação inicial",
+        "help": "Tempo que a caixa de som precisa antes de reproduzir o primeiro som."
+      },
+      "allow_call_mode": {
+        "label": "Permitir o perfil de headset (chamadas)",
+        "help": "Desativado mantém a caixa de som em A2DP para música e volta o perfil da placa de áudio caso o host restaure um perfil de headset. Ativado permite que outro aplicativo use o microfone da caixa de som para chamadas; o som cai para 8 kHz mono enquanto esse perfil estiver ativo."
+      },
+      "warm_hold_seconds": {
+        "label": "Manter aquecido após parar",
+        "help": "Segundos para manter a saída de áudio aberta entre faixas ou varreduras para que o próximo fluxo comece sem interrupções."
+      },
+      "prefer_sbc": {
+        "label": "Preferir codec SBC",
+        "help": "Força SBC em vez de AAC ou aptX para esta caixa de som (ao reiniciar). Útil contra falhas ou com o sensor aéreo SBC."
+      },
+      "preferred_format": {
+        "label": "Formato de áudio Sendspin preferido",
+        "help": "Sugestão de formato opcional anunciada ao Music Assistant (ex.: flac:44100:16:2 ou pcm:48000:16:2). Vazio para padrão."
+      },
+      "listen_host": {
+        "label": "Substituição do endereço de escuta",
+        "help": "Endereço IP explícito anunciado para o listener Sendspin em hosts com múltiplas interfaces. Vazio para autodetectar."
+      }
+    },
+    "deviceGroups": {
+      "speaker": "Caixa de som",
+      "idle": "Comportamento ocioso",
+      "sync": "Temporização"
+    },
+    "leave": "Sair sem salvar",
+    "search": "Pesquisar configurações",
+    "nothingFound": "Nada corresponde a “{q}”.",
+    "changed": "Alterado",
+    "loadFailed": "Não foi possível carregar as configurações.",
+    "retry": "Tentar novamente",
+    "autosave": {
+      "saved": "Salvo",
+      "failed": "Não salvo: {reason}",
+      "hint": "As alterações são salvas automaticamente.",
+      "saving": "Salvando…"
+    },
+    "appliesAfterRestart": "Algumas configurações aqui entram em vigor após reiniciar; ao salvar, será oferecida uma reinicialização quando necessário.",
+    "experimental": "Experimental",
+    "timezone": {
+      "preview": "Hora local: {time}",
+      "invalid": "Nome de fuso horário IANA desconhecido"
+    }
+  },
+  "timing": {
+    "suggestion": "Compensação de latência sugerida: {value} ms",
+    "applySuggestion": "Aplicar",
+    "history": {
+      "title": "Temporização recente",
+      "syncError": "Erro de sincronização {ms} ms",
+      "empty": "Ainda não há amostras de temporização; elas aparecem enquanto a caixa de som reproduz.",
+      "buffer": "Áudio em buffer",
+      "error": "Erro de sincronização"
+    },
+    "playout": {
+      "title": "Reprodução",
+      "yes": "Sim",
+      "no": "Não",
+      "settling": "estabilizando, no máximo {s} s",
+      "fallback": "A sincronização da reprodução voltou para a saída simples: {reason}",
+      "unknownReason": "motivo desconhecido",
+      "rows": {
+        "error": "Erro",
+        "p95": "Erro p95",
+        "slope": "Deriva do erro",
+        "corrections": "Correções",
+        "jumps": "Saltos",
+        "underruns": "Underruns",
+        "paLatency": "Latência do PulseAudio",
+        "hostLatency": "Latência do host",
+        "sinkRate": "Taxa do sink",
+        "clockSlew": "Ajuste de clock",
+        "warm": "Aquecido",
+        "warmHold": "Manter aquecido",
+        "measurementMode": "Modo de medição"
+      }
+    },
+    "air": {
+      "title": "Sensor aéreo",
+      "chip": "aéreo: {state}, H {h} ms",
+      "chipNoH": "aéreo: {state}",
+      "states": {
+        "off": "Desligado",
+        "unavailable": "Indisponível",
+        "unsupported_codec": "Codec não suportado",
+        "unsupported_input": "Entrada não suportada",
+        "no_signal": "Sem sinal",
+        "acquiring": "Adquirindo",
+        "locked": "Travado",
+        "holding": "Mantendo",
+        "no_lock": "Trava perdida"
+      },
+      "rows": {
+        "state": "Estado",
+        "host": "Posicionamento do host",
+        "confidence": "Confiança",
+        "psr": "Razão de pico (PSR)",
+        "lock": "Última confirmação"
+      },
+      "agoSeconds": "há {s} s",
+      "reasons": {
+        "needs_measure": "Requer sincronização de reprodução no modo de medição ou loop.",
+        "not_bluetooth": "Apenas caixas de som Bluetooth são compatíveis.",
+        "cpu_budget": "Interrompido: o sensor usou muito tempo de processador.",
+        "internal_error": "Interrompido após um erro interno; será reiniciado no próximo fluxo.",
+        "playout_fallback": "A sincronização de reprodução retornou para a saída simples.",
+        "unsupported_input": "O formato de áudio não é compatível (44,1 e 48 kHz, 16 a 32 bits).",
+        "no_cap_net_raw": "O monitor Bluetooth não está disponível (requer CAP_NET_RAW).",
+        "unsupported_platform": "Este sistema não possui monitor HCI Bluetooth (somente Linux).",
+        "monitor_error": "O monitor Bluetooth falhou.",
+        "sbc_params": "Os parâmetros do fluxo SBC não são compatíveis.",
+        "sbc_fragmented": "A caixa de som divide os quadros SBC em vários pacotes.",
+        "codec": "A caixa de som usa {codec}; apenas SBC é compatível.",
+        "unknown": "Motivo: {reason}"
+      },
+      "correction": {
+        "bias": "Desvio aéreo {value} ms",
+        "corrections": "Correções aéreas {n}",
+        "state": "Desvio aéreo: {state}",
+        "states": {
+          "none": "nenhum",
+          "seeded": "pré-inicializado",
+          "seeding": "inicializando",
+          "active": "ativo",
+          "held": "mantido"
+        }
+      }
+    },
+    "details": "Detalhes técnicos",
+    "maSync": {
+      "label": "Calibração de sincronização do grupo",
+      "help": "A calibração de atraso acústico da caixa de som e a correção de ambiente são executadas no Music Assistant em Configurações -> Sendspin Sync.",
+      "open": "Calibrar no Music Assistant"
+    },
+    "calibrationActive": "A calibração ou correção de ambiente do Music Assistant está em execução — os ajustes automáticos de sincronização estão pausados e as edições manuais de atraso estão bloqueadas.",
+    "calibrationSilentHint": "Esta caixa de som está silenciada ou com volume em 0%. Ative o som e aumente o volume antes de iniciar a calibração do Music Assistant.",
+    "delayProfiles": {
+      "title": "Perfis de caminho Bluetooth salvos",
+      "clear": "Limpar perfis",
+      "cleared": "Perfis de caminho Bluetooth salvos limpos"
+    }
+  },
+  "system": {
+    "bridge": "Bridge",
+    "uptime": "Tempo de atividade",
+    "memory": "Memória",
+    "platform": "Plataforma",
+    "python": "Python",
+    "audio": "Servidor de áudio",
+    "bluez": "BlueZ",
+    "downloads": "Downloads",
+    "downloadAction": "Baixar",
+    "download": {
+      "report": {
+        "label": "Relatório de diagnóstico",
+        "help": "Tudo o que um relatório de erro precisa, com dados secretos removidos."
+      },
+      "logs": {
+        "label": "Log do serviço",
+        "help": "O log da bridge em texto."
+      },
+      "timeline": {
+        "label": "Linha do tempo de recuperação",
+        "help": "Eventos de inicialização e dispositivos em CSV."
+      },
+      "config": {
+        "label": "Configuração",
+        "help": "Sem senhas nem tokens."
+      }
+    },
+    "players": "Processos de reprodutor",
+    "noPlayers": "Nenhum processo de reprodutor em execução.",
+    "player": "Reprodutor",
+    "restarts": "Reinicializações",
+    "state": "Estado",
+    "running": "Em execução",
+    "reconnecting": "Reconectando",
+    "stopped": "Parado",
+    "hooks": {
+      "title": "Webhooks",
+      "help": "A bridge envia eventos de dispositivos e da bridge via POST para estes endereços. Eles permanecem até a bridge reiniciar.",
+      "allEvents": "todos os eventos",
+      "counts": "{ok} entregues, {failed} com falha",
+      "remove": "Remover",
+      "url": "Endereço",
+      "categories": "Categorias (opcional)",
+      "add": "Adicionar"
+    }
+  },
+  "guidance": {
+    "title": "O que precisa de atenção",
+    "done": "Concluído: {action}",
+    "dismiss": "Dispensar aviso"
+  },
+  "nav": {
+    "home": "Dispositivos",
+    "homeShort": "Dispositivos",
+    "groups": "Grupos",
+    "groupsShort": "Grupos",
+    "settings": "Configurações",
+    "settingsShort": "Configurações",
+    "diagnostics": "Diagnóstico",
+    "diagnosticsShort": "Saúde",
+    "hardware": "Hardware",
+    "hardwareShort": "Hardware"
+  },
+  "home": {
+    "connected": "{n} de {total} Bluetooth conectados",
+    "playing": "{n} reproduzindo",
+    "source": {},
+    "checklist": {
+      "title": "Primeiros passos",
+      "progress": "{done} de {total} concluídos",
+      "speaker": "Adicione sua primeira caixa de som",
+      "speakerAction": "Adicionar caixa de som",
+      "ma": "Entrar no Music Assistant",
+      "maAction": "Abrir configurações",
+      "dismiss": "Ocultar primeiros passos"
+    }
+  },
+  "groups": {
+    "via": "Music Assistant em {url}",
+    "connectFirst": "Conecte a bridge ao Music Assistant para ver e controlar seus grupos.",
+    "refresh": "Atualizar"
+  },
+  "addSpeaker": {
+    "title": "Adicionar dispositivo",
+    "findHelp": "Coloque a caixa de som no modo de pareamento. As caixas de som próximas aparecerão abaixo.",
+    "scan": "Buscar",
+    "scanAgain": "Buscar novamente",
+    "scanHint": "Coloque a caixa de som no modo de pareamento e pressione Buscar.",
+    "looking": "Procurando caixas de som…",
+    "add": "Adicionar",
+    "signal": {
+      "success": "Forte",
+      "warning": "Razoável",
+      "error": "Fraco",
+      "neutral": "—"
+    },
+    "trouble": "Caixa de som não encontrada ou o pareamento falhou?",
+    "alreadyPaired": "Escolher uma caixa de som já pareada",
+    "backToScan": "Voltar para a busca",
+    "paired": "Pareada. Dê um nome e um cômodo.",
+    "roomHint": "Opcional. Exibido junto ao reprodutor e oferecido ao Home Assistant.",
+    "addToBridge": "Adicionar à bridge",
+    "addedTitle": "{name} está na bridge.",
+    "testHelp": "Reproduza um clique curto para verificar se você consegue ouvi-lo.",
+    "waiting": "Conectando o áudio da caixa de som — isso leva alguns segundos.",
+    "testSound": "Reproduzir som de teste",
+    "done": "Concluído",
+    "tabs": {
+      "bluetooth": "Caixa de som",
+      "audio": "Saída de áudio",
+      "source": "Fonte de áudio"
+    },
+    "audio": {
+      "intro": "Reproduza em uma saída de áudio deste computador, como um DAC USB, placa de som ou HDMI.",
+      "none": "Nenhuma saída de áudio encontrada.",
+      "refresh": "Atualizar",
+      "inUse": "Já usada por outro reprodutor",
+      "named": "Escolha um nome e um cômodo para esta saída.",
+      "looking": "Procurando saídas de áudio…",
+      "taken": "Outro reprodutor já está usando esta saída."
+    },
+    "pairing": "Pareando {name}…",
+    "errorNext": "Verifique se a caixa de som está no modo de pareamento e próxima ao adaptador e tente novamente.",
+    "source": {
+      "help": "Escolha uma entrada de áudio local ou pareie um dispositivo Bluetooth. Isso funciona mesmo que o Music Assistant ainda não esteja pareado.",
+      "bluetooth": "Fonte Bluetooth",
+      "local": "Entrada local",
+      "maHint": "O Music Assistant ainda não está pareado; você pode adicionar a fonte agora e parear o Music Assistant depois.",
+      "pairing": "Janela de pareamento aberta: {time}",
+      "pairingHint": "No telefone, tablet ou notebook, escolha a bridge nas configurações de Bluetooth e permita áudio de mídia.",
+      "stopPairing": "Parar pareamento",
+      "pair": "Parear um dispositivo",
+      "pairHint": "A bridge fica visível por dois minutos.",
+      "noBluetooth": "Nenhuma fonte Bluetooth pareada ainda.",
+      "showMonitors": "Mostrar fontes de áudio do sistema",
+      "refresh": "Atualizar",
+      "captureUnavailable": "A captura de áudio não está disponível neste host ({kind}); o pareamento continua funcionando, mas entradas locais não podem ser adicionadas.",
+      "choose": "Escolher",
+      "noLocal": "Nenhuma entrada de áudio local encontrada.",
+      "node": "Entrada de áudio",
+      "nodeHint": "Nome da fonte do PulseAudio ou node.name do PipeWire. Selecione uma entrada encontrada acima ou informe uma manualmente.",
+      "name": "Nome",
+      "add": "Adicionar entrada",
+      "manualHint": "A entrada foi salva, mas não ativada: use o seletor de fonte em Configurações quando quiser iniciar a captura.",
+      "added": "{name} adicionado.",
+      "localFailed": "Não foi possível carregar as entradas de áudio locais.",
+      "pairFailed": "Não foi possível abrir a janela de pareamento.",
+      "addFailed": "Não foi possível adicionar essa entrada de áudio."
+    }
+  },
+  "connection": {
+    "lost": "Conexão com a bridge perdida — reconectando. O que você vê pode estar desatualizado.",
+    "reload": "Recarregar"
+  },
+  "shortcuts": {
+    "title": "Atalhos de teclado",
+    "places": "Ir para Caixas de som, Grupos, Configurações, Diagnóstico, Hardware",
+    "add": "Adicionar caixa de som",
+    "search": "Pesquisar nesta página",
+    "help": "Mostrar esta lista",
+    "close": "Fechar uma caixa de diálogo ou menu"
+  },
+  "speaker": {
+    "retryA2dp": "Tentar A2DP novamente",
+    "groups": {
+      "connection": "Conexão",
+      "bridge": "Nesta bridge"
+    },
+    "reconnect": "Reconectar",
+    "standby": "Colocar em espera",
+    "wake": "Despertar",
+    "claim": "Usar esta bridge como fonte",
+    "handOver": "Liberar caixa de som",
+    "takeBack": "Retomar caixa de som",
+    "disable": "Desativar",
+    "enable": "Ativar",
+    "remove": "Remover caixa de som",
+    "removeTitle": "Remover {name}?",
+    "removeMessage": "O reprodutor dela desaparecerá do Music Assistant e o pareamento Bluetooth será removido. Para usá-la novamente, adicione-a como uma nova caixa de som.",
+    "settings": "Configurações",
+    "repairTitle": "Parear {name} novamente?"
+  },
+  "server": {
+    "action": {
+      "apply_latency_recommended": {
+        "label": "Aplicar latência de {value} ms"
+      },
+      "edit_ma_server": {
+        "label": "Editar servidor do Music Assistant"
+      },
+      "enable_device": {
+        "label": "Ativar | Ativar {count} caixas de som"
+      },
+      "open_adapter_settings": {
+        "label": "Abrir configurações do adaptador"
+      },
+      "open_audio_diagnostics": {
+        "label": "Abrir diagnóstico"
+      },
+      "open_bluetooth_settings": {
+        "label": "Abrir configurações de Bluetooth"
+      },
+      "open_config": {
+        "label": "Abrir configurações"
+      },
+      "open_devices_settings": {
+        "label": "Abrir configurações da caixa de som"
+      },
+      "open_diagnostics": {
+        "label": "Abrir diagnóstico"
+      },
+      "open_ma_settings": {
+        "label": "Abrir configurações do Music Assistant"
+      },
+      "open_output_diagnostics": {
+        "label": "Abrir diagnóstico"
+      },
+      "open_player_settings": {
+        "label": "Abrir configurações do reprodutor"
+      },
+      "open_runtime_diagnostics": {
+        "label": "Abrir diagnóstico"
+      },
+      "prefer_sbc_codec": {
+        "label": "Preferir o codec SBC"
+      },
+      "recheck_outputs": {
+        "label": "Verificar saídas de áudio novamente"
+      },
+      "reclaim_bluetooth": {
+        "label": "Retomar caixa de som | Retomar {count} caixas de som"
+      },
+      "reconnect_device": {
+        "label": "Reconectar caixa de som | Reconectar {count} caixas de som"
+      },
+      "release_bluetooth": {
+        "label": "Liberar caixa de som"
+      },
+      "repair_speaker": {
+        "label": "Parear caixa de som novamente"
+      },
+      "rerun_checks": {
+        "label": "Executar verificações novamente"
+      },
+      "rerun_preflight": {
+        "label": "Executar verificação do host novamente"
+      },
+      "retry_ma_discovery": {
+        "label": "Procurar Music Assistant novamente"
+      },
+      "revalidate_ma_link": {
+        "label": "Verificar link do Music Assistant novamente"
+      },
+      "review_buffer_settings": {
+        "label": "Revisar configurações de buffer"
+      },
+      "review_diagnostics": {
+        "label": "Revisar diagnóstico"
+      },
+      "review_latency_settings": {
+        "label": "Revisar configurações de latência"
+      },
+      "review_pulse_latency": {
+        "label": "Revisar latência de áudio"
+      },
+      "scan_devices": {
+        "label": "Procurar caixas de som"
+      },
+      "start_pairing": {
+        "label": "Iniciar pareamento"
+      },
+      "test_ma_connection": {
+        "label": "Testar conexão com o Music Assistant"
+      },
+      "tune_latency_compensation": {
+        "label": "Ajustar compensação de latência"
+      },
+      "unmute_speaker": {
+        "label": "Reativar som da caixa de som"
+      }
+    },
+    "blocked": {
+      "daemon_disconnected": {
+        "message": "O link de áudio com o Music Assistant não está conectado."
+      },
+      "ma_disconnected": {
+        "message": "A bridge não está conectada à API do Music Assistant."
+      },
+      "ma_queue_unknown": {
+        "message": "O Music Assistant ainda não tem uma fila para esta caixa de som."
+      },
+      "ma_reconnecting": {
+        "message": "O Music Assistant está reconectando."
+      },
+      "no_sink": {
+        "message": "Nenhuma saída de áudio configurada."
+      },
+      "not_paired": {
+        "message": "A caixa de som não está mais pareada. Coloque-a no modo de pareamento e pareie novamente."
+      },
+      "reconnecting": {
+        "message": "Uma reconexão já está em andamento."
+      },
+      "released": {
+        "message": "O Bluetooth foi liberado pela bridge. Retome a caixa de som primeiro."
+      },
+      "stopping": {
+        "message": "O reprodutor está parando."
+      }
+    },
+    "cause": {
+      "air_not_effective": {
+        "text": "O sensor aéreo não está ativo para esta caixa de som (requer uma caixa de som Bluetooth)."
+      },
+      "air_not_locked": {
+        "text": "O sensor aéreo ainda não sincronizou com o fluxo desta caixa de som desde que foi iniciado."
+      },
+      "air_unavailable": {
+        "text": "O sensor aéreo não pode ser executado para esta caixa de som (consulte o estado do sensor aéreo)."
+      },
+      "cpu_budget": {
+        "text": "A leitura do monitor Bluetooth usou mais CPU que o limite, então o sensor aéreo ficará desativado até que a bridge seja reiniciada."
+      },
+      "internal_error": {
+        "text": "O sensor aéreo encontrou um erro interno e foi desativado automaticamente (detalhes no log)."
+      },
+      "module_suspend_on_idle": {
+        "text": "O módulo module-suspend-on-idle do PulseAudio está carregado e pausa saídas ociosas."
+      },
+      "monitor_error": {
+        "text": "O socket do monitor Bluetooth falhou; a bridge continua tentando novamente."
+      },
+      "no_cap_net_raw": {
+        "text": "A bridge não consegue abrir o socket do monitor Bluetooth: ela precisa da permissão NET_RAW (adicione NET_RAW ao cap_add do contêiner)."
+      },
+      "observed_suspend": {
+        "text": "O host pausou a saída de áudio desta caixa de som enquanto ela estava conectada e ociosa."
+      },
+      "playout_fallback": {
+        "text": "O motor de reprodução recorreu ao reprodutor legado, portanto não há agenda para comparar."
+      },
+      "sink_ambiguous": {
+        "text": "Várias saídas idênticas correspondem a ela e não é possível distingui-las."
+      },
+      "sink_in_use": {
+        "text": "Outro reprodutor já está reproduzindo nela."
+      },
+      "sink_unplugged": {
+        "text": "Está desconectada ou foi renomeada."
+      },
+      "unknown_suspend": {
+        "text": "O host pausou a saída de áudio desta caixa de som."
+      },
+      "unsupported_input": {
+        "text": "O formato de áudio do fluxo não é compatível (o sensor aéreo precisa de 44,1 ou 48 kHz)."
+      },
+      "unsupported_platform": {
+        "text": "Este sistema não possui socket de monitoramento Bluetooth (somente Linux)."
+      },
+      "wireplumber_suspend_timeout": {
+        "text": "O WirePlumber pausa nós Bluetooth ociosos (session.suspend-timeout-seconds)."
+      }
+    },
+    "event": {
+      "audio-stream-stalled": {
+        "summary": "A reprodução está ativa, mas nenhum fluxo de áudio está chegando",
+        "title": "Áudio interrompido"
+      },
+      "audio-streaming": {
+        "summary": "O fluxo de áudio ficou ativo",
+        "title": "Transmitindo áudio"
+      },
+      "bluetooth-connected": {
+        "summary": "Caixa de som Bluetooth conectada",
+        "title": "Caixa de som conectada"
+      },
+      "bluetooth-disconnected": {
+        "summary": "Caixa de som Bluetooth desconectada",
+        "title": "Caixa de som desconectada"
+      },
+      "bluetooth-reconnect-failed": {
+        "summary": "Falha ao reconectar o Bluetooth",
+        "title": "Falha na reconexão"
+      },
+      "bluetooth-reconnected": {
+        "summary": "Reconexão Bluetooth concluída com sucesso",
+        "title": "Caixa de som reconectada"
+      },
+      "bluetooth-standby-entered": {
+        "summary": "A caixa de som entrou em espera após {idle_minutes} minutos sem som",
+        "title": "Espera"
+      },
+      "bluetooth-standby-exited": {
+        "summary": "A caixa de som está saindo do modo de espera",
+        "title": "Saindo da espera"
+      },
+      "bt-management-disabled": {
+        "summary": "A bridge liberou o Bluetooth desta caixa de som",
+        "title": "Bluetooth liberado"
+      },
+      "bt-management-reclaimed": {
+        "summary": "A caixa de som se reconectou por conta própria, então a bridge retomou o Bluetooth dela",
+        "title": "Bluetooth retomado"
+      },
+      "daemon-connected": {
+        "summary": "O reprodutor se conectou ao Music Assistant",
+        "title": "Link de áudio ativo"
+      },
+      "daemon-disconnected": {
+        "summary": "O reprodutor se desconectou do Music Assistant",
+        "title": "Link de áudio inativo"
+      },
+      "health-bluetooth_disconnected": {
+        "summary": "A caixa de som Bluetooth está desconectada",
+        "title": "Desconectado"
+      },
+      "health-a2dp_unavailable": {
+        "summary": "O host registrou apenas um perfil HFP/chamada; a música não pode tocar até que o A2DP retorne.",
+        "title": "A2DP indisponível"
+      },
+      "health-daemon_disconnected": {
+        "summary": "O reprodutor Sendspin não está conectado",
+        "title": "Link de áudio inativo"
+      },
+      "health-error": {
+        "summary": "{error}",
+        "title": "Erro"
+      },
+      "health-foreign_server": {
+        "summary": "Conectado ao Music Assistant em {host} {name}, e não ao Music Assistant desta bridge",
+        "title": "Outro Music Assistant"
+      },
+      "health-idle": {
+        "summary": "Ocioso",
+        "title": "Ocioso"
+      },
+      "health-ma_reconnecting": {
+        "summary": "A conexão com o Music Assistant está sendo atualizada",
+        "title": "Atualizando link do Music Assistant"
+      },
+      "health-output_missing": {
+        "summary": "A saída de áudio está ausente",
+        "title": "Saída de áudio ausente"
+      },
+      "health-playback_without_audio": {
+        "summary": "A reprodução está ativa, mas nenhum fluxo de áudio está chegando",
+        "title": "Áudio interrompido"
+      },
+      "health-reconnecting": {
+        "summary": "Uma reconexão Bluetooth está em andamento",
+        "title": "Reconectando"
+      },
+      "health-released": {
+        "summary": "O Bluetooth está liberado da bridge",
+        "title": "Liberado"
+      },
+      "health-resyncing": {
+        "summary": "O áudio está sendo ressincronizado",
+        "title": "Ressincronizando"
+      },
+      "health-sink_muted": {
+        "summary": "A saída de áudio está silenciada no sistema",
+        "title": "Saída de áudio silenciada"
+      },
+      "health-stopping": {
+        "summary": "O reprodutor está parando",
+        "title": "Parando"
+      },
+      "ma-monitor-stale": {
+        "summary": "A conexão com o Music Assistant caiu: {error}",
+        "title": "Link com o Music Assistant perdido"
+      },
+      "ma-server-refused": {
+        "summary": "Music Assistant recusado em {host}: esta bridge pertence a {owner}",
+        "title": "Music Assistant recusado"
+      },
+      "playback-started": {
+        "summary": "Reprodução iniciada",
+        "title": "Reprodução iniciada"
+      },
+      "playback-stopped": {
+        "summary": "Reprodução parada",
+        "title": "Reprodução parada"
+      },
+      "reanchoring": {
+        "summary": "A temporização do fluxo está sendo ressincronizada",
+        "title": "Ressincronizando"
+      },
+      "reconnecting": {
+        "summary": "Reconexão Bluetooth em andamento",
+        "title": "Reconectando"
+      },
+      "runtime-error-cleared": {
+        "summary": "O erro desapareceu",
+        "title": "Erro resolvido"
+      },
+      "runtime-error": {
+        "summary": "{error}",
+        "title": "Erro"
+      },
+      "sink-lost": {
+        "summary": "A saída de áudio foi desconectada; o reprodutor aguarda em uma saída provisória",
+        "title": "Saída de áudio perdida"
+      },
+      "sink-muted": {
+        "summary": "A saída de áudio está silenciada no sistema",
+        "title": "Saída de áudio silenciada"
+      },
+      "sink-rematched": {
+        "summary": "A saída de áudio foi encontrada com um novo nome: {sink}",
+        "title": "Saída de áudio renomeada"
+      },
+      "sink-restored": {
+        "summary": "A saída de áudio voltou: {sink}",
+        "title": "Saída de áudio de volta"
+      },
+      "sink-unmuted": {
+        "summary": "O som da saída de áudio foi reativado",
+        "title": "Som da saída de áudio reativado"
+      },
+      "startup-config": {
+        "summary": "Carregando configuração",
+        "title": "Configuração"
+      },
+      "startup-devices": {
+        "summary": "A lista de caixas de som foi preparada",
+        "title": "Caixas de som"
+      },
+      "startup-failed": {
+        "summary": "Falha na inicialização: {message}",
+        "title": "Falha na inicialização"
+      },
+      "startup-idle": {
+        "summary": "Processo de inicialização iniciado",
+        "title": "Inicialização"
+      },
+      "startup-integrations": {
+        "summary": "Integração com o Music Assistant inicializada",
+        "title": "Integrações"
+      },
+      "startup-ready": {
+        "summary": "Inicialização concluída",
+        "title": "Pronto"
+      },
+      "startup-runtime": {
+        "summary": "Configuração de tempo de execução preparada",
+        "title": "Tempo de execução"
+      },
+      "startup-shutdown": {
+        "summary": "A bridge está sendo encerrada",
+        "title": "Encerramento"
+      },
+      "startup-web": {
+        "summary": "A interface web está pronta",
+        "title": "Interface web"
+      }
+    },
+    "header": {
+      "add_first_speaker": {
+        "label": "Adicionar primeira caixa de som"
+      },
+      "all_disabled": {
+        "label": "Todas as caixas de som desativadas"
+      },
+      "all_released": {
+        "label": "Todas as caixas de som liberadas"
+      },
+      "devices_ready": {
+        "label": "{ready}/{total} caixas de som ativas prontas"
+      },
+      "first_run": {
+        "label": "Primeira execução"
+      },
+      "issues_attention": {
+        "label": "{count} problemas precisam de atenção"
+      },
+      "no_playable_speaker": {
+        "label": "Nenhuma caixa de som disponível para reprodução"
+      },
+      "setup_progress": {
+        "label": "Configuração {percent}%"
+      },
+      "startup": {
+        "label": "Inicialização {percent}%"
+      },
+      "startup_finalizing": {
+        "label": "Inicialização 90%"
+      },
+      "waiting_for_setup": {
+        "label": "Aguardando configuração"
+      }
+    },
+    "issue": {
+      "air_correction_inactive": {
+        "summary": "Esta caixa de som está no modo loop, mas a correção aérea não está em execução; ela reproduz como no modo medição. {cause}",
+        "title": "{device}: a correção aérea não está em execução"
+      },
+      "air_sensor_codec": {
+        "summary": "A caixa de som transmite em {codec}, e o sensor aéreo lê apenas SBC. Ative PREFER_SBC_CODEC e reconecte a caixa de som. A reprodução não é afetada.",
+        "title": "{device}: o sensor aéreo precisa do codec SBC"
+      },
+      "air_sensor_codec_unsupported": {
+        "summary": "A caixa de som usa configurações de SBC incompatíveis com o sensor aéreo ({settings}). A reprodução não é afetada.",
+        "title": "{device}: o sensor aéreo não consegue ler o fluxo SBC desta caixa de som"
+      },
+      "air_sensor_unavailable": {
+        "summary": "{causes} A reprodução não é afetada. Para ocultar isto, desative EXPERIMENTAL_AIR_SENSOR (requer reinicialização).",
+        "title": "{device}: o sensor aéreo está indisponível | O sensor aéreo está indisponível em {count} caixas de som"
+      },
+      "audio_unavailable": {
+        "summary": "A bridge não consegue acessar seu sistema de áudio no momento.",
+        "summary_all_disabled": "A bridge não consegue acessar seu sistema de áudio no momento. Restaure o acesso ao áudio antes de ativar uma caixa de som, ou a reprodução continuará indisponível.",
+        "summary_no_server": "Nenhum servidor PulseAudio ou PipeWire foi encontrado.",
+        "summary_no_server_env": "Nenhum servidor PulseAudio ou PipeWire foi encontrado: PULSE_SERVER não está definido.",
+        "summary_socket_missing": "O soquete de áudio {socket} está configurado, mas não existe no host; nenhum servidor de áudio o criou.",
+        "summary_socket_refused": "O soquete de áudio {socket} está montado, mas o servidor de áudio recusou a conexão ({error}).",
+        "summary_socket_unreachable": "O soquete de áudio {socket} está montado, mas a bridge não consegue abri-lo ({error}).",
+        "title": "Sistema de áudio indisponível"
+      },
+      "auto_disabled_never_paired": {
+        "summary": "Esta caixa de som foi desativada após falhas repetidas de pareamento. Coloque-a no modo de pareamento e clique em Ativar para tentar novamente.",
+        "summary_error": "{error}",
+        "title": "{device} foi desativada automaticamente: nunca pareada"
+      },
+      "auto_released": {
+        "summary": "A bridge liberou o Bluetooth desta caixa de som após problemas repetidos de conexão. | Retome {devices} para que a bridge volte a gerenciá-las.",
+        "summary_error": "{error}",
+        "title": "{device} foi liberada automaticamente | {count} caixas de som foram liberadas automaticamente"
+      },
+      "bluetooth_unavailable": {
+        "summary": "A bridge não encontrou nenhum adaptador Bluetooth. Abra as configurações do adaptador e atualize a lista.",
+        "summary_all_disabled": "A bridge não consegue acessar um adaptador Bluetooth no momento. Restaure o acesso ao adaptador antes de ativar uma caixa de som, ou a reprodução continuará indisponível.",
+        "summary_daemon_down": "O serviço Bluetooth (bluetoothd) não está em execução no host, então a bridge não vê nenhum adaptador até que ele seja iniciado.",
+        "title": "Adaptador Bluetooth indisponível"
+      },
+      "bt_sink_suspend_in_gaps": {
+        "summary": "{cause} Após essa pausa, a caixa de som reinicia seu fluxo e pode sofrer um deslocamento de dezenas de milissegundos. A bridge nunca altera as configurações de áudio do host; para evitar isso, impeça o host de suspender saídas de áudio ociosas: {docs}",
+        "title": "{device}: o host pausa a saída de áudio entre as músicas"
+      },
+      "config_dir_not_writable": {
+        "summary": "O processo da bridge (UID {uid}) não consegue gravar em {config_dir}. Salvar o token do Music Assistant, alterações de senha e configurações da caixa de som falhará. Correção: {remediation}",
+        "title": "{config_dir} não tem permissão de gravação pela bridge"
+      },
+      "config_migration_failed": {
+        "summary": "A bridge iniciou sem caixas de som. config.json não foi alterado e continua sendo o arquivo antigo. Erro: {error}. Envie um relatório de erro.",
+        "title": "Não foi possível atualizar a configuração para esta versão"
+      },
+      "delay_profile_mismatch": {
+        "summary": "O caminho Bluetooth ativo mudou desde a calibração ({detail}). Recalibre ou verifique o atraso da caixa de som.",
+        "title": "{device}: a calibração de atraso Bluetooth pode estar desatualizada"
+      },
+      "disconnected": {
+        "summary": "Ligue a caixa de som ou reconecte-a. | Ligue ou reconecte {devices}.",
+        "summary_error": "{error}",
+        "title": "{device} está desconectada | {count} caixas de som estão desconectadas"
+      },
+      "duplicate_device": {
+        "summary": "Esta caixa de som também está registrada como '{other_bridge}' no Music Assistant. Executá-la em duas bridges causa ciclos de reconexão. Desative-a em uma bridge ou pare a outra. | Estas caixas de som também estão registradas em outra bridge: {devices}. Desative-as em uma bridge ou pare a outra para evitar ciclos de reconexão.",
+        "title": "{device} pode estar em conflito com outra bridge | {count} caixas de som podem estar em conflito com outra bridge"
+      },
+      "latency": {
+        "summary": "O ajuste de latência pode ser melhorado.",
+        "summary_high_latency": "A compensação de latência está definida, mas a latência global de áudio ainda está alta.",
+        "summary_multi_no_delays": "Há várias caixas de som, mas nenhuma tem compensação de latência definida ainda.",
+        "summary_repeated_resyncs": "Foram observadas ressincronizações repetidas durante a reprodução.",
+        "title": "O ajuste de latência precisa de atenção"
+      },
+      "ma_auth": {
+        "summary": "O Music Assistant ainda não está pronto.",
+        "summary_no_credentials": "As credenciais de acesso ao Music Assistant estão ausentes.",
+        "summary_no_url": "O endereço do Music Assistant não está definido.",
+        "summary_not_connected": "As credenciais de acesso ao Music Assistant estão salvas, mas a bridge não está conectada.",
+        "title": "O Music Assistant precisa de atenção"
+      },
+      "missing_sink": {
+        "summary": "A caixa de som está conectada, mas sua saída de áudio Bluetooth ainda não está pronta. | Reconecte ou verifique a configuração de áudio para {devices}.",
+        "summary_error": "{error}",
+        "title": "{device} está conectada, mas não tem saída de áudio pronta | {count} caixas de som estão conectadas, mas não têm saída de áudio pronta"
+      },
+      "needs_attention": {
+        "summary": "Revise os eventos recentes e o diagnóstico.",
+        "summary_daemon_disconnected": "O reprodutor Sendspin não está conectado.",
+        "summary_error": "{error}",
+        "summary_foreign_server": "Conectado ao Music Assistant em {host} {name}, não ao Music Assistant desta bridge.",
+        "summary_playback_without_audio": "A reprodução está ativa, mas nenhum fluxo de áudio está chegando.",
+        "summary_reconnecting": "Uma reconexão Bluetooth está em andamento.",
+        "summary_resyncing": "O áudio está sendo ressincronizado.",
+        "summary_sink_muted": "A saída de áudio está silenciada no sistema.",
+        "summary_stopping": "O reprodutor está parando.",
+        "title": "{device} precisa de atenção"
+      },
+      "never_paired": {
+        "summary": "Esta caixa de som foi adicionada à bridge, mas nunca apareceu no Bluetooth. Coloque-a no modo de pareamento e clique em Iniciar pareamento. | Estas caixas de som foram adicionadas, mas nunca apareceram no Bluetooth: {devices}. Coloque-as no modo de pareamento e inicie o pareamento.",
+        "summary_error": "{error}",
+        "title": "{device} nunca foi pareada | {count} caixas de som nunca foram pareadas"
+      },
+      "output_missing": {
+        "summary": "A saída {sink} não está disponível. {cause} Reconecte o dispositivo ou escolha outra saída nas configurações do reprodutor. Até lá, o reprodutor permanece nos seus grupos do Music Assistant, em silêncio.",
+        "title": "{device}: a saída de áudio está ausente"
+      },
+      "output_muted": {
+        "summary": "A saída {sink} está silenciada no mixer do sistema, portanto nada é audível. O volume do Music Assistant não consegue reativar o áudio: reative o som nas configurações de som do sistema. | O mesmo se aplica a: {others}.",
+        "title": "{device}: a saída de áudio está silenciada | {count} saídas de áudio precisam de atenção"
+      },
+      "output_port_unavailable": {
+        "summary": "A porta ativa {port} de {sink} indica ausência de conexão. Verifique o cabo ou as caixas de som. | O mesmo se aplica a: {others}.",
+        "title": "{device}: nada está conectado à saída de áudio | {count} saídas de áudio precisam de atenção"
+      },
+      "output_volume_zero": {
+        "summary": "A saída {sink} está definida como 0 % no mixer do sistema. O volume do Music Assistant não consegue aumentá-lo: aumente-o nas configurações de som do sistema. | O mesmo se aplica a: {others}.",
+        "title": "{device}: o volume da saída de áudio está em 0 % | {count} saídas de áudio precisam de atenção"
+      },
+      "pa_socket_missing": {
+        "summary": "O soquete de áudio {socket} está configurado, mas ainda não existe no host; nenhum servidor PipeWire ou PulseAudio o criou. Esse é o sinal comum de um host sem interface gráfica e sem persistência de sessão do usuário (lingering).",
+        "title": "Servidor de áudio inacessível: ative a persistência da sessão do usuário (lingering)"
+      },
+      "pa_socket_refused": {
+        "summary": "O soquete de áudio {socket} está montado, mas o servidor PipeWire ou PulseAudio do host recusou a conexão. Esse é o sinal comum de um host sem interface gráfica e sem persistência de sessão do usuário (lingering).",
+        "title": "Servidor de áudio inacessível: ative a persistência da sessão do usuário (lingering)"
+      },
+      "repair_required": {
+        "summary": "A caixa de som não está mais pareada, portanto as tentativas de reconexão continuam falhando. Coloque-a no modo de pareamento e pareie-a novamente. | Estas caixas de som não estão mais pareadas. Pareie {devices} novamente no modo de pareamento.",
+        "summary_error": "{error}",
+        "title": "{device} precisa ser pareada novamente | {count} caixas de som precisam ser pareadas novamente"
+      },
+      "runtime_access": {
+        "summary": "A bridge não consegue acessar os serviços D-Bus do host necessários para o controle Bluetooth. Abra Diagnóstico e verifique as montagens e os privilégios do contêiner.",
+        "summary_all_disabled": "A bridge não consegue acessar os serviços do host necessários no momento. Restaure o acesso ao host antes de ativar uma caixa de som, ou a reprodução continuará indisponível.",
+        "title": "A bridge não consegue acessar os serviços do host necessários"
+      },
+      "samsung_cod_filter": {
+        "summary": "{adapter} enviou a tentativa de conexão e a caixa de som a rejeitou com 'Limited Resources'. Soundbars Samsung série Q filtram pareamentos recebidos pela Classe de Dispositivo (Class of Device) Bluetooth do iniciador. Defina device_class como 0x00010c em {adapter} em Configurações, Bluetooth e tente parear novamente.",
+        "summary_no_adapter": "O adaptador Bluetooth enviou a tentativa de conexão e a caixa de som a rejeitou com 'Limited Resources'. Soundbars Samsung série Q filtram pareamentos recebidos pela Classe de Dispositivo (Class of Device) Bluetooth do iniciador. Defina device_class como 0x00010c no adaptador em Configurações, Bluetooth e tente parear novamente.",
+        "title": "{device}: pareamento rejeitado pelo filtro de Classe de Dispositivo da caixa de som"
+      },
+      "sendspin_daemon_loop_timeout": {
+        "summary": "O reprodutor conecta, mas é desconectado ou se desconecta em um intervalo fixo ({interval} s). Verifique o servidor e a porta do Music Assistant e execute Testar conexão.",
+        "title": "{device}: o reprodutor Sendspin encerra a cada {interval} s | {count} caixas de som: o reprodutor Sendspin encerra em intervalo fixo"
+      },
+      "sendspin_port_unreachable": {
+        "summary": "{error} Verifique se SENDSPIN_PORT nas configurações da bridge corresponde à porta Sendspin no Music Assistant.",
+        "summary_error_only": "{error}",
+        "title": "{device} não consegue acessar o servidor Sendspin"
+      },
+      "sendspin_url_malformed": {
+        "summary": "Edite o servidor Music Assistant em Configurações. Ele deve ser apenas o nome do host ou endereço IP, sem http://, porta ou caminho.",
+        "title": "{device}: o endereço do servidor Music Assistant é inválido | O endereço do servidor Music Assistant é inválido"
+      },
+      "setup_audio": {
+        "summary_no_server": "Nenhum servidor PulseAudio ou PipeWire foi encontrado.",
+        "summary_no_server_env": "Nenhum servidor PulseAudio ou PipeWire foi encontrado: PULSE_SERVER não está definido.",
+        "summary_no_sinks": "O servidor de áudio está acessível, mas ainda não possui saídas de áudio.",
+        "summary_socket_missing": "O soquete de áudio {socket} está configurado, mas não existe no host; nenhum servidor de áudio o criou.",
+        "summary_socket_refused": "O soquete de áudio {socket} está montado, mas o servidor de áudio recusou a conexão ({error}).",
+        "summary_socket_unreachable": "O soquete de áudio {socket} está montado, mas a bridge não consegue abri-lo ({error}).",
+        "title": "Verifique o sistema de áudio"
+      },
+      "setup_bluetooth": {
+        "summary_daemon_down": "O serviço Bluetooth (bluetoothd) não está em execução no host, então a bridge não vê nenhum adaptador até que ele seja iniciado.",
+        "summary_no_controller": "A bridge não encontrou nenhum adaptador Bluetooth.",
+        "summary_no_paired": "Nenhuma caixa de som Bluetooth pareada está disponível para a bridge.",
+        "summary_no_paired_disabled": "Nenhuma caixa de som Bluetooth pareada está disponível, e a caixa de som salva está desativada.",
+        "title": "Verifique o acesso ao Bluetooth"
+      },
+      "setup_bluetooth_pair": {
+        "summary_no_paired": "Nenhuma caixa de som Bluetooth pareada está disponível para a bridge.",
+        "summary_no_paired_disabled": "Nenhuma caixa de som Bluetooth pareada está disponível, e a caixa de som salva está desativada.",
+        "title": "Parear ou encontrar uma caixa de som"
+      },
+      "setup_bridge_control": {
+        "summary_all_disabled": "Todas as caixas de som configuradas estão desativadas no momento.",
+        "summary_all_released": "Todas as caixas de som configuradas estão liberadas do bridge no momento.",
+        "summary_all_released_auto": "O bridge liberou todas as caixas de som configuradas automaticamente após falhas de conexão.",
+        "title": "Disponibilizar uma caixa de som"
+      },
+      "setup_latency": {
+        "summary_high_latency": "A compensação de latência está definida, mas a latência global de áudio está bastante alta.",
+        "summary_multi_no_delays": "Há várias caixas de som, mas nenhuma tem compensação de latência ainda.",
+        "title": "Revisar ajuste de latência"
+      },
+      "setup_ma_auth": {
+        "summary_no_credentials": "Os dados de login do Music Assistant estão ausentes.",
+        "summary_no_url": "O endereço do Music Assistant não está definido.",
+        "summary_not_connected": "Os dados de login do Music Assistant estão salvos, mas o bridge não está conectado.",
+        "title": "Conectar o Music Assistant"
+      },
+      "setup_runtime_access": {
+        "summary_no_dbus": "O bridge não consegue acessar os serviços D-Bus do host necessários para o controle Bluetooth.",
+        "title": "Verificar acesso ao host"
+      },
+      "setup_sink_verification": {
+        "summary_missing_sink": "Algumas caixas de som conectadas não têm nenhuma saída de áudio Bluetooth pronta.",
+        "summary_none_configured": "Nenhum reprodutor está configurado ainda.",
+        "summary_none_connected_bluetooth": "Há reprodutores configurados, mas nenhuma caixa de som está conectada por Bluetooth no momento.",
+        "summary_none_connected_mixed": "Há reprodutores configurados, mas nenhuma caixa de som está conectada por Bluetooth e nenhuma saída de áudio está presente.",
+        "summary_none_connected_outputs": "Há reprodutores configurados, mas nenhuma de suas saídas de áudio está presente.",
+        "title": "Conectar sua primeira caixa de som"
+      },
+      "setup_step": {
+        "summary": "A lista de configuração ainda tem uma etapa não concluída.",
+        "title": "Concluir configuração"
+      },
+      "sink_system_muted": {
+        "summary": "A saída de áudio está silenciada. Nada será reproduzido até que o som seja reativado. Isso pode acontecer após uma falha ou reinicialização.",
+        "summary_error": "{error}",
+        "title": "{device}: a saída de áudio está silenciada no sistema"
+      },
+      "transport_down": {
+        "summary": "A caixa de som está conectada, mas seu reprodutor Sendspin não está em execução. | Reconecte {devices} para restaurar o link de áudio.",
+        "summary_error": "{error}",
+        "title": "{device} perdeu seu link de áudio | {count} caixas de som perderam seu link de áudio"
+      }
+    },
+    "problem": {
+      "timing_changed": {
+        "detail": "A temporização da caixa de som foi alterada em outro lugar. Atualize os valores e meça o grupo novamente antes de aplicar uma proposta."
+      },
+      "config_conflict": {
+        "detail": "As configurações do reprodutor foram alteradas enquanto esta página estava aberta. Recarregue a configuração antes de salvar; sua compensação e calibrações atuais foram mantidas."
+      },
+      "already_in_standby": {
+        "detail": "A caixa de som já está em espera."
+      },
+      "bad_request": {
+        "detail": "A solicitação não é válida."
+      },
+      "bluetooth_busy": {
+        "detail": "O Bluetooth está ocupado com outra operação. Tente novamente em instantes."
+      },
+      "conflict": {
+        "detail": "Isso entra em conflito com o estado atual."
+      },
+      "forbidden": {
+        "detail": "Você não tem permissão para fazer isso."
+      },
+      "http_error": {
+        "detail": "A solicitação falhou."
+      },
+      "internal_error": {
+        "detail": "O bridge encontrou um erro interno."
+      },
+      "invalid_credentials": {
+        "detail": "Os dados de login estão incorretos."
+      },
+      "invalid_mac": {
+        "detail": "O endereço Bluetooth não é válido."
+      },
+      "invalid_request": {
+        "detail": "Alguns valores não são válidos."
+      },
+      "job_in_progress": {
+        "detail": "A mesma operação já está em andamento."
+      },
+      "login_failed": {
+        "detail": "Falha no login."
+      },
+      "ma_not_configured": {
+        "detail": "O Music Assistant ainda não está configurado."
+      },
+      "ma_unavailable": {
+        "detail": "O Music Assistant não está disponível."
+      },
+      "ma_unreachable": {
+        "detail": "O bridge não consegue acessar o Music Assistant."
+      },
+      "method_not_allowed": {
+        "detail": "Esta ação não está disponível aqui."
+      },
+      "network_error": {
+        "detail": "Não foi possível acessar o bridge. Verifique sua conexão."
+      },
+      "no_bluetooth": {
+        "detail": "Nenhum adaptador Bluetooth está disponível."
+      },
+      "not_connected": {
+        "detail": "A caixa de som não está conectada."
+      },
+      "not_found": {
+        "detail": "Não encontrado."
+      },
+      "not_in_standby": {
+        "detail": "A caixa de som não está em espera."
+      },
+      "not_ready": {
+        "detail": "Ainda não está pronto. Tente novamente em instantes."
+      },
+      "pairing_disabled": {
+        "detail": "O pareamento está desativado."
+      },
+      "pairing_failed": {
+        "detail": "Falha no pareamento."
+      },
+      "payload_too_large": {
+        "detail": "Os dados são muito grandes."
+      },
+      "scan_in_progress": {
+        "detail": "Uma busca já está em andamento."
+      },
+      "session_expired": {
+        "detail": "Sua sessão expirou. Faça login novamente."
+      },
+      "timeout": {
+        "detail": "A operação demorou demais."
+      },
+      "too_many_requests": {
+        "detail": "Muitas solicitações. Aguarde um momento e tente novamente."
+      },
+      "unauthorized": {
+        "detail": "Faça login para continuar."
+      },
+      "unavailable": {
+        "detail": "Não disponível no momento."
+      },
+      "unknown_check": {
+        "detail": "Essa verificação não existe."
+      },
+      "unknown_device": {
+        "detail": "Essa caixa de som não é conhecida pelo bridge."
+      },
+      "unknown_job": {
+        "detail": "Essa operação é desconhecida (pode ter expirado)."
+      },
+      "upstream_error": {
+        "detail": "Um serviço do qual o bridge depende respondeu com um erro."
+      }
+    },
+    "shared": {
+      "another_server": {
+        "text": "outro servidor"
+      },
+      "attempt": {
+        "open": "Tentativa de reconexão {attempt} em andamento.",
+        "with_limit": "Tentativa de reconexão {attempt}/{max}. Restam {remaining} tentativas antes de o bridge liberar a caixa de som."
+      },
+      "list": {
+        "more": "{first}, {second} e mais {count}"
+      },
+      "recovered": {
+        "text": "(recuperado)"
+      }
+    },
+    "source": {
+      "bridge_startup": {
+        "name": "Inicialização do bridge"
+      }
+    }
+  },
+  "consequence": {
+    "stopsPlayback": "A reprodução é interrompida em: {names}.",
+    "disconnects": "O Bluetooth desconecta em: {names}.",
+    "leavesMa": "O reprodutor desaparece do Music Assistant: {names}.",
+    "unpairs": "O pareamento Bluetooth é removido. Para usá-la novamente, adicione-a como uma nova caixa de som.",
+    "adapterDisconnects": "Todas as caixas de som conectadas a ele desconectam e a reprodução para até que sejam reconectadas: {names}.",
+    "restartMinute": "A reprodução é interrompida em todas as caixas de som por cerca de um minuto enquanto o bridge reinicia.",
+    "playingNow": "Reproduzindo agora: {names}.",
+    "replacesConfig": "Todas as configurações e caixas de som são substituídas pelo conteúdo deste arquivo.",
+    "noUndo": "Isso não pode ser desfeito.",
+    "rollback": "Para voltar, instale a versão anterior.",
+    "noReconnect": "O bridge para de gerenciar: {names}. Elas não serão reconectadas até que você as retome.",
+    "wakeFromMenu": "Reative-as pelo menu.",
+    "downloadFirst": "Baixar configuração atual primeiro",
+    "repairs": "O pareamento Bluetooth é removido e criado novamente; pode ser necessário colocar a caixa de som no modo de pareamento."
+  },
+  "longOp": {
+    "elapsed": "{seconds}s",
+    "cancel": "Cancelar",
+    "cancelling": "Cancelando…",
+    "retry": "Tentar novamente"
+  },
+  "authWarning": {
+    "title": "A interface web não está protegida por senha",
+    "description": "A autenticação está desativada, portanto qualquer pessoa na sua rede pode alterar as configurações do bridge.",
+    "action": "Definir senha",
+    "dismiss": "Dispensar aviso"
+  },
+  "a11y": {
+    "skipToContent": "Ir para o conteúdo principal"
+  }
+}

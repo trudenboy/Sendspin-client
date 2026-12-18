@@ -12,6 +12,7 @@ import filecmp
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import urllib.parse as _up
@@ -475,6 +476,23 @@ def _major_version(version: str | None) -> int | None:
     return int(head) if head.isdigit() else None
 
 
+def _matches_tagged_document(root: Path, channel: str, version: str | None, filename: str) -> bool:
+    """addon-sync sources published documents from the channel tag, not the stable changelog."""
+    if filename not in ("CHANGELOG.md", "DOCS.md") or not version:
+        return False
+    if not re.fullmatch(rf"\d+\.\d+\.\d+-{channel}\.\d+", version):
+        return False
+    source = "CHANGELOG.md" if filename == "CHANGELOG.md" else "ha-addon/DOCS.md"
+    result = subprocess.run(
+        ["git", "show", f"refs/tags/v{version}:{source}"], cwd=root, capture_output=True, text=True, check=False
+    )
+    if result.returncode:
+        return False
+    variant = HaAddonVariant(channel=channel, version=version, strategy="suffix_slug", stage="experimental")
+    render = render_changelog_md if filename == "CHANGELOG.md" else render_docs_md
+    return (root / variant.addon_dir / filename).read_text() == render(variant, base_text=result.stdout)
+
+
 def check_current_repo(output_root: Path) -> int:
     """Verify ha-addon-rc/ and ha-addon-beta/ match what the generator would produce.
 
@@ -520,7 +538,8 @@ def check_current_repo(output_root: Path) -> int:
                 continue
             diffs = _diff_dirs(expected, actual)
             for d in diffs:
-                issues.append(f"{addon_dir}/{d}")
+                if not _matches_tagged_document(output_root, channel, channel_versions[channel], d):
+                    issues.append(f"{addon_dir}/{d}")
 
     if issues:
         print("HA addon variants are OUT OF SYNC with the generator template:", file=sys.stderr)

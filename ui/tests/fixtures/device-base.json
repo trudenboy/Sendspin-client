@@ -1,0 +1,203 @@
+{
+  "id": "dev-1",
+  "name": "Test Speaker",
+  "enabled": true,
+  "playout_sync_enabled": true,
+  "state_changed_at": null,
+  "uptime": null,
+  "last_error": null,
+  "last_error_at": null,
+  "health": {
+    "state": "ready",
+    "severity": "info",
+    "summary": "Connected and ready",
+    "reasons": [],
+    "last_event_at": null
+  },
+  "room": {
+    "id": null,
+    "name": null,
+    "source": null,
+    "confidence": null
+  },
+  "bluetooth": {
+    "mac": "AA:BB:CC:DD:EE:FF",
+    "adapter": {
+      "mac": "C0:FB:F9:62:D6:9D",
+      "hci": "hci0",
+      "name": null
+    },
+    "available": true,
+    "connected": true,
+    "connected_at": null,
+    "paired": null,
+    "management_enabled": true,
+    "released_by": null,
+    "reconnecting": false,
+    "reconnect_attempt": 0,
+    "reconnect_attempts_remaining": null,
+    "standby": false,
+    "standby_since": null,
+    "waking": false,
+    "power_save": false,
+    "rssi_dbm": null,
+    "rssi_at": null,
+    "battery_level": null,
+    "codec_id": null,
+    "codec_name": null,
+    "transport_state": null,
+    "reported_delay_ms": null,
+    "delay_reporting_supported": false,
+    "never_paired": false,
+    "never_paired_since": null,
+    "pair_failure": null,
+    "adapter_recovery": {
+      "stage": "idle",
+      "last_at": null,
+      "adapter": null,
+      "result": null,
+      "failure_reason": null
+    }
+  },
+  "audio": {
+    "sink_name": "bluez_sink.AA_BB_CC_DD_EE_FF.a2dp_sink",
+    "has_sink": true,
+    "volume": 65,
+    "muted": false,
+    "sink_muted": false,
+    "format": null,
+    "streaming": false,
+    "buffering": false,
+    "multichannel": null,
+    "idle_mode": "default",
+    "static_delay_ms": 0.0,
+    "static_delay_source": "default",
+    "static_delay_calibrated_at": null,
+    "static_delay_codec": null,
+    "air_to_sound_latency": []
+  },
+  "timing": {
+    "available": false,
+    "sampled_at": null,
+    "backend_output_latency_ms": null,
+    "buffered_audio_ms": null,
+    "playback_position_us": null,
+    "sync_error_ms": null,
+    "clock_synchronized": false,
+    "clock_offset_ms": null,
+    "clock_uncertainty_ms": null,
+    "required_lead_time_ms": 250,
+    "min_buffer_ms": 250,
+    "reanchoring": false,
+    "reanchor_count": 0,
+    "reanchor_count_session": 0,
+    "reanchor_count_5m": null,
+    "reanchor_count_30m": null,
+    "last_sync_error_ms": null,
+    "last_reanchor_at": null,
+    "calibration_metronome_active": false,
+    "a2dp_prewarm_state": "idle",
+    "latency_suggestion": {
+      "suggested_static_delay_ms": null,
+      "source": "unavailable",
+      "confidence": "none",
+      "explanation": "",
+      "revision": null,
+      "double_count_risk": false
+    }
+  },
+  "playback": {
+    "playing": false,
+    "connected": true,
+    "server_connected": true,
+    "server_connected_at": null,
+    "server_url": null,
+    "server": {
+      "name": null,
+      "id": null,
+      "host": null,
+      "url": null,
+      "own": null
+    },
+    "refused_servers": [],
+    "track": {
+      "title": null,
+      "artist": null,
+      "album": null,
+      "album_artist": null,
+      "artwork_url": null,
+      "artwork_revision": null,
+      "has_artwork": false,
+      "year": null,
+      "number": null,
+      "progress_ms": null,
+      "progress_updated_at": null,
+      "duration_ms": null
+    },
+    "playback_speed": null,
+    "seek_max_ms": null,
+    "shuffle": null,
+    "repeat_mode": null,
+    "color": null,
+    "supported_commands": [],
+    "group": {
+      "id": null,
+      "name": null,
+      "volume": null,
+      "muted": null
+    }
+  },
+  "sendspin": {
+    "client_id": null,
+    "server_client_name": null,
+    "listen_port": 8928,
+    "active_listen_port": null,
+    "port_collision": false,
+    "server_host": null,
+    "server_port": null,
+    "pairing_state": "disabled",
+    "pairing_window_open": false,
+    "pairing_pin": null,
+    "reloading": false,
+    "stopping": false,
+    "daemon_recurring_lifetime_s": null
+  },
+  "music_assistant": {
+    "syncgroup_id": null,
+    "reconnecting": false,
+    "now_playing": null
+  },
+  "capabilities": {},
+  "transfer_readiness": null,
+  "recent_events": [],
+  "backend": {
+    "type": "bluetooth_a2dp",
+    "mac": "AA:BB:CC:DD:EE:FF",
+    "adapter": "hci0",
+    "sink": null
+  },
+  "supported_actions": [
+    "volume",
+    "transport",
+    "power_save",
+    "reconnect",
+    "repair",
+    "standby",
+    "claim",
+    "pairing_window",
+    "rssi",
+    "battery"
+  ],
+  "links": {
+    "audio_link": {
+      "state": "connected",
+      "tone": "success",
+      "reason": null
+    },
+    "bluetooth": {
+      "state": "connected",
+      "tone": "success",
+      "reason": null
+    }
+  }
+}

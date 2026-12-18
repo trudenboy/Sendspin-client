@@ -43,7 +43,12 @@ trap cleanup EXIT
 
 download_repo_snapshot() {
   local extract_dir="$1"
-  wget -qO- "${ARCHIVE_URL}" | tar -xzf - -C "${extract_dir}"
+  # Tagged 3.x builds need the SPA compiled by the release workflow.
+  local url="${ARCHIVE_URL}"
+  if [[ "${REF_KIND}" == tags && "${GITHUB_BRANCH}" == v3.* ]]; then
+    url="https://github.com/${GITHUB_REPO}/releases/download/${GITHUB_BRANCH}/sendspin-bt-bridge-${GITHUB_BRANCH#v}.tar.gz"
+  fi
+  wget -qO- "${url}" | tar -xzf - -C "${extract_dir}"
   find "${extract_dir}" -mindepth 1 -maxdepth 1 -type d | head -n 1
 }
 
@@ -123,7 +128,7 @@ if [[ -f /opt/sendspin-client/deployment/lxc/install-runtime.sh ]]; then
   bash /opt/sendspin-client/deployment/lxc/install-runtime.sh /opt/sendspin-client
 else
   # Support installing an older release with the current installer.
-  pip3 install --break-system-packages --ignore-installed -q -r /opt/sendspin-client/requirements.txt --no-deps
+  pip3 install --break-system-packages --ignore-installed -q -r /opt/sendspin-client/requirements.txt
   pip3 install --break-system-packages -q --no-deps -e /opt/sendspin-client
 fi
 ok "Python dependencies installed"

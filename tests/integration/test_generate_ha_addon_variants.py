@@ -297,3 +297,24 @@ def test_write_multi_addon_repo_copies_channel_specific_binary_assets(tmp_path, 
     assert (output_root / "ha-addon-rc" / "logo.png").read_bytes() == b"rc-logo.png"
     assert (output_root / "ha-addon-beta" / "icon.png").read_bytes() == b"beta-icon.png"
     assert (output_root / "ha-addon-beta" / "logo.png").read_bytes() == b"beta-logo.png"
+
+
+def test_check_accepts_published_channel_notes_but_rejects_drift(tmp_path):
+    """addon-sync publishes the tagged channel notes even after stable consolidation."""
+    import subprocess
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init")
+    notes = "# Changelog\n\n## [Unreleased]\n\n## [3.5.0-rc.1] - 2026-12-18\n\n### Added\n\n- RC only.\n"
+    (tmp_path / "CHANGELOG.md").write_text(notes)
+    git("add", "CHANGELOG.md")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-m", "RC")
+    git("tag", "v3.5.0-rc.1")
+    write_multi_addon_repo(tmp_path, stable_version="3.5.0", rc_version="3.5.0-rc.1")
+    channel = tmp_path / "ha-addon-rc" / "CHANGELOG.md"
+    channel.write_text(notes)
+    assert addon_variants.check_current_repo(tmp_path) == 0
+    channel.write_text(notes + "unpublished change\n")
+    assert addon_variants.check_current_repo(tmp_path) == 1

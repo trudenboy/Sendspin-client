@@ -6,511 +6,1540 @@
   "type": "object",
   "properties": {
     "CONFIG_SCHEMA_VERSION": {
-      "type": "integer",
-      "const": 5,
-      "description": "Schema version; managed by the application — do not change."
+      "const": 6,
+      "title": "Config Schema Version",
+      "type": "integer"
     },
     "SENDSPIN_SERVER": {
-      "type": "string",
       "default": "auto",
-      "description": "Music Assistant server hostname/IP. 'auto' uses mDNS discovery."
+      "description": "Music Assistant server hostname/IP. 'auto' uses mDNS discovery.",
+      "title": "Sendspin Server",
+      "type": "string"
     },
     "SENDSPIN_PORT": {
-      "type": "integer",
-      "default": 9000,
-      "minimum": 1,
+      "default": 8927,
+      "description": "Music Assistant WebSocket port.",
+      "title": "Sendspin Port",
       "maximum": 65535,
-      "description": "Music Assistant WebSocket port."
+      "minimum": 1,
+      "type": "integer"
     },
     "SENDSPIN_PAIRING": {
-      "type": "boolean",
       "default": false,
-      "description": "Require Music Assistant to pair with a PIN before playback. Off by default so speakers play as soon as Music Assistant finds them. Transport encryption still runs; this only gates pairing."
+      "description": "Require Music Assistant to pair with a PIN before playback. Off by default so speakers play as soon as Music Assistant finds them. Transport encryption still runs; this only gates pairing.",
+      "title": "Sendspin Pairing",
+      "type": "boolean"
+    },
+    "SENDSPIN_OWN_SERVER_ONLY": {
+      "default": true,
+      "description": "Accept only this bridge's own Music Assistant. When another Music Assistant on the network dials a speaker first, the bridge turns it away so the speaker stays available to the right one. Has no effect until the bridge knows its Music Assistant (a server address or the Music Assistant API URL).",
+      "title": "Sendspin Own Server Only",
+      "type": "boolean"
+    },
+    "WEB_HOST": {
+      "default": null,
+      "description": "Web UI bind IP/host. null = use WEB_HOST env var or 0.0.0.0.",
+      "title": "Web Host",
+      "type": "string"
     },
     "WEB_PORT": {
-      "type": ["integer", "null"],
       "default": null,
-      "minimum": 1,
+      "description": "Web UI port. null = use WEB_PORT env var or 8080.",
+      "title": "Web Port",
       "maximum": 65535,
-      "description": "Web UI port. null = use WEB_PORT env var or 8080."
+      "minimum": 1,
+      "type": "integer"
     },
     "BASE_LISTEN_PORT": {
-      "type": ["integer", "null"],
       "default": null,
-      "minimum": 1024,
+      "description": "Override per-device Sendspin listener base port. null = auto-assign.",
+      "title": "Base Listen Port",
       "maximum": 65535,
-      "description": "Override per-device Sendspin listener base port. null = auto-assign."
+      "minimum": 1024,
+      "type": "integer"
     },
     "BRIDGE_NAME": {
-      "type": "string",
       "default": "",
-      "description": "Bridge instance name. Empty or 'auto' resolves to hostname."
+      "description": "Bridge instance name. Empty or 'auto' resolves to hostname.",
+      "title": "Bridge Name",
+      "type": "string"
     },
-    "BLUETOOTH_DEVICES": {
-      "type": "array",
-      "default": [],
-      "description": "List of configured Bluetooth speaker devices.",
+    "players": {
+      "description": "Configured players. Each has a stable id and a backend: a Bluetooth speaker\n(bluetooth_a2dp) or a local audio output (pulse_sink).",
       "items": {
-        "$ref": "#/$defs/BluetoothDevice"
-      }
+        "$ref": "#/$defs/Player"
+      },
+      "title": "Players",
+      "type": "array"
     },
     "BLUETOOTH_ADAPTERS": {
-      "type": "array",
-      "default": [],
       "description": "List of Bluetooth adapter configurations.",
+      "title": "Bluetooth Adapters",
       "items": {
         "$ref": "#/$defs/BluetoothAdapter"
-      }
+      },
+      "type": "array"
     },
     "HA_AREA_NAME_ASSIST_ENABLED": {
-      "type": "boolean",
       "default": false,
-      "description": "Enable automatic room name assist from Home Assistant areas."
+      "description": "Enable automatic room name assist from Home Assistant areas.",
+      "title": "Ha Area Name Assist Enabled",
+      "type": "boolean"
     },
     "HA_ADAPTER_AREA_MAP": {
-      "type": "object",
-      "default": {},
-      "description": "Manual mapping of adapter MAC → HA area name.",
-      "additionalProperties": { "type": "string" }
+      "description": "Manual mapping of adapter MAC → Home Assistant area.",
+      "title": "Ha Adapter Area Map",
+      "additionalProperties": {
+        "$ref": "#/$defs/AdapterArea"
+      },
+      "type": "object"
     },
     "TZ": {
-      "type": "string",
-      "default": "Australia/Melbourne",
-      "description": "Timezone (IANA format)."
-    },
-    "LAST_VOLUMES": {
-      "type": "object",
-      "default": {},
-      "description": "Runtime state: persisted per-device volumes keyed by MAC.",
-      "additionalProperties": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 100
-      }
-    },
-    "LAST_SINKS": {
-      "type": "object",
-      "default": {},
-      "description": "Runtime state: persisted per-device PulseAudio sink names keyed by MAC.",
-      "additionalProperties": { "type": "string" }
+      "default": "UTC",
+      "description": "Timezone (IANA format).",
+      "title": "Tz",
+      "type": "string"
     },
     "PULSE_LATENCY_MSEC": {
-      "type": "integer",
       "default": 600,
-      "minimum": 0,
+      "description": "PulseAudio latency in milliseconds.",
+      "title": "Pulse Latency Msec",
       "maximum": 5000,
-      "description": "PulseAudio latency in milliseconds."
+      "minimum": 1,
+      "type": "integer"
+    },
+    "PLAYOUT_SYNC": {
+      "default": "off",
+      "description": "Bluetooth playout sync engine: off keeps the plain output, measure only measures the playout error, loop also corrects it.",
+      "title": "Playout Sync",
+      "enum": [
+        "off",
+        "measure",
+        "loop"
+      ],
+      "type": "string"
+    },
+    "EXPERIMENTAL_AIR_SENSOR": {
+      "default": false,
+      "description": "Experimental: measure when audio leaves over the air (SBC, needs PLAYOUT_SYNC=measure or loop and CAP_NET_RAW). Measures in measure mode; corrects placement in loop mode.",
+      "title": "Experimental Air Sensor",
+      "type": "boolean"
+    },
+    "SENDSPIN_PLAYOUT_DEBUG": {
+      "default": false,
+      "description": "Emit frequent 5-second playout engine summary logs instead of once per minute. The SENDSPIN_PLAYOUT_DEBUG environment variable overrides it.",
+      "title": "Sendspin Playout Debug",
+      "type": "boolean"
+    },
+    "SENDSPIN_AIR_DEBUG": {
+      "default": false,
+      "description": "Log detailed window-by-window SBC air-sensor telemetry during measurement. The SENDSPIN_AIR_DEBUG environment variable overrides it.",
+      "title": "Sendspin Air Debug",
+      "type": "boolean"
+    },
+    "PLAYOUT_RATE": {
+      "default": false,
+      "description": "Enable dynamic resampling rate control inside the playout engine. The PLAYOUT_RATE environment variable overrides it.",
+      "title": "Playout Rate",
+      "type": "boolean"
     },
     "PREFER_SBC_CODEC": {
-      "type": "boolean",
       "default": false,
-      "description": "Prefer SBC codec over AAC/aptX for Bluetooth audio."
+      "description": "Prefer SBC codec over AAC/aptX for Bluetooth audio.",
+      "title": "Prefer Sbc Codec",
+      "type": "boolean"
+    },
+    "SINK_RETRY_COUNT": {
+      "default": 5,
+      "description": "Maximum attempts while waiting for PulseAudio/PipeWire to expose the Bluetooth audio sink. The SINK_RETRY_COUNT environment variable overrides it.",
+      "title": "Sink Retry Count",
+      "maximum": 30,
+      "minimum": 1,
+      "type": "integer"
     },
     "BT_CHECK_INTERVAL": {
-      "type": "integer",
       "default": 10,
-      "minimum": 1,
+      "description": "Bluetooth connection check interval in seconds.",
+      "title": "Bt Check Interval",
       "maximum": 300,
-      "description": "Bluetooth connection check interval in seconds."
+      "minimum": 1,
+      "type": "integer"
     },
     "BT_MAX_RECONNECT_FAILS": {
-      "type": "integer",
-      "default": 0,
+      "default": 5,
+      "description": "Max consecutive reconnect failures before giving up. 0 = unlimited.",
+      "title": "Bt Max Reconnect Fails",
       "minimum": 0,
-      "description": "Max consecutive reconnect failures before giving up. 0 = unlimited."
+      "type": "integer"
     },
     "BT_CHURN_THRESHOLD": {
-      "type": "integer",
       "default": 0,
+      "description": "Number of rapid connect/disconnect cycles triggering churn isolation. 0 = disabled.",
+      "title": "Bt Churn Threshold",
       "minimum": 0,
-      "description": "Number of rapid connect/disconnect cycles triggering churn isolation. 0 = disabled."
+      "type": "integer"
     },
     "BT_CHURN_WINDOW": {
-      "type": "number",
       "default": 300.0,
-      "minimum": 0,
-      "description": "Window in seconds for churn threshold counting."
+      "description": "Window in seconds for churn threshold counting.",
+      "title": "Bt Churn Window",
+      "minimum": 0.0,
+      "type": "number"
     },
     "AUTH_ENABLED": {
-      "type": "boolean",
       "default": false,
-      "description": "Enable web UI password authentication."
+      "description": "Enable web UI password authentication.",
+      "title": "Auth Enabled",
+      "type": "boolean"
     },
     "SESSION_TIMEOUT_HOURS": {
-      "type": "integer",
       "default": 24,
+      "description": "Authenticated session lifetime in hours.",
+      "title": "Session Timeout Hours",
       "minimum": 1,
-      "description": "Authenticated session lifetime in hours."
+      "type": "integer"
     },
     "BRUTE_FORCE_PROTECTION": {
-      "type": "boolean",
       "default": true,
-      "description": "Enable brute-force login protection."
+      "description": "Enable brute-force login protection.",
+      "title": "Brute Force Protection",
+      "type": "boolean"
     },
     "BRUTE_FORCE_MAX_ATTEMPTS": {
-      "type": "integer",
       "default": 5,
+      "description": "Max failed login attempts before lockout.",
+      "title": "Brute Force Max Attempts",
       "minimum": 1,
-      "description": "Max failed login attempts before lockout."
+      "type": "integer"
     },
     "BRUTE_FORCE_WINDOW_MINUTES": {
-      "type": "integer",
       "default": 1,
+      "description": "Time window for counting failed login attempts.",
+      "title": "Brute Force Window Minutes",
       "minimum": 1,
-      "description": "Time window for counting failed login attempts."
+      "type": "integer"
     },
     "BRUTE_FORCE_LOCKOUT_MINUTES": {
-      "type": "integer",
       "default": 5,
+      "description": "Lockout duration after exceeding max attempts.",
+      "title": "Brute Force Lockout Minutes",
       "minimum": 1,
-      "description": "Lockout duration after exceeding max attempts."
+      "type": "integer"
     },
     "STARTUP_BANNER_GRACE_SECONDS": {
-      "type": "integer",
       "default": 5,
+      "description": "Grace period before showing startup guidance banners.",
+      "title": "Startup Banner Grace Seconds",
       "minimum": 0,
-      "description": "Grace period before showing startup guidance banners."
+      "type": "integer"
     },
     "RECOVERY_BANNER_GRACE_SECONDS": {
-      "type": "integer",
       "default": 15,
+      "description": "Grace period before showing recovery guidance banners.",
+      "title": "Recovery Banner Grace Seconds",
       "minimum": 0,
-      "description": "Grace period before showing recovery guidance banners."
+      "type": "integer"
     },
     "AUTH_PASSWORD_HASH": {
-      "type": "string",
       "default": "",
-      "description": "PBKDF2-SHA256 password hash. Managed by the application — do not edit manually."
+      "description": "PBKDF2-SHA256 password hash. Managed by the application — do not edit manually.",
+      "title": "Auth Password Hash",
+      "type": "string"
     },
     "SECRET_KEY": {
-      "type": "string",
       "default": "",
-      "description": "Flask session secret key. Auto-generated on first startup — do not edit."
+      "description": "Flask session secret key. Auto-generated on first startup — do not edit.",
+      "title": "Secret Key",
+      "type": "string"
     },
     "LOG_LEVEL": {
-      "type": "string",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LOGLEVEL"
+        },
+        {
+          "type": "null"
+        }
+      ],
       "default": "INFO",
-      "enum": ["DEBUG", "INFO", "WARNING", "ERROR"],
       "description": "Root logger level."
     },
     "MA_API_URL": {
-      "type": "string",
       "default": "",
-      "description": "Music Assistant REST API URL."
+      "description": "Music Assistant REST API URL.",
+      "title": "Ma Api Url",
+      "type": "string"
     },
     "MA_API_TOKEN": {
-      "type": "string",
       "default": "",
-      "description": "Music Assistant API token."
+      "description": "Music Assistant API token.",
+      "title": "Ma Api Token",
+      "type": "string"
     },
     "MA_AUTH_PROVIDER": {
-      "type": "string",
       "default": "",
-      "description": "MA authentication provider identifier."
+      "description": "MA authentication provider identifier.",
+      "title": "Ma Auth Provider",
+      "type": "string"
     },
     "MA_USERNAME": {
-      "type": "string",
       "default": "",
-      "description": "Music Assistant username."
+      "description": "Music Assistant username.",
+      "title": "Ma Username",
+      "type": "string"
     },
     "MA_TOKEN_INSTANCE_HOSTNAME": {
-      "type": "string",
       "default": "",
-      "description": "Hostname of the MA instance the token was issued for."
+      "description": "Hostname of the MA instance the token was issued for.",
+      "title": "Ma Token Instance Hostname",
+      "type": "string"
     },
     "MA_TOKEN_LABEL": {
-      "type": "string",
       "default": "",
-      "description": "Label for the MA API token."
+      "description": "Label for the MA API token.",
+      "title": "Ma Token Label",
+      "type": "string"
     },
     "MA_ACCESS_TOKEN": {
-      "type": "string",
       "default": "",
-      "description": "MA OAuth access token. Managed by the application."
+      "description": "MA OAuth access token. Managed by the application.",
+      "title": "Ma Access Token",
+      "type": "string"
     },
     "MA_REFRESH_TOKEN": {
-      "type": "string",
       "default": "",
-      "description": "MA OAuth refresh token. Managed by the application."
+      "description": "MA OAuth refresh token. Managed by the application.",
+      "title": "Ma Refresh Token",
+      "type": "string"
     },
     "MA_AUTO_SILENT_AUTH": {
-      "type": "boolean",
       "default": true,
-      "description": "Automatically attempt silent MA re-authentication."
+      "description": "Automatically attempt silent MA re-authentication.",
+      "title": "Ma Auto Silent Auth",
+      "type": "boolean"
     },
-    "MA_WEBSOCKET_MONITOR": {
-      "type": "boolean",
-      "default": true,
-      "description": "Enable persistent WebSocket connection to MA for real-time updates."
+    "MA_ADDON_SLUG": {
+      "default": "",
+      "description": "HA add-on mode: slug of a Music Assistant add-on from a custom repository the bridge may sign in through (official and local add-ons need no entry).",
+      "title": "Ma Addon Slug",
+      "type": "string"
     },
-    "VOLUME_VIA_MA": {
-      "type": "boolean",
-      "default": true,
-      "description": "Route volume commands through Music Assistant API."
-    },
-    "MUTE_VIA_MA": {
-      "type": "boolean",
-      "default": true,
-      "description": "Route mute commands through Music Assistant API."
-    },
-    "SMOOTH_RESTART": {
-      "type": "boolean",
-      "default": true,
-      "description": "Enable smooth daemon restart (reconnect IPC instead of full restart)."
+    "HA_CORE_URL": {
+      "default": "",
+      "description": "Override Home Assistant Core URL for HA authentication (empty = resolve via Supervisor or default). The HA_CORE_URL environment variable overrides it.",
+      "title": "Ha Core Url",
+      "type": "string"
     },
     "UPDATE_CHANNEL": {
-      "type": "string",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UPDATECHANNEL"
+        },
+        {
+          "type": "null"
+        }
+      ],
       "default": "stable",
-      "enum": ["stable", "rc", "beta"],
       "description": "Software update channel."
     },
     "AUTO_UPDATE": {
-      "type": "boolean",
       "default": false,
-      "description": "Automatically apply available updates."
+      "description": "Automatically apply available updates.",
+      "title": "Auto Update",
+      "type": "boolean"
     },
     "CHECK_UPDATES": {
-      "type": "boolean",
       "default": true,
-      "description": "Periodically check for new versions."
+      "description": "Periodically check for new versions.",
+      "title": "Check Updates",
+      "type": "boolean"
     },
     "DISABLE_PA_RESCUE_STREAMS": {
-      "type": "boolean",
       "default": false,
-      "description": "Disable PulseAudio module-rescue-streams correction on BT reconnect."
+      "description": "Disable PulseAudio module-rescue-streams correction on BT reconnect.",
+      "title": "Disable Pa Rescue Streams",
+      "type": "boolean"
+    },
+    "COMPENSATE_OUTPUT_LATENCY": {
+      "default": true,
+      "description": "Take the PulseAudio buffer's latency out of the playback schedule, so audio leaves the audio server at its scheduled time whatever PULSE_LATENCY_MSEC is. Off restores the timing before 3.1.0-beta.7, where speakers played behind by that latency. The SENDSPIN_COMPENSATE_OUTPUT_LATENCY environment variable overrides it.",
+      "title": "Compensate Output Latency",
+      "type": "boolean"
+    },
+    "PLAYOUT_DIAG": {
+      "default": false,
+      "description": "Playback clock diagnostics: let the audio sink provide its own clock so the log's Clock diag line also reports the sink's audio clock rate. Playback timing is unchanged. The SENDSPIN_PLAYOUT_DIAG environment variable overrides it.",
+      "title": "Playout Diag",
+      "type": "boolean"
+    },
+    "PULSE_SINK_RESET_ON_START": {
+      "default": false,
+      "description": "Suspend and resume each local audio output once before its player first starts, to wake an output that came up stuck.",
+      "title": "Pulse Sink Reset On Start",
+      "type": "boolean"
     },
     "DUPLICATE_DEVICE_CHECK": {
-      "type": "boolean",
       "default": true,
-      "description": "Check MA API for duplicate device registrations across bridges."
+      "description": "Check MA API for duplicate device registrations across bridges.",
+      "title": "Duplicate Device Check",
+      "type": "boolean"
     },
     "TRUSTED_PROXIES": {
-      "type": "array",
-      "default": [],
       "description": "Additional trusted proxy IP addresses for X-Forwarded-For.",
-      "items": { "type": "string" }
+      "title": "Trusted Proxies",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "SENDSPIN_STRICT_SSRF": {
+      "default": false,
+      "description": "Strict SSRF protection: also block loopback and private RFC1918 addresses on outbound server fetches. The SENDSPIN_STRICT_SSRF environment variable overrides it.",
+      "title": "Sendspin Strict Ssrf",
+      "type": "boolean"
+    },
+    "SENDSPIN_SOURCE": {
+      "default": false,
+      "description": "Offer audio a phone streams into the bridge over Bluetooth as a Sendspin source in Music Assistant (#563). Uses the host's audio server to capture the phone. Off by default.",
+      "title": "Sendspin Source",
+      "type": "boolean"
+    },
+    "SENDSPIN_SOURCE_TARGET": {
+      "default": null,
+      "description": "Music Assistant player or group that should play the Bluetooth source automatically. Empty leaves the target choice to Music Assistant.",
+      "title": "Sendspin Source Target",
+      "type": "string"
+    },
+    "SENDSPIN_SOURCE_NODE": {
+      "default": "",
+      "description": "Pin a specific PipeWire capture node name for Sendspin source mode (empty = automatic). The SENDSPIN_SOURCE_NODE environment variable overrides it.",
+      "title": "Sendspin Source Node",
+      "type": "string"
+    },
+    "SENDSPIN_SOURCES": {
+      "description": "Saved local audio inputs that can feed the source. Bluetooth source bonds come from BlueZ and are not stored here.",
+      "title": "Sendspin Sources",
+      "items": {
+        "$ref": "#/$defs/SourceConfigEntry"
+      },
+      "type": "array"
+    },
+    "SENDSPIN_SOURCE_ACTIVE": {
+      "default": null,
+      "description": "Selected source id (bluetooth:<MAC> or local:<node>); empty keeps the automatic Bluetooth policy.",
+      "title": "Sendspin Source Active",
+      "type": "string"
     },
     "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE": {
-      "type": "boolean",
-      "default": false,
-      "description": "Experimental: last-resort A2DP sink recovery via disconnect→reconnect when sink is missing after connect. Workaround for bluez/bluez#1922. May cause extra churn on some devices."
+      "default": true,
+      "description": "Ask for the speaker's A2DP sink profile first when the sink is missing after connect, and disconnect→reconnect once if that does not help. A speaker that is also an audio source (an Amazon Echo, bluez/bluez#1898) otherwise lands on the a2dp_source profile and exposes no sink. On by default since 3.1.0-beta.25; may cause extra churn on some devices, turn it off for those.",
+      "title": "Experimental A2Dp Sink Recovery Dance",
+      "type": "boolean"
     },
     "EXPERIMENTAL_PA_MODULE_RELOAD": {
-      "type": "boolean",
       "default": false,
-      "description": "Experimental: reload PulseAudio module-bluez5-discover as a last resort when bluez_card.* fails to appear. Disrupts all active BT audio on the bridge."
+      "description": "Experimental: reload PulseAudio module-bluez5-discover as a last resort when bluez_card.* fails to appear. Disrupts all active BT audio on the bridge.",
+      "title": "Experimental Pa Module Reload",
+      "type": "boolean"
     },
     "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY": {
-      "type": "boolean",
       "default": false,
-      "description": "Experimental: after BT_MAX_RECONNECT_FAILS consecutive failed reconnects, power-cycle the adapter through Bluetooth MGMT/HCI and optionally issue a USB reset if the power cycle fails. Disruptive to every device on that controller. Requires Linux Bluetooth capabilities; USB escalation additionally requires /dev/bus/usb access."
+      "description": "Experimental: after BT_MAX_RECONNECT_FAILS consecutive failed reconnects, power-cycle the adapter through Bluetooth MGMT/HCI and optionally issue a USB reset if the power cycle fails. Disruptive to every device on that controller. Requires Linux Bluetooth capabilities; USB escalation additionally requires /dev/bus/usb access.",
+      "title": "Experimental Adapter Auto Recovery",
+      "type": "boolean"
     },
     "RSSI_BADGE": {
-      "type": "boolean",
       "default": true,
-      "description": "Poll live RSSI for connected BR/EDR speakers via the kernel mgmt socket (opcode 0x0031) every 5 s and surface it in the device card / scan results as a coloured signal-strength chip. BR/EDR returns delta from the controller's Golden Receive Power Range (0 = good, negative = weak), LE returns absolute dBm. Adds one mgmt round-trip per connected device per tick, gated by the shared bt_operation_lock. Legacy key ``EXPERIMENTAL_RSSI_BADGE`` is migrated automatically."
+      "description": "Poll live RSSI for connected BR/EDR speakers via the kernel mgmt socket (opcode 0x0031) every 5 s and surface it in the device card / scan results as a coloured signal-strength chip. BR/EDR returns delta from the controller's Golden Receive Power Range (0 = good, negative = weak), LE returns absolute dBm. Adds one mgmt round-trip per connected device per tick, gated by the shared bt_operation_lock. Legacy key ``EXPERIMENTAL_RSSI_BADGE`` is migrated automatically.",
+      "title": "Rssi Badge",
+      "type": "boolean"
+    },
+    "SHOW_TECHNICAL_DETAILS": {
+      "default": false,
+      "description": "Web UI default for showing technical chips and rows (signal Δ dB, re-anchor counts, Playout, server ID, sync diagnostics, advanced settings). Each browser can override it from the preferences menu. Off for a new install, on for an install that already had speakers when this setting first appeared.",
+      "title": "Show Technical Details",
+      "type": "boolean"
     },
     "HA_INTEGRATION": {
-      "type": "object",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HAINTEGRATION"
+        },
+        {
+          "type": "null"
+        }
+      ],
       "default": {
         "enabled": false,
         "mode": "off",
         "mqtt": {
           "broker": "auto",
-          "port": 1883,
-          "username": "",
-          "password": "",
+          "client_id": "",
           "discovery_prefix": "homeassistant",
+          "password": "",
+          "port": 1883,
           "tls": false,
-          "client_id": ""
+          "username": ""
         },
         "rest": {
+          "advertise_host": "",
           "advertise_mdns": true,
+          "advertise_port": 0,
           "supervisor_pair": true
         }
       },
-      "description": "Home Assistant integration: MQTT discovery (transport B) and/or mDNS-advertised REST surface for the custom_component (transport A1). Bridge-only entities — never duplicates Music Assistant's media_player.<name>.",
-      "properties": {
-        "enabled": {"type": "boolean", "default": false},
-        "mode": {"type": "string", "enum": ["off", "mqtt", "rest"], "default": "off", "description": "Transport selector — pick exactly one. ``both`` was removed in v2.65.0-rc.3 because it caused duplicate HA entities; legacy stored values are normalised to ``mqtt`` on load."},
-        "mqtt": {
-          "type": "object",
-          "properties": {
-            "broker": {"type": "string", "description": "Broker host or 'auto' (Supervisor MQTT add-on auto-detect)."},
-            "port": {"type": "integer", "minimum": 1, "maximum": 65535, "default": 1883},
-            "username": {"type": "string"},
-            "password": {"type": "string"},
-            "discovery_prefix": {"type": "string", "default": "homeassistant"},
-            "tls": {"type": "boolean", "default": false},
-            "client_id": {"type": "string", "description": "Optional MQTT client_id; empty = auto-derived from bridge_id."}
-          }
-        },
-        "rest": {
-          "type": "object",
-          "properties": {
-            "advertise_mdns": {"type": "boolean", "default": true, "description": "Publish _sendspin-bridge._tcp.local. so HA's Zeroconf discovery offers our integration."},
-            "supervisor_pair": {"type": "boolean", "default": true, "description": "On HAOS, allow the custom_component to obtain a long-lived bearer token via the SUPERVISOR_TOKEN round-trip pairing endpoint."}
-          }
-        }
-      }
+      "description": "Home Assistant integration: MQTT discovery (transport B) and/or mDNS-advertised REST surface for the custom_component (transport A1). Bridge-only entities — never duplicates Music Assistant's media_player.<name>."
     },
     "AUTH_TOKENS": {
-      "type": "array",
-      "default": [],
       "description": "Long-lived API bearer tokens used by the HA custom_component. Plaintext tokens are returned only at issuance — the persisted form stores PBKDF2-SHA256 hashes.",
+      "title": "Auth Tokens",
       "items": {
+        "$ref": "#/$defs/AUTHTOKEN"
+      },
+      "type": "array"
+    },
+    "MCP_ENABLED": {
+      "default": false,
+      "description": "Experimental (off by default): expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents.",
+      "title": "Mcp Enabled",
+      "type": "boolean"
+    },
+    "MCP_HA_DISCOVERY_PROFILE": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MCPHAPROFILE"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "control",
+      "description": "Capability profile granted to Home Assistant when MCP is announced via Supervisor discovery."
+    },
+    "AI_ENABLED": {
+      "default": false,
+      "description": "Enable experimental built-in AI assistant and Home Assistant AI troubleshooting (off by default).",
+      "title": "Ai Enabled",
+      "type": "boolean"
+    },
+    "AI_PROVIDER": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AIPROVIDER"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "auto",
+      "description": "Provider mode for the contextual AI assistant (auto prefers configured external endpoint, then Home Assistant AI, then prompt export)."
+    },
+    "AI_BASE_URL": {
+      "default": "",
+      "description": "Base URL of an OpenAI-compatible HTTP chat completions API (for example http://localhost:11434/v1).",
+      "title": "Ai Base Url",
+      "type": "string"
+    },
+    "AI_API_KEY": {
+      "default": "",
+      "description": "Optional Bearer API key for the external OpenAI-compatible endpoint (stored privately and redacted on read).",
+      "title": "Ai Api Key",
+      "type": "string"
+    },
+    "AI_MODEL": {
+      "default": "",
+      "description": "Model identifier requested from the OpenAI-compatible API.",
+      "title": "Ai Model",
+      "type": "string"
+    },
+    "AI_REDACT_NETWORK": {
+      "default": true,
+      "description": "Mask MAC addresses, IPs, and URLs before sending entity context to an AI provider.",
+      "title": "Ai Redact Network",
+      "type": "boolean"
+    },
+    "PLAYER_STATE": {
+      "additionalProperties": {
         "type": "object",
         "properties": {
-          "id": {"type": "string"},
-          "label": {"type": "string"},
-          "token_hash": {"type": "string"},
-          "created": {"type": "string"},
-          "last_used": {"type": ["string", "null"]}
-        }
-      }
-    }
-  },
-  "$defs": {
-    "BluetoothDevice": {
-      "type": "object",
-      "required": ["mac"],
-      "properties": {
-        "mac": {
-          "type": "string",
-          "pattern": "^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$",
-          "description": "Bluetooth MAC address (XX:XX:XX:XX:XX:XX)."
-        },
-        "player_name": {
-          "type": "string",
-          "description": "Display name for the speaker. Falls back to MAC if empty."
-        },
-        "adapter": {
-          "type": "string",
-          "default": "",
-          "description": "Bluetooth adapter to use (e.g. 'hci0'). Empty = default adapter."
-        },
-        "listen_port": {
-          "type": "integer",
-          "minimum": 1024,
-          "maximum": 65535,
-          "description": "Override Sendspin listener port for this device."
-        },
-        "static_delay_ms": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 5000,
-          "description": "Per-device static audio delay in milliseconds (0–5000). Added on top of DAC-anchored sync."
-        },
-        "static_delay_source": {
-          "type": "string",
-          "enum": ["auto_pending", "legacy", "manual", "music_assistant", "bluez_report", "bluez_delay_report", "codec_fallback", "manual_calibration", "microphone_calibration"],
-          "description": "Provenance of the per-device static delay. auto_pending is an internal one-shot initialization marker."
-        },
-        "static_delay_calibrated_at": {
-          "type": "string",
-          "description": "ISO-8601 timestamp of the last confirmed calibration."
-        },
-        "static_delay_codec": {
-          "type": "string",
-          "description": "Codec active when the delay was calibrated."
-        },
-        "required_lead_time_ms": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 30000,
-          "default": 250,
-          "description": "Sendspin startup lead time advertised by this device."
-        },
-        "min_buffer_ms": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 30000,
-          "default": 250,
-          "description": "Sendspin minimum ongoing buffer advertised by this device."
-        },
-        "enabled": {
-          "type": "boolean",
-          "default": true,
-          "description": "Whether this device is active."
-        },
-        "volume_controller": {
-          "type": "string",
-          "enum": ["pa", "sendspin"],
-          "default": "pa",
-          "description": "Volume control backend: 'pa' (PulseAudio) or 'sendspin'."
-        },
-        "idle_disconnect_minutes": {
-          "type": "integer",
-          "minimum": 0,
-          "default": 0,
-          "description": "Minutes of idle before BT standby disconnect. 0 = disabled. Legacy field — prefer idle_mode."
-        },
-        "keepalive_enabled": {
-          "type": "boolean",
-          "default": false,
-          "description": "Send periodic silence to prevent BT speaker auto-sleep. Legacy field — prefer idle_mode."
-        },
-        "keepalive_interval": {
-          "type": "integer",
-          "minimum": 30,
-          "default": 30,
-          "description": "Seconds between keepalive infrasound bursts."
-        },
-        "idle_mode": {
-          "type": "string",
-          "enum": ["default", "power_save", "auto_disconnect", "keep_alive"],
-          "default": "default",
-          "description": "Per-device idle behavior: 'default' (no action), 'power_save' (suspend PA sink to release A2DP), 'auto_disconnect' (full BT disconnect after timeout), 'keep_alive' (periodic infrasound bursts)."
-        },
-        "power_save_delay_minutes": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 60,
-          "default": 1,
-          "description": "Minutes after sink idle before suspending PA sink in power_save mode."
-        },
-        "keep_alive_method": {
-          "type": "string",
-          "enum": ["infrasound", "silence", "none"],
-          "default": "infrasound",
-          "description": "Payload for keepalive bursts: 'infrasound' (default — 2 Hz subsonic stereo), 'silence' (zero PCM, same length, for speakers that misbehave on the 2 Hz tone), 'none' (skip — let speaker time out naturally)."
-        },
-        "room_id": {
-          "type": "string",
-          "description": "Home Assistant area/room ID for this device."
-        },
-        "room_name": {
-          "type": "string",
-          "description": "Human-readable room name."
+          "volume": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sink": {
+            "type": "string"
+          },
+          "released": {
+            "type": "boolean"
+          },
+          "released_by": {
+            "type": "string"
+          },
+          "air_host_offset": {
+            "type": "object"
+          },
+          "delay_profiles": {
+            "type": "object"
+          }
         }
       },
-      "additionalProperties": false
+      "title": "Player State",
+      "type": "object"
+    },
+    "SENDSPIN_SOURCE_INPUT_STATE": {
+      "additionalProperties": {
+        "$ref": "#/$defs/SourceInputState"
+      },
+      "title": "Sendspin Source Input State",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "AIPROVIDER": {
+      "description": "AI backend selection for the contextual assistant.",
+      "enum": [
+        "auto",
+        "ha",
+        "openai_compatible",
+        "prompt_only"
+      ],
+      "title": "AIPROVIDER",
+      "type": "string"
+    },
+    "AUTHTOKEN": {
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "token_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Token Hash"
+        },
+        "created": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created"
+        },
+        "last_used": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Used"
+        },
+        "mcp_profile": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mcp Profile"
+        }
+      },
+      "title": "AUTHTOKEN",
+      "type": "object"
+    },
+    "AdapterArea": {
+      "additionalProperties": true,
+      "properties": {
+        "area_id": {
+          "description": "Home Assistant area ID.",
+          "title": "Area Id",
+          "type": "string"
+        },
+        "area_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The area's name when it was chosen.",
+          "title": "Area Name"
+        }
+      },
+      "required": [
+        "area_id"
+      ],
+      "title": "AdapterArea",
+      "type": "object"
     },
     "BluetoothAdapter": {
-      "type": "object",
+      "additionalProperties": true,
       "properties": {
         "mac": {
-          "type": "string",
-          "pattern": "^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$",
-          "description": "Adapter MAC address."
+          "anyOf": [
+            {
+              "pattern": "^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Adapter MAC address.",
+          "title": "Mac"
         },
         "name": {
-          "type": "string",
-          "description": "Friendly name for the adapter."
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Friendly name for the adapter.",
+          "title": "Name"
         },
         "hci": {
-          "type": "string",
-          "description": "HCI device name (e.g. 'hci0')."
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "HCI device name (e.g. 'hci0').",
+          "title": "Hci"
         },
         "device_class": {
-          "type": "string",
-          "pattern": "^(0x[0-9a-fA-F]{6}|)$",
+          "anyOf": [
+            {
+              "pattern": "^(0x[0-9a-fA-F]{6}|)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
           "default": "",
-          "description": "Override the local Bluetooth Class of Device for this adapter (six-hex form, e.g. '0x00010c' for Computer/Laptop). Empty string leaves the kernel/bluetoothd default in place. Some peers — notably Samsung Q-series soundbars (bluez/bluez#1025) — reject incoming BR/EDR connections whose initiator CoD they don't recognise; setting this to '0x00010c' is the documented workaround."
+          "description": "Override the local Bluetooth Class of Device for this adapter (six-hex form, e.g. '0x00010c' for Computer/Laptop). Empty string leaves the kernel/bluetoothd default in place. Some peers — notably Samsung Q-series soundbars (bluez/bluez#1025) — reject incoming BR/EDR connections whose initiator CoD they don't recognise; setting this to '0x00010c' is the documented workaround.",
+          "title": "Device Class"
         }
       },
-      "additionalProperties": false
+      "title": "BluetoothAdapter",
+      "type": "object"
+    },
+    "BluetoothBackend": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "bluetooth_a2dp",
+          "default": "bluetooth_a2dp",
+          "title": "Type",
+          "type": "string"
+        },
+        "mac": {
+          "title": "Mac",
+          "type": "string"
+        },
+        "adapter": {
+          "default": "",
+          "title": "Adapter",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mac"
+      ],
+      "title": "BluetoothBackend",
+      "type": "object"
+    },
+    "HAINTEGRATION": {
+      "additionalProperties": true,
+      "description": "Home Assistant integration: MQTT discovery (transport B) and/or mDNS-advertised REST surface for the custom_component (transport A1). Bridge-only entities — never duplicates Music Assistant's media_player.<name>.",
+      "properties": {
+        "enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": false,
+          "title": "Enabled"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Mode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "off",
+          "description": "Transport selector — pick exactly one. ``both`` was removed in v2.65.0-rc.3 because it caused duplicate HA entities; legacy stored values are normalised to ``mqtt`` on load."
+        },
+        "mqtt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Mqtt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "title": "HAINTEGRATION",
+      "type": "object"
+    },
+    "LOGLEVEL": {
+      "description": "Root logger level.",
+      "enum": [
+        "DEBUG",
+        "INFO",
+        "WARNING",
+        "ERROR"
+      ],
+      "title": "LOGLEVEL",
+      "type": "string"
+    },
+    "MCPHAPROFILE": {
+      "description": "Capability profile granted to Home Assistant Supervisor discovery for /mcp.",
+      "enum": [
+        "read_only",
+        "control",
+        "troubleshoot"
+      ],
+      "title": "MCPHAPROFILE",
+      "type": "string"
+    },
+    "Mode": {
+      "description": "Transport selector — pick exactly one.\n\n``both`` was removed in v2.65.0-rc.3 because it caused duplicate HA entities;\nlegacy stored values are normalised to ``mqtt`` on load.",
+      "enum": [
+        "off",
+        "mqtt",
+        "rest"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "Mqtt": {
+      "additionalProperties": true,
+      "properties": {
+        "broker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "auto",
+          "description": "Broker host or 'auto' (Supervisor MQTT add-on auto-detect).",
+          "title": "Broker"
+        },
+        "port": {
+          "anyOf": [
+            {
+              "maximum": 65535,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 1883,
+          "title": "Port"
+        },
+        "username": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "",
+          "title": "Username"
+        },
+        "password": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "",
+          "title": "Password"
+        },
+        "discovery_prefix": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "homeassistant",
+          "title": "Discovery Prefix"
+        },
+        "tls": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": false,
+          "title": "Tls"
+        },
+        "client_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "",
+          "description": "Optional MQTT client_id; empty = auto-derived from bridge_id.",
+          "title": "Client Id"
+        }
+      },
+      "title": "Mqtt",
+      "type": "object"
+    },
+    "Player": {
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "listen_port": {
+          "anyOf": [
+            {
+              "maximum": 65535,
+              "minimum": 1024,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Listen Port"
+        },
+        "listen_host": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Listen Host"
+        },
+        "preferred_format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preferred Format"
+        },
+        "static_delay_ms": {
+          "anyOf": [
+            {
+              "maximum": 5000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Static Delay Ms"
+        },
+        "static_delay_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Static Delay Source"
+        },
+        "static_delay_calibrated_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Static Delay Calibrated At"
+        },
+        "static_delay_codec": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Static Delay Codec"
+        },
+        "required_lead_time_ms": {
+          "anyOf": [
+            {
+              "maximum": 30000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required Lead Time Ms"
+        },
+        "min_buffer_ms": {
+          "anyOf": [
+            {
+              "maximum": 30000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Buffer Ms"
+        },
+        "volume_controller": {
+          "anyOf": [
+            {
+              "enum": [
+                "pa",
+                "sendspin"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Volume Controller"
+        },
+        "idle_mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "default",
+                "power_save",
+                "auto_disconnect",
+                "keep_alive"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Idle Mode"
+        },
+        "warm_hold_seconds": {
+          "anyOf": [
+            {
+              "maximum": 300,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 30,
+          "title": "Warm Hold Seconds"
+        },
+        "start_in_standby": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start In Standby"
+        },
+        "power_save_delay_minutes": {
+          "anyOf": [
+            {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 1,
+          "title": "Power Save Delay Minutes"
+        },
+        "idle_disconnect_minutes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0,
+          "title": "Idle Disconnect Minutes"
+        },
+        "keepalive_interval": {
+          "anyOf": [
+            {
+              "minimum": 30,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 30,
+          "title": "Keepalive Interval"
+        },
+        "keep_alive_method": {
+          "anyOf": [
+            {
+              "enum": [
+                "infrasound",
+                "silence",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keep Alive Method"
+        },
+        "room_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Room Id"
+        },
+        "room_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Room Name"
+        },
+        "playout_sync_enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": true,
+          "title": "Playout Sync Enabled"
+        },
+        "allow_call_mode": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Allow Call Mode"
+        },
+        "prefer_sbc": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prefer Sbc"
+        },
+        "backend": {
+          "discriminator": {
+            "mapping": {
+              "bluetooth_a2dp": "#/$defs/BluetoothBackend",
+              "pulse_sink": "#/$defs/PulseSinkBackend"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BluetoothBackend"
+            },
+            {
+              "$ref": "#/$defs/PulseSinkBackend"
+            }
+          ],
+          "title": "Backend"
+        }
+      },
+      "required": [
+        "id",
+        "backend"
+      ],
+      "title": "Player",
+      "type": "object"
+    },
+    "PulseSinkBackend": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "pulse_sink",
+          "default": "pulse_sink",
+          "title": "Type",
+          "type": "string"
+        },
+        "sink": {
+          "minLength": 1,
+          "title": "Sink",
+          "type": "string"
+        },
+        "match": {
+          "$ref": "#/$defs/SinkMatch"
+        }
+      },
+      "required": [
+        "sink"
+      ],
+      "title": "PulseSinkBackend",
+      "type": "object"
+    },
+    "Rest": {
+      "additionalProperties": true,
+      "properties": {
+        "advertise_mdns": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": true,
+          "description": "Publish _sendspin-bridge._tcp.local. so HA's Zeroconf discovery offers our integration.",
+          "title": "Advertise Mdns"
+        },
+        "supervisor_pair": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": true,
+          "description": "On HAOS, allow the custom_component to obtain a long-lived bearer token via the SUPERVISOR_TOKEN round-trip pairing endpoint.",
+          "title": "Supervisor Pair"
+        },
+        "advertise_host": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "",
+          "description": "Address announced to Home Assistant instead of the detected one (reverse proxy, NAT). Empty = detect.",
+          "title": "Advertise Host"
+        },
+        "advertise_port": {
+          "anyOf": [
+            {
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0,
+          "description": "Port announced to Home Assistant instead of the web port. 0 = the web port.",
+          "title": "Advertise Port"
+        }
+      },
+      "title": "Rest",
+      "type": "object"
+    },
+    "SinkMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "serial": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Serial"
+        },
+        "bus_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bus Path"
+        },
+        "vendor_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vendor Id"
+        },
+        "product_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Id"
+        },
+        "alsa_long_card_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Alsa Long Card Name"
+        }
+      },
+      "title": "SinkMatch",
+      "type": "object"
+    },
+    "SourceConfigEntry": {
+      "description": "A saved local input that can feed the Sendspin source.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "local",
+          "default": "local",
+          "title": "Kind",
+          "type": "string"
+        },
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "node"
+      ],
+      "title": "SourceConfigEntry",
+      "type": "object"
+    },
+    "SourceInputState": {
+      "description": "Volatile per-input gain and mute state for a Sendspin source input.",
+      "properties": {
+        "volume": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Volume"
+        },
+        "muted": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Muted"
+        }
+      },
+      "title": "SourceInputState",
+      "type": "object"
+    },
+    "UPDATECHANNEL": {
+      "description": "Software update channel.",
+      "enum": [
+        "stable",
+        "rc",
+        "beta"
+      ],
+      "title": "UPDATECHANNEL",
+      "type": "string"
     }
-  },
-  "additionalProperties": false
+  }
 }

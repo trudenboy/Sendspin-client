@@ -1,156 +1,26 @@
 ---
 configuration:
   sendspin_server:
-    name: "Server Music Assistant"
-    description: >-
-      Nome host o IP senza protocollo, porta o percorso, ad esempio 192.168.1.11 o ma.local. Usa
-      “auto” per il rilevamento tramite mDNS.
+    name: Server Music Assistant
+    description: Nome host o IP senza protocollo, porta o percorso, ad esempio 192.168.1.11
+      o ma.local. Usa “auto” per il rilevamento tramite mDNS.
   sendspin_port:
-    name: "Porta Sendspin"
-    description: >-
-      Porta WebSocket di Sendspin in Music Assistant. Cambia 8927 solo se MA usa una porta
-      diversa. Se è indicata la vecchia porta 9000, il bridge rileva quella aperta all’avvio.
+    name: Porta Sendspin
+    description: Porta WebSocket di Sendspin in Music Assistant. Cambia 8927 solo se MA usa
+      una porta diversa. Se è indicata la vecchia porta 9000, il bridge rileva quella aperta
+      all’avvio.
   base_listen_port:
-    name: "Prima porta di ascolto dei lettori"
-    description: >-
-      Prima porta assegnata automaticamente da Sendspin. Lascia vuoto per l’intervallo
+    name: Prima porta di ascolto dei lettori
+    description: Prima porta assegnata automaticamente da Sendspin. Lascia vuoto per l’intervallo
       predefinito. Puoi specificare listen_port per ogni dispositivo.
   bridge_name:
-    name: "Nome del bridge"
-    description: >-
-      Distingue più bridge nella rete. Lascia vuoto per il nome predefinito.
+    name: Nome del bridge
+    description: Distingue più bridge nella rete. Lascia vuoto per il nome predefinito.
   tz:
-    name: "Fuso orario"
-    description: >-
-      Nome IANA come Europe/Rome. Lascia vuoto per usare il fuso orario di Home Assistant.
-  pulse_latency_msec:
-    name: "Latenza PulseAudio (ms)"
-    description: >-
-      Il buffer usa 600 ms per impostazione predefinita. Aumenta il valore per evitare
-      interruzioni su sistemi lenti o riducilo per diminuire la latenza su sistemi veloci.
-  startup_banner_grace_seconds:
-    name: "Attesa a fine avvio (s)"
-    description: >-
-      Tempo di permanenza sulla pagina di riavvio dopo che il server è pronto. Riducilo se
-      l’avvio sembra bloccato al 90 %. Imposta 0 per accedere subito.
-  recovery_banner_grace_seconds:
-    name: "Ritardo degli avvisi di ripristino (s)"
-    description: >-
-      Nasconde gli avvisi dopo lo sblocco della pagina per dare ai dispositivi Bluetooth il
-      tempo di riconnettersi.
-  prefer_sbc_codec:
-    name: "Preferisci il codec SBC"
-    description: >-
-      Prova a usare SBC a ogni connessione A2DP per ridurre il carico della CPU con più
-      altoparlanti. Nessun effetto se SBC è già attivo o manca send-message (PulseAudio prima
-      della versione 15). Per ridurre ulteriormente il carico scegli PCM 44,1 kHz / 16 bit in
-      MA.
-  bt_check_interval:
-    name: "Intervallo di controllo Bluetooth (s)"
-    description: >-
-      Il bridge controlla ogni dispositivo e ripristina le connessioni interrotte. Per
-      impostazione predefinita ogni 10 secondi.
-  bt_max_reconnect_fails:
-    name: "Limite di riconnessioni fallite"
-    description: >-
-      Dopo questo numero di errori consecutivi il bridge smette di riprovare. Il valore
-      predefinito 0 consente tentativi illimitati.
-  auth_enabled:
-    name: "Abilita autenticazione"
-    description: >-
-      Richiede l’accesso per visualizzare il pannello. Dopo l’attivazione imposta la password
-      nell’interfaccia web.
-  log_level:
-    name: "Livello di registrazione"
-    description: >-
-      Usa “info” normalmente o “debug” per la diagnostica dettagliata. Quest’ultima genera molti
-      più dati.
-  ma_api_url:
-    name: "URL API di Music Assistant"
-    description: >-
-      URL dell’API REST, ad esempio http://192.168.1.100:8095. Obbligatorio per regolare il
-      volume tramite MA. Altrimenti lascia vuoto.
-  ma_api_token:
-    name: "Token API di Music Assistant"
-    description: >-
-      Necessario solo se MA richiede l’autenticazione. Altrimenti lascia vuoto.
-  ma_auto_silent_auth:
-    name: "Ottieni il token MA all’apertura"
-    description: >-
-      All’apertura della pagina il bridge prova a creare un token di lunga durata usando la
-      sessione corrente di Home Assistant. Solo tramite Ingress del componente aggiuntivo.
-  volume_via_ma:
-    name: "Volume tramite Music Assistant"
-    description: >-
-      Regola il volume tramite l’API di MA anziché direttamente tramite PulseAudio per
-      mantenerlo sincronizzato. Richiede l’URL dell’API.
-  bluetooth_devices:
-    name: "Dispositivi Bluetooth"
-    description: >-
-      Per ogni altoparlante indica l’indirizzo MAC e il nome del lettore da mostrare in Music
+    name: Fuso orario
+    description: Nome IANA come Europe/Rome. Lascia vuoto per usare il fuso orario di Home
       Assistant.
-    fields:
-      mac:
-        name: "Indirizzo MAC"
-        description: >-
-          Indirizzo Bluetooth dell’altoparlante nel formato AA:BB:CC:DD:EE:FF. Dopo l’associazione
-          usa devices in bluetoothctl per trovarlo.
-      player_name:
-        name: "Nome del lettore"
-        description: >-
-          Nome univoco dell’altoparlante in Music Assistant.
-      adapter:
-        name: "Adattatore Bluetooth"
-        description: >-
-          Indirizzo MAC dell’adattatore da usare. Lascia vuoto per quello predefinito del sistema.
-      static_delay_ms:
-        name: "Ritardo fisso (ms)"
-        description: >-
-          Ritardo aggiunto alla sincronizzazione basata sul DAC, da 0 a 5000 ms. Valore predefinito
-          0. Prova valori piccoli come 50 solo se il suono arriva leggermente in ritardo.
-      listen_host:
-        name: "Indirizzo di ascolto"
-        description: >-
-          Indirizzo di rete del lettore per configurazioni avanzate. Lascia vuoto per quello
-          predefinito.
-      listen_port:
-        name: "Porta di ascolto"
-        description: >-
-          Porta del lettore. Lascia vuoto per l’assegnazione automatica.
-      enabled:
-        name: "Abilitato"
-        description: >-
-          I dispositivi disabilitati restano disconnessi ed esclusi dal bridge fino alla
-          riattivazione.
-      preferred_format:
-        name: "Formato audio preferito"
-        description: >-
-          Formato come pcm,44100,16,2. Lascia vuoto per il formato predefinito di Music Assistant.
-      keepalive_silence:
-        name: "Mantieni la connessione con il silenzio"
-        description: >-
-          Invia silenzio tramite Bluetooth nei periodi di inattività per evitare lo spegnimento
-          automatico di alcuni altoparlanti.
-      keepalive_interval:
-        name: "Intervallo di invio del silenzio (s)"
-        description: >-
-          Tempo fra i pacchetti di silenzio. Si applica solo quando è attivo l’invio del silenzio.
-  bluetooth_adapters:
-    name: "Adattatori Bluetooth"
-    description: >-
-      Per ogni adattatore indica l’ID (hci0, hci1…) e, se vuoi, l’indirizzo MAC. Lascia vuoto
-      per il rilevamento automatico.
-    fields:
-      id:
-        name: "ID adattatore"
-        description: >-
-          Identificatore come hci0 o hci1 per il campo adapter del dispositivo e gli elenchi a
-          discesa di Ingress.
-      mac:
-        name: "MAC adattatore"
-        description: >-
-          Indirizzo MAC facoltativo, solo per la visualizzazione.
-      name:
-        name: "Nome adattatore"
-        description: >-
-          Nome nell’interfaccia web. Se il campo è vuoto viene mostrato l’ID.
+  log_level:
+    name: Livello di registrazione
+    description: Usa “info” normalmente o “debug” per la diagnostica dettagliata. Quest’ultima
+      genera molti più dati.

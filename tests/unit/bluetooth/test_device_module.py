@@ -282,6 +282,44 @@ async def test_a_speaker_without_a_transport_still_answers_a_snapshot():
     assert snapshot.state is None
 
 
+@pytest.mark.asyncio
+async def test_the_snapshot_carries_the_speaker_s_delay_report_in_milliseconds():
+    bluez = _bluez(connected=True)
+    bluez.add_transport(f"{PATH}/sep1/fd0", "active", device=PATH)
+    bluez.objects[f"{PATH}/sep1/fd0"]["org.bluez.MediaTransport1"]["Delay"] = 1234
+
+    snapshot = await _device(bluez).transport_snapshot()
+
+    assert snapshot.delay_supported is True
+    assert snapshot.delay_ms == 123.4
+
+
+@pytest.mark.asyncio
+async def test_a_transport_without_delay_reporting_has_no_delay():
+    """The common case: most speakers do not send AVDTP Delay Reports."""
+    bluez = _bluez(connected=True)
+    bluez.add_transport(f"{PATH}/sep1/fd0", "active", device=PATH)
+
+    snapshot = await _device(bluez).transport_snapshot()
+
+    assert snapshot.state == "active"
+    assert snapshot.delay_supported is False
+    assert snapshot.delay_ms is None
+
+
+@pytest.mark.asyncio
+async def test_a_bus_error_answers_no_delay_instead_of_raising():
+    bluez = _bluez(connected=True)
+    bluez.add_transport(f"{PATH}/sep1/fd0", "active", device=PATH)
+    bluez.objects[f"{PATH}/sep1/fd0"]["org.bluez.MediaTransport1"]["Delay"] = 1234
+    bluez.fail["GetManagedObjects"] = RuntimeError("org.freedesktop.DBus.Error.NoReply")
+
+    snapshot = await _device(bluez).transport_snapshot()
+
+    assert snapshot.delay_ms is None
+    assert snapshot.delay_supported is False
+
+
 # ── before the controller is known ───────────────────────────────────────
 
 
@@ -398,3 +436,57 @@ async def test_watching_twice_with_the_same_handler_counts_once():
     device.watch(_handler)
 
     assert device.watcher_count == 1
+
+
+@pytest.mark.asyncio
+async def test_disconnecting_a_profile_reaches_the_speaker():
+    bluez = _bluez(connected=True)
+
+    assert await _device(bluez).disconnect_profile("0000110a-0000-1000-8000-00805f9b34fb") is True
+    assert bluez.calls == [(PATH, "DisconnectProfile", ("0000110a-0000-1000-8000-00805f9b34fb",))]
+
+
+@pytest.mark.asyncio
+async def test_a_refused_profile_disconnect_reports_false_and_keeps_the_reason():
+    bluez = _bluez(connected=True)
+    bluez.fail["DisconnectProfile"] = RuntimeError("org.bluez.Error.NotConnected")
+    device = _device(bluez)
+
+    assert await device.disconnect_profile("0000110a-0000-1000-8000-00805f9b34fb") is False
+    assert "NotConnected" in (device.last_error or "")
+
+
+# ── the reason, for callers on another thread (#476) ─────────────────────
+#
+# The profile calls run on the bridge loop, where the reason is remembered;
+# a caller waiting from a worker thread used to read its own, empty slot, so
+# every refusal logged as "refused" with no reason.
+
+
+def test_a_blocking_profile_connect_brings_the_reason_back_to_the_caller():
+    bluez = _bluez(connected=True)
+    bluez.fail["ConnectProfile"] = RuntimeError("org.bluez.Error.InProgress")
+    device = _device(bluez)
+
+    assert device.connect_profile_blocking("0000110b-0000-1000-8000-00805f9b34fb") is False
+    assert "InProgress" in (device.last_error or "")
+
+
+def test_a_blocking_profile_disconnect_brings_the_reason_back_to_the_caller():
+    bluez = _bluez(connected=True)
+    bluez.fail["DisconnectProfile"] = RuntimeError("org.bluez.Error.NotConnected")
+    device = _device(bluez)
+
+    assert device.disconnect_profile_blocking("0000110a-0000-1000-8000-00805f9b34fb") is False
+    assert "NotConnected" in (device.last_error or "")
+
+
+def test_an_accepted_blocking_profile_connect_clears_the_reason():
+    bluez = _bluez(connected=True)
+    bluez.fail["ConnectProfile"] = RuntimeError("org.bluez.Error.InProgress")
+    device = _device(bluez)
+    device.connect_profile_blocking("0000110b-0000-1000-8000-00805f9b34fb")
+    bluez.fail.pop("ConnectProfile")
+
+    assert device.connect_profile_blocking("0000110b-0000-1000-8000-00805f9b34fb") is True
+    assert device.last_error is None

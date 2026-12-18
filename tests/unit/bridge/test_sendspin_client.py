@@ -46,8 +46,8 @@ def _isolated_config(tmp_path, monkeypatch):
 def _patch_state():
     """Stub state helpers so tests never touch real SSE or event buses."""
     with (
-        patch("sendspin_bridge.bridge.client._state.notify_status_changed"),
-        patch("sendspin_bridge.bridge.client._state.publish_device_event"),
+        patch("sendspin_bridge.bridge.client.bridge_runtime_state.notify_status_changed"),
+        patch("sendspin_bridge.bridge.client.device_events.publish_device_event"),
     ):
         yield
 
@@ -247,29 +247,34 @@ class TestLoadSavedDeviceVolume:
     def test_returns_saved_volume(self, tmp_path):
         import sendspin_bridge.config as config
 
-        config.CONFIG_FILE.write_text(json.dumps({"LAST_VOLUMES": {"AA:BB:CC:DD:EE:FF": 42}}))
+        config.CONFIG_FILE.write_text(
+            json.dumps({"BLUETOOTH_DEVICES": [{"mac": "AA:BB:CC:DD:EE:FF"}], "LAST_VOLUMES": {"AA:BB:CC:DD:EE:FF": 42}})
+        )
         from sendspin_bridge.bridge.client import _load_saved_device_volume
 
-        with patch("sendspin_bridge.bridge.client.CONFIG_FILE", config.CONFIG_FILE):
-            assert _load_saved_device_volume("AA:BB:CC:DD:EE:FF") == 42
+        assert _load_saved_device_volume("AA:BB:CC:DD:EE:FF") == 42
 
     def test_returns_none_for_missing_mac(self, tmp_path):
         import sendspin_bridge.config as config
 
-        config.CONFIG_FILE.write_text(json.dumps({"LAST_VOLUMES": {}}))
+        config.CONFIG_FILE.write_text(
+            json.dumps({"BLUETOOTH_DEVICES": [{"mac": "AA:BB:CC:DD:EE:FF"}], "LAST_VOLUMES": {}})
+        )
         from sendspin_bridge.bridge.client import _load_saved_device_volume
 
-        with patch("sendspin_bridge.bridge.client.CONFIG_FILE", config.CONFIG_FILE):
-            assert _load_saved_device_volume("AA:BB:CC:DD:EE:FF") is None
+        assert _load_saved_device_volume("AA:BB:CC:DD:EE:FF") is None
 
     def test_returns_none_for_out_of_range(self, tmp_path):
         import sendspin_bridge.config as config
 
-        config.CONFIG_FILE.write_text(json.dumps({"LAST_VOLUMES": {"AA:BB:CC:DD:EE:FF": 150}}))
+        config.CONFIG_FILE.write_text(
+            json.dumps(
+                {"BLUETOOTH_DEVICES": [{"mac": "AA:BB:CC:DD:EE:FF"}], "LAST_VOLUMES": {"AA:BB:CC:DD:EE:FF": 150}}
+            )
+        )
         from sendspin_bridge.bridge.client import _load_saved_device_volume
 
-        with patch("sendspin_bridge.bridge.client.CONFIG_FILE", config.CONFIG_FILE):
-            assert _load_saved_device_volume("AA:BB:CC:DD:EE:FF") is None
+        assert _load_saved_device_volume("AA:BB:CC:DD:EE:FF") is None
 
     def test_returns_none_on_corrupted_file(self, tmp_path):
         import sendspin_bridge.config as config
@@ -277,8 +282,7 @@ class TestLoadSavedDeviceVolume:
         config.CONFIG_FILE.write_text("{bad json")
         from sendspin_bridge.bridge.client import _load_saved_device_volume
 
-        with patch("sendspin_bridge.bridge.client.CONFIG_FILE", config.CONFIG_FILE):
-            assert _load_saved_device_volume("AA:BB:CC:DD:EE:FF") is None
+        assert _load_saved_device_volume("AA:BB:CC:DD:EE:FF") is None
 
 
 # ===================================================================
@@ -507,13 +511,15 @@ class TestReadSubprocessStderr:
 # ===================================================================
 
 
-class TestSendSubprocessCommand:
+class TestSendCommand:
     @pytest.mark.asyncio
-    async def test_delegates_to_command_service(self, client):
-        client._command_service.send = AsyncMock()
+    async def test_delegates_to_ipc_transport(self, client):
+        from sendspin_bridge.services.ipc.commands import SetVolume
+
+        client._ipc_transport.send = AsyncMock()
         client._daemon_proc = MagicMock()
-        await client._send_subprocess_command({"cmd": "set_volume", "value": 50})
-        client._command_service.send.assert_called_once_with(client._daemon_proc, {"cmd": "set_volume", "value": 50})
+        await client.send_command(SetVolume(value=50))
+        client._ipc_transport.send.assert_called_once_with(client._daemon_proc, SetVolume(value=50))
 
 
 class TestSendTransportCommand:
@@ -524,50 +530,55 @@ class TestSendTransportCommand:
 
     @pytest.mark.asyncio
     async def test_returns_true_and_sends_command(self, client):
+        from sendspin_bridge.services.ipc.commands import Transport
+
         proc = MagicMock()
         proc.returncode = None
         client._daemon_proc = proc
-        client._command_service.send = AsyncMock()
+        client._ipc_transport.send = AsyncMock()
 
         result = await client.send_transport_command("pause")
         assert result is True
-        client._command_service.send.assert_called_once()
-        cmd = client._command_service.send.call_args[0][1]
-        assert cmd["cmd"] == "transport"
-        assert cmd["action"] == "pause"
+        client._ipc_transport.send.assert_called_once()
+        cmd = client._ipc_transport.send.call_args[0][1]
+        assert cmd == Transport(action="pause", value=None)
 
     @pytest.mark.asyncio
     async def test_includes_value_when_provided(self, client):
+        from sendspin_bridge.services.ipc.commands import Transport
+
         proc = MagicMock()
         proc.returncode = None
         client._daemon_proc = proc
-        client._command_service.send = AsyncMock()
+        client._ipc_transport.send = AsyncMock()
 
-        await client.send_transport_command("set_volume", 75)
-        cmd = client._command_service.send.call_args[0][1]
-        assert cmd["value"] == 75
+        await client.send_transport_command("volume", 75)
+        cmd = client._ipc_transport.send.call_args[0][1]
+        assert cmd == Transport(action="volume", value=75)
 
 
 class TestSendReconnect:
     @pytest.mark.asyncio
     async def test_noop_when_not_server_connected(self, client):
         """Reconnect should do nothing if server isn't connected."""
-        client._command_service.send = AsyncMock()
+        client._ipc_transport.send = AsyncMock()
         await client.send_reconnect()
-        client._command_service.send.assert_not_called()
+        client._ipc_transport.send.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_sends_reconnect_when_connected(self, client):
+        from sendspin_bridge.services.ipc.commands import Reconnect
+
         proc = MagicMock()
         proc.returncode = None
         client._daemon_proc = proc
         client._update_status({"server_connected": True})
-        client._command_service.send = AsyncMock()
+        client._ipc_transport.send = AsyncMock()
 
         await client.send_reconnect()
-        client._command_service.send.assert_called_once()
-        cmd = client._command_service.send.call_args[0][1]
-        assert cmd["cmd"] == "reconnect"
+        client._ipc_transport.send.assert_called_once()
+        cmd = client._ipc_transport.send.call_args[0][1]
+        assert cmd == Reconnect(delay_s=3.0)
         assert client.status.ma_reconnecting is True
 
 
@@ -699,6 +710,17 @@ class TestSchedulePersist:
         client._schedule_persist("static_delay", lambda m, v: calls.append(("delay", v)), "AA:BB", 250)
         time.sleep(0.2)
         assert sorted(calls) == [("delay", 250), ("vol", 40)]
+
+    def test_a_run_timer_leaves_no_entry_behind(self, client):
+        import time
+
+        client._PERSIST_DEBOUNCE_SECS = 0.02
+        calls = []
+        for i in range(3):
+            client._schedule_persist(f"air_host_offset:{i}", lambda m, v: calls.append(v), "AA:BB", i)
+        time.sleep(0.3)
+        assert sorted(calls) == [0, 1, 2]
+        assert client._persist_timers == {}
 
     def test_cancel_persist_timers_prevents_write(self, client):
         import time

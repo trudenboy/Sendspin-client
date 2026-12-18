@@ -1,6 +1,6 @@
 ---
 name: "Sendspin Bluetooth Bridge"
-version: "2.77.3"
+version: "3.5.0"
 slug: "sendspin_bt_bridge"
 description: "Bridge Music Assistant Sendspin protocol to Bluetooth speakers"
 url: "https://github.com/trudenboy/sendspin-bt-bridge"
@@ -30,6 +30,8 @@ audio: true
 # means "we'd like it if it's installed", not "we require it".
 services:
   - mqtt:want
+discovery:
+  - mcp
 apparmor: true
 init: false
 ingress: true
@@ -45,83 +47,13 @@ options:
   sendspin_server: "auto"
   sendspin_port: 8927
   bridge_name: ""
-  ha_area_name_assist_enabled: true
   tz: ""
-  pulse_latency_msec: 600
-  startup_banner_grace_seconds: 5
-  recovery_banner_grace_seconds: 15
-  prefer_sbc_codec: false
-  disable_pa_rescue_streams: false
-  bt_check_interval: 10
-  bt_max_reconnect_fails: 0
   log_level: "info"
-  ma_api_url: ""
-  ma_api_token: ""
-  ma_auto_silent_auth: true
-  bluetooth_devices: []
-  bluetooth_adapters: []
-  ha_integration:
-    enabled: false
-    mode: "off"
-    mqtt_broker: "auto"
-    mqtt_port: 1883
-    mqtt_username: ""
-    mqtt_password: ""
-    mqtt_discovery_prefix: "homeassistant"
-    mqtt_tls: false
-    advertise_mdns: true
-    supervisor_pair: true
 
 schema:
   sendspin_server: str
   sendspin_port: port
   base_listen_port: port?
   bridge_name: str?
-  ha_area_name_assist_enabled: bool?
   tz: str?
-  pulse_latency_msec: int?
-  startup_banner_grace_seconds: int?
-  recovery_banner_grace_seconds: int?
-  prefer_sbc_codec: bool?
-  disable_pa_rescue_streams: bool?
-  bt_check_interval: int?
-  bt_max_reconnect_fails: int?
   log_level: "list(info|debug)?"
-  ma_api_url: str?
-  ma_api_token: str?
-  ma_auto_silent_auth: bool?
-  bluetooth_devices:
-    - mac: "match(([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})"
-      player_name: str
-      adapter: str?
-      static_delay_ms: int?
-      static_delay_source: str?
-      static_delay_calibrated_at: str?
-      static_delay_codec: str?
-      required_lead_time_ms: int?
-      min_buffer_ms: int?
-      listen_host: str?
-      listen_port: port?
-      enabled: bool?
-      preferred_format: str?
-      keepalive_silence: bool?
-      keepalive_interval: int?
-      idle_disconnect_minutes: int?
-      idle_mode: str?
-      power_save_delay_minutes: int?
-  bluetooth_adapters:
-    - id: str
-      mac: str?
-      name: str?
-      device_class: str?
-  ha_integration:
-    enabled: bool?
-    mode: "list(off|mqtt|rest)?"
-    mqtt_broker: str?
-    mqtt_port: port?
-    mqtt_username: str?
-    mqtt_password: password?
-    mqtt_discovery_prefix: str?
-    mqtt_tls: bool?
-    advertise_mdns: bool?
-    supervisor_pair: bool?

@@ -165,18 +165,16 @@ def test_configure_bluetooth_audio_autoswitches_bluez_card_profile(bt_manager, a
     card_name = f"bluez_card.{pa_mac}"
     sink_name = f"bluez_sink.{pa_mac}.a2dp_sink"
 
-    list_sinks_calls = {"count": 0}
-
     def _list_sinks():
-        list_sinks_calls["count"] += 1
-        # Sink appears only after profile switch
-        if list_sinks_calls["count"] >= bt_audio_retry_threshold():
+        # With the headset profile not allowed the bridge switches the card to
+        # A2DP before it looks for the sink, so the sink is there on the first
+        # scan. (It used to be looked for first and switched after.)
+        if set_profile_calls:
             return [{"name": sink_name, "description": "AKG Y500"}]
         return []
 
     def _get_sink_volume(name):
-        # Sink only resolvable after profile switch
-        if list_sinks_calls["count"] >= bt_audio_retry_threshold():
+        if set_profile_calls:
             return 50 if name == sink_name else None
         return None
 
@@ -300,8 +298,11 @@ def test_fast_path_falls_back_when_transport_active(bt_manager, monkeypatch, tmp
     sink_name = f"bluez_output.{pa_mac}.1"
 
     cfg_file = tmp_path / "config.json"
-    cfg_file.write_text(json.dumps({"LAST_SINKS": {bt_manager.mac_address: sink_name}}))
-    monkeypatch.setattr(bt_audio, "CONFIG_FILE", cfg_file)
+    cfg_file.write_text(
+        json.dumps(
+            {"BLUETOOTH_DEVICES": [{"mac": bt_manager.mac_address}], "LAST_SINKS": {bt_manager.mac_address: sink_name}}
+        )
+    )
 
     waits: list[float] = []
 
@@ -333,14 +334,15 @@ def test_fast_path_taken_when_transport_idle(bt_manager, monkeypatch, tmp_path):
     cached sink + no delay. This protects boot-time restarts."""
     import json
 
-    import sendspin_bridge.bluetooth.audio as bt_audio
-
     bt_manager._dbus_device_path = "/org/bluez/hci0/dev_AA_BB_CC_DD_EE_FF"
     pa_mac = bt_manager.mac_address.replace(":", "_")
     sink_name = f"bluez_output.{pa_mac}.1"
     cfg_file = tmp_path / "config.json"
-    cfg_file.write_text(json.dumps({"LAST_SINKS": {bt_manager.mac_address: sink_name}}))
-    monkeypatch.setattr(bt_audio, "CONFIG_FILE", cfg_file)
+    cfg_file.write_text(
+        json.dumps(
+            {"BLUETOOTH_DEVICES": [{"mac": bt_manager.mac_address}], "LAST_SINKS": {bt_manager.mac_address: sink_name}}
+        )
+    )
 
     waits: list[float] = []
 
@@ -368,13 +370,14 @@ def test_fast_path_taken_when_transport_unknown(bt_manager, monkeypatch, tmp_pat
     can't be introspected."""
     import json
 
-    import sendspin_bridge.bluetooth.audio as bt_audio
-
     pa_mac = bt_manager.mac_address.replace(":", "_")
     sink_name = f"bluez_output.{pa_mac}.1"
     cfg_file = tmp_path / "config.json"
-    cfg_file.write_text(json.dumps({"LAST_SINKS": {bt_manager.mac_address: sink_name}}))
-    monkeypatch.setattr(bt_audio, "CONFIG_FILE", cfg_file)
+    cfg_file.write_text(
+        json.dumps(
+            {"BLUETOOTH_DEVICES": [{"mac": bt_manager.mac_address}], "LAST_SINKS": {bt_manager.mac_address: sink_name}}
+        )
+    )
 
     waits: list[float] = []
 
@@ -2272,3 +2275,40 @@ def test_a_link_transition_tells_the_host_probe(bt_manager, monkeypatch):
     bt_manager.apply_connected_state(False)
 
     assert calls == [1, 1]
+
+
+# ---------------------------------------------------------------------------
+# request_sink_reconnect — a link without an audio sink asks again (#476)
+# ---------------------------------------------------------------------------
+
+
+def test_a_sinkless_link_is_reconnected_and_then_backs_off(bt_manager):
+    """Two tries per window: a speaker that never offers a sink must not loop."""
+    with patch.object(bt_manager, "disconnect_device", return_value=True) as disconnect:
+        assert bt_manager.request_sink_reconnect() is True
+        assert bt_manager.request_sink_reconnect() is True
+        assert bt_manager.request_sink_reconnect() is False  # bounded
+    assert disconnect.call_count == 2
+
+
+def test_the_sink_reconnect_budget_returns_after_the_window(bt_manager, monkeypatch):
+    from sendspin_bridge.bluetooth import manager as manager_module
+
+    clock = [1000.0]
+    monkeypatch.setattr(manager_module.time, "monotonic", lambda: clock[0])
+    with patch.object(bt_manager, "disconnect_device", return_value=True):
+        assert bt_manager.request_sink_reconnect() is True
+        assert bt_manager.request_sink_reconnect() is True
+        assert bt_manager.request_sink_reconnect() is False
+        clock[0] += manager_module.SINK_RECONNECT_WINDOW_S + 1.0
+        assert bt_manager.request_sink_reconnect() is True  # a fresh window
+
+
+def test_sink_recovery_follows_the_setting(installed_bluez):
+    from sendspin_bridge.bluetooth.manager import BluetoothManager
+
+    installed_bluez.on("show", stdout="")
+    off = BluetoothManager(mac_address="AA:BB:CC:DD:EE:FF", device_name="S", enable_a2dp_dance=False)
+    on = BluetoothManager(mac_address="AA:BB:CC:DD:EE:FF", device_name="S", enable_a2dp_dance=True)
+    assert off.sink_recovery_enabled is False
+    assert on.sink_recovery_enabled is True

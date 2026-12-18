@@ -1,0 +1,2720 @@
+{
+  "app": {
+    "title": "Sendspin Bridge",
+    "ma": "Music Assistant"
+  },
+  "header": {
+    "bugReport": "버그 신고",
+    "docs": "문서",
+    "github": "GitHub 저장소",
+    "help": "도움말",
+    "preferences": "환경설정",
+    "display": "화면",
+    "language": "언어",
+    "theme": "테마",
+    "themes": {
+      "auto": "자동",
+      "light": "라이트",
+      "dark": "다크"
+    },
+    "openDiagnostics": "진단 열기",
+    "sponsor": "후원",
+    "sponsorHint": "프로젝트 후원하기",
+    "bridgeName": "이 브리지",
+    "runtimeRow": "브리지 실행 환경",
+    "hostname": "호스트 이름",
+    "ipAddress": "IP 주소",
+    "upFor": "{uptime} 동안 실행 중",
+    "speakersConnected": "{n}/{total} Bluetooth 연결됨",
+    "runtime": {
+      "ha_addon": "Home Assistant 애드온",
+      "docker": "Docker",
+      "lxc": "LXC",
+      "systemd": "systemd",
+      "standalone": "독립 실행"
+    },
+    "resetTechnicalDetails": "브리지 기본값 사용"
+  },
+  "status": {
+    "kind": {
+      "audio_link": "오디오 링크",
+      "ma_account": "Music Assistant 계정",
+      "bluetooth": "Bluetooth 연결"
+    },
+    "hint": {
+      "audio_link": "오디오 링크는 이 플레이어와 Music Assistant 사이의 스트림입니다",
+      "ma_account": "Music Assistant 계정은 브리지가 Music Assistant API에 로그인하는 계정입니다",
+      "bluetooth": "Bluetooth 연결은 브리지와 스피커 사이의 링크입니다"
+    },
+    "audio_link": {
+      "connected": "연결됨",
+      "streaming": "재생 중",
+      "foreign": "다른 서버",
+      "disconnected": "중단됨",
+      "unavailable": "사용 불가"
+    },
+    "ma_account": {
+      "signed_in": "로그인됨",
+      "signed_out": "로그아웃됨",
+      "not_configured": "설정되지 않음"
+    },
+    "bluetooth": {
+      "connected": "연결됨",
+      "connecting": "연결 중",
+      "disconnected": "연결 끊김",
+      "standby": "대기",
+      "released": "해제됨",
+      "disabled": "비활성화됨",
+      "not_paired": "페어링되지 않음"
+    },
+    "reason": {
+      "reconnecting": "브리지가 다시 연결하는 중입니다",
+      "user": "직접 해제함",
+      "auto": "반복된 연결 문제로 자동 해제되었습니다",
+      "foreign_server": "플레이어가 이 브리지가 아닌 다른 Music Assistant에 연결되어 있습니다",
+      "bluetooth_down": "Bluetooth 연결을 기다리는 중입니다",
+      "standby": "스피커가 대기 상태입니다",
+      "released": "스피커가 해제되었습니다",
+      "disabled": "플레이어가 비활성화되었습니다",
+      "unreachable_or_rejected": "Music Assistant에 연결할 수 없거나 로그인을 허용하지 않았습니다"
+    },
+    "bluetoothSummary": "{n}/{total} Bluetooth 연결됨",
+    "sectionTitle": "연결 상태",
+    "accountRow": "Music Assistant 계정",
+    "speakersTitle": "스피커"
+  },
+  "device": {
+    "role": {
+      "output": "출력",
+      "input": "입력",
+      "bluetooth": "Bluetooth",
+      "disabled": "비활성화됨"
+    },
+    "context": {
+      "playing": "재생 중",
+      "nothingPlaying": "재생 중인 항목 없음",
+      "disabled": "이 플레이어는 비활성화되어 있습니다"
+    },
+    "microphone": "마이크",
+    "microphoneMode": "마이크 모드 — A2DP 재생 일시 중지",
+    "a2dpUnavailable": "A2DP 오디오를 사용할 수 없음",
+    "a2dpUnavailableHint": "호스트가 HFP/통화 프로필만 등록했습니다. A2DP가 돌아올 때까지 음악을 재생할 수 없습니다.",
+    "retryA2dp": "A2DP 다시 시도",
+    "status": {
+      "connected": "연결됨",
+      "streaming": "재생 중",
+      "ready": "준비됨",
+      "connecting": "연결 중",
+      "error": "오류",
+      "offline": "오프라인",
+      "standby": "대기",
+      "idle": "유휴",
+      "degraded": "문제",
+      "recovering": "다시 연결하는 중…",
+      "transitioning": "연결하는 중…",
+      "disabled": "비활성화됨",
+      "released": "해제됨",
+      "output_missing": "출력 없음",
+      "buffering": "버퍼링 중",
+      "sink_muted": "시스템에서 음소거됨",
+      "stopping": "중지 중",
+      "reconnecting": "다시 연결 중",
+      "autoReleased": "자동으로 해제됨",
+      "autoReleasedTitle": "반복된 연결 문제로 브리지가 이 스피커를 해제했습니다. 되찾기를 눌러 다시 시도하세요.",
+      "standbyFor": "{state} · {elapsed}",
+      "standbySince": "{time}부터 대기 중"
+    },
+    "actions": {
+      "reconnect": "다시 연결",
+      "disconnect": "연결 해제",
+      "remove": "제거",
+      "wake": "깨우기",
+      "standby": "대기",
+      "enable": "활성화",
+      "disable": "비활성화",
+      "details": "세부정보",
+      "enableFailed": "플레이어를 활성화하거나 비활성화할 수 없습니다",
+      "volumeFailed": "{name}의 볼륨을 변경할 수 없습니다",
+      "muteFailed": "{name}의 음소거 상태를 변경할 수 없습니다",
+      "releaseFailed": "{name} 해제에 실패했습니다",
+      "claimFailed": "{name} 되찾기에 실패했습니다",
+      "forget": "Bluetooth 페어링 삭제",
+      "forgetConfirm": "Bluetooth 페어링을 삭제할까요? 스피커를 다시 페어링해야 합니다.",
+      "repair": "다시 페어링",
+      "claim": "이 브리지를 소스로 사용",
+      "reconnectFailed": "다시 연결하지 못했습니다",
+      "forgetTitle": "{name} 페어링을 삭제할까요?",
+      "more": "{name}의 추가 작업"
+    },
+    "battery": "배터리 {level}%",
+    "backend": {
+      "bluetooth_a2dp": "Bluetooth A2DP",
+      "local_sink": "로컬 오디오",
+      "usb_audio": "USB 오디오",
+      "virtual_sink": "가상 싱크",
+      "snapcast_client": "Snapcast",
+      "vban": "VBAN",
+      "le_audio": "LE 오디오"
+    },
+    "select": "{name} 선택",
+    "chips": {
+      "sync": {
+        "label": "동기화",
+        "reanchoring": "재동기화 중",
+        "errorMs": "{ms} ms",
+        "title": "그룹과 동기화되어 재생 중",
+        "reanchoringTitle": "스트림 타이밍을 재동기화하는 중",
+        "count": "×{count}",
+        "countTitle": "재동기화: 이번 세션 {count}회 · 5분간 {m5}회 · 30분간 {m30}회",
+        "playout": "플레이아웃",
+        "playoutTitle": "스피커 출력에서 측정된 플레이아웃 오차",
+        "settling": "안정화 중",
+        "settlingTitle": "동기화가 안정화되는 중입니다. 오차는 측정값으로 표시되며 최대 {s}초 안에 안정된 것으로 간주됩니다",
+        "jumpsTitle": "플레이아웃 점프: 이번 세션 {count}회"
+      },
+      "signal": {
+        "value": "{value} Δ dB",
+        "title": "어댑터의 이상적인 수신 범위 대비 신호 {value} Δ dB",
+        "tier": {
+          "excellent": "신호 매우 좋음",
+          "strong": "신호 좋음",
+          "fair": "신호 보통",
+          "poor": "신호 약함",
+          "bad": "신호 나쁨",
+          "stale": "신호 측정값이 오래되었습니다"
+        },
+        "staleTitle": "마지막 신호 측정값({value} Δ dB)이 30초 이상 지났습니다"
+      },
+      "group": {
+        "title": "Music Assistant 그룹 {name}",
+        "external": "다른 브리지에 {n}개 더 있음",
+        "openAction": "Music Assistant에서 열기",
+        "leave": "그룹 나가기"
+      },
+      "adapter": {
+        "title": "어댑터 {name} ({hci}) · {state}",
+        "open": "설정에서 어댑터 {name} 열기",
+        "state": {
+          "connected": "Bluetooth 연결됨",
+          "disconnected": "Bluetooth 연결 끊김",
+          "reconnecting": "Bluetooth 다시 연결 중",
+          "released": "Bluetooth 해제됨",
+          "autoReleased": "연결 문제로 Bluetooth가 자동 해제됨",
+          "disabled": "스피커 비활성화됨"
+        }
+      },
+      "output": {
+        "title": "오디오 출력 {name}"
+      },
+      "transfer": {
+        "ready": "룸 전환",
+        "notReady": "준비 안 됨",
+        "readyTitle": "룸을 전환할 준비됨",
+        "notReadyTitle": "룸을 전환할 수 없습니다: {reason}",
+        "reasons": {
+          "ready": "준비됨",
+          "disabled": "스피커 비활성화됨",
+          "bt_management_disabled": "Bluetooth 해제됨",
+          "stopping": "중지 중",
+          "reconnecting": "다시 연결 중",
+          "music_assistant_reconnecting": "Music Assistant 다시 연결 중",
+          "reanchoring": "재동기화 중",
+          "output_missing": "출력 없음",
+          "daemon_unavailable": "플레이어가 실행 중이 아님",
+          "bluetooth_disconnected": "Bluetooth 연결 끊김",
+          "music_assistant_disconnected": "Music Assistant 연결 끊김",
+          "sink_missing": "오디오 싱크 없음"
+        }
+      },
+      "blocked": {
+        "why": "이유",
+        "needs": "필요 조건: {list}",
+        "openDiagnostics": "진단 열기",
+        "sinkMutedReason": "오디오 출력이 시스템 수준에서 음소거되어 소리가 나지 않습니다. 볼륨 컨트롤에서 음소거를 해제하세요.",
+        "title": {
+          "sink_muted": "시스템에서 음소거됨",
+          "reconnect": "다시 연결 사용 불가",
+          "toggle_bt_management": "해제 사용 불가",
+          "play_pause": "재생 사용 불가",
+          "volume": "볼륨 사용 불가",
+          "queue_control": "대기열 제어 사용 불가"
+        },
+        "deps": {
+          "bt_management_enabled": "이 브리지가 Bluetooth를 관리함",
+          "bluetooth_paired": "Bluetooth 페어링",
+          "reconnect_idle": "다시 연결 완료 필요",
+          "device_not_stopping": "플레이어 중지 완료 필요",
+          "sendspin_connected": "Sendspin 링크",
+          "audio_sink": "오디오 싱크",
+          "ma_connected": "Music Assistant 링크",
+          "ma_player_registered": "Music Assistant에 플레이어 등록됨"
+        },
+        "summary": "일부 제어를 사용할 수 없습니다"
+      },
+      "backend": {
+        "bluetooth": "Bluetooth 스피커",
+        "output": "오디오 출력"
+      },
+      "server": {
+        "title": "Music Assistant {where}로의 오디오 링크",
+        "foreign": "오디오 링크가 이 브리지의 Music Assistant가 아닌 {where}로 향합니다"
+      }
+    },
+    "elapsed": {
+      "underMinute": "<1분",
+      "minutes": "{n}분",
+      "hours": "{h}시간 {m}분"
+    },
+    "pairingPin": {
+      "title": "페어링 코드",
+      "waiting": "페어링 창이 열려 있습니다 — 서버에 코드를 입력하세요",
+      "copy": "페어링 코드 복사",
+      "copied": "복사됨",
+      "trustHint": "이 스피커의 페어링을 연 뒤에 표시된 코드만 신뢰하세요.",
+      "close": "페어링 창 닫기",
+      "aborted": "페어링 중단됨: {reason}"
+    },
+    "multichannel": "멀티채널: {value}",
+    "detail": {
+      "nowPlaying": "지금 재생 중",
+      "album": "앨범",
+      "albumArtist": "앨범 아티스트",
+      "year": "연도",
+      "trackNumber": "트랙 번호",
+      "playbackSpeed": "재생 속도",
+      "seekRange": "탐색 범위",
+      "multichannel": "멀티채널 그룹",
+      "serverClientName": "서버 이름"
+    }
+  },
+  "config": {
+    "ma": "Music Assistant",
+    "save": "저장",
+    "adapterPowered": "전원 켜짐",
+    "adapterOff": "꺼짐",
+    "noAdapters": "어댑터를 찾지 못했습니다",
+    "passwordMismatch": "비밀번호가 일치하지 않습니다",
+    "invalidJson": "잘못된 JSON"
+  },
+  "diagnostics": {
+    "tabs": {
+      "logs": "로그",
+      "system": "시스템",
+      "overview": "개요"
+    },
+    "health": {
+      "title": "브리지 상태",
+      "healthy": "정상",
+      "degraded": "저하됨",
+      "error": "오류",
+      "unknown": "알 수 없음",
+      "audio": "오디오 백엔드",
+      "bluetooth": "BT 컨트롤러",
+      "dbus": "D-Bus",
+      "memory": "메모리",
+      "check": {
+        "ok": "정상",
+        "warning": "주의",
+        "error": "문제",
+        "unknown": "알 수 없음"
+      }
+    },
+    "events": {
+      "loadMore": "더 보기",
+      "empty": "이벤트 없음",
+      "emptyDesc": "아직 기록된 이벤트가 없습니다."
+    },
+    "recovery": {
+      "title": "복구 안내",
+      "runChecks": "점검 실행",
+      "noIssues": "이상 없음",
+      "noIssuesDesc": "문제가 감지되지 않았습니다. 모든 시스템이 정상적으로 작동합니다."
+    },
+    "copy": "복사",
+    "copied": "복사됨!",
+    "copyFailed": "복사하지 못했습니다",
+    "downloadCsv": "CSV 다운로드",
+    "audioSink": "오디오 싱크",
+    "codec": "코덱",
+    "sampleRate": "샘플 레이트",
+    "reanchorCount": "재동기화 횟수",
+    "logs": {
+      "title": "애플리케이션 로그",
+      "logLevel": "로그 레벨",
+      "autoScroll": "자동 스크롤",
+      "refresh": "새로 고침",
+      "download": "다운로드",
+      "apply": "적용",
+      "search": "로그 검색…",
+      "showingLines": "{total}줄 중 {shown}줄 표시",
+      "noLogs": "로그 항목 없음",
+      "loadFailed": "로그를 불러오지 못했습니다.",
+      "levelApplied": "이제 {level} 수준으로 기록합니다",
+      "levelFailed": "로그 레벨을 변경하지 못했습니다",
+      "copyLine": "줄 복사",
+      "live": "실시간",
+      "lines": "줄 수"
+    },
+    "timeline": {
+      "title": "최근 이벤트"
+    }
+  },
+  "ma": {
+    "login": {
+      "title": "Music Assistant 연결",
+      "step1": "1단계: 서버 주소",
+      "step2": "2단계: Music Assistant 계정으로 로그인",
+      "serverUrl": "서버 URL",
+      "serverUrlPlaceholder": "http://192.168.1.100:8095",
+      "discover": "자동 검색",
+      "token": "토큰",
+      "submit": "연결",
+      "failed": "연결하지 못했습니다. 자격 증명을 확인하세요.",
+      "username": "사용자 이름",
+      "password": "비밀번호",
+      "withHa": "Home Assistant로 로그인",
+      "connected": "{url}의 Music Assistant에 로그인했습니다",
+      "useToken": "대신 토큰 사용",
+      "maToken": "Music Assistant 토큰",
+      "maTokenHint": "Music Assistant → 설정 → 프로필에서 장기 토큰을 만든 뒤 여기에 붙여넣으세요.",
+      "tokenSubmit": "토큰으로 연결",
+      "tokenFailed": "Music Assistant가 토큰을 허용하지 않았습니다.",
+      "noServers": "네트워크에서 Music Assistant 서버를 찾지 못했습니다. 위에 주소를 입력하세요."
+    },
+    "groups": {
+      "members": "멤버",
+      "empty": "동기화 그룹 없음",
+      "emptyDesc": "Music Assistant 동기화 그룹을 찾지 못했습니다. 그룹 검색으로 시작하세요.",
+      "discover": "그룹 검색",
+      "create": "Music Assistant에서 그룹 만들기"
+    },
+    "nowPlaying": {
+      "artwork": "앨범 아트워크",
+      "artworkPreview": "아트워크 미리보기",
+      "artworkClose": "닫기",
+      "noTrack": "재생 중인 항목 없음",
+      "prev": "이전 트랙",
+      "playPause": "재생 / 일시정지",
+      "next": "다음 트랙",
+      "notPlaying": "재생 중 아님 — 마지막 재생 항목"
+    },
+    "autoConnecting": "Music Assistant에 연결하는 중...",
+    "openInMA": "Music Assistant에서 열기",
+    "silentAuthFailed": "자동 연결에 실패했습니다. 직접 로그인하세요."
+  },
+  "login": {
+    "title": "로그인",
+    "password": "비밀번호",
+    "passwordPlaceholder": "비밀번호 입력",
+    "submit": "로그인",
+    "failed": "비밀번호가 올바르지 않습니다. 다시 시도하세요.",
+    "username": "사용자 이름",
+    "code": "인증 코드",
+    "codePrompt": "{module}에서 코드를 입력하세요",
+    "codeSubmit": "확인",
+    "method": {
+      "password": "브리지 비밀번호",
+      "ma": "Music Assistant 계정",
+      "ha_via_ma": "Home Assistant 계정",
+      "ha": "Home Assistant 계정"
+    }
+  },
+  "devices": {
+    "addDevice": "기기 추가",
+    "empty": {
+      "title": "플레이어 없음",
+      "description": "Bluetooth 스피커를 검색하거나 플레이어를 직접 추가하세요."
+    },
+    "viewGrid": "그리드 보기",
+    "viewList": "목록 보기",
+    "allAdapters": "모든 어댑터",
+    "allGroups": "모든 그룹",
+    "selected": "{total}개 중 {count}개 선택됨",
+    "noneSelected": "0개 선택됨",
+    "selectAll": "전체 선택",
+    "groupVolume": "그룹 볼륨",
+    "muteAll": "모두 음소거",
+    "pauseAll": "모두 일시정지",
+    "reconnectAll": "모두 다시 연결",
+    "list": {
+      "name": "이름",
+      "status": "상태",
+      "volume": "볼륨",
+      "transport": "재생 제어",
+      "adapter": "어댑터",
+      "actions": "작업",
+      "expand": "{name}의 세부정보 표시",
+      "collapse": "{name}의 세부정보 숨기기",
+      "quickActions": "빠른 작업"
+    },
+    "bulk": {
+      "power_save": {
+        "label": "전원 절약",
+        "title": "선택한 {total}개 중 {count}개에 전원 절약 켜기 (Bluetooth 연결 유지)"
+      },
+      "standby": {
+        "label": "대기",
+        "title": "스피커 배터리를 아끼기 위해 선택한 {total}개 중 {count}개의 Bluetooth 연결 끊기",
+        "confirmTitle": "{count}개 스피커를 대기 상태로 전환할까요?",
+        "confirmMessage": "다음 스피커의 Bluetooth 연결이 끊기고 재생이 중지됩니다: {names}. 각 스피커의 메뉴에서 깨우세요."
+      },
+      "release": {
+        "label": "해제",
+        "title": "다른 기기에서 사용할 수 있도록 선택한 {total}개 중 {count}개 해제",
+        "confirmTitle": "{count}개 스피커를 해제할까요?",
+        "confirmMessage": "브리지가 다음 스피커 관리를 중단합니다: {names}. 되찾기 전까지 다시 연결되지 않습니다."
+      },
+      "failed": "{action} 실패: {names}",
+      "enable": {
+        "label": "활성화",
+        "title": "선택한 {total}개 중 {count}개 활성화 (비활성화된 플레이어)"
+      },
+      "remove": {
+        "label": "제거",
+        "title": "선택한 {total}개 중 {count}개 제거 (비활성화된 플레이어)",
+        "confirmTitle": "{count}개 플레이어를 제거할까요?",
+        "confirmMessage": "다음 플레이어가 Music Assistant에서 사라지고 Bluetooth 페어링이 삭제됩니다: {names}."
+      }
+    },
+    "sort": {
+      "label": "정렬 기준",
+      "activity": "활동",
+      "name": "이름",
+      "status": "상태"
+    },
+    "backendFilter": {
+      "label": "플레이어 유형",
+      "all": "모든 플레이어",
+      "bluetooth": "Bluetooth 스피커",
+      "output": "오디오 출력"
+    },
+    "sources": {
+      "title": "소스",
+      "add": "소스 추가",
+      "empty": "아직 구성된 오디오 소스가 없습니다. Bluetooth 소스 또는 로컬 오디오 입력을 추가하십시오.",
+      "bluetooth": "Bluetooth",
+      "local": "로컬 입력",
+      "headsetMicrophone": "헤드셋 마이크",
+      "available": "사용 가능",
+      "streaming": "스트리밍 중",
+      "error": "오류",
+      "active": "사용 중",
+      "connected": "연결됨",
+      "monitor": "시스템 오디오",
+      "unavailable": "사용 불가",
+      "paired": "페어링됨",
+      "playsOn": "재생 대상: {target}",
+      "rename": "이름 변경",
+      "use": "사용",
+      "remove": "입력 제거",
+      "forget": "기기 삭제",
+      "removeTitle": "{name} 소스를 제거할까요?",
+      "removeConsequence": "이 소스는 여기에서 더 이상 사용할 수 없게 됩니다. Bluetooth 기기의 페어링은 브리지에서 삭제되지만 Music Assistant 페어링은 유지됩니다.",
+      "removed": "소스를 제거했습니다",
+      "removeFailed": "소스를 제거하지 못했습니다.",
+      "useFailed": "소스를 전환하지 못했습니다.",
+      "renameFailed": "소스 이름을 변경하지 못했습니다.",
+      "enterSourceMode": "소스",
+      "backToPlayback": "재생으로 돌아가기",
+      "switchingToSource": "소스로 전환 중…",
+      "switchingToPlayback": "재생으로 돌아가는 중…",
+      "sourceMode": "소스 모드",
+      "waitingForStream": "스트림 대기 중",
+      "capturing": "이 기기의 마이크를 캡처하는 중",
+      "gain": "게인",
+      "mute": "입력 음소거",
+      "unmute": "입력 음소거 해제",
+      "level": "입력 레벨",
+      "noSignal": "신호가 없습니다. 기기의 음소거를 확인하세요.",
+      "toggleFailed": "기기를 재생과 소스 모드 사이에서 전환하지 못했습니다.",
+      "commandFailed": "브리지가 해당 입력 명령을 거부했습니다.",
+      "unavailableDisconnected": "모드를 전환하려면 기기를 연결하세요.",
+      "unavailableStandby": "모드를 전환하려면 기기를 대기 상태에서 깨우세요.",
+      "unavailableDisabled": "모드를 전환하려면 기기를 활성화하세요.",
+      "pressPlay": "소스를 전환했습니다. Music Assistant에서 재생을 누르면 새 입력에서 시작합니다."
+    },
+    "outputs": "출력",
+    "density": {
+      "label": "표시 밀도",
+      "comfortable": "기본 보기",
+      "compact": "컴팩트 보기"
+    }
+  },
+  "drawer": {
+    "tabs": {
+      "overview": "개요",
+      "config": "설정",
+      "timing": "타이밍",
+      "history": "기록"
+    },
+    "status": {
+      "playerState": "상태",
+      "audioSink": "오디오 싱크",
+      "codec": "코덱",
+      "reportedDelay": "보고된 지연",
+      "reportedDelayHint": "스피커가 Bluetooth(A2DP Delay Reporting)를 통해 보고하는 지연입니다. 참고용이며 측정값이 아니라 스피커가 보고한 값입니다.",
+      "sampleRate": "샘플 레이트"
+    },
+    "config": {
+      "name": "이름",
+      "mac": "MAC 주소",
+      "adapter": "어댑터",
+      "port": "수신 포트",
+      "delay": "스피커 지연 보정",
+      "enabled": "사용",
+      "save": "저장",
+      "saveFailed": "설정을 저장하지 못했습니다",
+      "enabledHelp": "비활성화된 스피커는 설정을 유지하지만 플레이어가 생성되지 않습니다.",
+      "playoutSync": "플레이아웃 동기화",
+      "playoutSyncHelp": "끄면 플레이아웃 동기화 이전처럼 이 스피커를 일반 오디오 출력으로 실행하며 플레이아웃을 측정하지 않습니다.",
+      "notConfigured": "이 스피커는 설정에 없습니다."
+    },
+    "events": {
+      "empty": "기록된 이벤트 없음"
+    },
+    "signal": {
+      "port": "포트 {port}",
+      "corrections": "{n}회 보정 | {n}회 보정",
+      "subprocess": "플레이어 프로세스"
+    },
+    "actions": {
+      "more": "추가 작업",
+      "reconnect": "다시 연결",
+      "reconnectDone": "다시 연결 중",
+      "repair": "다시 페어링",
+      "repairDone": "다시 페어링 중",
+      "pairing": "Music Assistant의 페어링 허용",
+      "pairingDone": "잠시 동안 Music Assistant가 페어링할 수 있습니다",
+      "unmute": "오디오 출력 음소거 해제",
+      "unmuteDone": "오디오 출력 음소거 해제됨",
+      "release": "전원 절약 켜기",
+      "releaseDone": "전원 절약이 켜졌습니다",
+      "resume": "전원 절약 끄기",
+      "resumeDone": "전원 절약이 꺼졌습니다"
+    },
+    "server": {
+      "title": "Music Assistant 서버",
+      "name": "이름",
+      "host": "주소",
+      "id": "서버 ID",
+      "url": "URL",
+      "foreign": "오디오 링크가 이 브리지의 Music Assistant가 아니라 {where}의 Music Assistant로 향합니다. 다른 서버가 이 플레이어를 먼저 가져갔습니다. 이 브리지의 Music Assistant가 가져갈 수 있도록 플레이어를 다시 연결하세요.",
+      "refusedTitle": "거부됨",
+      "refusedCount": "{n}회 시도"
+    },
+    "troubleshoot": {
+      "label": "문제 해결"
+    },
+    "overview": {
+      "audioPath": "오디오 경로",
+      "events": "최근 이벤트",
+      "allEvents": "모든 이벤트 →"
+    }
+  },
+  "volume": {
+    "mute": "음소거",
+    "unmute": "음소거 해제",
+    "label": "{name}의 볼륨"
+  },
+  "bluetooth": {
+    "scan": {
+      "scanning": "검색 중…",
+      "pair": "페어링",
+      "unknown": "알 수 없는 기기",
+      "noDevices": "기기를 찾지 못했습니다",
+      "adapter": "어댑터",
+      "add": "추가",
+      "added": "이 브리지에 있음",
+      "pairFailed": "페어링 실패: {reason}",
+      "quiesce": "페어링하는 동안 이 어댑터의 다른 스피커 연결을 잠시 끊습니다",
+      "noIo": "PIN 입력 없이 페어링(Just Works) — 페어링을 취소하는 스피커용",
+      "hfp": "핸즈프리 프로파일(통화)도 허용"
+    },
+    "audioOnly": "오디오 전용",
+    "release": "스피커 해제",
+    "reclaim": "스피커 되찾기",
+    "released": "해제됨"
+  },
+  "common": {
+    "experimental": "실험적",
+    "loading": "불러오는 중...",
+    "error": "오류",
+    "retry": "다시 시도",
+    "cancel": "취소",
+    "confirm": "확인",
+    "close": "닫기",
+    "search": "검색",
+    "noResults": "결과 없음",
+    "no": "아니요"
+  },
+  "update": {
+    "title": "소프트웨어 업데이트",
+    "available": "업데이트 있음",
+    "badge": "업데이트 v{version}",
+    "checkNow": "업데이트 확인",
+    "upToDate": "최신 버전을 실행 중입니다",
+    "versionCompare": "버전 업데이트",
+    "instructions": "업데이트 안내",
+    "releaseNotes": "릴리스 노트",
+    "recheck": "다시 확인",
+    "viewRelease": "릴리스 노트",
+    "applyNow": "지금 업데이트",
+    "confirmTitle": "v{version} 업데이트를 시작할까요?",
+    "applyStarted": "업데이트를 시작했습니다 — 곧 브리지가 다시 시작됩니다",
+    "openHa": "Home Assistant에서 업데이트",
+    "copyCommand": "명령 복사",
+    "checking": "업데이트 확인 중…",
+    "channel": "채널",
+    "checkChannel": "확인"
+  },
+  "transport": {
+    "play": "재생",
+    "pause": "일시정지",
+    "next": "다음 트랙",
+    "previous": "이전 트랙",
+    "failed": "재생 제어 명령에 실패했습니다",
+    "position": "트랙 위치",
+    "shuffleOn": "셔플 켜짐 — 끄기",
+    "shuffleOff": "셔플 꺼짐 — 켜기",
+    "repeat": {
+      "off": "반복 꺼짐 — 전체 반복",
+      "all": "전체 반복 — 한 곡 반복",
+      "one": "한 곡 반복 — 끄기"
+    },
+    "queue": "대기열 제어",
+    "live": "라이브",
+    "stop": "정지",
+    "seekBackward10s": "10초 뒤로 이동",
+    "seekForward10s": "10초 앞으로 이동",
+    "switchGroup": "그룹 전환",
+    "groupVolume": "그룹 볼륨",
+    "groupMute": "그룹 음소거",
+    "groupUnmute": "그룹 음소거 해제",
+    "playbackSpeed": "재생 속도 {speed}"
+  },
+  "adapter": {
+    "turnOff": "끄기",
+    "turnOn": "켜기",
+    "confirmOffTitle": "어댑터 {adapter}를 끌까요?",
+    "confirmRebootTitle": "어댑터 {adapter}를 재부팅할까요?",
+    "reboot": "재부팅",
+    "powerToggled": "어댑터 전원을 전환했습니다",
+    "powerFailed": "어댑터 전원을 전환하지 못했습니다",
+    "rebooted": "어댑터를 재부팅했습니다",
+    "rebootFailed": "어댑터를 재부팅하지 못했습니다",
+    "confirmNone": "현재 이 어댑터를 사용하는 스피커가 없습니다.",
+    "openInHardware": "하드웨어에서 열기"
+  },
+  "hardware": {
+    "notConnected": "연결되지 않음",
+    "openDetailsShort": "세부 정보",
+    "context": {
+      "sourceOnly": "Bluetooth 소스 전용 기기",
+      "bond": "Bluetooth 페어링"
+    },
+    "subtitle": "Bluetooth 어댑터와 연결된 기기, 그리고 이 호스트의 오디오입니다.",
+    "refresh": "새로 고침",
+    "stale": "데이터가 오래되었을 수 있습니다",
+    "controllers": "Bluetooth 컨트롤러",
+    "devices": "Bluetooth 기기",
+    "noControllers": "Bluetooth 컨트롤러를 찾지 못했습니다",
+    "noDevices": "페어링된 Bluetooth 기기가 없습니다",
+    "deviceCount": "기기: {n}개",
+    "powered": "켜짐",
+    "poweredOff": "꺼짐",
+    "connected": "연결됨",
+    "paired": "페어링됨",
+    "trusted": "신뢰됨",
+    "roleOutput": "오디오 재생",
+    "roleInput": "오디오 수신",
+    "battery": "배터리: {pct}%",
+    "rssi": "{db} dB",
+    "signal": "신호: {db} dB",
+    "addAsSpeaker": "스피커로 추가",
+    "addSpeakerFailed": "{name} 스피커 추가에 실패했습니다.",
+    "forgotBond": "{name}의 Bluetooth 페어링을 삭제했습니다.",
+    "forgetFailed": "페어링을 삭제하지 못했습니다: {reason}",
+    "forgetPlayer": "이 페어링은 플레이어 {player}와 연결되어 있습니다.",
+    "connect": "연결",
+    "disconnect": "연결 해제",
+    "pairDevice": "기기 페어링",
+    "connectFailed": "{name}에 연결하지 못했습니다: {reason}",
+    "disconnectFailed": "{name} 연결을 해제하지 못했습니다: {reason}",
+    "bondInUseTitle": "이 페어링은 플레이어와 연결되어 있습니다",
+    "bondInUse": "이 페어링은 플레이어와 연결되어 있습니다. 페어링을 삭제하기 전에 해당 플레이어를 제거하세요.",
+    "openPlayer": "홈에서 {player} 열기",
+    "btRefused": "BlueZ가 거부했습니다 ({code})",
+    "btUnavailable": "Bluetooth 스택이 응답하지 않았습니다 ({code})",
+    "player": "플레이어",
+    "controllerId": "컨트롤러",
+    "classOfDevice": "기기 클래스",
+    "area": "영역",
+    "openDetails": "{name}의 세부정보 표시",
+    "yes": "예",
+    "no": "아니요",
+    "unknown": "알 수 없음",
+    "unavailable": {
+      "dbusTitle": "이 호스트에는 D-Bus가 없습니다",
+      "dbusBody": "D-Bus가 응답하지 않아 브리지가 BlueZ에 어댑터 정보를 요청할 수 없습니다.",
+      "bluetoothTitle": "이 호스트의 Bluetooth를 읽을 수 없습니다",
+      "bluetoothBody": "브리지가 이 호스트에서 Bluetooth 어댑터를 찾지 못했습니다.",
+      "hardwareTitle": "이 호스트의 하드웨어를 읽을 수 없습니다",
+      "hardwareBody": "D-Bus와 bluetoothctl 모두 응답하지 않았습니다.",
+      "nextStep": "브리지가 호스트의 Bluetooth 스택에 접근할 수 있는지 확인한 뒤 이 페이지를 새로 고치세요.",
+      "reason": "이유 코드: {reason}"
+    },
+    "unsupported": {
+      "title": "이 브리지는 하드웨어 정보를 제공할 수 없습니다",
+      "body": "API에 /hardware 경로가 없습니다. 브리지를 업데이트하거나 설정 및 진단 페이지를 사용하세요."
+    },
+    "drawer": {
+      "overview": "개요",
+      "technical": "기술 세부정보",
+      "power": "전원",
+      "present": "있음",
+      "area": "영역",
+      "classOfDevice": "기기 클래스",
+      "deviceCount": "이 컨트롤러의 기기 수",
+      "roles": "링크 역할",
+      "player": "플레이어",
+      "battery": "배터리",
+      "rssi": "신호",
+      "bonded": "페어링됨",
+      "controllers": "페어링을 보유한 컨트롤러",
+      "synthetic": "합성 ID (sysfs 항목 없음)",
+      "observedAt": "관측 시각",
+      "id": "ID",
+      "mac": "MAC"
+    },
+    "audio": {
+      "title": "오디오",
+      "cards": "오디오 카드",
+      "outputs": "오디오 출력",
+      "inputs": "오디오 입력",
+      "noDevices": "오디오 기기 없음",
+      "noDevicesBody": "오디오 서버가 응답했지만 카드, 출력 또는 입력이 없다고 보고합니다.",
+      "noCards": "오디오 카드 없음",
+      "noOutputs": "오디오 출력 없음",
+      "noInputs": "오디오 입력 없음",
+      "notReportedTitle": "이 브리지는 오디오 정보를 제공하지 않습니다",
+      "notReportedBody": "하드웨어 API가 오디오 부분보다 오래되었습니다. 카드, 출력, 입력을 보려면 브리지를 업데이트하세요.",
+      "unavailableTitle": "이 호스트의 오디오를 읽을 수 없습니다",
+      "unavailableBody": "PulseAudio 호환 서버가 응답하지 않아 카드, 출력, 입력을 알 수 없습니다.",
+      "captureUnavailableTitle": "스마트폰 입력을 사용할 수 없습니다",
+      "captureUnavailableBody": "이 호스트에서는 Bluetooth를 통한 스마트폰 오디오를 캡처할 수 없어 소스 피드에서 재생할 내용이 없습니다.",
+      "noDriver": "드라이버 없음",
+      "driver": "드라이버",
+      "activeProfile": "활성 프로파일",
+      "profileCount": "프로파일 수",
+      "portCount": "포트 수",
+      "profiles": "프로파일",
+      "profileActive": "사용 중",
+      "profileAvailable": "사용 가능",
+      "profileUnavailable": "사용 불가",
+      "profileUnknown": "사용 가능 여부 알 수 없음",
+      "profileSwitch": "프로파일 전환",
+      "profileSelectLabel": "프로파일",
+      "profileConfirmTitle": "{card}의 프로파일을 {profile}(으)로 전환할까요?",
+      "profileConsequence": "새 프로파일이 시작되는 동안 {card}의 모든 출력이 잠시 소리를 내지 않을 수 있습니다.",
+      "profileConsequenceInUse": "새 프로파일이 시작되는 동안 {card}의 모든 출력이 잠시 소리를 내지 않을 수 있으며 {players}도 마찬가지입니다.",
+      "profileConfirm": "프로파일 전환",
+      "profileSwitched": "{card}의 프로파일이 {profile}(으)로 전환되었습니다.",
+      "detailStale": "오디오 서버가 이 조회를 새로 고치지 못했습니다. 최신 상태가 아닐 수 있습니다.",
+      "profileManagedByConnection": "Bluetooth 연결이 이 카드의 프로파일을 선택합니다.",
+      "profileNone": "프로파일 없음",
+      "ports": "포트",
+      "portActive": "활성",
+      "portAvailable": "사용 가능",
+      "portUnavailable": "사용 불가",
+      "portUnknown": "사용 가능 여부 알 수 없음",
+      "portSwitch": "포트 전환",
+      "portSelectLabel": "포트",
+      "portConfirmTitle": "{name}의 포트를 {port}(으)로 전환할까요?",
+      "portConsequence": "새 포트가 인계되는 동안 {name}의 소리가 잠시 끊길 수 있으며, 이를 통해 재생 중인 항목도 마찬가지입니다.",
+      "portConsequenceInUse": "새 포트가 인계되는 동안 {name}의 소리가 잠시 끊길 수 있으며, 이를 통해 재생 중인 {player}도 마찬가지입니다.",
+      "portConfirm": "포트 전환",
+      "portSwitched": "이제 {name}의 포트가 {port}(으)로 설정되었습니다.",
+      "endpoints": "엔드포인트",
+      "output": "출력",
+      "input": "입력",
+      "direction": "방향",
+      "state": "상태",
+      "stateRunning": "실행 중",
+      "stateIdle": "유휴",
+      "stateSuspended": "일시정지됨",
+      "stateUnavailable": "사용 불가",
+      "stateUnknown": "알 수 없음",
+      "activePort": "활성 포트",
+      "portUnavailableReason": "활성 포트를 사용할 수 없어 이 입력에서는 아무 소리도 들리지 않습니다.",
+      "inputUnavailable": "이 입력을 사용할 수 없습니다. 오디오 서버가 이유를 알려주지 않았습니다.",
+      "outputPortUnavailableReason": "활성 포트를 사용할 수 없어 이 출력에서는 재생할 수 없습니다.",
+      "outputUnavailable": "이 출력을 사용할 수 없습니다. 오디오 서버가 이유를 알려주지 않았습니다.",
+      "volume": "볼륨",
+      "muted": "음소거됨",
+      "inUse": "사용 중",
+      "default": "기본",
+      "setDefault": "기본으로 설정",
+      "defaultConfirmTitle": "기본 출력을 {name}(으)로 설정할까요?",
+      "defaultConsequence": "출력이 지정되지 않은 모든 소리는 {name}에서 재생됩니다.",
+      "makeDefault": "기본으로 설정",
+      "defaultSet": "기본 출력이 {name}(으)로 설정되었습니다.",
+      "suspend": "일시정지",
+      "resume": "재개",
+      "suspendConfirmTitle": "{name} 일시정지할까요?",
+      "suspendConsequence": "{name}만 소리가 나지 않습니다. 목록에는 남아 있으며 재개할 때까지 아무것도 재생하지 않습니다.",
+      "suspended": "{name} 일시정지됨.",
+      "commandFailed": "{name} 변경 실패: {reason}",
+      "kindMicrophone": "마이크",
+      "kindLineIn": "라인 입력",
+      "kindMonitor": "모니터",
+      "kindPhone": "Bluetooth 연결 스마트폰",
+      "monitorOf": "모니터 대상",
+      "owner": "소유",
+      "ownerUnknown": "분류되지 않음",
+      "ownerCard": "카드 {card}",
+      "ownerBluetooth": "Bluetooth 기기 {mac}",
+      "ownerInternal": "브리지 자체",
+      "sampleSpec": "샘플 형식",
+      "identifierSerial": "시리얼",
+      "identifierBusPath": "버스 경로",
+      "identifierVendorId": "공급업체 ID",
+      "identifierProductId": "제품 ID",
+      "identifierAlsaLongCardName": "ALSA 긴 카드 이름"
+    },
+    "source": {
+      "errorCapture": "이 호스트에서는 스마트폰 오디오를 캡처할 수 없습니다.",
+      "errorCaptureNext": "브리지가 스마트폰용 PipeWire 캡처 노드를 필요로 합니다. 호스트의 오디오 백엔드를 확인하세요.",
+      "errorHeadsetA2dp": "헤드셋 마이크는 해제되었지만 Bluetooth 오디오 출력이 돌아오지 않았습니다.",
+      "errorHeadsetA2dpNext": "헤드셋을 다시 연결한 뒤 기기 카드에서 A2DP 출력을 다시 시도하세요. 성공할 때까지 플레이어는 멈춘 상태로 유지됩니다.",
+      "errorNoAdapter": "검색 가능 모드를 허용한 Bluetooth 어댑터가 없습니다.",
+      "errorNoAgent": "브리지가 Bluetooth 페어링 에이전트를 등록하지 못했습니다.",
+      "errorBluetoothNext": "위의 Bluetooth 컨트롤러를 확인한 뒤 다시 페어링하세요.",
+      "errorNextStep": "설정 → Music Assistant에서 소스 설정을 확인한 뒤 소스를 다시 시작하세요.",
+      "maOff": "소스가 꺼져 있습니다. 켜면 Music Assistant에 스마트폰을 제공할 수 있습니다.",
+      "maError": "Music Assistant 연결에 실패했습니다.",
+      "maConnected": "연결되었습니다. 재생과 라우팅은 Music Assistant에서 관리합니다.",
+      "maReconnecting": "페어링되었습니다. Music Assistant에 다시 연결하는 중…",
+      "maConnectedShort": "연결됨",
+      "maPairedShort": "페어링됨",
+      "maUnpairedShort": "페어링 안 됨",
+      "maCodeLabel": "페어링 코드",
+      "maCodeHint": "이 코드를 Music Assistant에 입력하세요. {time} 동안 유효합니다.",
+      "maPair": "Music Assistant와 페어링",
+      "maForget": "페어링 삭제",
+      "maForgetConfirmTitle": "Music Assistant 페어링을 삭제할까요?",
+      "maForgetConfirmBody": "Music Assistant가 스마트폰을 다시 재생하려면 브리지에 새 코드가 필요합니다.",
+      "maForgetDone": "Music Assistant 페어링을 삭제했습니다",
+      "maUnreachable": "Music Assistant에 연결할 수 없습니다.",
+      "maUnreachableNext": "Music Assistant가 실행 중이고 SENDSPIN_SERVER가 이를 가리키는지 확인하세요. 브리지는 계속 다시 시도합니다.",
+      "maPairingRequired": "페어링 코드가 필요합니다.",
+      "maRejected": "Music Assistant가 페어링 코드를 거부했습니다.",
+      "maUnsupported": "이 Music Assistant는 Sendspin 소스를 제공하지 않습니다.",
+      "maUnsupportedNext": "Music Assistant를 2.10 이상으로 업데이트하고 Sendspin 소스 제공자를 활성화하세요.",
+      "maPairingNext": "페어링 대기 시간을 열고 Music Assistant에 코드를 입력하세요."
+    },
+    "sourceDevice": "소스 기기",
+    "tabs": {
+      "bluetooth": "Bluetooth",
+      "audio": "오디오"
+    },
+    "search": "컨트롤러, 기기 또는 오디오 필터링…",
+    "noMatches": "“{query}”과(와) 일치하는 항목이 없습니다."
+  },
+  "kit": {
+    "closeDialog": "대화상자 닫기",
+    "closeDrawer": "드로어 닫기",
+    "dismissNotification": "알림 닫기",
+    "removeBadge": "제거",
+    "signalPath": "신호 경로",
+    "selectAllRows": "모든 행 선택",
+    "clearSearch": "검색 지우기",
+    "loading": "불러오는 중"
+  },
+  "sidebar": {
+    "collapse": "사이드바 접기",
+    "expand": "사이드바 펼치기"
+  },
+  "undo": {
+    "label": "실행 취소",
+    "handedOver": "{name} 해제 완료. 되찾기 전까지 다시 연결되지 않습니다.",
+    "disabled": "{name} 비활성화 완료.",
+    "standby": "{name} 대기 전환 완료: Bluetooth 연결이 끊기고 재생이 중지되었습니다.",
+    "woke": "{name} 깨우기 완료.",
+    "enabled": "{name} 활성화 완료.",
+    "muted": "음소거됨: {name}.",
+    "powerSave": "전원 절약 켜짐: {name}.",
+    "btConnected": "{name} 연결됨.",
+    "btDisconnected": "{name} 연결 끊김.",
+    "audioMuted": "{name} 음소거됨.",
+    "audioUnmuted": "{name} 음소거 해제됨.",
+    "audioVolume": "볼륨 설정됨: {name}.",
+    "audioResumed": "재개됨: {name}."
+  },
+  "restart": {
+    "stopping": "브리지를 중지하는 중…",
+    "restarting": "브리지를 다시 시작하는 중…",
+    "ready": "브리지가 다시 시작되었습니다",
+    "error": "다시 시작하지 못했습니다",
+    "openLogs": "로그 열기",
+    "dismiss": "닫기",
+    "updating": "업데이트 중… 브리지가 다시 시작됩니다",
+    "updated": "업데이트 완료, 브리지가 다시 작동합니다",
+    "updateFailed": "업데이트하지 못했습니다",
+    "errorNext": "로그를 열어 원인을 확인한 뒤 다시 시도하세요.",
+    "updateTimedOut": "업데이트가 끝나지 않았습니다 — 로그를 확인하세요",
+    "updateTimedOutNext": "3분이 지나도 브리지가 돌아오지 않았습니다. 로그를 열어 업데이트가 어디서 멈췄는지 확인하세요. 브리지가 여전히 이전 버전이면 업데이트를 다시 시도하세요."
+  },
+  "bugreport": {
+    "title": "버그 신고하기",
+    "hints": {
+      "min": "최소 {n}자."
+    },
+    "submitBy": {
+      "github": "GitHub 이슈 열기",
+      "proxy": "신고 보내기",
+      "copy": "신고 복사"
+    },
+    "fileReport": "버그 신고 작성",
+    "fields": {
+      "title": "이슈 제목",
+      "titlePlaceholder": "문제를 간단히 설명하세요",
+      "description": "설명",
+      "descPlaceholder": "무슨 일이 있었나요? 대신 어떤 결과를 기대했나요?",
+      "email": "이메일 (추가 문의용)"
+    },
+    "errors": {
+      "titleShort": "제목은 5자 이상이어야 합니다",
+      "descShort": "설명은 10자 이상이어야 합니다",
+      "emailInvalid": "올바른 이메일 주소를 입력하세요"
+    },
+    "method": {
+      "github": "GitHub",
+      "proxy": "제출",
+      "copy": "복사"
+    },
+    "diagnosticsPreview": "진단 데이터",
+    "autoAttached": "자동 첨부됨",
+    "loadingDiagnostics": "진단 정보를 불러오는 중...",
+    "loadFailed": "진단 데이터를 불러오지 못했습니다",
+    "submit": "신고 제출",
+    "download": "다운로드",
+    "submitted": "버그 신고를 제출했습니다",
+    "submitFailed": "버그 신고를 제출하지 못했습니다",
+    "copied": "신고를 클립보드에 복사했습니다",
+    "copyFailed": "클립보드에 복사하지 못했습니다"
+  },
+  "settings": {
+    "title": "설정",
+    "showAdvanced": "기술 세부정보 표시",
+    "unsaved": "저장되지 않은 변경 사항",
+    "save": "저장",
+    "discard": "버리기",
+    "saved": "설정을 저장했습니다",
+    "restartNeeded": "일부 변경 사항을 적용하려면 브리지를 다시 시작하세요",
+    "restartNow": "지금 다시 시작",
+    "restartConfirmTitle": "지금 브리지를 다시 시작할까요?",
+    "units": {
+      "ms": "ms",
+      "s": "s",
+      "min": "min",
+      "h": "h"
+    },
+    "auto": "자동",
+    "embedded": {
+      "security": "Home Assistant를 통해 로그인했습니다. 로그인과 접근은 그곳에서 관리됩니다.",
+      "updates": "업데이트는 Home Assistant 애드온 스토어에서 제공됩니다."
+    },
+    "sections": {
+      "general": {
+        "title": "일반",
+        "description": "이름, 시간대, 로깅."
+      },
+      "musicAssistant": {
+        "title": "Music Assistant",
+        "description": "Music Assistant 서버 연결과 플레이어 제어 방식."
+      },
+      "audio": {
+        "title": "오디오",
+        "description": "Bluetooth 재생을 위한 버퍼링과 코덱 선택."
+      },
+      "bridgeSync": {
+        "title": "브리지 동기화",
+        "description": "브리지 수준의 실험적 재생 동기화, SBC 무선 센서 보정 및 클록 진단. 기본값은 끔이며, 표준 동기화 보정은 Music Assistant에서 수행합니다."
+      },
+      "bluetooth": {
+        "title": "Bluetooth",
+        "description": "어댑터, 다시 연결, 복구."
+      },
+      "homeAssistant": {
+        "title": "Home Assistant",
+        "description": "Home Assistant의 엔티티와 영역에서 가져온 룸 이름."
+      },
+      "security": {
+        "title": "보안",
+        "description": "로그인, 세션, API 토큰."
+      },
+      "updates": {
+        "title": "업데이트",
+        "description": "브리지가 새 버전을 찾고 설치하는 방식."
+      },
+      "guidance": {
+        "title": "안내",
+        "description": "대시보드에서 설정 및 복구 힌트를 표시하는 시점."
+      },
+      "backup": {
+        "title": "백업",
+        "description": "설정 파일을 내보내거나 가져오거나 편집합니다."
+      },
+      "source": {
+        "title": "오디오 소스",
+        "description": "스마트폰, 태블릿 또는 노트북의 Bluetooth 오디오를 선택적으로 받아 Music Assistant에 소스로 제공합니다."
+      }
+    },
+    "fields": {
+      "BRIDGE_NAME": {
+        "label": "브리지 이름",
+        "help": "Music Assistant에서 각 플레이어 옆에 표시됩니다. 비워 두면 호스트 이름을 사용합니다.",
+        "addonHelp": "Home Assistant 애드온에서는 애드온 자체의 bridge_name 옵션(구성 탭)이 다시 시작할 때마다 이 값을 설정합니다. 유지하려면 그곳에서 변경하세요."
+      },
+      "TZ": {
+        "label": "시간대",
+        "help": "IANA 이름입니다(예: Europe/Berlin). 로그와 이벤트 시각에 사용됩니다.",
+        "addonHelp": "Home Assistant 애드온에서는 애드온 자체의 tz 옵션(구성 탭)이 다시 시작할 때마다 이 값을 설정합니다. 유지하려면 그곳에서 변경하세요."
+      },
+      "WEB_HOST": {
+        "label": "웹 바인드 주소",
+        "help": "이 웹 인터페이스의 IP 주소 또는 localhost입니다. 비워 두면 WEB_HOST 환경 변수 또는 0.0.0.0을 사용합니다. 재시작 후 적용됩니다."
+      },
+      "WEB_PORT": {
+        "label": "웹 포트",
+        "help": "이 웹 인터페이스의 포트입니다. 비워 두면 WEB_PORT 환경 변수 또는 8080을 사용합니다. 다시 시작한 후 적용됩니다."
+      },
+      "LOG_LEVEL": {
+        "label": "로그 레벨",
+        "help": "DEBUG는 훨씬 자세한 내용을 기록합니다. 문제를 조사할 때 사용하세요.",
+        "addonHelp": "Home Assistant 애드온에서는 애드온 자체의 log_level 옵션(구성 탭)이 다시 시작할 때마다 이 값을 설정합니다. 유지하려면 그곳에서 변경하세요."
+      },
+      "SENDSPIN_SERVER": {
+        "label": "Music Assistant 서버",
+        "help": "Music Assistant의 호스트 이름 또는 IP 주소입니다. auto로 두면 네트워크에서 찾습니다.",
+        "addonHelp": "Home Assistant 애드온에서는 애드온 자체의 sendspin_server 옵션(구성 탭)이 다시 시작할 때마다 이 값을 설정합니다. 유지하려면 그곳에서 변경하세요."
+      },
+      "SENDSPIN_PORT": {
+        "label": "Sendspin 포트",
+        "help": "Music Assistant의 Sendspin 포트이며 보통 8927입니다.",
+        "addonHelp": "Home Assistant 애드온에서는 애드온 자체의 sendspin_port 옵션(구성 탭)이 다시 시작할 때마다 이 값을 설정합니다. 유지하려면 그곳에서 변경하세요."
+      },
+      "BASE_LISTEN_PORT": {
+        "label": "첫 플레이어 포트",
+        "help": "스피커가 이 포트부터 연속된 포트에서 수신합니다. 비워 두면 사용 가능한 포트를 자동으로 선택합니다.",
+        "addonHelp": "Home Assistant 애드온에서는 애드온 자체의 base_listen_port 옵션(구성 탭)이 다시 시작할 때마다 이 값을 설정합니다. 유지하려면 그곳에서 변경하세요."
+      },
+      "SENDSPIN_PAIRING": {
+        "label": "페어링 필수",
+        "help": "Music Assistant가 이 스피커에서 재생하려면 PIN을 입력해야 합니다."
+      },
+      "SENDSPIN_OWN_SERVER_ONLY": {
+        "label": "이 브리지의 Music Assistant만 허용",
+        "help": "스피커를 가져가려는 다른 Music Assistant를 거부합니다. 브리지가 자체 Music Assistant(서버 주소 또는 Music Assistant API URL)를 알게 된 후 적용됩니다."
+      },
+      "MA_AUTO_SILENT_AUTH": {
+        "label": "로그인 자동 갱신",
+        "help": "Music Assistant 로그인이 만료되면 백그라운드에서 갱신합니다."
+      },
+      "MA_ADDON_SLUG": {
+        "label": "다른 저장소의 Music Assistant 애드온",
+        "help": "Home Assistant 애드온 전용입니다. 공식 Music Assistant 애드온이나 로컬 애드온 폴더에 있는 애드온을 사용하려면 비워 두세요. 다른 저장소의 애드온은 브리지가 이를 통해 로그인할 수 있도록 슬러그를 입력하세요."
+      },
+      "DUPLICATE_DEVICE_CHECK": {
+        "label": "다른 브리지의 스피커 경고",
+        "help": "다른 브리지가 같은 스피커를 이미 사용하는지 Music Assistant에 묻습니다."
+      },
+      "PULSE_LATENCY_MSEC": {
+        "label": "오디오 버퍼",
+        "help": "값이 높으면 부하가 큰 호스트나 가상 머신에서도 안정적이고, 낮으면 더 빠르게 반응합니다."
+      },
+      "PREFER_SBC_CODEC": {
+        "label": "SBC 코덱 우선",
+        "help": "AAC나 aptX 대신 SBC를 사용합니다. 다른 코덱에서 끊기는 스피커에 도움이 됩니다."
+      },
+      "DISABLE_PA_RESCUE_STREAMS": {
+        "label": "PulseAudio의 스트림 이동 중지",
+        "help": "module-rescue-streams를 내려서 다시 연결하는 스피커가 다른 스피커의 오디오를 가져가지 않게 합니다."
+      },
+      "COMPENSATE_OUTPUT_LATENCY": {
+        "label": "오디오 버퍼 지연 보정",
+        "help": "PulseAudio 지연과 관계없이 제때 재생합니다. 끄면 예전 방식으로 돌아가 해당 지연만큼 늦게 재생됩니다."
+      },
+      "PLAYOUT_SYNC": {
+        "label": "플레이아웃 동기화",
+        "help": "끄면 일반 오디오 출력을 유지합니다. 측정은 실험적 기능으로, 스피커 출력에서 플레이아웃 오차를 측정해 보고만 하고 보정하지는 않습니다. 측정 및 보정은 공중 센서로 각 시작 시점의 배치를 보정하며, 실험적 공중 센서가 필요하고 없으면 측정처럼 동작합니다. 스피커를 다시 시작한 후 적용됩니다.",
+        "options": {
+          "off": "끔",
+          "measure": "측정만",
+          "loop": "측정 및 보정"
+        }
+      },
+      "PLAYOUT_DIAG": {
+        "label": "재생 클록 진단",
+        "help": "매분 기록되는 Clock diag 줄에 스피커 싱크 자체의 클록 레이트도 기록합니다. 재생 방식은 바뀌지 않습니다."
+      },
+      "PULSE_SINK_RESET_ON_START": {
+        "label": "시작 시 오디오 출력 재설정",
+        "help": "각 로컬 오디오 출력을 해당 플레이어가 처음 시작되기 전에 한 번 일시정지했다가 재개합니다. 소리가 나지 않는 출력에 도움이 됩니다."
+      },
+      "BT_CHECK_INTERVAL": {
+        "label": "연결 확인 간격",
+        "help": "브리지가 각 스피커의 연결 상태를 확인하는 주기입니다."
+      },
+      "BT_MAX_RECONNECT_FAILS": {
+        "label": "다시 연결 시도 횟수",
+        "help": "브리지가 시도를 멈추기까지 연속으로 실패할 수 있는 다시 연결 횟수입니다. 0이면 계속 시도합니다."
+      },
+      "SHOW_TECHNICAL_DETAILS": {
+        "label": "기본으로 기술 세부정보 표시",
+        "help": "아직 선택하지 않은 브라우저에서 신호 레벨, 동기화 카운터, 서버 ID, 고급 설정을 표시합니다. 각 브라우저는 환경설정 메뉴에서 이 값을 변경할 수 있습니다."
+      },
+      "RSSI_BADGE": {
+        "label": "신호 강도",
+        "help": "연결된 각 스피커에 실시간 신호 강도를 표시합니다."
+      },
+      "BT_CHURN_THRESHOLD": {
+        "label": "다시 연결 반복 한도",
+        "help": "지정한 시간 범위 안에서 브리지가 스피커를 해제하게 만드는 연결/해제 반복 횟수입니다. 0이면 끕니다."
+      },
+      "BT_CHURN_WINDOW": {
+        "label": "다시 연결 반복 시간 범위",
+        "help": "해당 반복 횟수를 세는 시간 범위입니다."
+      },
+      "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE": {
+        "label": "사라진 오디오 싱크 복구",
+        "help": "기본으로 켜져 있습니다. 오디오 소스이기도 한 스피커(예: Amazon Echo)가 연결되면 바로 오디오를 받도록 요청하고, 소스 프로파일에 남아 있는 사운드 카드를 싱크 프로파일로 되돌리며(새로 연결하면 BlueZ가 싱크를 확보할 때까지 \"Input/output error\"가 나므로 잠시 재시도), 그래도 오디오 출력이 나타나지 않으면 10분 안에 최대 두 번 스피커를 다시 연결합니다."
+      },
+      "EXPERIMENTAL_PA_MODULE_RELOAD": {
+        "label": "PulseAudio Bluetooth 모듈 다시 로드",
+        "help": "실험적 기능입니다. PulseAudio가 더 이상 Bluetooth 출력을 만들지 않을 때 최후의 수단입니다."
+      },
+      "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY": {
+        "label": "멈춘 어댑터 재설정",
+        "help": "실험적 기능입니다. 다시 연결 시도가 모두 끝나면 Bluetooth 어댑터의 전원을 껐다 켜거나 재설정합니다."
+      },
+      "EXPERIMENTAL_AIR_SENSOR": {
+        "label": "공중 센서 (SBC 스피커)",
+        "help": "실험적이며 선택적으로 켜는 기능으로 브리지를 다시 시작해야 합니다. 오디오가 실제로 공중으로 나가는 시점을 측정합니다. 측정 또는 루프 모드의 플레이아웃 동기화, Bluetooth SBC 스피커, CAP_NET_RAW가 필요합니다. 측정 모드에서는 측정만 하고 루프 모드에서는 배치를 보정합니다.",
+        "disabledReason": "먼저 플레이아웃 동기화(측정 또는 루프 모드)를 켜세요."
+      },
+      "HA_INTEGRATION": {
+        "mode": {
+          "label": "Home Assistant 연결",
+          "help": "MQTT는 브로커를 통해 엔티티를 게시하고, 통합은 Sendspin Bridge 사용자 지정 통합을 사용합니다.",
+          "options": {
+            "off": "끔",
+            "mqtt": "MQTT",
+            "rest": "통합"
+          }
+        },
+        "mqtt": {
+          "broker": {
+            "label": "MQTT 브로커",
+            "help": "호스트 이름 또는 IP입니다. auto로 두면 Mosquitto 애드온을 사용합니다."
+          },
+          "port": {
+            "label": "MQTT 포트",
+            "help": "보통 1883이며 TLS를 사용하면 8883입니다."
+          },
+          "tls": {
+            "label": "TLS 사용",
+            "help": "브로커와의 연결을 암호화합니다."
+          },
+          "username": {
+            "label": "MQTT 사용자",
+            "help": "브로커가 익명 클라이언트를 허용하면 비워 두세요."
+          },
+          "password": {
+            "label": "MQTT 비밀번호",
+            "help": "브리지에 저장되며 다시 표시되지 않습니다."
+          },
+          "discovery_prefix": {
+            "label": "검색 접두사",
+            "help": "Home Assistant의 MQTT 검색 접두사와 일치해야 합니다."
+          },
+          "client_id": {
+            "label": "클라이언트 ID",
+            "help": "비워 두면 브리지에서 자동으로 생성합니다."
+          }
+        },
+        "rest": {
+          "advertise_mdns": {
+            "label": "네트워크에 알리기",
+            "help": "Home Assistant가 브리지를 찾아 통합을 제안할 수 있게 합니다."
+          },
+          "supervisor_pair": {
+            "label": "Supervisor를 통해 페어링",
+            "help": "Home Assistant OS에서는 토큰을 직접 복사하지 않아도 통합이 토큰을 받습니다."
+          },
+          "advertise_host": {
+            "label": "알릴 주소",
+            "help": "Home Assistant가 브리지에 접근할 때 사용하는 주소입니다. 브리지가 리버스 프록시나 NAT 뒤에 있으면 지정하세요. 비워 두면 자동으로 감지합니다."
+          },
+          "advertise_port": {
+            "label": "알릴 포트",
+            "help": "0이면 웹 포트를 알립니다."
+          }
+        }
+      },
+      "HA_AREA_NAME_ASSIST_ENABLED": {
+        "label": "영역에서 룸 이름 가져오기",
+        "help": "Home Assistant 영역에서 스피커의 룸 이름을 제안합니다."
+      },
+      "AUTH_ENABLED": {
+        "label": "로그인 필수",
+        "help": "이 인터페이스를 표시하기 전에 비밀번호나 계정을 요구합니다.",
+        "disabledReason": "먼저 비밀번호를 설정하세요."
+      },
+      "SESSION_TIMEOUT_HOURS": {
+        "label": "세션 길이",
+        "help": "로그인이 유지되는 시간입니다."
+      },
+      "BRUTE_FORCE_PROTECTION": {
+        "label": "반복 실패 시 잠금",
+        "help": "잘못된 비밀번호가 너무 많으면 잠시 동안 로그인을 차단합니다."
+      },
+      "BRUTE_FORCE_MAX_ATTEMPTS": {
+        "label": "허용되는 실패 횟수",
+        "help": "잠금이 시작되기 전까지 시간 범위 안에서 허용되는 잘못된 비밀번호 횟수입니다."
+      },
+      "BRUTE_FORCE_WINDOW_MINUTES": {
+        "label": "집계 시간 범위",
+        "help": "실패 횟수를 집계하는 시간입니다."
+      },
+      "BRUTE_FORCE_LOCKOUT_MINUTES": {
+        "label": "잠금 시간",
+        "help": "로그인이 차단되는 시간입니다."
+      },
+      "TRUSTED_PROXIES": {
+        "label": "신뢰하는 프록시",
+        "help": "한 줄에 IP 주소 하나씩 입력합니다. 이 주소만 브리지에 실제 클라이언트 주소를 알릴 수 있습니다."
+      },
+      "CHECK_UPDATES": {
+        "label": "업데이트 확인",
+        "help": "백그라운드에서 새 버전을 확인합니다."
+      },
+      "UPDATE_CHANNEL": {
+        "label": "업데이트 채널",
+        "help": "일상 사용에는 안정판을 사용하세요. 릴리스 후보와 베타는 더 빨리 제공되지만 문제가 생길 수 있습니다.",
+        "options": {
+          "stable": "안정판",
+          "rc": "릴리스 후보",
+          "beta": "베타"
+        }
+      },
+      "AUTO_UPDATE": {
+        "label": "업데이트 자동 설치",
+        "help": "선택한 채널의 새 버전이 발견되는 즉시 설치합니다."
+      },
+      "STARTUP_BANNER_GRACE_SECONDS": {
+        "label": "시작 유예 시간",
+        "help": "시작 후 이 시간이 지나야 설정 힌트를 표시합니다."
+      },
+      "RECOVERY_BANNER_GRACE_SECONDS": {
+        "label": "복구 유예 시간",
+        "help": "연결이 끊긴 스피커에 대한 해결 방법을 제안하기 전에 이 시간만큼 기다립니다."
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "PipeWire 캡처 노드",
+        "help": "Sendspin 소스 캡처에 사용할 특정 PipeWire 소스 노드 이름을 고정합니다(비어 있으면 자동 선택). SENDSPIN_SOURCE_NODE 환경 변수가 우선합니다."
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "빈번한 플레이아웃 요약 로그",
+        "help": "플레이아웃 엔진 요약 로그를 1분마다가 아니라 5초마다 기록합니다. 스피커 재시작 시 적용되며 SENDSPIN_PLAYOUT_DEBUG가 우선합니다."
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "무선 센서 윈도우 로그",
+        "help": "진단을 위해 SBC 무선 센서의 각 측정 윈도우를 기록합니다. 스피커 재시작 시 적용되며 SENDSPIN_AIR_DEBUG가 우선합니다."
+      },
+      "PLAYOUT_RATE": {
+        "label": "동적 싱크 속도 제어",
+        "help": "플레이아웃 엔진이 버퍼 위치 이동뿐 아니라 리샘플링 속도를 동적으로 조정하도록 허용합니다. 스피커 재시작 시 적용되며 PLAYOUT_RATE가 우선합니다."
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "오디오 싱크 탐색 재시도 횟수",
+        "help": "연결 후 PulseAudio/PipeWire에서 Bluetooth 싱크를 확인하는 횟수입니다(기본 5). SINK_RETRY_COUNT 환경 변수가 우선합니다."
+      },
+      "HA_CORE_URL": {
+        "label": "Home Assistant Core URL 재정의",
+        "help": "인증에 사용할 Home Assistant Core의 명시적 URL(비어 있으면 Supervisor 또는 http://homeassistant:8123으로 자동 확인). HA_CORE_URL 환경 변수가 우선합니다."
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "엄격한 SSRF 보호",
+        "help": "HA Supervisor 프록시 경로를 제외한 루프백 및 사설 LAN(RFC1918) 주소로의 아웃바운드 서버 요청을 차단합니다. 신뢰할 수 없는 네트워크에 노출된 경우에만 권장하며 SENDSPIN_STRICT_SSRF가 우선합니다."
+      }
+    },
+    "sectionsNav": "섹션",
+    "parts": {
+      "maConnection": {
+        "label": "Music Assistant 계정",
+        "help": "브리지가 그룹과 재생 중 항목을 표시하고 대기열을 제어할 수 있도록 로그인하세요.",
+        "change": "다시 로그인",
+        "signIn": "로그인"
+      },
+      "sendspinTest": {
+        "label": "Sendspin 연결",
+        "help": "위의 서버와 포트로 브리지가 Music Assistant에 연결되는지 확인합니다.",
+        "run": "테스트",
+        "ok": "정상",
+        "failed": "실패"
+      },
+      "adapters": {
+        "label": "어댑터",
+        "help": "어댑터에 알아보기 쉬운 이름을 지정하세요. 기기 클래스는 알 수 없는 컴퓨터를 거부하는 스피커를 위한 우회 방법이므로 필요할 때만 입력하세요.",
+        "name": "이름",
+        "deviceClass": "기기 클래스",
+        "deviceClassHelp": "6자리 16진수입니다(예: 0x00010c, 노트북). 비워 두면 시스템 기본값을 유지합니다."
+      },
+      "ha": {
+        "publisher": "MQTT 게시자",
+        "publisherHelp": "브리지와 스피커를 Home Assistant 엔티티로 게시합니다.",
+        "publisherBroker": "{broker}에 연결되었습니다.",
+        "mosquitto": "Mosquitto 애드온",
+        "mosquittoMissing": "Home Assistant에 아직 MQTT 브로커가 없습니다. Mosquitto 애드온을 설치한 뒤 브로커를 auto로 설정하세요.",
+        "install": "설치",
+        "broker": "브로커",
+        "brokerHelp": "브로커를 자동으로 찾거나, 저장하기 전에 아래 주소와 자격 증명을 테스트하세요.",
+        "detect": "감지",
+        "test": "테스트",
+        "detected": "브로커를 찾아 입력했습니다.",
+        "notDetected": "브로커를 찾지 못했습니다. 직접 입력하세요.",
+        "testOk": "브로커가 연결을 허용했습니다 ({ms} ms).",
+        "testFailed": "브로커가 연결을 거부했습니다.",
+        "component": "Sendspin Bridge 통합",
+        "componentSeen": "마지막 연결 {when}.",
+        "componentMissing": "HACS에서 통합을 설치한 뒤 Home Assistant에서 추가하세요.",
+        "installHacs": "HACS에서 열기",
+        "connected": "연결됨",
+        "mdns": "네트워크 알림",
+        "mdnsHelp": "Home Assistant가 이 알림을 통해 브리지를 찾습니다.",
+        "announced": "알림 중",
+        "notAnnounced": "알리지 않음"
+      },
+      "areaMap": {
+        "label": "어댑터별 룸",
+        "help": "어댑터의 스피커는 해당 룸을 사용합니다. 영역 ID는 Home Assistant(설정 → 영역)에서 영역 주소의 마지막 부분입니다.",
+        "areaId": "영역 ID",
+        "areaName": "룸 이름",
+        "tokenLabel": "Home Assistant 액세스 토큰",
+        "tokenPlaceholder": "임시 HA 액세스 토큰 붙여넣기…",
+        "fetchAreas": "영역 가져오기",
+        "applySuggestions": "일치 항목 적용",
+        "lookupFailed": "Home Assistant에서 영역을 불러오지 못했습니다.",
+        "loadedCount": "Home Assistant에서 {count}개 영역을 불러왔습니다.",
+        "pickArea": "Home Assistant 영역 선택",
+        "chooseArea": "영역 선택…"
+      },
+      "password": {
+        "label": "비밀번호",
+        "set": "이 인터페이스 로그인에 사용할 비밀번호가 설정되어 있습니다.",
+        "notSet": "아직 비밀번호가 없습니다. 로그인을 요구하기 전에 만드세요.",
+        "change": "변경",
+        "create": "만들기",
+        "current": "현재 비밀번호",
+        "new": "새 비밀번호",
+        "confirm": "새 비밀번호 다시 입력",
+        "tooShort": "8자 이상.",
+        "save": "비밀번호 저장",
+        "changed": "비밀번호를 저장했습니다"
+      },
+      "tokens": {
+        "label": "API 토큰",
+        "help": "Home Assistant 통합과 사용자 스크립트용입니다. Authorization: Bearer <token> 형식으로 보내세요.",
+        "once": "지금 이 토큰을 복사하세요. 다시 표시되지 않습니다.",
+        "copy": "복사",
+        "copied": "토큰을 복사했습니다",
+        "created": "생성 {when}",
+        "lastUsed": "마지막 사용 {when}",
+        "revoke": "폐기",
+        "revokeConfirm": "이 토큰을 폐기할까요? 이를 사용하는 모든 것이 작동을 멈춥니다.",
+        "newLabel": "토큰 이름",
+        "create": "토큰 만들기"
+      },
+      "updates": {
+        "label": "버전 {version}",
+        "available": "{version} 버전을 사용할 수 있습니다.",
+        "upToDate": "이 채널에서 더 새로운 버전을 찾지 못했습니다.",
+        "check": "지금 확인",
+        "install": "업데이트"
+      },
+      "backup": {
+        "export": "내보내기",
+        "exportHelp": "비밀번호와 토큰을 제거한 설정을 다운로드합니다.",
+        "download": "다운로드",
+        "import": "가져오기",
+        "importHelp": "이전에 내보낸 파일로 설정을 교체합니다. 브리지에 이미 있는 비밀 값은 유지됩니다.",
+        "choose": "파일 선택",
+        "imported": "설정을 가져왔습니다",
+        "confirmTitle": "설정을 교체할까요?",
+        "confirmLabel": "교체",
+        "raw": "JSON으로 편집",
+        "rawHelp": "이 화면에 표시되지 않는 키용입니다. 변경 사항은 저장 버튼으로 저장됩니다.",
+        "edit": "편집",
+        "apply": "적용"
+      },
+      "latency": {
+        "label": "버퍼 프리셋",
+        "recommended": "권장"
+      },
+      "maPairing": {
+        "label": "Music Assistant 페어링",
+        "help": "Music Assistant가 소스 오디오를 재생하려면 이 브리지를 신뢰해야 합니다.",
+        "whereToEnter": "Music Assistant에서: 설정 → 플레이어 → 이 브리지 → 구성 → 고정 페어링 코드.",
+        "routing": "재생과 라우팅은 Music Assistant에서 처리하며, 브리지는 오디오만 캡처합니다.",
+        "notPaired": "아직 페어링되지 않았습니다. 페어링 대기 시간을 연 뒤 Music Assistant에 코드를 입력하세요."
+      },
+      "sourceMode": {
+        "label": "오디오 소스",
+        "help": "페어링된 기기에서 Bluetooth 오디오를 캡처하여 Music Assistant에 제공합니다. 기본적으로 꺼져 있으며, 활성화하면 소스가 즉시 시작됩니다.",
+        "off": "소스가 꺼져 있습니다. 활성화하면 선택한 입력 캡처를 시작합니다.",
+        "failed": "소스를 시작하지 못했습니다. Music Assistant와 호스트 오디오 서버를 확인한 뒤 다시 시도하십시오.",
+        "confirmTitle": "소스 모드를 끌까요?",
+        "confirmBody": "활성 입력이 해제되고 캡처가 중지됩니다. 플레이어는 스피커 목록으로 돌아갑니다.",
+        "confirmDisable": "소스 모드 끄기"
+      },
+      "sourceTarget": {
+        "label": "소스 재생 대상",
+        "help": "Music Assistant 플레이어 또는 그룹을 선택하십시오. “Music Assistant에서 선택”은 라우팅을 Music Assistant에 그대로 두며, 대기열을 선택하면 그 대기열에서 소스가 자동으로 시작됩니다.",
+        "default": "Music Assistant에서 선택",
+        "groups": "그룹",
+        "players": "플레이어",
+        "unavailable": "사용 불가",
+        "apiUnavailable": "Music Assistant API 토큰을 추가하면 여기에서 재생 대상을 선택할 수 있습니다. 그 전까지는 Music Assistant에서 소스를 선택하십시오.",
+        "apiUnavailableAction": "Music Assistant 설정",
+        "loading": "Music Assistant 플레이어를 불러오는 중…",
+        "loadFailed": "Music Assistant 플레이어를 불러오지 못했습니다.",
+        "saveFailed": "재생 대상을 저장하지 못했습니다.",
+        "playFailed": "선택한 재생 대상에서 소스를 시작하지 못했습니다.",
+        "note": "기기가 스트리밍을 시작하면 이 플레이어 또는 그룹에서 소스가 시작됩니다. 라우팅을 Music Assistant에 맡기려면 “Music Assistant에서 선택”을 고르십시오.",
+        "unsupported": "지원되지 않음",
+        "unsupportedSelected": "이 플레이어는 라이브 오디오 소스를 지원하지 않습니다. 다른 플레이어나 그룹을 선택하세요."
+      },
+      "guidancePrefs": {
+        "showOnboarding": {
+          "label": "설정 체크리스트 표시",
+          "help": "완료하거나 숨길 때까지 기기 페이지에 초기 설정 단계를 표시합니다."
+        },
+        "showRecovery": {
+          "label": "주의 및 복구 알림 표시",
+          "help": "확인이 필요할 때 브리지 안내 배너를 표시합니다."
+        },
+        "reset": {
+          "label": "숨긴 알림",
+          "help": "이 브라우저에서 닫은 알림과 체크리스트를 다시 표시합니다.",
+          "action": "숨긴 알림 복원",
+          "actionWithCount": "숨긴 알림 복원 ({count})"
+        }
+      }
+    },
+    "leaveConfirm": "저장하지 않은 설정이 있습니다. 그래도 나갈까요?",
+    "device": {
+      "name": {
+        "label": "이름",
+        "help": "Music Assistant에서 플레이어로 표시됩니다."
+      },
+      "backend": {
+        "adapter": {
+          "label": "Bluetooth 어댑터",
+          "help": "이 스피커를 연결하는 어댑터입니다. 자동은 기본 어댑터를 사용합니다."
+        },
+        "sink": {
+          "label": "오디오 출력",
+          "help": "이 플레이어가 재생하는 이 컴퓨터의 사운드 출력입니다. 다른 플레이어가 사용하는 출력은 제공되지 않습니다."
+        }
+      },
+      "room_name": {
+        "label": "룸",
+        "help": "플레이어와 함께 표시되며 Home Assistant에 제공됩니다."
+      },
+      "room_id": {
+        "label": "Home Assistant 영역 ID",
+        "help": "스피커를 Home Assistant의 영역에 연결합니다."
+      },
+      "volume_controller": {
+        "label": "볼륨 제어",
+        "help": "PulseAudio는 스피커의 시스템 볼륨을 변경하고, Sendspin은 대신 오디오 스트림의 크기를 조절합니다.",
+        "options": {
+          "pa": "PulseAudio",
+          "sendspin": "Sendspin 스트림"
+        }
+      },
+      "listen_port": {
+        "label": "플레이어 포트",
+        "help": "Music Assistant가 이 스피커에 연결하는 포트입니다. 비워 두면 자동으로 선택합니다."
+      },
+      "idle_mode": {
+        "label": "유휴 시",
+        "help": "재생 중인 것이 없을 때 브리지가 하는 동작입니다.",
+        "options": {
+          "default": "연결 유지",
+          "power_save": "전원 절약",
+          "auto_disconnect": "연결 해제",
+          "keep_alive": "스피커 깨어 있게 유지"
+        }
+      },
+      "power_save_delay_minutes": {
+        "label": "전원 절약 시작 시간",
+        "help": "소리가 없는 상태가 이만큼 지속되면 전원 절약을 켭니다."
+      },
+      "idle_disconnect_minutes": {
+        "label": "연결 해제 시간",
+        "help": "소리가 없는 상태가 이만큼 지속되면 Bluetooth 연결을 끊습니다. 0이면 연결을 끊지 않습니다."
+      },
+      "start_in_standby": {
+        "label": "대기 모드로 시작",
+        "help": "브리지 시작 시 Bluetooth 연결을 유지하지 않고 Music Assistant가 이 스피커에서 재생을 시작할 때만 연결합니다."
+      },
+      "keep_alive_method": {
+        "label": "깨어 있게 하는 신호",
+        "help": "들리지 않는 2 Hz 톤이 대부분의 스피커에 적합합니다. 이 톤에 반응하는 일부 스피커에는 무음을 사용하세요.",
+        "options": {
+          "infrasound": "들리지 않는 톤",
+          "silence": "무음",
+          "none": "없음"
+        }
+      },
+      "keepalive_interval": {
+        "label": "신호 간격",
+        "help": "깨어 있게 하는 신호 사이의 시간입니다."
+      },
+      "static_delay_ms": {
+        "label": "스피커 지연 보정",
+        "help": "이 스피커가 소리를 재생하는 지연 정도입니다. 브리지가 그만큼 오디오를 일찍 보내 그룹과 박자를 맞춥니다."
+      },
+      "min_buffer_ms": {
+        "label": "최소 버퍼",
+        "help": "재생 중 스피커가 대기열에 유지하는 오디오입니다."
+      },
+      "required_lead_time_ms": {
+        "label": "시작 준비 시간",
+        "help": "첫 소리가 나기 전에 스피커가 필요한 시간입니다."
+      },
+      "allow_call_mode": {
+        "label": "헤드셋 프로파일(통화) 허용",
+        "help": "끄면 음악 재생 시 스피커를 A2DP로 유지하고, 호스트가 헤드셋 프로파일을 되살리면 카드를 다시 전환합니다. 켜면 다른 앱이 통화용으로 스피커의 마이크를 사용할 수 있으며, 해당 프로파일이 활성화된 동안 소리는 8 kHz 모노로 떨어집니다."
+      },
+      "warm_hold_seconds": {
+        "label": "정지 후 웜 홀드",
+        "help": "트랙이나 스윕 사이에 오디오 싱크를 열어 두는 시간(초)입니다."
+      },
+      "prefer_sbc": {
+        "label": "SBC 코덱 우선",
+        "help": "이 스피커에 대해 AAC 또는 aptX 대신 SBC를 강제합니다(재시작 시 적용). 끊김이 있거나 SBC 무선 센서를 사용할 때 유용합니다."
+      },
+      "preferred_format": {
+        "label": "선호 Sendspin 오디오 형식",
+        "help": "Music Assistant에 알릴 선택적 형식 힌트입니다(예: flac:44100:16:2 또는 pcm:48000:16:2). 비워 두면 기본값입니다."
+      },
+      "listen_host": {
+        "label": "바인드 주소 재정의",
+        "help": "다중 인터페이스 호스트에서 이 플레이어의 Sendspin 리스너에 알릴 명시적 IP 주소입니다. 비워 두면 자동 감지합니다."
+      }
+    },
+    "deviceGroups": {
+      "speaker": "스피커",
+      "idle": "유휴 동작",
+      "sync": "타이밍"
+    },
+    "leave": "저장하지 않고 나가기",
+    "search": "설정 검색",
+    "nothingFound": "“{q}”와 일치하는 항목이 없습니다.",
+    "changed": "변경됨",
+    "loadFailed": "설정을 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "autosave": {
+      "saved": "저장됨",
+      "failed": "저장 안 됨: {reason}",
+      "hint": "변경 사항은 자동으로 저장됩니다.",
+      "saving": "저장 중…"
+    },
+    "appliesAfterRestart": "여기의 일부 설정은 다시 시작한 후 적용됩니다. 필요하면 저장 시 다시 시작할 수 있습니다.",
+    "experimental": "실험적",
+    "timezone": {
+      "preview": "현지 시각: {time}",
+      "invalid": "알 수 없는 IANA 시간대 이름입니다"
+    }
+  },
+  "timing": {
+    "suggestion": "권장 지연 보정: {value} ms",
+    "applySuggestion": "적용",
+    "history": {
+      "title": "최근 타이밍",
+      "syncError": "동기화 오차 {ms} ms",
+      "empty": "아직 타이밍 샘플이 없습니다. 스피커가 재생하는 동안 나타납니다.",
+      "buffer": "버퍼링된 오디오",
+      "error": "동기화 오차"
+    },
+    "playout": {
+      "title": "플레이아웃",
+      "yes": "예",
+      "no": "아니요",
+      "settling": "안정화 중, 최대 {s}초",
+      "fallback": "플레이아웃 동기화가 일반 출력으로 대체되었습니다: {reason}",
+      "unknownReason": "알 수 없는 이유",
+      "rows": {
+        "error": "오차",
+        "p95": "오차 p95",
+        "slope": "오차 드리프트",
+        "corrections": "보정",
+        "jumps": "점프",
+        "underruns": "언더런",
+        "paLatency": "PulseAudio 지연",
+        "hostLatency": "호스트 지연",
+        "sinkRate": "싱크 레이트",
+        "clockSlew": "클록 슬루",
+        "warm": "웜업",
+        "warmHold": "웜 홀드",
+        "measurementMode": "측정 모드"
+      }
+    },
+    "air": {
+      "title": "공중 센서",
+      "chip": "공중: {state}, H {h} ms",
+      "chipNoH": "공중: {state}",
+      "states": {
+        "off": "꺼짐",
+        "unavailable": "사용 불가",
+        "unsupported_codec": "지원하지 않는 코덱",
+        "unsupported_input": "지원하지 않는 입력",
+        "no_signal": "신호 없음",
+        "acquiring": "획득 중",
+        "locked": "잠김",
+        "holding": "유지 중",
+        "no_lock": "잠금 상실"
+      },
+      "rows": {
+        "state": "상태",
+        "host": "호스트 배치",
+        "confidence": "신뢰도",
+        "psr": "피크 비율 (PSR)",
+        "lock": "마지막 확인"
+      },
+      "agoSeconds": "{s}초 전",
+      "reasons": {
+        "needs_measure": "측정 또는 루프 모드의 플레이아웃 동기화가 필요합니다.",
+        "not_bluetooth": "Bluetooth 스피커만 지원합니다.",
+        "cpu_budget": "중지됨: 센서가 프로세서 시간을 너무 많이 사용했습니다.",
+        "internal_error": "내부 오류로 중지되었습니다. 다음 스트림에서 다시 시작됩니다.",
+        "playout_fallback": "플레이아웃 동기화가 일반 출력으로 대체되었습니다.",
+        "unsupported_input": "지원하지 않는 오디오 형식입니다(44.1 및 48 kHz, 16~32비트).",
+        "no_cap_net_raw": "Bluetooth 모니터를 사용할 수 없습니다(CAP_NET_RAW 필요).",
+        "unsupported_platform": "이 시스템에는 Bluetooth HCI 모니터가 없습니다(Linux 전용).",
+        "monitor_error": "Bluetooth 모니터에 문제가 발생했습니다.",
+        "sbc_params": "SBC 스트림 매개변수를 지원하지 않습니다.",
+        "sbc_fragmented": "스피커가 SBC 프레임을 여러 패킷으로 나눕니다.",
+        "codec": "스피커 코덱: {codec}. SBC만 지원됩니다.",
+        "unknown": "이유: {reason}"
+      },
+      "correction": {
+        "bias": "공중 편향 {value} ms",
+        "corrections": "공중 보정 {n}회",
+        "state": "에어 바이어스: {state}",
+        "states": {
+          "none": "없음",
+          "seeded": "사전 시드",
+          "seeding": "초기화 중",
+          "active": "활성",
+          "held": "유지됨"
+        }
+      }
+    },
+    "details": "기술 세부정보",
+    "maSync": {
+      "label": "그룹 동기화 보정",
+      "help": "스피커 지연 보정 및 룸 보정은 Music Assistant(설정 -> Sendspin Sync)에서 실행됩니다.",
+      "open": "Music Assistant에서 보정"
+    },
+    "calibrationActive": "Music Assistant 보정 또는 룸 보정이 실행 중입니다 — 자동 동기화 조정이 일시 중지되고 수동 지연 편집이 잠겨 있습니다.",
+    "calibrationSilentHint": "이 스피커가 현재 음소거되었거나 볼륨이 0%입니다. Music Assistant 보정을 시작하기 전에 음소거를 해제하고 볼륨을 높이세요.",
+    "delayProfiles": {
+      "title": "저장된 Bluetooth 경로 프로필",
+      "clear": "프로필 지우기",
+      "cleared": "저장된 Bluetooth 경로 프로필을 지웠습니다"
+    }
+  },
+  "system": {
+    "bridge": "브리지",
+    "uptime": "가동 시간",
+    "memory": "메모리",
+    "platform": "플랫폼",
+    "python": "Python",
+    "audio": "오디오 서버",
+    "bluez": "BlueZ",
+    "downloads": "다운로드",
+    "downloadAction": "다운로드",
+    "download": {
+      "report": {
+        "label": "진단 보고서",
+        "help": "버그 신고에 필요한 모든 정보이며 비밀 값은 제거됩니다."
+      },
+      "logs": {
+        "label": "서비스 로그",
+        "help": "브리지 로그를 텍스트로 제공합니다."
+      },
+      "timeline": {
+        "label": "복구 타임라인",
+        "help": "시작 및 기기 이벤트를 CSV로 제공합니다."
+      },
+      "config": {
+        "label": "설정",
+        "help": "비밀번호와 토큰은 제외됩니다."
+      }
+    },
+    "players": "플레이어 프로세스",
+    "noPlayers": "실행 중인 플레이어 프로세스가 없습니다.",
+    "player": "플레이어",
+    "restarts": "다시 시작 횟수",
+    "state": "상태",
+    "running": "실행 중",
+    "reconnecting": "다시 연결 중",
+    "stopped": "중지됨",
+    "hooks": {
+      "title": "웹훅",
+      "help": "브리지가 기기 및 브리지 이벤트를 이 주소로 POST합니다. 브리지가 다시 시작될 때까지 유지됩니다.",
+      "allEvents": "모든 이벤트",
+      "counts": "{ok}개 전달됨, {failed}개 실패",
+      "remove": "제거",
+      "url": "주소",
+      "categories": "카테고리 (선택 사항)",
+      "add": "추가"
+    }
+  },
+  "guidance": {
+    "title": "확인이 필요한 항목",
+    "done": "완료: {action}",
+    "dismiss": "알림 닫기"
+  },
+  "nav": {
+    "home": "기기",
+    "homeShort": "기기",
+    "groups": "그룹",
+    "groupsShort": "그룹",
+    "settings": "설정",
+    "settingsShort": "설정",
+    "diagnostics": "진단",
+    "diagnosticsShort": "상태",
+    "hardware": "하드웨어",
+    "hardwareShort": "하드웨어"
+  },
+  "home": {
+    "connected": "{total}개 중 {n}개 Bluetooth 연결됨",
+    "playing": "{n}개 재생 중",
+    "source": {},
+    "checklist": {
+      "title": "첫 단계",
+      "progress": "{total}개 중 {done}개 완료",
+      "speaker": "첫 스피커 추가",
+      "speakerAction": "스피커 추가",
+      "ma": "Music Assistant 로그인",
+      "maAction": "설정 열기",
+      "dismiss": "첫 단계 숨기기"
+    }
+  },
+  "groups": {
+    "via": "{url}의 Music Assistant",
+    "connectFirst": "브리지를 Music Assistant에 연결하면 그룹을 보고 제어할 수 있습니다.",
+    "refresh": "새로고침"
+  },
+  "addSpeaker": {
+    "title": "기기 추가",
+    "findHelp": "스피커를 페어링 모드로 전환하세요. 주변 스피커가 아래에 나타납니다.",
+    "scan": "검색",
+    "scanAgain": "다시 검색",
+    "scanHint": "스피커를 페어링 모드로 전환한 뒤 검색을 누르세요.",
+    "looking": "스피커를 찾는 중…",
+    "add": "추가",
+    "signal": {
+      "success": "강함",
+      "warning": "보통",
+      "error": "약함",
+      "neutral": "—"
+    },
+    "trouble": "스피커가 보이지 않거나 페어링이 실패하나요?",
+    "alreadyPaired": "이미 페어링된 스피커 선택",
+    "backToScan": "검색으로 돌아가기",
+    "paired": "페어링되었습니다. 이름과 룸을 지정하세요.",
+    "roomHint": "선택 사항입니다. 플레이어와 함께 표시되며 Home Assistant에 제공됩니다.",
+    "addToBridge": "브리지에 추가",
+    "addedTitle": "브리지에 {name} 추가 완료.",
+    "testHelp": "짧은 클릭을 재생해 소리가 들리는지 확인하세요.",
+    "waiting": "스피커 오디오를 연결하는 중입니다 — 몇 초 걸립니다.",
+    "testSound": "테스트 소리 재생",
+    "done": "완료",
+    "tabs": {
+      "bluetooth": "스피커",
+      "audio": "오디오 출력",
+      "source": "오디오 소스"
+    },
+    "audio": {
+      "intro": "USB DAC, 사운드 카드, HDMI 등 이 컴퓨터의 오디오 출력으로 재생합니다.",
+      "none": "오디오 출력을 찾지 못했습니다.",
+      "refresh": "새로 고침",
+      "inUse": "다른 플레이어가 이미 사용 중",
+      "named": "이 출력에 사용할 이름과 룸을 지정하세요.",
+      "looking": "오디오 출력을 찾는 중…",
+      "taken": "다른 플레이어가 이미 이 출력을 사용하고 있습니다."
+    },
+    "pairing": "{name} 페어링 중…",
+    "errorNext": "스피커가 페어링 모드이고 어댑터 가까이에 있는지 확인한 뒤 다시 시도하세요.",
+    "source": {
+      "help": "로컬 오디오 입력을 선택하거나 Bluetooth 기기를 페어링하십시오. Music Assistant가 아직 페어링되지 않았어도 작동합니다.",
+      "bluetooth": "Bluetooth 소스",
+      "local": "로컬 입력",
+      "maHint": "Music Assistant가 아직 페어링되지 않았습니다. 지금 소스를 추가하고 나중에 Music Assistant를 페어링할 수 있습니다.",
+      "pairing": "페어링 대기 시간이 열렸습니다: {time}",
+      "pairingHint": "스마트폰, 태블릿 또는 노트북의 Bluetooth 설정에서 브리지를 선택하고 미디어 오디오를 허용하십시오.",
+      "stopPairing": "페어링 중지",
+      "pair": "기기 페어링",
+      "pairHint": "브리지는 2분 동안 검색 가능한 상태가 됩니다.",
+      "noBluetooth": "아직 페어링된 Bluetooth 소스가 없습니다.",
+      "showMonitors": "시스템 오디오 소스 표시",
+      "refresh": "새로 고침",
+      "captureUnavailable": "이 호스트에서는 오디오 캡처를 사용할 수 없습니다({kind}). 페어링은 계속 작동하지만 로컬 입력은 추가할 수 없습니다.",
+      "choose": "선택",
+      "noLocal": "로컬 오디오 입력을 찾지 못했습니다.",
+      "node": "오디오 입력",
+      "nodeHint": "PulseAudio 소스 이름 또는 PipeWire node.name입니다. 위에서 검색된 입력을 선택하거나 직접 입력하십시오.",
+      "name": "이름",
+      "add": "입력 추가",
+      "manualHint": "입력은 저장되지만 활성화되지는 않습니다. 캡처를 시작하려면 설정의 소스 스위치를 사용하십시오.",
+      "added": "{name}이(가) 추가되었습니다.",
+      "localFailed": "로컬 오디오 입력을 불러오지 못했습니다.",
+      "pairFailed": "페어링 대기 시간을 열지 못했습니다.",
+      "addFailed": "해당 오디오 입력을 추가하지 못했습니다."
+    }
+  },
+  "connection": {
+    "lost": "브리지와의 연결이 끊어졌습니다 — 다시 연결하는 중입니다. 표시된 내용이 오래되었을 수 있습니다.",
+    "reload": "새로 고침"
+  },
+  "shortcuts": {
+    "title": "키보드 단축키",
+    "places": "스피커, 그룹, 설정, 진단, 하드웨어로 이동",
+    "add": "스피커 추가",
+    "search": "이 페이지에서 검색",
+    "help": "이 목록 표시",
+    "close": "대화상자나 메뉴 닫기"
+  },
+  "speaker": {
+    "retryA2dp": "A2DP 다시 시도",
+    "groups": {
+      "connection": "연결",
+      "bridge": "이 브리지에 있음"
+    },
+    "reconnect": "다시 연결",
+    "standby": "대기 상태로 전환",
+    "wake": "깨우기",
+    "claim": "이 브리지를 소스로 사용",
+    "handOver": "스피커 해제",
+    "takeBack": "스피커 되찾기",
+    "disable": "비활성화",
+    "enable": "활성화",
+    "remove": "스피커 제거",
+    "removeTitle": "{name} 제거할까요?",
+    "removeMessage": "해당 플레이어가 Music Assistant에서 사라지고 Bluetooth 페어링이 삭제됩니다. 다시 사용하려면 새 스피커로 추가하세요.",
+    "settings": "설정",
+    "repairTitle": "{name} 다시 페어링할까요?"
+  },
+  "server": {
+    "action": {
+      "apply_latency_recommended": {
+        "label": "{value} ms 지연 적용"
+      },
+      "edit_ma_server": {
+        "label": "Music Assistant 서버 편집"
+      },
+      "enable_device": {
+        "label": "활성화 | {count}개 스피커 활성화"
+      },
+      "open_adapter_settings": {
+        "label": "어댑터 설정 열기"
+      },
+      "open_audio_diagnostics": {
+        "label": "진단 열기"
+      },
+      "open_bluetooth_settings": {
+        "label": "Bluetooth 설정 열기"
+      },
+      "open_config": {
+        "label": "설정 열기"
+      },
+      "open_devices_settings": {
+        "label": "스피커 설정 열기"
+      },
+      "open_diagnostics": {
+        "label": "진단 열기"
+      },
+      "open_ma_settings": {
+        "label": "Music Assistant 설정 열기"
+      },
+      "open_output_diagnostics": {
+        "label": "진단 열기"
+      },
+      "open_player_settings": {
+        "label": "플레이어 설정 열기"
+      },
+      "open_runtime_diagnostics": {
+        "label": "진단 열기"
+      },
+      "prefer_sbc_codec": {
+        "label": "SBC 코덱 우선"
+      },
+      "recheck_outputs": {
+        "label": "오디오 출력 다시 확인"
+      },
+      "reclaim_bluetooth": {
+        "label": "스피커 되찾기 | {count}개 스피커 되찾기"
+      },
+      "reconnect_device": {
+        "label": "스피커 다시 연결 | {count}개 스피커 다시 연결"
+      },
+      "release_bluetooth": {
+        "label": "스피커 해제"
+      },
+      "repair_speaker": {
+        "label": "스피커 다시 페어링"
+      },
+      "rerun_checks": {
+        "label": "점검 다시 실행"
+      },
+      "rerun_preflight": {
+        "label": "호스트 점검 다시 실행"
+      },
+      "retry_ma_discovery": {
+        "label": "Music Assistant 다시 찾기"
+      },
+      "revalidate_ma_link": {
+        "label": "Music Assistant 링크 다시 확인"
+      },
+      "review_buffer_settings": {
+        "label": "버퍼 설정 검토"
+      },
+      "review_diagnostics": {
+        "label": "진단 검토"
+      },
+      "review_latency_settings": {
+        "label": "지연 설정 검토"
+      },
+      "review_pulse_latency": {
+        "label": "오디오 지연 검토"
+      },
+      "scan_devices": {
+        "label": "스피커 검색"
+      },
+      "start_pairing": {
+        "label": "페어링 시작"
+      },
+      "test_ma_connection": {
+        "label": "Music Assistant 연결 테스트"
+      },
+      "tune_latency_compensation": {
+        "label": "지연 보정 튜닝"
+      },
+      "unmute_speaker": {
+        "label": "스피커 음소거 해제"
+      }
+    },
+    "blocked": {
+      "daemon_disconnected": {
+        "message": "Music Assistant로의 오디오 링크가 연결되어 있지 않습니다."
+      },
+      "ma_disconnected": {
+        "message": "브리지가 Music Assistant API에 연결되어 있지 않습니다."
+      },
+      "ma_queue_unknown": {
+        "message": "Music Assistant에 아직 이 스피커의 대기열이 없습니다."
+      },
+      "ma_reconnecting": {
+        "message": "Music Assistant가 다시 연결하는 중입니다."
+      },
+      "no_sink": {
+        "message": "설정된 오디오 출력이 없습니다."
+      },
+      "not_paired": {
+        "message": "스피커가 더 이상 페어링되어 있지 않습니다. 페어링 모드로 전환하고 다시 페어링하세요."
+      },
+      "reconnecting": {
+        "message": "이미 다시 연결이 진행 중입니다."
+      },
+      "released": {
+        "message": "브리지에서 Bluetooth가 해제되었습니다. 먼저 스피커를 되찾으세요."
+      },
+      "stopping": {
+        "message": "플레이어가 중지되는 중입니다."
+      }
+    },
+    "cause": {
+      "air_not_effective": {
+        "text": "이 스피커에는 공중 센서가 실행되지 않습니다(Bluetooth 스피커가 필요합니다)."
+      },
+      "air_not_locked": {
+        "text": "공중 센서가 시작된 후 이 스피커의 스트림에 아직 고정되지 않았습니다."
+      },
+      "air_unavailable": {
+        "text": "이 스피커에서는 공중 센서를 실행할 수 없습니다(공중 센서 상태 참조)."
+      },
+      "cpu_budget": {
+        "text": "Bluetooth 모니터를 읽는 데 할당된 CPU를 초과해 브리지가 다시 시작될 때까지 공중 센서가 꺼집니다."
+      },
+      "internal_error": {
+        "text": "공중 센서에 내부 오류가 발생해 스스로 꺼졌습니다(자세한 내용은 로그 참조)."
+      },
+      "module_suspend_on_idle": {
+        "text": "PulseAudio의 module-suspend-on-idle이 로드되어 유휴 출력을 일시정지합니다."
+      },
+      "monitor_error": {
+        "text": "Bluetooth 모니터 소켓에 문제가 발생했습니다. 브리지가 계속 다시 시도합니다."
+      },
+      "no_cap_net_raw": {
+        "text": "브리지가 Bluetooth 모니터 소켓을 열 수 없습니다. NET_RAW 기능이 필요합니다(컨테이너의 cap_add에 NET_RAW 추가)."
+      },
+      "observed_suspend": {
+        "text": "호스트가 스피커가 연결된 유휴 상태에서 이 스피커의 오디오 출력을 일시정지했습니다."
+      },
+      "playout_fallback": {
+        "text": "플레이아웃 엔진이 기존 플레이어로 대체되어 비교할 스케줄이 없습니다."
+      },
+      "sink_ambiguous": {
+        "text": "동일한 출력이 여러 개 일치해 어느 것인지 구분할 수 없습니다."
+      },
+      "sink_in_use": {
+        "text": "다른 플레이어가 이미 이 출력으로 재생 중입니다."
+      },
+      "sink_unplugged": {
+        "text": "연결이 해제되었거나 이름이 변경되었습니다."
+      },
+      "unknown_suspend": {
+        "text": "호스트가 이 스피커의 오디오 출력을 일시정지했습니다."
+      },
+      "unsupported_input": {
+        "text": "스트림의 오디오 형식을 지원하지 않습니다(공중 센서는 44.1 또는 48 kHz 필요)."
+      },
+      "unsupported_platform": {
+        "text": "이 시스템에는 Bluetooth 모니터 소켓이 없습니다(Linux 전용)."
+      },
+      "wireplumber_suspend_timeout": {
+        "text": "WirePlumber가 유휴 Bluetooth 노드를 일시정지합니다(session.suspend-timeout-seconds)."
+      }
+    },
+    "event": {
+      "audio-stream-stalled": {
+        "summary": "재생이 활성이지만 오디오 스트림이 도착하지 않습니다",
+        "title": "오디오 멈춤"
+      },
+      "audio-streaming": {
+        "summary": "오디오 스트림이 활성화되었습니다",
+        "title": "오디오 스트리밍"
+      },
+      "bluetooth-connected": {
+        "summary": "Bluetooth 스피커 연결됨",
+        "title": "스피커 연결됨"
+      },
+      "bluetooth-disconnected": {
+        "summary": "Bluetooth 스피커 연결 끊김",
+        "title": "스피커 연결 끊김"
+      },
+      "bluetooth-reconnect-failed": {
+        "summary": "Bluetooth 다시 연결 실패",
+        "title": "다시 연결 실패"
+      },
+      "bluetooth-reconnected": {
+        "summary": "Bluetooth 다시 연결 성공",
+        "title": "스피커 다시 연결됨"
+      },
+      "bluetooth-standby-entered": {
+        "summary": "소리가 없는 상태가 {idle_minutes}분 지속되어 스피커가 대기 상태로 전환되었습니다",
+        "title": "대기"
+      },
+      "bluetooth-standby-exited": {
+        "summary": "스피커가 대기 상태에서 깨어나는 중입니다",
+        "title": "깨어나는 중"
+      },
+      "bt-management-disabled": {
+        "summary": "브리지가 이 스피커의 Bluetooth를 해제했습니다",
+        "title": "Bluetooth 해제됨"
+      },
+      "bt-management-reclaimed": {
+        "summary": "스피커가 스스로 다시 연결되어 브리지가 Bluetooth를 되찾았습니다",
+        "title": "Bluetooth 되찾음"
+      },
+      "daemon-connected": {
+        "summary": "플레이어가 Music Assistant에 연결되었습니다",
+        "title": "오디오 링크 연결됨"
+      },
+      "daemon-disconnected": {
+        "summary": "플레이어가 Music Assistant에서 연결 해제되었습니다",
+        "title": "오디오 링크 끊김"
+      },
+      "health-bluetooth_disconnected": {
+        "summary": "Bluetooth 스피커 연결이 끊겼습니다",
+        "title": "연결 끊김"
+      },
+      "health-a2dp_unavailable": {
+        "summary": "호스트가 HFP/통화 프로필만 등록했습니다. A2DP가 돌아올 때까지 음악을 재생할 수 없습니다.",
+        "title": "A2DP를 사용할 수 없음"
+      },
+      "health-daemon_disconnected": {
+        "summary": "Sendspin 플레이어가 연결되어 있지 않습니다",
+        "title": "오디오 링크 끊김"
+      },
+      "health-error": {
+        "summary": "{error}",
+        "title": "오류"
+      },
+      "health-foreign_server": {
+        "summary": "{host} {name}의 Music Assistant에 연결되어 있으며 이 브리지의 Music Assistant가 아닙니다",
+        "title": "다른 Music Assistant"
+      },
+      "health-idle": {
+        "summary": "유휴",
+        "title": "유휴"
+      },
+      "health-ma_reconnecting": {
+        "summary": "Music Assistant 연결을 새로 고치는 중입니다",
+        "title": "Music Assistant 링크 새로 고치는 중"
+      },
+      "health-output_missing": {
+        "summary": "오디오 출력이 없습니다",
+        "title": "오디오 출력 없음"
+      },
+      "health-playback_without_audio": {
+        "summary": "재생이 활성이지만 오디오 스트림이 도착하지 않습니다",
+        "title": "오디오 멈춤"
+      },
+      "health-reconnecting": {
+        "summary": "Bluetooth 다시 연결이 진행 중입니다",
+        "title": "다시 연결 중"
+      },
+      "health-released": {
+        "summary": "브리지에서 Bluetooth가 해제되었습니다",
+        "title": "해제됨"
+      },
+      "health-resyncing": {
+        "summary": "오디오를 재동기화하는 중입니다",
+        "title": "재동기화 중"
+      },
+      "health-sink_muted": {
+        "summary": "오디오 출력이 시스템에서 음소거되어 있습니다",
+        "title": "오디오 출력 음소거됨"
+      },
+      "health-stopping": {
+        "summary": "플레이어가 중지되는 중입니다",
+        "title": "중지 중"
+      },
+      "ma-monitor-stale": {
+        "summary": "Music Assistant 연결이 끊어졌습니다: {error}",
+        "title": "Music Assistant 링크 끊김"
+      },
+      "ma-server-refused": {
+        "summary": "{host}의 Music Assistant를 거부했습니다: 이 브리지는 {owner}에 속합니다",
+        "title": "Music Assistant 거부됨"
+      },
+      "playback-started": {
+        "summary": "재생 시작됨",
+        "title": "재생 시작됨"
+      },
+      "playback-stopped": {
+        "summary": "재생 중지됨",
+        "title": "재생 중지됨"
+      },
+      "reanchoring": {
+        "summary": "스트림 타이밍을 재동기화하는 중입니다",
+        "title": "재동기화 중"
+      },
+      "reconnecting": {
+        "summary": "Bluetooth 다시 연결 진행 중",
+        "title": "다시 연결 중"
+      },
+      "runtime-error-cleared": {
+        "summary": "오류가 해결되었습니다",
+        "title": "오류 해결됨"
+      },
+      "runtime-error": {
+        "summary": "{error}",
+        "title": "오류"
+      },
+      "sink-lost": {
+        "summary": "오디오 출력이 분리되어 플레이어가 임시 출력에서 대기합니다",
+        "title": "오디오 출력 사라짐"
+      },
+      "sink-muted": {
+        "summary": "오디오 출력이 시스템에서 음소거되어 있습니다",
+        "title": "오디오 출력 음소거됨"
+      },
+      "sink-rematched": {
+        "summary": "오디오 출력을 새 이름으로 찾았습니다: {sink}",
+        "title": "오디오 출력 이름 변경됨"
+      },
+      "sink-restored": {
+        "summary": "오디오 출력이 돌아왔습니다: {sink}",
+        "title": "오디오 출력 복구됨"
+      },
+      "sink-unmuted": {
+        "summary": "오디오 출력 음소거가 해제되었습니다",
+        "title": "오디오 출력 음소거 해제됨"
+      },
+      "startup-config": {
+        "summary": "설정을 불러오는 중",
+        "title": "설정"
+      },
+      "startup-devices": {
+        "summary": "스피커 목록이 준비되었습니다",
+        "title": "스피커"
+      },
+      "startup-failed": {
+        "summary": "시작 실패: {message}",
+        "title": "시작 실패"
+      },
+      "startup-idle": {
+        "summary": "시작이 시작되었습니다",
+        "title": "시작"
+      },
+      "startup-integrations": {
+        "summary": "Music Assistant 통합이 초기화되었습니다",
+        "title": "통합"
+      },
+      "startup-ready": {
+        "summary": "시작 완료",
+        "title": "준비됨"
+      },
+      "startup-runtime": {
+        "summary": "런타임 설정이 준비되었습니다",
+        "title": "런타임"
+      },
+      "startup-shutdown": {
+        "summary": "브리지가 종료되는 중입니다",
+        "title": "종료"
+      },
+      "startup-web": {
+        "summary": "웹 인터페이스가 준비되었습니다",
+        "title": "웹 인터페이스"
+      }
+    },
+    "header": {
+      "add_first_speaker": {
+        "label": "첫 스피커 추가"
+      },
+      "all_disabled": {
+        "label": "모든 스피커 비활성화됨"
+      },
+      "all_released": {
+        "label": "모든 스피커 해제됨"
+      },
+      "devices_ready": {
+        "label": "활성 스피커 {total}개 중 {ready}개 준비됨"
+      },
+      "first_run": {
+        "label": "첫 실행"
+      },
+      "issues_attention": {
+        "label": "확인이 필요한 문제 {count}개"
+      },
+      "no_playable_speaker": {
+        "label": "재생 가능한 스피커 없음"
+      },
+      "setup_progress": {
+        "label": "설정 {percent}%"
+      },
+      "startup": {
+        "label": "시작 {percent}%"
+      },
+      "startup_finalizing": {
+        "label": "시작 90%"
+      },
+      "waiting_for_setup": {
+        "label": "설정 대기 중"
+      }
+    },
+    "issue": {
+      "air_correction_inactive": {
+        "summary": "이 스피커는 루프 모드이지만 공중 보정이 실행되지 않아 측정 모드처럼 재생됩니다. {cause}",
+        "title": "{device}: 공중 보정이 실행되지 않음"
+      },
+      "air_sensor_codec": {
+        "summary": "스피커가 {codec}로 스트리밍하지만 공중 센서는 SBC만 읽습니다. PREFER_SBC_CODEC을 켜고 스피커를 다시 연결하세요. 재생에는 영향이 없습니다.",
+        "title": "{device}: 공중 센서에 SBC 코덱 필요"
+      },
+      "air_sensor_codec_unsupported": {
+        "summary": "스피커가 공중 센서에서 지원하지 않는 SBC 설정({settings})을 사용합니다. 재생에는 영향이 없습니다.",
+        "title": "{device}: 공중 센서가 이 스피커의 SBC 스트림을 읽을 수 없음"
+      },
+      "air_sensor_unavailable": {
+        "summary": "{causes} 재생에는 영향이 없습니다. 이 알림을 숨기려면 EXPERIMENTAL_AIR_SENSOR를 끄세요(다시 시작 필요).",
+        "title": "{device}: 공중 센서 사용 불가 | {count}개 스피커에서 공중 센서 사용 불가"
+      },
+      "audio_unavailable": {
+        "summary": "브리지가 지금 오디오 시스템에 접근할 수 없습니다.",
+        "summary_all_disabled": "브리지가 지금 오디오 시스템에 접근할 수 없습니다. 스피커를 활성화하기 전에 오디오 접근을 복구하지 않으면 재생을 사용할 수 없습니다.",
+        "summary_no_server": "PulseAudio 또는 PipeWire 서버를 찾지 못했습니다.",
+        "summary_no_server_env": "PulseAudio 또는 PipeWire 서버를 찾지 못했습니다. PULSE_SERVER가 설정되지 않았습니다.",
+        "summary_socket_missing": "오디오 소켓 {socket}이(가) 설정되어 있지만 호스트에 존재하지 않습니다. 오디오 서버가 이를 만든 적이 없습니다.",
+        "summary_socket_refused": "오디오 소켓 {socket}이 마운트되어 있지만 오디오 서버가 연결을 거부했습니다 ({error}).",
+        "summary_socket_unreachable": "오디오 소켓 {socket}이 마운트되어 있지만 브리지가 이를 열 수 없습니다 ({error}).",
+        "title": "오디오 시스템 사용 불가"
+      },
+      "auto_disabled_never_paired": {
+        "summary": "반복된 페어링 실패로 이 스피커가 비활성화되었습니다. 페어링 모드로 전환하고 활성화를 눌러 다시 시도하세요.",
+        "summary_error": "{error}",
+        "title": "{device}이(가) 자동으로 비활성화됨: 페어링된 적 없음"
+      },
+      "auto_released": {
+        "summary": "반복된 연결 문제로 브리지가 이 스피커의 Bluetooth를 해제했습니다. | 브리지가 다시 관리하도록 다음 스피커를 되찾으세요: {devices}.",
+        "summary_error": "{error}",
+        "title": "{device}이(가) 자동으로 해제됨 | {count}개 스피커가 자동으로 해제됨"
+      },
+      "bluetooth_unavailable": {
+        "summary": "브리지가 Bluetooth 어댑터를 찾지 못했습니다. 어댑터 설정을 열어 목록을 새로 고치세요.",
+        "summary_all_disabled": "브리지가 지금 Bluetooth 어댑터에 접근할 수 없습니다. 스피커를 활성화하기 전에 어댑터 접근을 복구하지 않으면 재생을 사용할 수 없습니다.",
+        "summary_daemon_down": "호스트에서 Bluetooth 서비스(bluetoothd)가 실행되지 않아 시작될 때까지 브리지에 어댑터가 보이지 않습니다.",
+        "title": "Bluetooth 어댑터 사용 불가"
+      },
+      "bt_sink_suspend_in_gaps": {
+        "summary": "{cause} 이렇게 일시정지된 후 스피커가 스트림을 다시 시작하면서 수십 밀리초 어긋날 수 있습니다. 브리지는 호스트 오디오 설정을 변경하지 않습니다. 이를 막으려면 호스트가 유휴 오디오 출력을 일시정지하지 않도록 설정하세요: {docs}",
+        "title": "{device}: 곡 사이에 호스트가 오디오 출력을 일시정지함"
+      },
+      "config_dir_not_writable": {
+        "summary": "브리지 프로세스(UID {uid})가 {config_dir}에 쓸 수 없습니다. Music Assistant 토큰 저장, 비밀번호 변경, 스피커 설정 저장이 모두 실패합니다. 해결 방법: {remediation}",
+        "title": "{config_dir}에 브리지가 쓸 수 없음"
+      },
+      "config_migration_failed": {
+        "summary": "브리지가 스피커 없이 시작되었습니다. config.json은 그대로 남아 있어 여전히 이전 파일입니다. 오류: {error}. 버그 신고를 보내 주세요.",
+        "title": "설정을 이 버전으로 업데이트하지 못했습니다"
+      },
+      "delay_profile_mismatch": {
+        "summary": "보정 이후 활성 Bluetooth 경로가 변경되었습니다({detail}). 다시 보정하거나 스피커 지연을 확인하세요.",
+        "title": "{device}: Bluetooth 지연 보정이 오래되었을 수 있습니다"
+      },
+      "disconnected": {
+        "summary": "스피커 전원을 켜거나 다시 연결하세요. | {devices}의 전원을 켜거나 다시 연결하세요.",
+        "summary_error": "{error}",
+        "title": "{device} 연결 끊김 | {count}개 스피커 연결 끊김"
+      },
+      "duplicate_device": {
+        "summary": "이 스피커는 Music Assistant에 '{other_bridge}'라는 이름으로도 등록되어 있습니다. 두 브리지에서 실행하면 다시 연결 루프가 발생합니다. 한쪽 브리지에서 비활성화하거나 다른 브리지를 중지하세요. | 다음 스피커가 다른 브리지에도 등록되어 있습니다: {devices}. 다시 연결 루프를 피하려면 한쪽 브리지에서 비활성화하거나 다른 브리지를 중지하세요.",
+        "title": "{device}이(가) 다른 브리지와 충돌할 수 있음 | {count}개 스피커가 다른 브리지와 충돌할 수 있음"
+      },
+      "latency": {
+        "summary": "지연 튜닝을 개선할 수 있습니다.",
+        "summary_high_latency": "지연 보정이 설정되어 있지만 전체 오디오 지연이 여전히 높습니다.",
+        "summary_multi_no_delays": "스피커가 여러 개이지만 아직 지연 보정이 설정된 스피커가 없습니다.",
+        "summary_repeated_resyncs": "재생 중 재동기화가 반복되었습니다.",
+        "title": "지연 튜닝 확인 필요"
+      },
+      "ma_auth": {
+        "summary": "Music Assistant가 아직 준비되지 않았습니다.",
+        "summary_no_credentials": "Music Assistant 로그인 정보가 없습니다.",
+        "summary_no_url": "Music Assistant 주소가 설정되지 않았습니다.",
+        "summary_not_connected": "Music Assistant 로그인 정보는 저장되어 있지만 브리지가 연결되어 있지 않습니다.",
+        "title": "Music Assistant 확인 필요"
+      },
+      "missing_sink": {
+        "summary": "스피커는 연결되어 있지만 Bluetooth 오디오 출력이 아직 준비되지 않았습니다. | 다음 스피커를 다시 연결하거나 오디오 설정을 확인하세요: {devices}.",
+        "summary_error": "{error}",
+        "title": "{device}은(는) 연결되어 있지만 오디오 출력이 준비되지 않음 | {count}개 스피커가 연결되어 있지만 오디오 출력이 준비되지 않음"
+      },
+      "needs_attention": {
+        "summary": "최근 이벤트와 진단을 확인하세요.",
+        "summary_daemon_disconnected": "Sendspin 플레이어가 연결되어 있지 않습니다.",
+        "summary_error": "{error}",
+        "summary_foreign_server": "{host} {name}의 Music Assistant에 연결되어 있으며 이 브리지의 Music Assistant가 아닙니다.",
+        "summary_playback_without_audio": "재생이 활성이지만 오디오 스트림이 도착하지 않습니다.",
+        "summary_reconnecting": "Bluetooth 다시 연결이 진행 중입니다.",
+        "summary_resyncing": "오디오를 재동기화하는 중입니다.",
+        "summary_sink_muted": "오디오 출력이 시스템에서 음소거되어 있습니다.",
+        "summary_stopping": "플레이어가 중지되는 중입니다.",
+        "title": "{device} 확인 필요"
+      },
+      "never_paired": {
+        "summary": "이 스피커는 브리지에 추가되었지만 Bluetooth에 나타난 적이 없습니다. 페어링 모드로 전환하고 페어링 시작을 누르세요. | 다음 스피커는 추가되었지만 Bluetooth에 나타난 적이 없습니다: {devices}. 페어링 모드로 전환하고 페어링을 시작하세요.",
+        "summary_error": "{error}",
+        "title": "{device}은(는) 페어링된 적 없음 | {count}개 스피커가 페어링된 적 없음"
+      },
+      "output_missing": {
+        "summary": "출력 {sink}을(를) 사용할 수 없습니다. {cause} 기기를 다시 연결하거나 플레이어 설정에서 다른 출력을 선택하세요. 그때까지 플레이어는 Music Assistant 그룹에 소리 없이 남아 있습니다.",
+        "title": "{device}: 오디오 출력 없음"
+      },
+      "output_muted": {
+        "summary": "출력 {sink}이(가) 시스템 믹서에서 음소거되어 소리가 들리지 않습니다. Music Assistant의 볼륨으로는 음소거를 해제할 수 없습니다. 시스템 사운드 설정에서 해제하세요. | 다음에도 같은 문제가 있습니다: {others}.",
+        "title": "{device}: 오디오 출력 음소거됨 | {count}개 오디오 출력 확인 필요"
+      },
+      "output_port_unavailable": {
+        "summary": "{sink}의 활성 포트 {port}이(가) 연결 없음을 보고합니다. 케이블이나 스피커를 확인하세요. | 다음에도 같은 문제가 있습니다: {others}.",
+        "title": "{device}: 오디오 출력에 아무것도 연결되지 않음 | {count}개 오디오 출력 확인 필요"
+      },
+      "output_volume_zero": {
+        "summary": "출력 {sink}이(가) 시스템 믹서에서 0%로 설정되어 있습니다. Music Assistant의 볼륨으로는 올릴 수 없습니다. 시스템 사운드 설정에서 높이세요. | 다음에도 같은 문제가 있습니다: {others}.",
+        "title": "{device}: 오디오 출력 볼륨 0% | {count}개 오디오 출력 확인 필요"
+      },
+      "pa_socket_missing": {
+        "summary": "오디오 소켓 {socket}이(가) 설정되어 있지만 호스트에 아직 없습니다. PipeWire나 PulseAudio 서버가 이를 만들지 않았습니다. 사용자 세션 lingering이 없는 헤드리스 호스트에서 흔히 나타나는 증상입니다.",
+        "title": "오디오 서버 연결 불가: 사용자 lingering 활성화"
+      },
+      "pa_socket_refused": {
+        "summary": "오디오 소켓 {socket}이 마운트되어 있지만 호스트의 PipeWire 또는 PulseAudio 서버가 연결을 거부했습니다. 사용자 세션 lingering이 없는 헤드리스 호스트에서 흔히 나타나는 증상입니다.",
+        "title": "오디오 서버 연결 불가: 사용자 lingering 활성화"
+      },
+      "repair_required": {
+        "summary": "스피커가 더 이상 페어링되어 있지 않아 다시 연결 시도가 계속 실패합니다. 페어링 모드로 전환하고 다시 페어링하세요. | 다음 스피커가 더 이상 페어링되어 있지 않습니다. 페어링 모드에서 다시 페어링하세요: {devices}.",
+        "summary_error": "{error}",
+        "title": "{device} 다시 페어링 필요 | {count}개 스피커 다시 페어링 필요"
+      },
+      "runtime_access": {
+        "summary": "브리지가 Bluetooth 제어에 필요한 호스트 D-Bus 서비스에 접근할 수 없습니다. 진단을 열어 컨테이너의 마운트와 권한을 확인하세요.",
+        "summary_all_disabled": "브리지가 지금 필요한 호스트 서비스에 접근할 수 없습니다. 스피커를 활성화하기 전에 호스트 접근을 복구하지 않으면 재생을 사용할 수 없습니다.",
+        "title": "브리지가 필요한 호스트 서비스에 접근할 수 없음"
+      },
+      "samsung_cod_filter": {
+        "summary": "{adapter}에서 연결을 시도했지만 스피커가 'Limited Resources'로 거부했습니다. Samsung Q 시리즈 사운드바는 연결을 시작한 기기의 Bluetooth 기기 클래스로 수신 페어링을 필터링합니다. 설정 → Bluetooth에서 {adapter}의 device_class를 0x00010c로 설정한 뒤 다시 페어링하세요.",
+        "summary_no_adapter": "Bluetooth 어댑터가 연결을 시도했지만 스피커가 'Limited Resources'로 거부했습니다. Samsung Q 시리즈 사운드바는 연결을 시작한 기기의 Bluetooth 기기 클래스로 수신 페어링을 필터링합니다. 설정 → Bluetooth에서 어댑터의 device_class를 0x00010c로 설정한 뒤 다시 페어링하세요.",
+        "title": "{device}: 스피커의 기기 클래스 필터로 페어링 거부됨"
+      },
+      "sendspin_daemon_loop_timeout": {
+        "summary": "플레이어가 연결되지만 일정한 주기({interval}초)로 연결이 끊기거나 스스로 종료됩니다. Music Assistant 서버와 포트를 확인한 뒤 연결 테스트를 실행하세요.",
+        "title": "{device}: Sendspin 플레이어가 {interval}초마다 종료됨 | {count}개 스피커: Sendspin 플레이어가 일정 간격으로 종료됨"
+      },
+      "sendspin_port_unreachable": {
+        "summary": "{error} 브리지 설정의 SENDSPIN_PORT가 Music Assistant의 Sendspin 포트와 일치하는지 확인하세요.",
+        "summary_error_only": "{error}",
+        "title": "{device}이(가) Sendspin 서버에 연결할 수 없음"
+      },
+      "sendspin_url_malformed": {
+        "summary": "설정에서 Music Assistant 서버를 수정하세요. http://, 포트, 경로 없이 호스트 이름이나 IP 주소만 입력해야 합니다.",
+        "title": "{device}: Music Assistant 서버 주소가 잘못됨 | Music Assistant 서버 주소가 잘못됨"
+      },
+      "setup_audio": {
+        "summary_no_server": "PulseAudio 또는 PipeWire 서버를 찾지 못했습니다.",
+        "summary_no_server_env": "PulseAudio 또는 PipeWire 서버를 찾지 못했습니다. PULSE_SERVER가 설정되지 않았습니다.",
+        "summary_no_sinks": "오디오 서버에 연결할 수 있지만 아직 오디오 출력이 없습니다.",
+        "summary_socket_missing": "오디오 소켓 {socket}이(가) 설정되어 있지만 호스트에 존재하지 않습니다. 오디오 서버가 이를 만든 적이 없습니다.",
+        "summary_socket_refused": "오디오 소켓 {socket}이 마운트되어 있지만 오디오 서버가 연결을 거부했습니다 ({error}).",
+        "summary_socket_unreachable": "오디오 소켓 {socket}이 마운트되어 있지만 브리지가 이를 열 수 없습니다 ({error}).",
+        "title": "오디오 시스템 확인"
+      },
+      "setup_bluetooth": {
+        "summary_daemon_down": "호스트에서 Bluetooth 서비스(bluetoothd)가 실행되지 않아 시작될 때까지 브리지에 어댑터가 보이지 않습니다.",
+        "summary_no_controller": "브리지가 Bluetooth 어댑터를 찾지 못했습니다.",
+        "summary_no_paired": "브리지에서 사용할 수 있는 페어링된 Bluetooth 스피커가 없습니다.",
+        "summary_no_paired_disabled": "사용 가능한 페어링된 Bluetooth 스피커가 없으며 저장된 스피커가 비활성화되어 있습니다.",
+        "title": "Bluetooth 접근 확인"
+      },
+      "setup_bluetooth_pair": {
+        "summary_no_paired": "브리지에서 사용할 수 있는 페어링된 Bluetooth 스피커가 없습니다.",
+        "summary_no_paired_disabled": "사용 가능한 페어링된 Bluetooth 스피커가 없으며 저장된 스피커가 비활성화되어 있습니다.",
+        "title": "스피커 페어링 또는 찾기"
+      },
+      "setup_bridge_control": {
+        "summary_all_disabled": "현재 설정된 모든 스피커가 비활성화되어 있습니다.",
+        "summary_all_released": "현재 설정된 모든 스피커가 브리지에서 해제되어 있습니다.",
+        "summary_all_released_auto": "연결 실패 후 브리지가 설정된 모든 스피커를 자동으로 해제했습니다.",
+        "title": "스피커 사용 가능하게 하기"
+      },
+      "setup_latency": {
+        "summary_high_latency": "지연 보정이 설정되어 있지만 전체 오디오 지연이 상당히 높습니다.",
+        "summary_multi_no_delays": "스피커가 여러 개이지만 아직 지연 보정이 설정된 스피커가 없습니다.",
+        "title": "지연 튜닝 검토"
+      },
+      "setup_ma_auth": {
+        "summary_no_credentials": "Music Assistant 로그인 정보가 없습니다.",
+        "summary_no_url": "Music Assistant 주소가 설정되지 않았습니다.",
+        "summary_not_connected": "Music Assistant 로그인 정보는 저장되어 있지만 브리지가 연결되어 있지 않습니다.",
+        "title": "Music Assistant 연결"
+      },
+      "setup_runtime_access": {
+        "summary_no_dbus": "브리지가 Bluetooth 제어에 필요한 호스트 D-Bus 서비스에 접근할 수 없습니다.",
+        "title": "호스트 접근 확인"
+      },
+      "setup_sink_verification": {
+        "summary_missing_sink": "일부 연결된 스피커에 Bluetooth 오디오 출력이 준비되지 않았습니다.",
+        "summary_none_configured": "아직 구성된 플레이어가 없습니다.",
+        "summary_none_connected_bluetooth": "플레이어는 구성되어 있지만 현재 Bluetooth로 연결된 스피커가 없습니다.",
+        "summary_none_connected_mixed": "플레이어는 구성되어 있지만 Bluetooth로 연결된 스피커가 없고 오디오 출력도 없습니다.",
+        "summary_none_connected_outputs": "플레이어는 구성되어 있지만 해당 오디오 출력이 하나도 없습니다.",
+        "title": "첫 스피커 연결"
+      },
+      "setup_step": {
+        "summary": "설정 체크리스트에 아직 완료되지 않은 단계가 있습니다.",
+        "title": "설정 마치기"
+      },
+      "sink_system_muted": {
+        "summary": "오디오 출력이 음소거되어 있습니다. 해제할 때까지 아무것도 재생되지 않습니다. 충돌이나 다시 시작 후에 발생할 수 있습니다.",
+        "summary_error": "{error}",
+        "title": "{device}: 오디오 출력이 시스템에서 음소거됨"
+      },
+      "transport_down": {
+        "summary": "스피커는 연결되어 있지만 Sendspin 플레이어가 실행 중이 아닙니다. | 다음 스피커를 다시 연결해 오디오 링크를 복구하세요: {devices}.",
+        "summary_error": "{error}",
+        "title": "{device}의 오디오 링크 끊김 | {count}개 스피커의 오디오 링크 끊김"
+      }
+    },
+    "problem": {
+      "timing_changed": {
+        "detail": "다른 곳에서 스피커 타이밍이 변경되었습니다. 값을 새로 불러오고 제안을 적용하기 전에 그룹을 다시 측정하세요."
+      },
+      "config_conflict": {
+        "detail": "이 페이지를 연 동안 플레이어 설정이 변경되었습니다. 저장하기 전에 설정을 다시 불러오세요. 현재 보정과 캘리브레이션은 유지되었습니다."
+      },
+      "already_in_standby": {
+        "detail": "스피커가 이미 대기 상태입니다."
+      },
+      "bad_request": {
+        "detail": "요청이 올바르지 않았습니다."
+      },
+      "bluetooth_busy": {
+        "detail": "Bluetooth가 다른 작업으로 사용 중입니다. 잠시 후 다시 시도하세요."
+      },
+      "conflict": {
+        "detail": "현재 상태와 충돌합니다."
+      },
+      "forbidden": {
+        "detail": "이 작업을 수행할 권한이 없습니다."
+      },
+      "http_error": {
+        "detail": "요청에 실패했습니다."
+      },
+      "internal_error": {
+        "detail": "브리지에 내부 오류가 발생했습니다."
+      },
+      "invalid_credentials": {
+        "detail": "로그인 정보가 올바르지 않습니다."
+      },
+      "invalid_mac": {
+        "detail": "Bluetooth 주소가 올바르지 않습니다."
+      },
+      "invalid_request": {
+        "detail": "일부 값이 올바르지 않습니다."
+      },
+      "job_in_progress": {
+        "detail": "같은 작업이 이미 실행 중입니다."
+      },
+      "login_failed": {
+        "detail": "로그인하지 못했습니다."
+      },
+      "ma_not_configured": {
+        "detail": "Music Assistant가 아직 설정되지 않았습니다."
+      },
+      "ma_unavailable": {
+        "detail": "Music Assistant를 사용할 수 없습니다."
+      },
+      "ma_unreachable": {
+        "detail": "브리지가 Music Assistant에 연결할 수 없습니다."
+      },
+      "method_not_allowed": {
+        "detail": "여기에서는 이 작업을 사용할 수 없습니다."
+      },
+      "network_error": {
+        "detail": "브리지에 연결할 수 없습니다. 연결 상태를 확인하세요."
+      },
+      "no_bluetooth": {
+        "detail": "사용 가능한 Bluetooth 어댑터가 없습니다."
+      },
+      "not_connected": {
+        "detail": "스피커가 연결되어 있지 않습니다."
+      },
+      "not_found": {
+        "detail": "찾을 수 없습니다."
+      },
+      "not_in_standby": {
+        "detail": "스피커가 대기 상태가 아닙니다."
+      },
+      "not_ready": {
+        "detail": "아직 준비되지 않았습니다. 잠시 후 다시 시도하세요."
+      },
+      "pairing_disabled": {
+        "detail": "페어링이 꺼져 있습니다."
+      },
+      "pairing_failed": {
+        "detail": "페어링하지 못했습니다."
+      },
+      "payload_too_large": {
+        "detail": "데이터가 너무 큽니다."
+      },
+      "scan_in_progress": {
+        "detail": "이미 검색이 진행 중입니다."
+      },
+      "session_expired": {
+        "detail": "세션이 만료되었습니다. 다시 로그인하세요."
+      },
+      "timeout": {
+        "detail": "작업 시간이 너무 오래 걸렸습니다."
+      },
+      "too_many_requests": {
+        "detail": "요청이 너무 많습니다. 잠시 기다린 뒤 다시 시도하세요."
+      },
+      "unauthorized": {
+        "detail": "계속하려면 로그인하세요."
+      },
+      "unavailable": {
+        "detail": "지금은 사용할 수 없습니다."
+      },
+      "unknown_check": {
+        "detail": "해당 점검이 존재하지 않습니다."
+      },
+      "unknown_device": {
+        "detail": "브리지에 해당 스피커가 없습니다."
+      },
+      "unknown_job": {
+        "detail": "해당 작업을 알 수 없습니다(만료되었을 수 있습니다)."
+      },
+      "upstream_error": {
+        "detail": "브리지가 의존하는 서비스가 오류를 반환했습니다."
+      }
+    },
+    "shared": {
+      "another_server": {
+        "text": "다른 서버"
+      },
+      "attempt": {
+        "open": "다시 연결 시도 {attempt}회 진행 중입니다.",
+        "with_limit": "다시 연결 시도 {attempt}/{max}. 브리지가 스피커를 해제하기까지 {remaining}회 남았습니다."
+      },
+      "list": {
+        "more": "{first}, {second} 외 {count}개"
+      },
+      "recovered": {
+        "text": "(복구됨)"
+      }
+    },
+    "source": {
+      "bridge_startup": {
+        "name": "브리지 시작"
+      }
+    }
+  },
+  "consequence": {
+    "stopsPlayback": "다음 스피커에서 재생이 중지됩니다: {names}.",
+    "disconnects": "다음 스피커의 Bluetooth 연결이 끊깁니다: {names}.",
+    "leavesMa": "다음 플레이어가 Music Assistant에서 사라집니다: {names}.",
+    "unpairs": "Bluetooth 페어링이 삭제됩니다. 다시 사용하려면 새 스피커로 추가하세요.",
+    "adapterDisconnects": "이 어댑터의 모든 스피커 연결이 끊기고 다시 연결될 때까지 재생이 중지됩니다: {names}.",
+    "restartMinute": "브리지가 다시 시작하는 동안 약 1분간 모든 스피커에서 재생이 중지됩니다.",
+    "playingNow": "현재 재생 중: {names}.",
+    "replacesConfig": "모든 설정과 스피커가 이 파일의 내용으로 대체됩니다.",
+    "noUndo": "이 작업은 되돌릴 수 없습니다.",
+    "rollback": "되돌리려면 이전 버전을 설치하세요.",
+    "noReconnect": "브리지가 다음 스피커 관리를 중단합니다: {names}. 되찾기 전까지 다시 연결되지 않습니다.",
+    "wakeFromMenu": "각 스피커의 메뉴에서 깨우세요.",
+    "downloadFirst": "먼저 현재 설정 다운로드",
+    "repairs": "Bluetooth 페어링이 삭제된 뒤 다시 생성됩니다. 스피커가 페어링 모드에 있어야 할 수 있습니다."
+  },
+  "longOp": {
+    "elapsed": "{seconds}초",
+    "cancel": "취소",
+    "cancelling": "취소하는 중…",
+    "retry": "다시 시도"
+  },
+  "authWarning": {
+    "title": "웹 UI가 비밀번호로 보호되어 있지 않습니다",
+    "description": "인증이 꺼져 있어 네트워크의 누구나 브리지 설정을 변경할 수 있습니다.",
+    "action": "비밀번호 설정",
+    "dismiss": "경고 닫기"
+  },
+  "a11y": {
+    "skipToContent": "본문으로 건너뛰기"
+  }
+}

@@ -8,153 +8,54 @@ apply without restarting the whole bridge.  Keeps the classification of
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+from sendspin_bridge.config import effective_playout_mode
+from sendspin_bridge.config.model import HAINTEGRATION, Mqtt, Rest, bridge_fields_by_scope, player_fields_by_scope
+from sendspin_bridge.config.players import BLUETOOTH, device_entries, player_to_device_entry
+
+logger = logging.getLogger(__name__)
+
 # ---------------------------------------------------------------------------
-# Field classification
+# Field classification (derived from config/model.py & config/players.py)
 # ---------------------------------------------------------------------------
 
-# Per-device fields that can be applied via IPC / parent-state update without
-# restarting the subprocess.
-_DEVICE_HOT_FIELDS: frozenset[str] = frozenset(
-    {
-        "static_delay_ms",
-        "static_delay_source",
-        "static_delay_calibrated_at",
-        "static_delay_codec",
-        "required_lead_time_ms",
-        "min_buffer_ms",
-        "idle_mode",
-        "idle_disconnect_minutes",
-        "power_save_delay_minutes",
-        "keepalive_enabled",
-        "keepalive_interval",
-        "room_id",
-        "room_name",
-    }
+_DEVICE_HOT_FIELDS: frozenset[str] = player_fields_by_scope("hot")
+_DEVICE_WARM_FIELDS: frozenset[str] = player_fields_by_scope("warm")
+_GLOBAL_BROADCAST_FIELDS: frozenset[str] = bridge_fields_by_scope("broadcast")
+_GLOBAL_RESTART_FIELDS: frozenset[str] = bridge_fields_by_scope("global_restart")
+_RESTART_REQUIRED_FIELDS: frozenset[str] = bridge_fields_by_scope("restart_required")
+
+# Retired keys removed in earlier versions remain ignored so old config files do
+# not emit spurious reconfig actions on save.
+_RETIRED_IGNORED_FIELDS: frozenset[str] = frozenset(
+    {"VOLUME_VIA_MA", "MUTE_VIA_MA", "MA_WEBSOCKET_MONITOR", "SMOOTH_RESTART"}
 )
+_IGNORED_FIELDS: frozenset[str] = bridge_fields_by_scope("ignored") | _RETIRED_IGNORED_FIELDS
 
-# Per-device fields that require a subprocess warm-restart.
-_DEVICE_WARM_FIELDS: frozenset[str] = frozenset(
-    {
-        "player_name",
-        "listen_port",
-        "listen_host",
-        "preferred_format",
-        "adapter",
-        "volume_controller",
-    }
-)
-
-# Global keys that can be pushed to all running clients without a restart.
-_GLOBAL_BROADCAST_FIELDS: frozenset[str] = frozenset(
-    {
-        "LOG_LEVEL",
-        "HA_AREA_NAME_ASSIST_ENABLED",
-        "HA_ADAPTER_AREA_MAP",
-        "DUPLICATE_DEVICE_CHECK",
-    }
-)
-
-# Global keys that require a warm-restart of every active subprocess.
-_GLOBAL_RESTART_FIELDS: frozenset[str] = frozenset(
-    {
-        "SENDSPIN_SERVER",
-        "SENDSPIN_PORT",
-        "SENDSPIN_PAIRING",
-        "BRIDGE_NAME",
-        "PULSE_LATENCY_MSEC",
-        "PREFER_SBC_CODEC",
-        "BT_CHECK_INTERVAL",
-        "BT_MAX_RECONNECT_FAILS",
-        "BT_CHURN_THRESHOLD",
-        "BT_CHURN_WINDOW",
-        "DISABLE_PA_RESCUE_STREAMS",
-        "BASE_LISTEN_PORT",
-    }
-)
-
-# Global keys that genuinely require a bridge process restart (Flask-bound,
-# auth secrets, session machinery).
-_RESTART_REQUIRED_FIELDS: frozenset[str] = frozenset(
-    {
-        # MA connection settings: the broadcast handler doesn't re-init the MA
-        # runtime, so these only take effect after a restart.  Classifying them
-        # here stops the UI reporting a no-op as "applied live".
-        "MA_API_URL",
-        "MA_API_TOKEN",
-        "MA_AUTO_SILENT_AUTH",
-        "MA_WEBSOCKET_MONITOR",
-        "WEB_PORT",
-        "AUTH_ENABLED",
-        "AUTH_PASSWORD_HASH",
-        "SECRET_KEY",
-        "SESSION_TIMEOUT_HOURS",
-        "BRUTE_FORCE_PROTECTION",
-        "BRUTE_FORCE_MAX_ATTEMPTS",
-        "BRUTE_FORCE_WINDOW_MINUTES",
-        "BRUTE_FORCE_LOCKOUT_MINUTES",
-        "TRUSTED_PROXIES",
-        "TZ",
-        "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE",
-        "EXPERIMENTAL_PA_MODULE_RELOAD",
-        "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY",
-    }
-)
-
-# Keys that are pure runtime state and never trigger any action.
-_IGNORED_FIELDS: frozenset[str] = frozenset(
-    {
-        "LAST_VOLUMES",
-        "LAST_SINKS",
-        "CONFIG_SCHEMA_VERSION",
-        "MA_AUTH_PROVIDER",
-        "MA_USERNAME",
-        "MA_TOKEN_INSTANCE_HOSTNAME",
-        "MA_TOKEN_LABEL",
-        "MA_ACCESS_TOKEN",
-        "MA_REFRESH_TOKEN",
-        "BLUETOOTH_ADAPTERS",
-        "UPDATE_CHANNEL",
-        "AUTO_UPDATE",
-        "CHECK_UPDATES",
-        "SMOOTH_RESTART",
-        "STARTUP_BANNER_GRACE_SECONDS",
-        "RECOVERY_BANNER_GRACE_SECONDS",
-        # Removed in 2.62.0-rc.8: bridge no longer proxies volume / mute
-        # through MA — sendspin's PulseVolumeController.start_monitoring
-        # pushes external sink changes to MA directly, so the toggles are
-        # obsolete.  Listed here so old config.json files don't trigger
-        # spurious reconfig actions on save.
-        "VOLUME_VIA_MA",
-        "MUTE_VIA_MA",
-        # v2.65.0 — token list mutated only via /api/auth/tokens routes.
-        # Treat like MA_ACCESS_TOKEN: a /api/config save that round-trips
-        # the list must not produce any reconfig action.
-        "AUTH_TOKENS",
-    }
-)
-
-
-# v2.65.0 — HA integration namespace classification.  Nested dict; each
-# leaf maps to one of the buckets below.  All produce a single
-# HA_INTEGRATION_LIFECYCLE action so the orchestrator can route to a
-# dedicated handler (no client subprocess involvement).
 _HA_INTEGRATION_LIFECYCLE_PATHS: frozenset[str] = frozenset(
     {
-        "enabled",
-        "mode",
-        "mqtt.broker",
-        "mqtt.port",
-        "mqtt.username",
-        "mqtt.password",
-        "mqtt.discovery_prefix",
-        "mqtt.tls",
-        "mqtt.client_id",
-        "rest.advertise_mdns",
-        "rest.supervisor_pair",
+        *(
+            name
+            for name, info in HAINTEGRATION.model_fields.items()
+            if isinstance(info.json_schema_extra, dict)
+            and info.json_schema_extra.get("x-reconfig-scope") == "ha_integration"
+        ),
+        *(
+            f"mqtt.{name}"
+            for name, info in Mqtt.model_fields.items()
+            if isinstance(info.json_schema_extra, dict)
+            and info.json_schema_extra.get("x-reconfig-scope") == "ha_integration"
+        ),
+        *(
+            f"rest.{name}"
+            for name, info in Rest.model_fields.items()
+            if isinstance(info.json_schema_extra, dict)
+            and info.json_schema_extra.get("x-reconfig-scope") == "ha_integration"
+        ),
     }
 )
 
@@ -183,7 +84,8 @@ class ReconfigAction:
     """A single unit of work produced by :func:`diff_configs`."""
 
     kind: ActionKind
-    # ``mac`` identifies the device for per-device actions; ``None`` for global.
+    # ``mac`` is the Bluetooth MAC of the player a per-device action is for;
+    # ``None`` for global actions and for players without a MAC.
     mac: str | None = None
     # ``fields`` lists the config keys that motivated the action — useful for
     # UI summaries ("restart because listen_port, preferred_format changed").
@@ -194,6 +96,9 @@ class ReconfigAction:
     # ``label`` is a human-readable identifier for the affected entity
     # (player name or global).  Populated so routes don't have to re-resolve.
     label: str = ""
+    # ``player_id`` is the player's id in the config (``players[].id``) — what
+    # identifies a player across the two snapshots; ``None`` for global.
+    player_id: str | None = None
 
     def to_summary(self) -> dict[str, Any]:
         """Render as a JSON-serialisable summary dict for API responses."""
@@ -210,35 +115,76 @@ class ReconfigAction:
 # ---------------------------------------------------------------------------
 
 
-def _devices_by_mac(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    result: dict[str, dict[str, Any]] = {}
-    for dev in config.get("BLUETOOTH_DEVICES", []) or []:
-        if not isinstance(dev, dict):
-            continue
-        mac = dev.get("mac")
-        if isinstance(mac, str) and mac:
-            result[mac.upper()] = dev
-    return result
+@dataclass(frozen=True)
+class _PlayerView:
+    """One player of a config snapshot, as the diff sees it."""
+
+    player_id: str
+    backend_type: str
+    # Bluetooth MAC; ``None`` for other backends.
+    mac: str | None
+    # Flat, v5-named settings the field classification compares.
+    settings: dict[str, Any]
+    # What START_CLIENT / WARM_RESTART hand to the runtime: the v5-shaped
+    # device entry for a Bluetooth player, the player dict otherwise.
+    device: dict[str, Any]
+    # ``base_listen_port + port_index`` is the listen port of a player that
+    # does not pin ``listen_port``.  See :func:`_players_by_id`.
+    port_index: int
 
 
-def _device_index_in(config: dict[str, Any], mac: str) -> int | None:
-    """Return the position of ``mac`` inside ``BLUETOOTH_DEVICES``.
+def _players_by_id(config: dict[str, Any]) -> dict[str, _PlayerView]:
+    """Every player of *config* by id, in list order.
 
-    This is the index the startup path (``bridge_orchestrator``) would use
-    when computing the ``base_listen_port + index`` fallback for a device
-    that didn't pin an explicit ``listen_port``.  START_CLIENT needs the
-    same index so online-activation picks the same port a bridge restart
-    would — otherwise multiple newly-added devices collide on the base
-    listen port.
+    Port index rule (the ``base_listen_port + index`` fallback): a Bluetooth
+    player's index is its position among the Bluetooth players — the index
+    the startup path has always used, so their ports do not move when other
+    players are added.  Any other player gets the number of Bluetooth players
+    plus its position among the non-Bluetooth players, which places it after
+    every Bluetooth port.
     """
-    mac_upper = mac.upper()
-    for idx, dev in enumerate(config.get("BLUETOOTH_DEVICES", []) or []):
-        if not isinstance(dev, dict):
+    raw = config.get("players") if isinstance(config, dict) else None
+    players = [p for p in raw if isinstance(p, dict)] if isinstance(raw, list) else []
+    bt_entries = device_entries(config)
+    bt_count = len(bt_entries)
+    # ``device_entries`` yields one entry per Bluetooth player, in list order.
+    bt_iter = iter(bt_entries)
+    views: dict[str, _PlayerView] = {}
+    bt_pos = other_pos = 0
+    for player in players:
+        if player_to_device_entry(player) is not None:
+            entry = next(bt_iter)
+            if entry["id"] in views:
+                logger.debug("Reconfig diff: ignoring a second player with id %s", entry["id"])
+            else:
+                views[entry["id"]] = _PlayerView(entry["id"], BLUETOOTH, entry["mac"], entry, entry, bt_pos)
+            bt_pos += 1
             continue
-        dev_mac = dev.get("mac")
-        if isinstance(dev_mac, str) and dev_mac.upper() == mac_upper:
-            return idx
-    return None
+        player_id = player.get("id")
+        backend = player.get("backend")
+        if not isinstance(player_id, str) or not player_id or not isinstance(backend, dict):
+            continue
+        backend_type = backend.get("type")
+        if not isinstance(backend_type, str) or backend_type == BLUETOOTH:
+            continue
+        settings = {key: value for key, value in player.items() if key not in ("id", "name", "backend")}
+        settings["player_name"] = player.get("name")
+        settings["sink"] = backend.get("sink")
+        if player_id in views:
+            logger.debug("Reconfig diff: ignoring a second player with id %s", player_id)
+        else:
+            views[player_id] = _PlayerView(player_id, backend_type, None, settings, dict(player), bt_count + other_pos)
+        other_pos += 1
+    return views
+
+
+def player_port_indexes(config: dict[str, Any]) -> dict[str, int]:
+    """Each player's ``base_listen_port + index`` fallback index, by player id.
+
+    The rule of :func:`_players_by_id`, for the startup path to use the same
+    ports the live reconfig path does.
+    """
+    return {player_id: view.port_index for player_id, view in _players_by_id(config).items()}
 
 
 def _normalize_scalar(value: Any) -> Any:
@@ -248,7 +194,7 @@ def _normalize_scalar(value: Any) -> Any:
     UI often map to ``None`` in normalised configs.  Treat them as equivalent
     so we don't spuriously flag changes.
     """
-    if value is None:
+    if value is None or value == []:
         return ""
     if isinstance(value, str):
         return value.strip()
@@ -264,41 +210,50 @@ def _label_for_device(dev: dict[str, Any]) -> str:
 
 
 def _diff_device(
-    mac: str,
-    old_dev: dict[str, Any] | None,
-    new_dev: dict[str, Any] | None,
-    *,
-    device_index: int | None = None,
+    old: _PlayerView | None,
+    new: _PlayerView | None,
+    old_cfg: dict[str, Any] | None = None,
+    new_cfg: dict[str, Any] | None = None,
 ) -> list[ReconfigAction]:
-    """Compute actions for a single device MAC's config change."""
+    """Compute actions for a single player's config change.
+
+    ``old_cfg``/``new_cfg`` are the whole snapshots, for fields whose effect
+    depends on a global key (``playout_sync_enabled`` on ``PLAYOUT_SYNC``).
+    """
     actions: list[ReconfigAction] = []
+    view = new or old
+    if view is None:
+        return actions
+    mac = view.mac
+    player_id = view.player_id
 
-    old_enabled = bool(old_dev.get("enabled", True)) if old_dev else False
-    new_enabled = bool(new_dev.get("enabled", True)) if new_dev else False
-
-    # Device removed entirely.
-    if old_dev and not new_dev:
-        if old_enabled:
-            actions.append(
-                ReconfigAction(
-                    kind=ActionKind.STOP_CLIENT,
-                    mac=mac,
-                    fields=["removed"],
-                    label=_label_for_device(old_dev),
-                )
+    # Device removed entirely. Stop it even when it was disabled: a speaker
+    # disabled at runtime keeps its client until restart, and the stop is a
+    # no-op when there is none.
+    if new is None:
+        actions.append(
+            ReconfigAction(
+                kind=ActionKind.STOP_CLIENT,
+                mac=mac,
+                player_id=player_id,
+                fields=["removed"],
+                label=_label_for_device(view.settings),
             )
+        )
         return actions
 
+    new_dev = new.settings
+    new_enabled = bool(new_dev.get("enabled", True))
+
     # Newly added device.
-    if new_dev and not old_dev:
+    if old is None:
         if new_enabled:
-            payload: dict[str, Any] = {"device": dict(new_dev)}
-            if device_index is not None:
-                payload["device_index"] = device_index
+            payload: dict[str, Any] = {"device": dict(new.device), "device_index": new.port_index}
             actions.append(
                 ReconfigAction(
                     kind=ActionKind.START_CLIENT,
                     mac=mac,
+                    player_id=player_id,
                     fields=["added"],
                     payload=payload,
                     label=_label_for_device(new_dev),
@@ -306,7 +261,8 @@ def _diff_device(
             )
         return actions
 
-    assert old_dev is not None and new_dev is not None  # for type-checker
+    old_dev = old.settings
+    old_enabled = bool(old_dev.get("enabled", True))
 
     # Enable transition.
     if old_enabled and not new_enabled:
@@ -314,19 +270,19 @@ def _diff_device(
             ReconfigAction(
                 kind=ActionKind.STOP_CLIENT,
                 mac=mac,
+                player_id=player_id,
                 fields=["enabled"],
                 label=_label_for_device(new_dev),
             )
         )
         return actions
     if not old_enabled and new_enabled:
-        payload_reenable: dict[str, Any] = {"device": dict(new_dev)}
-        if device_index is not None:
-            payload_reenable["device_index"] = device_index
+        payload_reenable: dict[str, Any] = {"device": dict(new.device), "device_index": new.port_index}
         actions.append(
             ReconfigAction(
                 kind=ActionKind.START_CLIENT,
                 mac=mac,
+                player_id=player_id,
                 fields=["enabled"],
                 payload=payload_reenable,
                 label=_label_for_device(new_dev),
@@ -346,6 +302,7 @@ def _diff_device(
             ReconfigAction(
                 kind=ActionKind.BT_REMOVE,
                 mac=mac,
+                player_id=player_id,
                 fields=["adapter"],
                 payload={"old_adapter": old_dev.get("adapter") or ""},
                 label=label,
@@ -353,6 +310,11 @@ def _diff_device(
         )
 
     warm_fields = sorted(f for f in _DEVICE_WARM_FIELDS if _field_changed(old_dev, new_dev, f))
+    if "playout_sync_enabled" in warm_fields and effective_playout_mode(
+        old_dev, old_cfg or {}
+    ) == effective_playout_mode(new_dev, new_cfg or {}):
+        # The daemon would be spawned with the same mode (e.g. PLAYOUT_SYNC off): no restart.
+        warm_fields.remove("playout_sync_enabled")
     hot_fields = sorted(f for f in _DEVICE_HOT_FIELDS if _field_changed(old_dev, new_dev, f))
 
     if warm_fields:
@@ -362,8 +324,11 @@ def _diff_device(
             ReconfigAction(
                 kind=ActionKind.WARM_RESTART,
                 mac=mac,
+                player_id=player_id,
                 fields=warm_fields,
-                payload={"device": dict(new_dev)},
+                # ``device_index``: a non-Bluetooth player restarts as a new
+                # client and needs the same port fallback a start uses.
+                payload={"device": dict(new.device), "device_index": new.port_index},
                 label=label,
             )
         )
@@ -375,6 +340,7 @@ def _diff_device(
             ReconfigAction(
                 kind=ActionKind.HOT_APPLY,
                 mac=mac,
+                player_id=player_id,
                 fields=hot_fields,
                 payload=payload,
                 label=label,
@@ -484,8 +450,8 @@ def diff_configs(old: dict[str, Any] | None, new: dict[str, Any] | None) -> list
 
     Ordering guarantees (required by the orchestrator):
 
-    1. Per-device BT_REMOVE precedes the WARM_RESTART for the same MAC.
-    2. Per-device actions are grouped by MAC, in stable insertion order.
+    1. Per-device BT_REMOVE precedes the WARM_RESTART for the same player.
+    2. Per-device actions are grouped by player id, in stable insertion order.
     3. Global actions come after per-device actions so any hot-applied global
        field can observe the post-restart subprocesses.
     """
@@ -494,29 +460,26 @@ def diff_configs(old: dict[str, Any] | None, new: dict[str, Any] | None) -> list
 
     actions: list[ReconfigAction] = []
 
-    old_devices = _devices_by_mac(old)
-    new_devices = _devices_by_mac(new)
+    old_players = _players_by_id(old)
+    new_players = _players_by_id(new)
 
     # Preserve the order of the new config (user-visible order in the UI),
-    # append any removed devices last.
-    ordered_macs: list[str] = []
-    seen: set[str] = set()
-    for mac in new_devices:
-        ordered_macs.append(mac)
-        seen.add(mac)
-    for mac in old_devices:
-        if mac not in seen:
-            ordered_macs.append(mac)
+    # append any removed players last.
+    ordered_ids = [*new_players, *(pid for pid in old_players if pid not in new_players)]
 
-    for mac in ordered_macs:
-        actions.extend(
-            _diff_device(
-                mac,
-                old_devices.get(mac),
-                new_devices.get(mac),
-                device_index=_device_index_in(new, mac),
-            )
-        )
+    for player_id in ordered_ids:
+        old_view = old_players.get(player_id)
+        new_view = new_players.get(player_id)
+        if (
+            old_view is not None
+            and new_view is not None
+            and (old_view.backend_type, old_view.mac) != (new_view.backend_type, new_view.mac)
+        ):
+            # Same id, different output: stop the old one, start the new one.
+            actions.extend(_diff_device(old_view, None))
+            actions.extend(_diff_device(None, new_view))
+            continue
+        actions.extend(_diff_device(old_view, new_view, old, new))
 
     actions.extend(_diff_global(old, new))
 

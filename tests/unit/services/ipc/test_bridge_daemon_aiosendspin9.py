@@ -359,6 +359,7 @@ async def test_client_carries_the_output_delay_and_declares_commands_in_state(tm
         PlayerCommand.VOLUME,
         PlayerCommand.MUTE,
         PlayerCommand.SET_OUTPUT_DELAY,
+        PlayerCommand.SET_MULTICHANNEL_GROUP,
     }
     assert client.player_support.supported_commands is None
 
@@ -417,6 +418,34 @@ def test_audio_chunks_and_cleared_state_are_accepted(tmp_path: Path):
 
 
 @pytest.mark.asyncio
+async def test_a_volume_change_made_outside_music_assistant_is_reported_to_it(tmp_path: Path):
+    """The bridge's own slider and the speaker's buttons change the sink, not
+    Music Assistant. The change must reach MA as client/state, or MA keeps the
+    old value (seen live: bridge 35 %, MA still 57 %) and later restores it."""
+    daemon = _daemon(tmp_path)
+    client = SimpleNamespace(connected=True, send_player_state=AsyncMock())
+    daemon._client = client
+
+    daemon._on_external_volume(35, False)
+    await asyncio.sleep(0)
+
+    client.send_player_state.assert_awaited_once_with(available=True, volume=35, muted=False)
+    assert daemon._bridge_status["volume"] == 35
+
+
+@pytest.mark.asyncio
+async def test_an_external_volume_change_is_not_reported_while_disconnected(tmp_path: Path):
+    daemon = _daemon(tmp_path)
+    client = SimpleNamespace(connected=False, send_player_state=AsyncMock())
+    daemon._client = client
+
+    daemon._on_external_volume(20, True)
+    await asyncio.sleep(0)
+
+    client.send_player_state.assert_not_awaited()
+
+
+@pytest.mark.asyncio
 async def test_an_outbound_connection_is_reported_as_connected(tmp_path: Path):
     """With SENDSPIN_SERVER set the daemon dials Music Assistant. Only inbound
     connections used to mark the speaker connected, so an outbound one played
@@ -446,57 +475,203 @@ async def test_an_outbound_connection_is_reported_as_connected(tmp_path: Path):
             await loop_task
 
 
-def test_non_player_start_leaves_speaker_idle(tmp_path: Path):
-    from aiosendspin.models.core import StreamStartMessage, StreamStartPayload
+# ---------------------------------------------------------------------------
+# Output delay change resynchronises the player
+# ---------------------------------------------------------------------------
+#
+# A delay change moves every later play time, but audio already handed to the
+# player keeps the old timing (and GStreamer absorbs steps under 40 ms as
+# jitter). Every change, whatever its source, must resync the player by the
+# matching shift: a larger delay means earlier play times. Changes arriving
+# close together (a slider being dragged) are applied as one rebuild.
 
+_QUIET_S = 0.02
+
+
+@pytest.fixture
+def quick_delay_quiet(monkeypatch: pytest.MonkeyPatch):
+    import sendspin_bridge.services.ipc.bridge_daemon as bridge_daemon_module
+
+    monkeypatch.setattr(bridge_daemon_module, "_DELAY_RESYNC_QUIET_S", _QUIET_S)
+
+
+async def _settle() -> None:
+    await asyncio.sleep(_QUIET_S * 5)
+
+
+async def _daemon_with_real_client(tmp_path: Path, delay_ms: float = 300.0) -> BridgeDaemon:
     daemon = _daemon(tmp_path)
-    daemon._on_stream_start(StreamStartMessage(payload=StreamStartPayload()))
-
-    assert not daemon._bridge_status.get("playing")
-    assert not daemon._bridge_status.get("audio_streaming")
-    daemon._player.start.assert_not_called()
-
-
-@pytest.mark.parametrize("roles", [["visualizer"], ["_custom"], ["player"], ["player", "visualizer"], None])
-def test_only_player_events_interrupt_audio(tmp_path: Path, roles: list[str] | None):
-    from aiosendspin.models.core import StreamClearMessage, StreamClearPayload
-
-    daemon = _daemon(tmp_path)
-    daemon._bridge_status["playing"] = True
-    affects_audio = roles is None or "player" in roles
-    daemon._on_stream_clear(StreamClearMessage(payload=StreamClearPayload(roles=roles)))
-    assert daemon._player.clear.called == affects_audio
-    daemon._on_stream_end(roles)
-    assert daemon._player.stop.called == affects_audio
-    assert daemon._bridge_status["playing"] is not affects_audio
+    daemon._player.resync.return_value = True
+    await daemon._load_identity_and_pairing_store()
+    daemon._client = daemon._create_client(delay_ms)
+    return daemon
 
 
-def test_timestamped_clear_preserves_queued_audio_and_trims_overlap(tmp_path: Path):
-    from aiosendspin.models.core import StreamClearMessage, StreamClearPayload
+@pytest.mark.asyncio
+async def test_music_assistant_delay_change_resyncs_the_player_once(tmp_path: Path, caplog, quick_delay_quiet):
+    from aiosendspin.models.player import PlayerCommandPayload
+    from aiosendspin.models.types import PlayerCommand
 
-    daemon = _daemon(tmp_path)
-    fmt = _audio_format(AudioCodec.PCM)
-    daemon._client = SimpleNamespace(compute_play_time=lambda ts: ts + 100_000)
-    daemon._on_audio_chunk(10_000, bytes(480 * 4), fmt)
-    daemon._on_stream_clear(StreamClearMessage(payload=StreamClearPayload(from_timestamp=12_000)))
-    daemon._player.clear.assert_not_called()
-    daemon._on_audio_chunk(12_000, bytes(144 * 4), fmt)
-    assert daemon._player.submit.call_count == 1
-    tail = b"\x01" * (240 * 4)
-    daemon._on_audio_chunk(15_000, bytes(240 * 4) + tail, fmt)
-    daemon._player.submit.assert_called_with(120_000, tail)
+    daemon = await _daemon_with_real_client(tmp_path)
+    caplog.set_level(logging.INFO, logger="sendspin_bridge.services.ipc.bridge_daemon")
 
-    daemon._on_stream_clear(StreamClearMessage(payload=StreamClearPayload()))
-    daemon._on_audio_chunk(10_000, tail, fmt)
-    daemon._player.submit.assert_called_with(110_000, tail)
+    # aiosendspin applies the command to the client, then calls the listener.
+    daemon._client.set_output_delay_ms(310.0)
+    daemon._handle_server_command(
+        SimpleNamespace(player=PlayerCommandPayload(command=PlayerCommand.SET_OUTPUT_DELAY, output_delay_ms=310))
+    )
+    await _settle()
+
+    daemon._player.resync.assert_called_once_with(-10_000)
+    assert "Output delay changed 300→310 ms; player resynchronised" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_an_unchanged_delay_does_not_resync(tmp_path: Path, quick_delay_quiet):
+    from aiosendspin.models.player import PlayerCommandPayload
+    from aiosendspin.models.types import PlayerCommand
+
+    daemon = await _daemon_with_real_client(tmp_path)
+
+    daemon._client.set_output_delay_ms(300.0)
+    daemon._handle_server_command(
+        SimpleNamespace(player=PlayerCommandPayload(command=PlayerCommand.SET_OUTPUT_DELAY, output_delay_ms=300))
+    )
+    await _settle()
+
+    daemon._player.resync.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_a_smaller_delay_moves_audio_later(tmp_path: Path, quick_delay_quiet):
+    daemon = await _daemon_with_real_client(tmp_path)
+
+    daemon._client.set_output_delay_ms(200.0)
+    await _settle()
+
+    daemon._player.resync.assert_called_once_with(100_000)
+
+
+@pytest.mark.asyncio
+async def test_a_burst_of_changes_rebuilds_once_with_the_total_shift(tmp_path: Path, caplog, quick_delay_quiet):
+    daemon = await _daemon_with_real_client(tmp_path)
+    caplog.set_level(logging.INFO, logger="sendspin_bridge.services.ipc.bridge_daemon")
+
+    for value in (305.0, 310.0, 320.0):
+        daemon._client.set_output_delay_ms(value)
+    daemon._player.resync.assert_not_called()  # waits for the burst to end
+    await _settle()
+
+    daemon._player.resync.assert_called_once_with(-20_000)
+    assert "Output delay changed 300→320 ms; player resynchronised" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_a_burst_that_returns_to_the_old_delay_does_not_resync(tmp_path: Path, quick_delay_quiet):
+    daemon = await _daemon_with_real_client(tmp_path)
+
+    daemon._client.set_output_delay_ms(310.0)
+    daemon._client.set_output_delay_ms(300.0)
+    await _settle()
+
+    daemon._player.resync.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_chunks_arriving_before_the_resync_keep_the_queued_timeline(tmp_path: Path, quick_delay_quiet):
+    """Until the rebuild, new chunks join a queue timed with the old delay, so
+    they must use it too; the rebuild then moves them with everything else."""
+    daemon = await _daemon_with_real_client(tmp_path)
+    client = daemon._client
+    client.compute_play_time = lambda ts: ts - client.output_delay_us  # synchronised clock stand-in
+    pcm = b"\x00\x00\x00\x00" * 480
+
+    daemon._client.set_output_delay_ms(310.0)
+    daemon._on_audio_chunk(10_000_000, pcm, _audio_format(AudioCodec.PCM))
+    await _settle()
+    daemon._on_audio_chunk(10_010_000, pcm, _audio_format(AudioCodec.PCM))
+
+    submitted = [c.args[0] for c in daemon._player.submit.call_args_list]
+    assert submitted == [10_000_000 - 300_000, 10_010_000 - 310_000]
+    daemon._player.resync.assert_called_once_with(-10_000)
+
+
+@pytest.mark.asyncio
+async def test_delay_change_shifts_audio_held_by_the_decoder(tmp_path: Path, quick_delay_quiet):
+    """A compressed packet whose PCM is not out of the decoder yet keeps its
+    play time in the daemon; it must move with the rest of the queue."""
+    daemon = await _daemon_with_real_client(tmp_path)
+    daemon._pending_play_time_us = 5_000_000
+
+    daemon._client.set_output_delay_ms(350.0)
+    await _settle()
+
+    assert daemon._pending_play_time_us == 5_000_000 - 50_000
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("new_delay", "path"),
+    [(310.0, "shifted in place (dropped 10 ms)"), (200.0, "shifted in place (inserted 100 ms)")],
+)
+async def test_a_delay_change_applied_in_place_says_so(tmp_path: Path, caplog, quick_delay_quiet, new_delay, path):
+    """A shift the player applies on its running output keeps the PulseAudio
+    stream; the log tells that path (and how much audio it dropped or inserted)
+    apart from a rebuild."""
+    from sendspin_bridge.services.audio.player.player import InPlaceShift
+
+    daemon = await _daemon_with_real_client(tmp_path)
+    daemon._player.resync.side_effect = lambda shift_us: InPlaceShift(shift_us=shift_us)
+    caplog.set_level(logging.INFO, logger="sendspin_bridge.services.ipc.bridge_daemon")
+
+    daemon._client.set_output_delay_ms(new_delay)
+    await _settle()
+
+    assert f"Output delay changed 300→{new_delay:g} ms; {path}" in caplog.text
+    assert "rebuilt" not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_a_delay_change_that_rebuilds_the_output_says_so(tmp_path: Path, caplog, quick_delay_quiet):
+    daemon = await _daemon_with_real_client(tmp_path)
+    caplog.set_level(logging.INFO, logger="sendspin_bridge.services.ipc.bridge_daemon")
+
+    daemon._client.set_output_delay_ms(310.0)
+    await _settle()
+
+    assert "Output delay changed 300→310 ms; player resynchronised (output rebuilt)" in caplog.text
+
+
+def test_the_daemon_player_applies_delay_changes_up_to_two_seconds_in_place(tmp_path: Path, monkeypatch):
+    import sendspin_bridge.services.ipc.bridge_daemon as bridge_daemon_module
+
+    made: list[dict] = []
+    monkeypatch.setattr(bridge_daemon_module, "default_pulsesink_factory", lambda **_kw: MagicMock())
+    monkeypatch.setattr(bridge_daemon_module, "StreamPlayer", lambda **kw: made.append(kw) or MagicMock())
+
+    _daemon(tmp_path)._new_player("bluez_sink.AA_BB.a2dp_sink")
+
+    assert made[0]["max_in_place_shift_us"] == 2_000_000
+
+
+@pytest.mark.asyncio
+async def test_delay_change_with_nothing_playing_says_it_applies_later(tmp_path: Path, caplog, quick_delay_quiet):
+    daemon = await _daemon_with_real_client(tmp_path)
+    daemon._player.resync.return_value = False
+    caplog.set_level(logging.INFO, logger="sendspin_bridge.services.ipc.bridge_daemon")
+
+    daemon._client.set_output_delay_ms(310.0)
+    await _settle()
+
+    assert "Output delay changed 300→310 ms; applies to the next stream" in caplog.text
+    assert "resynchronised" not in caplog.text
 
 
 @pytest.mark.asyncio
 async def test_stream_end_natural_finish_flushes_and_drains_before_stop(tmp_path: Path):
     """#616: when stream/end arrives near the end of audio, flush trailing PCM and drain."""
     daemon = _daemon(tmp_path)
-    daemon._player.now_us = None
-    daemon._player._raw_now_us = lambda: 10_000_000
+    daemon._player.now_us.return_value = 10_000_000
     daemon._decoder = MagicMock(flush=MagicMock(return_value=b"trailing-pcm"))
     daemon._decoder_format = ("flac", 48000, 16, 2, None)
     daemon._next_play_time_us = 10_050_000  # 50 ms remaining -> natural end
@@ -519,8 +694,7 @@ async def test_stream_end_natural_finish_flushes_and_drains_before_stop(tmp_path
 async def test_stream_end_mid_track_with_large_send_ahead_stops_immediately(tmp_path: Path):
     """#464: mid-track Pause/Stop with multi-second send-ahead drops buffer immediately."""
     daemon = _daemon(tmp_path)
-    daemon._player.now_us = None
-    daemon._player._raw_now_us = lambda: 10_000_000
+    daemon._player.now_us.return_value = 10_000_000
     daemon._decoder = MagicMock(flush=MagicMock(return_value=b"trailing-pcm"))
     daemon._decoder_format = ("flac", 48000, 16, 2, None)
     daemon._next_play_time_us = 20_000_000  # 10 s ahead -> Pause/Stop
@@ -534,11 +708,10 @@ async def test_stream_end_mid_track_with_large_send_ahead_stops_immediately(tmp_
 
 
 @pytest.mark.asyncio
-async def test_stream_clear_cancels_pending_end_drain(tmp_path: Path):
-    """A full stream/clear arriving during drain cancels the drain timer."""
+async def test_stream_clear_or_start_cancels_pending_end_drain(tmp_path: Path):
+    """A new stream or stream/clear arriving during drain cancels the drain timer."""
     daemon = _daemon(tmp_path)
-    daemon._player.now_us = None
-    daemon._player._raw_now_us = lambda: 10_000_000
+    daemon._player.now_us.return_value = 10_000_000
     daemon._next_play_time_us = 10_000_000
 
     daemon._on_stream_end(None)
@@ -548,3 +721,30 @@ async def test_stream_clear_cancels_pending_end_drain(tmp_path: Path):
     daemon._on_stream_clear(None)
     assert daemon._end_drain_handle is None
     assert handle.cancelled() is True
+
+
+@pytest.mark.asyncio
+async def test_playout_player_natural_stream_end_flushes_and_keeps_warm_hold(tmp_path: Path):
+    """#616: PlayoutPlayer natural end flushes decoder tail and keeps output open via close_stream."""
+    from sendspin_bridge.services.audio.playout.gst_output import PlayoutPlayer, PlayoutSettings
+
+    daemon = _daemon(tmp_path)
+    player = PlayoutPlayer(sink_factory=lambda: None, settings=PlayoutSettings(mode="measure"))
+    player.now_us = lambda: 10_000_000  # type: ignore[method-assign]
+    player.needs_output = lambda: False  # type: ignore[method-assign]
+    player.submit = MagicMock()  # type: ignore[method-assign]
+    player.close_stream = MagicMock()  # type: ignore[method-assign]
+    player.end_stream = MagicMock()  # type: ignore[method-assign]
+    daemon._player = player
+    daemon._warm_hold_seconds = 25
+    daemon._decoder = MagicMock(flush=MagicMock(return_value=b"trailing-pcm"))
+    daemon._decoder_format = ("flac", 48000, 16, 2, None)
+    daemon._next_play_time_us = 10_020_000
+
+    daemon._on_stream_end(roles=["player"])
+
+    player.submit.assert_called_once_with(10_020_000, b"trailing-pcm")
+    player.close_stream.assert_called_once_with()
+    player.end_stream.assert_not_called()
+    assert daemon.warm_hold_active is True
+    daemon._cancel_warm_hold()

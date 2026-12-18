@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import pytest
+
 from sendspin_bridge.services.infrastructure.config_diff import ActionKind, diff_configs
+from tests.support.config_v6 import v6_players
 
 
 def _device(mac: str, **overrides):
@@ -22,13 +25,13 @@ def _device(mac: str, **overrides):
 
 def _config(devices=None, **globals_):
     cfg = {
-        "CONFIG_SCHEMA_VERSION": 1,
+        "CONFIG_SCHEMA_VERSION": 6,
         "SENDSPIN_SERVER": "auto",
         "SENDSPIN_PORT": 9000,
         "BRIDGE_NAME": "bridge-a",
         "PULSE_LATENCY_MSEC": 600,
         "LOG_LEVEL": "INFO",
-        "BLUETOOTH_DEVICES": devices or [],
+        **v6_players(devices),
     }
     cfg.update(globals_)
     return cfg
@@ -187,6 +190,20 @@ def test_device_removed_emits_stop_client():
     assert act.mac == mac
 
 
+def test_removing_a_disabled_device_still_stops_its_client():
+    """A speaker disabled at runtime (by the user or by the bridge after
+    failed reconnects) keeps its client until restart. Removing it emitted no
+    action, so the removed speaker stayed on the page."""
+    mac = "AA:BB:CC:DD:EE:FF"
+    old = _config([_device(mac, enabled=False)])
+    new = _config([])
+
+    (act,) = diff_configs(old, new)
+    assert act.kind is ActionKind.STOP_CLIENT
+    assert act.mac == mac
+    assert act.fields == ["removed"]
+
+
 def test_device_added_emits_start_client():
     mac = "AA:BB:CC:DD:EE:FF"
     old = _config([])
@@ -252,14 +269,12 @@ def test_log_level_change_is_global_broadcast():
     assert act.payload == {"LOG_LEVEL": "DEBUG"}
 
 
-def test_volume_via_ma_change_is_ignored_after_proxy_removal():
-    # Removed in 2.62.0-rc.8: bridge no longer proxies volume / mute
-    # through MA — sendspin's PulseVolumeController.start_monitoring
-    # pushes external sink changes to MA directly, so the toggles are
-    # obsolete.  Old config.json files that still carry the legacy keys
-    # must be silently ignored — no spurious reconfig action on save.
-    old = _config(VOLUME_VIA_MA=True, MUTE_VIA_MA=True)
-    new = _config(VOLUME_VIA_MA=False, MUTE_VIA_MA=False)
+def test_obsolete_ma_toggles_are_ignored_on_diff():
+    # VOLUME_VIA_MA / MUTE_VIA_MA were removed in 2.62.0-rc.8 and
+    # MA_WEBSOCKET_MONITOR in 3.3.1-beta.2. Old config.json files that
+    # still carry those legacy keys must be silently ignored on save.
+    old = _config(VOLUME_VIA_MA=True, MUTE_VIA_MA=True, MA_WEBSOCKET_MONITOR=True)
+    new = _config(VOLUME_VIA_MA=False, MUTE_VIA_MA=False, MA_WEBSOCKET_MONITOR=False)
 
     actions = diff_configs(old, new)
     assert actions == []
@@ -309,6 +324,16 @@ def test_sendspin_pairing_change_warm_restarts_all_daemons():
 
     assert act.kind is ActionKind.GLOBAL_RESTART
     assert act.fields == ["SENDSPIN_PAIRING"]
+
+
+def test_own_server_only_change_warm_restarts_all_daemons():
+    old = _config([_device("AA:BB:CC:DD:EE:FF")], SENDSPIN_OWN_SERVER_ONLY=True)
+    new = _config([_device("AA:BB:CC:DD:EE:FF")], SENDSPIN_OWN_SERVER_ONLY=False)
+
+    (act,) = diff_configs(old, new)
+
+    assert act.kind is ActionKind.GLOBAL_RESTART
+    assert act.fields == ["SENDSPIN_OWN_SERVER_ONLY"]
 
 
 def test_bridge_name_change_is_global_restart():
@@ -453,3 +478,16 @@ def test_action_summary_is_json_friendly():
         "label": act.label,
         "fields": ["static_delay_ms"],
     }
+
+
+@pytest.mark.parametrize(
+    ("key", "old_value", "new_value"), [("COMPENSATE_OUTPUT_LATENCY", True, False), ("PLAYOUT_DIAG", False, True)]
+)
+def test_playout_settings_warm_restart_all_daemons(key, old_value, new_value):
+    old = _config([_device("AA:BB:CC:DD:EE:FF")], **{key: old_value})
+    new = _config([_device("AA:BB:CC:DD:EE:FF")], **{key: new_value})
+
+    (act,) = diff_configs(old, new)
+
+    assert act.kind is ActionKind.GLOBAL_RESTART
+    assert act.fields == [key]

@@ -3,6 +3,8 @@ title: Bluetooth Adapters
 description: Recommended USB Bluetooth adapters for multi-speaker audio streaming with Sendspin BT Bridge on HAOS, Docker, and LXC
 ---
 
+The [Hardware](/hardware/) page shows each adapter's power state, its class of device and the devices paired to it.
+
 ## Why the adapter matters
 
 The bridge streams A2DP audio to every configured speaker simultaneously.
@@ -239,3 +241,15 @@ Proxmox Host
 
 See [Devices & Adapters](/sendspin-bt-bridge/devices/) for adapter naming,
 binding speakers to specific controllers, and managing the device fleet.
+
+## Audio sources: Bluetooth and local inputs
+
+The bridge can also be the other side of Sendspin: a phone, tablet or laptop paired over Bluetooth streams into the adapter, or the bridge captures a local audio input. The audio is offered to Music Assistant as a live source.
+
+- Open **Devices → Sources → Add source** (or **Add device → Audio source**).
+- Pair a Bluetooth device while the bridge is discoverable; the phone connects to the bridge. Pairing does not depend on Music Assistant being paired.
+- Local inputs are PulseAudio sources or PipeWire nodes: line-in, USB interfaces, microphones and virtual sources. System-audio (monitor) inputs are opt-in because they can feed the room back into themselves.
+- The source mode itself is off by default. Turn it on under **Settings → Audio source**; the selected input is captured and sent to Music Assistant.
+- Music Assistant pairing and the optional "play on" target are also in Settings. Without an MA API token, choose the live input inside Music Assistant.
+
+The source list, active input and local profiles are kept in the bridge config; an existing Bluetooth source keeps working after an upgrade.

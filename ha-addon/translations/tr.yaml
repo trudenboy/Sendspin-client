@@ -1,155 +1,26 @@
 ---
 configuration:
   sendspin_server:
-    name: "Music Assistant sunucusu"
-    description: >-
-      Yalnızca sunucu adını veya IP adresini girin (ör. 192.168.1.11 veya ma.local). Protokol,
-      bağlantı noktası ve yol eklemeyin. mDNS ile keşif için “auto” kullanın.
+    name: Music Assistant sunucusu
+    description: Yalnızca sunucu adını veya IP adresini girin (ör. 192.168.1.11 veya ma.local).
+      Protokol, bağlantı noktası ve yol eklemeyin. mDNS ile keşif için “auto” kullanın.
   sendspin_port:
-    name: "Sendspin bağlantı noktası"
-    description: >-
-      MA’daki Sendspin WebSocket bağlantı noktasıdır. 8927 değerini yalnızca MA farklı bir
-      bağlantı noktası kullanıyorsa değiştirin. Eski 9000 değeri girilmişse köprü açılışta açık
-      bağlantı noktasını bulur.
+    name: Sendspin bağlantı noktası
+    description: MA’daki Sendspin WebSocket bağlantı noktasıdır. 8927 değerini yalnızca MA
+      farklı bir bağlantı noktası kullanıyorsa değiştirin. Eski 9000 değeri girilmişse köprü
+      açılışta açık bağlantı noktasını bulur.
   base_listen_port:
-    name: "İlk dinleme bağlantı noktası"
-    description: >-
-      Sendspin oynatıcılarına otomatik atanan aralığın başlangıcı. Varsayılan aralık için boş
-      bırakın. Her cihazın listen_port değeri ayrı ayarlanabilir.
+    name: İlk dinleme bağlantı noktası
+    description: Sendspin oynatıcılarına otomatik atanan aralığın başlangıcı. Varsayılan aralık
+      için boş bırakın. Her cihazın listen_port değeri ayrı ayarlanabilir.
   bridge_name:
-    name: "Köprü adı"
-    description: >-
-      Aynı ağdaki köprüleri ayırt etmeye yarar. Varsayılan ad için boş bırakın.
+    name: Köprü adı
+    description: Aynı ağdaki köprüleri ayırt etmeye yarar. Varsayılan ad için boş bırakın.
   tz:
-    name: "Saat dilimi"
-    description: >-
-      Europe/Istanbul gibi bir IANA adı girin. Home Assistant saat dilimini kullanmak için boş
-      bırakın.
-  pulse_latency_msec:
-    name: "PulseAudio gecikmesi (ms)"
-    description: >-
-      Varsayılan tampon gecikmesi 600 ms’dir. Yavaş cihazlarda kesintileri azaltmak için artırın
-      veya hızlı cihazlarda gecikmeyi azaltmak için düşürün.
-  startup_banner_grace_seconds:
-    name: "Başlatma sonundaki bekleme (sn)"
-    description: >-
-      Sunucu hazır olduktan sonra yeniden başlatma ekranının açık kalacağı süre. İlerleme %90’da
-      bekliyorsa azaltın. Hemen açılması için 0 girin.
-  recovery_banner_grace_seconds:
-    name: "Kurtarma uyarısı gecikmesi (sn)"
-    description: >-
-      Bluetooth cihazlarına yeniden bağlanma süresi tanımak için arayüz açıldıktan sonra
-      uyarıları bu süre boyunca gizler.
-  prefer_sbc_codec:
-    name: "SBC kodeğini tercih et"
-    description: >-
-      Birden fazla hoparlörde işlemci yükünü azaltmak için her A2DP bağlantısında SBC’ye geçmeyi
-      dener. SBC zaten etkinse veya send-message yoksa (PulseAudio 15 öncesi) etkisizdir. En
-      düşük yük için MA’da PCM 44,1 kHz / 16 bit seçin.
-  bt_check_interval:
-    name: "Bluetooth kontrol aralığı (sn)"
-    description: >-
-      Köprü cihazları kontrol eder ve kopan bağlantıları yeniden kurar. Varsayılan aralık 10
-      saniyedir.
-  bt_max_reconnect_fails:
-    name: "Başarısız bağlantı denemesi sınırı"
-    description: >-
-      Art arda bu kadar başarısız denemeden sonra köprü durur. Varsayılan 0 değeri sınırsız
-      deneme sağlar.
-  auth_enabled:
-    name: "Kimlik doğrulamayı etkinleştir"
-    description: >-
-      Panele erişmek için oturum açmayı zorunlu kılar. Etkinleştirdikten sonra web arayüzünde
-      parola ayarlayın.
+    name: Saat dilimi
+    description: Europe/Istanbul gibi bir IANA adı girin. Home Assistant saat dilimini kullanmak
+      için boş bırakın.
   log_level:
-    name: "Günlük düzeyi"
-    description: >-
-      Normal kullanım için “info”, ayrıntılı tanılama için “debug” seçin. “debug” çok daha fazla
-      kayıt oluşturur.
-  ma_api_url:
-    name: "Music Assistant API adresi"
-    description: >-
-      REST API adresi, ör. http://192.168.1.100:8095. MA üzerinden ses kontrolü için gereklidir.
-      Aksi halde boş bırakın.
-  ma_api_token:
-    name: "Music Assistant API belirteci"
-    description: >-
-      Yalnızca MA kimlik doğrulaması etkinse gereklidir. Aksi halde boş bırakın.
-  ma_auto_silent_auth:
-    name: "Arayüz açılınca MA belirteci al"
-    description: >-
-      Sayfa açıldığında mevcut Home Assistant oturumuyla uzun süreli bir MA belirteci
-      oluşturmayı dener. Yalnızca eklentinin Ingress modunda çalışır.
-  volume_via_ma:
-    name: "Music Assistant üzerinden ses düzeyi"
-    description: >-
-      Ses düzeyini eşgüdümlü tutmak için PulseAudio yerine MA API’sini kullanır. API adresi
-      gereklidir.
-  bluetooth_devices:
-    name: "Bluetooth cihazları"
-    description: >-
-      Her hoparlörün MAC adresini ve Music Assistant’ta görünecek oynatıcı adını girin.
-    fields:
-      mac:
-        name: "MAC adresi"
-        description: >-
-          Hoparlörün AA:BB:CC:DD:EE:FF biçimindeki Bluetooth adresi. Eşleştirmeden sonra
-          bluetoothctl içinde devices komutuyla bulun.
-      player_name:
-        name: "Oynatıcı adı"
-        description: >-
-          Hoparlörün Music Assistant’taki benzersiz adı.
-      adapter:
-        name: "Bluetooth bağdaştırıcısı"
-        description: >-
-          Kullanılacak bağdaştırıcının MAC adresi. Sistem varsayılanı için boş bırakın.
-      static_delay_ms:
-        name: "Sabit gecikme (ms)"
-        description: >-
-          DAC tabanlı eşitlemeye 0–5000 ms ekler. Varsayılan 0’dır. Yalnızca ses biraz geç geliyorsa
-          50 gibi küçük bir değer deneyin.
-      listen_host:
-        name: "Dinleme adresi"
-        description: >-
-          Gelişmiş ağ ayarları için oynatıcının dinleyeceği adres. Varsayılan adres için boş
-          bırakın.
-      listen_port:
-        name: "Dinleme bağlantı noktası"
-        description: >-
-          Oynatıcının dinleyeceği bağlantı noktası. Otomatik atama için boş bırakın.
-      enabled:
-        name: "Etkin"
-        description: >-
-          Devre dışı cihazlar yeniden etkinleştirilene kadar bağlanmaz ve köprüde kullanılmaz.
-      preferred_format:
-        name: "Tercih edilen ses biçimi"
-        description: >-
-          Örnek biçim pcm,44100,16,2. Music Assistant varsayılanı için boş bırakın.
-      keepalive_silence:
-        name: "Sessizlikle bağlantıyı koru"
-        description: >-
-          Boştayken Bluetooth üzerinden sessizlik göndererek bazı hoparlörlerin otomatik kapanmasını
-          önler.
-      keepalive_interval:
-        name: "Sessizlik gönderme aralığı (sn)"
-        description: >-
-          Sessizlik paketleri arasındaki süre. Yalnızca sessizlik gönderimi etkinse uygulanır.
-  bluetooth_adapters:
-    name: "Bluetooth bağdaştırıcıları"
-    description: >-
-      Her bağdaştırıcı için kimlik (hci0, hci1…) ve isteğe bağlı MAC adresi girin. Otomatik
-      algılama için boş bırakın.
-    fields:
-      id:
-        name: "Bağdaştırıcı kimliği"
-        description: >-
-          Cihazın adapter alanında ve Ingress listelerinde kullanılan hci0 veya hci1 gibi bir
-          kimlik.
-      mac:
-        name: "Bağdaştırıcı MAC adresi"
-        description: >-
-          İsteğe bağlı MAC adresi. Yalnızca bilgi amaçlıdır.
-      name:
-        name: "Bağdaştırıcı adı"
-        description: >-
-          Web arayüzünde görünen ad. Boş bırakılırsa kimlik gösterilir.
+    name: Günlük düzeyi
+    description: Normal kullanım için “info”, ayrıntılı tanılama için “debug” seçin. “debug”
+      çok daha fazla kayıt oluşturur.

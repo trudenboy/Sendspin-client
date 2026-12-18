@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-18
+
+### Added
+
+- Explore speakers, Bluetooth adapters and local audio inputs and outputs in the new Hardware view. The redesigned dashboard includes album art, keyboard shortcuts, grid and list layouts, a first-run checklist and a Home Assistant area editor.
+- Save Bluetooth latency compensation for each adapter, codec and sample rate. The bridge warns when the audio path changes, prepares A2DP for Music Assistant calibration and shows when the speaker is ready to measure.
+- Fine-tune a speaker by ear while music plays, in 1 ms steps within a ±250 ms window. Compare speakers from the group card, mute individual players and undo adjustments.
+- Stream Bluetooth audio from a phone or laptop into Music Assistant. Speakers can start in standby, disconnect automatically or keep their audio output ready between tracks.
+- Open the Guided Troubleshooter from Diagnostics or a speaker card to check symptoms, review suggested fixes and export a redacted prompt.
+- Optionally enable the experimental AI Assistant or built-in MCP server. Both are off by default. The connection wizard supports scoped tokens and Home Assistant discovery.
+- Choose from 16 interface languages, including right-to-left layouts for Arabic and Hebrew. Some newer labels still appear in English outside the English and Russian interfaces.
+
+### Changed
+
+- Speaker cards use compact view by default. Advanced settings now include the web listener address and diagnostic options. Experimental bridge-wide sync controls have their own section.
+- The Home Assistant add-on form now contains only startup settings. Manage speakers, adapters, audio and Music Assistant credentials in the bridge web interface. Your saved settings survive add-on restarts.
+- The web interface now uses Vue and the versioned FastAPI service. Standalone Python installations require Python 3.13 or newer. The bridge targets Music Assistant 2.11 and Sendspin 1.0. If upgrading from before 2.77.0, pair the players with Music Assistant again.
+
+### Fixed
+
+- Signing in through Home Assistant now refreshes the list of sign-in providers if Music Assistant initially rejects OAuth after startup. MCP requests through Home Assistant Ingress no longer fail with HTTP 405.
+- Wide settings such as trusted proxies are easier to edit on narrow screens. The bridge retains the Bluetooth release checks, Home Assistant port and TLS detection and end-of-speech playback fixes from 2.77.x.
+
 ## [2.77.3] - 2026-12-18
 
 ### Fixed

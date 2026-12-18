@@ -7,6 +7,7 @@ Runs the sendspin CLI player with Bluetooth speaker management
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import logging
 import math
@@ -26,12 +27,10 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     import concurrent.futures
 
-import sendspin_bridge.bridge.state as _state
 from sendspin_bridge.bluetooth.adapter_session import LinkState, bt_executor
 from sendspin_bridge.bluetooth.manager import BluetoothManager
 from sendspin_bridge.bluetooth.release import BtReleaseOutcome, BtReleaseResult
 from sendspin_bridge.bluetooth.vendor_map import vendor_from_modalias
-from sendspin_bridge.bridge.calibration_metronome import CalibrationMetronome
 from sendspin_bridge.bridge.daemon_supervisor import DaemonSupervisor, Halted, RestartAfter, SpawnRecord
 from sendspin_bridge.bridge.exceptions import IPCError
 from sendspin_bridge.bridge.idle_machine import (
@@ -48,33 +47,68 @@ from sendspin_bridge.bridge.idle_machine import PlaybackState as IdlePlaybackSta
 from sendspin_bridge.bridge.loop_scheduling import schedule_on_bridge_loop
 from sendspin_bridge.bridge.orchestrator import BridgeOrchestrator
 from sendspin_bridge.config import (
-    CONFIG_FILE,
     CONFIG_SCHEMA_VERSION,
     _player_id_from_mac,
-    config_lock,
+    air_sensor_effective,
+    effective_playout_mode,
     get_runtime_version,
     load_config,
-    save_device_static_delay,
+    load_player_volume,
+    resolve_air_host_offset,
+    save_air_host_offset_sample,
     save_device_volume,
+    save_player_volume,
+)
+from sendspin_bridge.config.players import (
+    BLUETOOTH,
+    PULSE_SINK,
+    find_player_by_id,
+    find_player_by_mac,
+    normalize_mac,
+    player_state,
+    record_air_host_offset,
+    resolve_delay_profile,
+    valid_air_host_offset_map,
+    valid_delay_profile_map,
 )
 from sendspin_bridge.services.audio.latency_calibration import (
     build_calibration_pcm,
 )
-from sendspin_bridge.services.audio.latency_recommendation import LatencyRecommendation, build_latency_recommendation
+from sendspin_bridge.services.audio.latency_recommendation import (
+    LatencyRecommendation,
+    build_latency_recommendation,
+    detect_delay_profile_mismatch,
+)
 from sendspin_bridge.services.audio.playback_health import PlaybackHealthMonitor
+from sendspin_bridge.services.audio.player.settings import output_latency_compensated
+from sendspin_bridge.services.audio.sink_suspend_policy import (
+    SuspendObserver,
+    SuspendPolicy,
+    last_suspend_policy,
+)
+from sendspin_bridge.services.bluetooth.air_sensor_service import get_air_sensor_service
+from sendspin_bridge.services.bluetooth.transport_telemetry import delay_change_line, transport_connect_line
+from sendspin_bridge.services.diagnostics import device_events
 from sendspin_bridge.services.diagnostics.internal_events import DeviceEventType
 from sendspin_bridge.services.diagnostics.sendspin_port_probe import probe_sendspin_port
 from sendspin_bridge.services.infrastructure.config_validation import (
     validate_sendspin_server_format,
 )
 from sendspin_bridge.services.infrastructure.port_bind_probe import DEFAULT_MAX_ATTEMPTS, find_available_bind_port
+from sendspin_bridge.services.ipc.artwork_cache import clear_artwork, default_artwork_cache_dir
 from sendspin_bridge.services.ipc.commands import (
+    AIR_ENVELOPE_VERSION,
+    AirCommand,
+    ClosePairingWindow,
     Command,
+    LeaveGroup,
+    Pause,
     Reconnect,
-    SetMinBufferMs,
-    SetRequiredLeadTimeMs,
+    SetAirHostOffset,
+    SetAvailable,
+    SetMeasurementMode,
     SetStandby,
-    SetStaticDelayMs,
+    SetWarmHoldSeconds,
     Transport,
     encode_command,
 )
@@ -82,10 +116,12 @@ from sendspin_bridge.services.ipc.daemon_handle import spawn_kwargs
 from sendspin_bridge.services.ipc.ipc_protocol import (
     with_protocol_version,
 )
-from sendspin_bridge.services.ipc.subprocess_command import SubprocessCommandService
+from sendspin_bridge.services.ipc.own_server import OwnServer, resolve_own_server
 from sendspin_bridge.services.ipc.subprocess_ipc import SubprocessIpcService
 from sendspin_bridge.services.ipc.subprocess_stderr import SubprocessStderrService
 from sendspin_bridge.services.ipc.subprocess_stop import SubprocessStopService
+from sendspin_bridge.services.ipc.transport import SubprocessIpcAdapter
+from sendspin_bridge.services.lifecycle import bridge_runtime_state
 from sendspin_bridge.services.lifecycle.status_event_builder import StatusEventBuilder
 from sendspin_bridge.services.music_assistant.ma_artwork import build_artwork_proxy_url
 
@@ -101,13 +137,6 @@ _BT_RELEASE_VERIFY_INTERVAL_S = 0.25
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-#: Hot-applied buffer knobs, keyed by the config field they come from.
-_BUFFER_COMMANDS: dict[str, type[SetStaticDelayMs | SetRequiredLeadTimeMs | SetMinBufferMs]] = {
-    "static_delay_ms": SetStaticDelayMs,
-    "required_lead_time_ms": SetRequiredLeadTimeMs,
-    "min_buffer_ms": SetMinBufferMs,
-}
-
 logger = logging.getLogger(__name__)
 
 
@@ -220,6 +249,11 @@ _IPC_ALLOWED_KEYS = frozenset(
         "server_connected",
         "server_connected_at",
         "connected_server_url",
+        "connected_server_name",
+        "connected_server_id",
+        "connected_server_host",
+        "connected_server_own",
+        "refused_servers",
         "group_id",
         "group_name",
         "audio_format",
@@ -239,6 +273,11 @@ _IPC_ALLOWED_KEYS = frozenset(
         "current_album",
         "current_album_artist",
         "artwork_url",
+        "artwork_revision",
+        "artwork_mime",
+        "track_color",
+        "multichannel_group",
+        "server_client_name",
         "track_year",
         "track_number",
         "shuffle",
@@ -251,9 +290,12 @@ _IPC_ALLOWED_KEYS = frozenset(
         "last_error",
         "last_error_at",
         "track_progress_ms",
+        "track_progress_updated_at",
         "track_duration_ms",
+        "seek_max_ms",
         "ma_reconnecting",
         "static_delay_ms",
+        "static_delay_server_seq",
         "timing_metrics_available",
         "backend_output_latency_ms",
         "buffered_audio_ms",
@@ -264,10 +306,17 @@ _IPC_ALLOWED_KEYS = frozenset(
         "clock_offset_ms",
         "clock_uncertainty_ms",
         "timing_sampled_at",
+        "clock_slew_ppm",
+        "pa_latency_ms",
         "required_lead_time_ms",
         "min_buffer_ms",
+        "declared_lead_time_ms",
+        "effective_required_lead_time_ms",
+        "playout",
+        "air_sensor",
         "pairing_pin",
         "pairing_window_open",
+        "pairing_abort_reason",
         "pairing_state",
         "sendspin_client_id",
     }
@@ -388,6 +437,18 @@ class DeviceStatus:
     volume: int = 100
     muted: bool = False
     sink_muted: bool = False
+    # What the player plays to (``players[].backend.type``).  A pulse_sink
+    # player also reports its configured sink and whether it is present.
+    backend_type: str = BLUETOOTH
+    audio_sink: str | None = None
+    sink_missing: bool = False
+    sink_match_status: str | None = None
+    # Bluetooth A2DP/HFP profile evidence (#586). None means the host has not
+    # reported a card yet, so an absent field must not block playback.
+    a2dp_available: bool | None = None
+    hfp_available: bool | None = None
+    microphone_available: bool | None = None
+    profile_mode: str | None = None
     audio_format: str | None = None
     bt_transport_path: str | None = None
     bt_transport_state: str | None = None
@@ -405,20 +466,33 @@ class DeviceStatus:
     clock_synchronized: bool = False
     clock_offset_ms: float | None = None
     clock_uncertainty_ms: float | None = None
+    clock_slew_ppm: float | None = None
+    pa_latency_ms: float | None = None
+    # Playout engine snapshot (dict) and the lead it needs; None while playout is off.
+    playout: dict | None = None
+    # The daemon's air sensor snapshot; None while no daemon publishes one (always with the
+    # switch off). Cleared when the daemon goes, so ``accepts`` never outlives its daemon.
+    air_sensor: dict | None = None
+    effective_required_lead_time_ms: int | None = None
     timing_sampled_at: str | None = None
     required_lead_time_ms: int = 250
     min_buffer_ms: int = 250
+    # The startup lead the daemon actually declares to the server (it covers
+    # a measured sink lookahead when the output latency is compensated).
+    declared_lead_time_ms: int | None = None
     static_delay_ms: float = 0.0
     static_delay_source: str = "default"
     static_delay_calibrated_at: str | None = None
     static_delay_codec: str | None = None
     suggested_static_delay_ms: int | None = None
+    static_delay_server_seq: int = 0
     latency_suggestion_source: str = "unavailable"
     latency_suggestion_confidence: str = "none"
     latency_suggestion_explanation: str = ""
     latency_suggestion_revision: str | None = None
     latency_double_count_risk: bool = False
-    calibration_metronome_active: bool = False
+    delay_profile_mismatch: dict | None = None
+    warm_hold_seconds: int = 30
     reanchor_count: int = 0
     reanchor_count_session: int = 0
     reanchor_count_5m: int = 0
@@ -446,16 +520,29 @@ class DeviceStatus:
     adapter_recovery_stage: str = "idle"
     adapter_recovery_result: str | None = None
     adapter_recovery_failure_reason: str | None = None
+    a2dp_prewarm_state: str = "idle"
     battery_level: int | None = None
     group_name: str | None = None
     group_id: str | None = None
     connected_server_url: str | None = None
+    connected_server_name: str | None = None
+    connected_server_id: str | None = None
+    connected_server_host: str | None = None
+    connected_server_own: bool | None = None
+    refused_servers: list = field(default_factory=list)
     track_progress_ms: int | None = None
+    track_progress_updated_at: float | None = None
     track_duration_ms: int | None = None
+    seek_max_ms: int | None = None
     playback_speed: int | None = None
     current_album: str | None = None
     current_album_artist: str | None = None
     artwork_url: str | None = None
+    artwork_revision: str | None = None
+    artwork_mime: str | None = None
+    track_color: dict | None = None
+    multichannel_group: dict | None = None
+    server_client_name: str | None = None
     track_year: int | None = None
     track_number: int | None = None
     shuffle: bool | None = None
@@ -467,6 +554,9 @@ class DeviceStatus:
     bt_standby_since: str | None = None
     bt_waking: bool = False
     bt_power_save: bool = False
+    # Host-initiated sink suspends in gaps (read-only check; see
+    # ``services.audio.sink_suspend_policy``).  ``None`` until observed or probed.
+    host_sink_suspends: dict | None = None
     # v2.63.0-rc.2 — last observed BT signal strength (dBm) + capture
     # timestamp.  Currently populated only via the user-triggered scan
     # path (``bluetooth.bluez.DeviceInfo.rssi`` /
@@ -509,6 +599,7 @@ class DeviceStatus:
     # aiosendspin 9 dynamic PIN, shown while a pairing window is open.
     pairing_pin: str | None = None
     pairing_window_open: bool = False
+    pairing_abort_reason: str | None = None
     pairing_state: str = "disabled"
     # The client id the daemon says hello with (its identity key). Music
     # Assistant keys the player by it; the bridge's player_id is MAC-derived.
@@ -589,15 +680,12 @@ def _filter_duplicate_bluetooth_devices(devices: list[dict]) -> list[dict]:
 
 
 def _load_saved_device_volume(mac: str) -> int | None:
-    """Read LAST_VOLUMES from config so the UI has a volume before BT reconnects."""
-    try:
-        with config_lock, open(CONFIG_FILE) as config_file:
-            saved_config = json.load(config_file)
-        saved_volume = saved_config.get("LAST_VOLUMES", {}).get(mac)
-        if isinstance(saved_volume, int) and 0 <= saved_volume <= 100:
-            return saved_volume
-    except Exception as exc:
-        logger.debug("pre-fill saved volume failed: %s", exc)
+    """Read the saved volume so the UI has one before BT reconnects."""
+    from sendspin_bridge.config import load_player_state_for_mac
+
+    saved_volume = load_player_state_for_mac(mac).get("volume")
+    if isinstance(saved_volume, int) and 0 <= saved_volume <= 100:
+        return saved_volume
     return None
 
 
@@ -614,6 +702,21 @@ class SendspinClient:
     D-Bus callbacks all read/write status through this single gate.
     """
 
+    # Air sensor (switch on only): cached per-key host-side A2DP offset ``P`` (ms) stored in
+    # volatile ``PLAYER_STATE``, resent to every daemon that advertises ``accepts``. Class
+    # defaults so a client built without ``__init__`` behaves as "never subscribed".
+    air_host_offset_map: dict[str, dict[str, Any]] | None = None
+    delay_profiles_map: dict[str, dict[str, Any]] | None = None
+    _last_calibrated_profile: dict[str, Any] | None = None
+    _air_host_offset_seen: tuple[object, int] | None = None  # (daemon process, seq) last handled
+    _air_host_offset_writes: int = 0
+    _air_subscribed_to: Any | None = None
+    _air_subscribed_mac: str | None = None
+    _air_calibrated_proc: object | None = None
+    _air_calibrated_value: tuple[float | None, str | None, int | None, str | None] | None = None
+    _air_last_seen: dict[str, Any] | None = None  # codec/rate/adapter of the last daemon snapshot
+    _air_retired: bool = False
+
     def __init__(
         self,
         player_name: str,
@@ -629,6 +732,8 @@ class SendspinClient:
         keepalive_interval: int = 30,
         idle_disconnect_minutes: int = 0,
         idle_mode: str = "default",
+        warm_hold_seconds: int = 30,
+        start_in_standby: bool = False,
         power_save_delay_minutes: int = 1,
         keep_alive_method: str = "infrasound",
         required_lead_time_ms: int = 250,
@@ -638,15 +743,27 @@ class SendspinClient:
         static_delay_codec: str | None = None,
     ):
         self.player_name = player_name
+        # Set while this speaker plays the bridge's own Sendspin source (#563) instead of MA.
+        # The BlueZ transport last described in the log (one line per connect).
+        self._described_transport_path: str | None = None
+        # The speaker's reported A2DP Delay as last written to the log, so a
+        # report is logged when it appears or moves, not on every poll.
+        self._logged_transport_delay_ms: float | None = None
         self.server_host = server_host
         self.server_port = server_port
         self.bt_manager = bt_manager
         self.listen_port = listen_port  # port sendspin daemon listens on
         self.listen_host = listen_host  # explicit IP for WebSocket URL display (None = auto-detect)
         self.static_delay_ms = static_delay_ms  # per-device delay override (None = use env var)
+        # The daemon numbers each delay Music Assistant sets on it
+        # (``static_delay_server_seq``, from 1 per daemon process); the last
+        # number this client has taken over.
+        self._seen_server_delay_seq = 0
         self.preferred_format = preferred_format  # preferred audio format string (e.g. "flac:44100:16:2")
         self._effective_bridge = effective_bridge  # bridge instance label for MA device info
         self.idle_mode = idle_mode  # default | power_save | auto_disconnect | keep_alive
+        self.warm_hold_seconds = max(0, min(300, int(warm_hold_seconds)))
+        self.start_in_standby = bool(start_in_standby)
         self.keepalive_enabled = idle_mode == "keep_alive" or keepalive_enabled
         self.keepalive_interval = max(30, keepalive_interval)  # seconds between keepalive bursts
         # The burst loop, while keep_alive is on. Started and stopped with the
@@ -658,6 +775,9 @@ class SendspinClient:
         self.power_save_delay_minutes = max(0, power_save_delay_minutes)
         self.required_lead_time_ms = max(0, min(30000, int(required_lead_time_ms)))
         self.min_buffer_ms = max(0, min(30000, int(min_buffer_ms)))
+        self.measurement_mode: bool = False
+        self._measurement_mode_timer: asyncio.TimerHandle | None = None
+        self._a2dp_prewarm_task: asyncio.Task[None] | None = None
 
         # Status tracking
         self.status = DeviceStatus(
@@ -665,6 +785,7 @@ class SendspinClient:
             ip_address=listen_host or self.get_ip_address(),
             hostname=socket.gethostname(),
             idle_mode=idle_mode,
+            warm_hold_seconds=self.warm_hold_seconds,
             required_lead_time_ms=self.required_lead_time_ms,
             min_buffer_ms=self.min_buffer_ms,
             static_delay_ms=float(static_delay_ms or 0.0),
@@ -679,11 +800,31 @@ class SendspinClient:
         _mac = bt_manager.mac_address if bt_manager else None
         safe_id = "".join(c if c.isalnum() or c == "-" else "-" for c in player_name.lower()).strip("-")
         self._safe_id = safe_id
+        self.artwork_cache_dir: str = default_artwork_cache_dir()
         self.player_id: str = (
             _player_id_from_mac(_mac)
             if _mac
             else str(__import__("uuid").uuid5(__import__("uuid").NAMESPACE_DNS, player_name.lower()))
         )
+        # The player's id in the config (``players[].id``); set by
+        # ``activate_device``. Live reconfig finds the client by it.
+        self.config_id: str | None = None
+        # ``players[].backend.type``.  A pulse_sink client has no Bluetooth
+        # manager and plays only to ``bluetooth_sink_name``, its matched sink.
+        self.backend_type: str = BLUETOOTH
+        # ``pa`` sets the sink's own level; ``sendspin`` scales the stream and
+        # leaves the sink (possibly shared with other software) alone.
+        self.volume_controller: str = "pa"
+        # A pulse_sink player's stored identifiers and sink name (``backend.match``
+        # / ``backend.sink``), used to find its output again after an unplug.
+        self.sink_match: dict[str, Any] = {}
+        # ``PULSE_SINK_RESET_ON_START``: suspend and resume the output once,
+        # before the first daemon start, to wake a card that came up stuck.
+        self.reset_output_on_start: bool = False
+        self.configured_sink: str | None = None
+        self._output_monitor: Any | None = None
+        self._output_lock: asyncio.Lock | None = None
+        self._output_tasks: set[asyncio.Future[None]] = set()
         self.bt_management_enabled: bool = True
         self._bt_management_seq: int = 0
         self._bt_release_lock = threading.Lock()
@@ -695,7 +836,6 @@ class SendspinClient:
         self._stderr_task: asyncio.Task | None = None  # stderr reader task
         self._monitor_task: asyncio.Task | None = None
         self._ma_reconnect_task: asyncio.Task | None = None
-        self._calibration_metronome: CalibrationMetronome | None = None
         self._supervisor = DaemonSupervisor()
         self._start_sendspin_lock: asyncio.Lock | None = None  # set in run(), guards concurrent starts
         self._start_sendspin_requests = 0
@@ -709,7 +849,7 @@ class SendspinClient:
             logger_=logger,
             allowed_keys=_IPC_ALLOWED_KEYS,
         )
-        self._command_service = SubprocessCommandService(logger_=logger)
+        self._ipc_transport = SubprocessIpcAdapter(logger_=logger)
         self._pending_reconnect_unmute_sync = False
         self._unmute_sync_in_flight = False
         self._sink_mute_watchdog_task: asyncio.Task | concurrent.futures.Future | None = None
@@ -730,6 +870,13 @@ class SendspinClient:
         self._idle_timer_task: asyncio.Task | concurrent.futures.Future | None = None
         self._power_save_timer_task: asyncio.Task | concurrent.futures.Future | None = None
         self._sink_monitor: object | None = None  # set by main() after SinkMonitor.start()
+        # Monotonic time of the last time *we* suspended our own sink (power save, output
+        # reset); a host suspend observed right after it is ours, not the host's.
+        self._suspend_requested_at: float | None = None
+        self._suspend_observer = SuspendObserver()
+        self._suspend_policy: SuspendPolicy | None = None
+        self._suspend_listener_attached = False
+        self._suspend_warned = False
         self._bind_failures: int = 0  # consecutive failures of find_available_bind_port
         # Ring of recent daemon spawns/exits.  Populated on spawn (entry created)
         # and on death (exit fields filled).  Used for the diagnostics report
@@ -741,6 +888,7 @@ class SendspinClient:
         # ``unexpected=False`` and suppress the user-facing "daemon exited"
         # banner.  Cleared after the death is processed.
         self._explicit_stop_pending: bool = False
+        self._air_lock = threading.Lock()
 
     @property
     def _playing_since(self) -> float | None:
@@ -786,6 +934,7 @@ class SendspinClient:
         and D-Bus callback thread. Callbacks are invoked OUTSIDE the lock to avoid deadlocks.
         """
         recorded_events: list[dict[str, object]] = []
+        mpris_snapshot: dict[str, object] | None = None
         release_reconnected_event: dict[str, Any] | None = None
         updates = dict(updates)
         if "artwork_url" in updates:
@@ -816,6 +965,16 @@ class SendspinClient:
                 now=time.monotonic(),
             )
             self.status.update(updates)
+            if updates.keys() & {
+                "playing",
+                "current_track",
+                "current_artist",
+                "current_album",
+                "artwork_url",
+                "track_duration_ms",
+                "volume",
+            }:
+                mpris_snapshot = self.status.copy()
             if updates.get("timing_sampled_at"):
                 self._timing_history.append(
                     {
@@ -832,14 +991,14 @@ class SendspinClient:
                 )
             recorded_events = self._build_status_events(previous, self.status.copy(), updates)
         for event in recorded_events:
-            _state.publish_device_event(
+            device_events.publish_device_event(
                 self._event_device_id(),
                 str(event["event_type"]),
                 level=str(event["level"]),
                 message=str(event["message"]),
                 details=event["details"] if isinstance(event["details"], dict) else None,
             )
-        _state.notify_status_changed()
+        bridge_runtime_state.notify_status_changed()
         if release_reconnected_event is not None:
             self._publish_bt_release_internal_event("bt-release-updated", release_reconnected_event)
         # ── Idle disconnect timer ─────────────────────────────────────
@@ -864,6 +1023,264 @@ class SendspinClient:
         # ── Sink mute watchdog ────────────────────────────────────────
         if "sink_muted" in updates:
             self._apply_idle_actions(self._idle_machine.on_sink_mute_change(IdlePlaybackState.from_status(self.status)))
+        if "playout" in updates:
+            self._take_air_host_offset(updates["playout"])
+        if mpris_snapshot is not None:
+            self._sync_mpris_status(mpris_snapshot, sync_volume=("volume" in updates))
+        self.sync_air_subscription()
+
+    def _sync_mpris_status(self, snapshot: dict[str, object], *, sync_volume: bool = False) -> None:
+        """Schedule AVRCP/MPRIS property sync from native Sendspin status."""
+        mac = getattr(self.bt_manager, "mac_address", None) if self.bt_manager is not None else None
+        if not mac:
+            return
+        try:
+            from sendspin_bridge.services.audio.mpris_player import get_registry, sync_status_to_mpris
+
+            reg = get_registry()
+            if reg.get(mac) is None:
+                return
+            coro = sync_status_to_mpris(mac, snapshot, reg, sync_volume=sync_volume)
+            try:
+                loop = asyncio.get_running_loop()
+            except RuntimeError:
+                main_loop = bridge_runtime_state.get_main_loop()
+                if main_loop is not None and main_loop.is_running():
+                    asyncio.run_coroutine_threadsafe(coro, main_loop)
+                else:
+                    coro.close()
+                return
+            loop.create_task(coro)
+        except Exception as exc:
+            logger.debug("[%s] Failed to schedule MPRIS status sync: %s", self.player_name, exc)
+
+    # ── Air sensor subscription ──────────────────────────────────────────
+
+    def _air_wanted(self) -> bool:
+        """Subscribed while the daemon advertises v1, the speaker is connected, managed, awake."""
+        mac = getattr(self.bt_manager, "mac_address", None) if self.bt_manager is not None else None
+        return bool(
+            not self._air_retired
+            and mac
+            and self.bt_management_enabled
+            and self.status.get("bluetooth_connected")
+            and not self.status.get("bt_standby")
+            and self.is_running()
+            and AIR_ENVELOPE_VERSION in self.air_accepts
+        )
+
+    def sync_air_subscription(self) -> None:
+        """Follow the edges of the subscription conditions (any thread; cheap with the switch off)."""
+        self._remember_air_source()
+        service = get_air_sensor_service()
+        if service is None and self._air_subscribed_to is None:
+            return
+        with self._air_lock:
+            want = service is not None and self._air_wanted()
+            current = self._air_subscribed_to
+            if current is not None and (not want or current is not service):
+                current.unsubscribe(self._air_subscribed_mac or "")
+                self._air_subscribed_to = self._air_subscribed_mac = None
+            if want and self._air_subscribed_to is None and service is not None:
+                mac = str(self.bt_manager.mac_address).upper()  # type: ignore[union-attr]
+                service.subscribe(mac)
+                self._air_subscribed_to, self._air_subscribed_mac = service, mac
+        if service is None:
+            return
+        if self._air_calibration_current():
+            return
+        try:
+            running = asyncio.get_running_loop()
+        except RuntimeError:
+            running = None
+        if running is service.loop:
+            self._send_air_calibration_once()
+        else:
+            # Writes to the daemon's stdin happen on the loop only.
+            with contextlib.suppress(RuntimeError):
+                service.loop.call_soon_threadsafe(self._send_air_calibration_once)
+
+    def _remember_air_source(self) -> None:
+        """Keep the codec, SBC rate and adapter of the daemon's snapshot past a respawn."""
+        info = self.status.get("air_sensor")
+        if not isinstance(info, dict):
+            return
+        seen = dict(self._air_last_seen or {})
+        for key in ("codec", "rate", "adapter"):
+            if info.get(key) is not None:
+                seen[key] = info[key]
+        self._air_last_seen = seen
+
+    def _air_calibration_key(self) -> tuple[str | None, int | None, str | None]:
+        """(codec, SBC rate, adapter MAC) the speaker plays with now, as far as known.
+
+        The daemon's snapshot first, then the last one seen (a respawn), then the connection
+        (``bt_codec_name``, the adapter the speaker is connected through); the rate only
+        comes from a daemon.
+        """
+        info = self.status.get("air_sensor")
+        current: dict[str, Any] = info if isinstance(info, dict) else {}
+        seen = self._air_last_seen or {}
+
+        def pick(key: str) -> Any:
+            value = current.get(key)
+            return value if value is not None else seen.get(key)
+
+        codec = pick("codec")
+        if not isinstance(codec, str) or not codec:
+            name = self.status.get("bt_codec_name")
+            codec = name if isinstance(name, str) and name else None
+        rate = pick("rate")
+        adapter = normalize_mac(pick("adapter"))
+        if not adapter and self.bt_manager is not None:
+            adapter = normalize_mac(getattr(self.bt_manager, "effective_adapter_mac", None))
+        return (
+            codec.lower() if codec else None,
+            rate if isinstance(rate, int) and not isinstance(rate, bool) else None,
+            adapter or None,
+        )
+
+    def _calibrated_profile_snapshot(self) -> dict[str, Any] | None:
+        if isinstance(self._last_calibrated_profile, dict):
+            return self._last_calibrated_profile
+        if not self.delay_profiles_map:
+            return None
+        current_delay = self.status.get("static_delay_ms")
+        current_codec = self.status.get("static_delay_codec")
+        norm_codec = current_codec.strip().lower() if isinstance(current_codec, str) and current_codec.strip() else None
+        candidates = list(self.delay_profiles_map.values())
+        if isinstance(current_delay, (int, float)) and not isinstance(current_delay, bool):
+            by_delay = [
+                p for p in candidates if round(float(p.get("static_delay_ms", -1))) == round(float(current_delay))
+            ]
+            if norm_codec:
+                by_codec = [p for p in by_delay if p.get("codec") == norm_codec]
+                if by_codec:
+                    by_delay = by_codec
+            if by_delay:
+                candidates = by_delay
+        elif norm_codec:
+            by_codec = [p for p in candidates if p.get("codec") == norm_codec]
+            if by_codec:
+                candidates = by_codec
+        if not candidates:
+            return None
+        candidates.sort(key=lambda entry: str(entry.get("updated_at") or ""), reverse=True)
+        return candidates[0]
+
+    def _resolve_air_host_target(self) -> tuple[float | None, str | None, int | None, str | None]:
+        """Cached host-side A2DP offset ``P`` (ms) and key for the active codec/rate/adapter."""
+        codec, rate, adapter = self._air_calibration_key()
+        if not self.air_host_offset_map:
+            return None, codec, rate, adapter
+        offset = resolve_air_host_offset({"air_host_offset": self.air_host_offset_map}, codec, rate, adapter)
+        return offset, codec, rate, adapter
+
+    def _air_calibration_current(self) -> bool:
+        """Whether the running daemon already has the current host-offset seed."""
+        proc = self._daemon_proc
+        return (
+            proc is not None
+            and proc is self._air_calibrated_proc
+            and self._resolve_air_host_target() == self._air_calibrated_value
+        )
+
+    def _send_air_calibration_once(self) -> None:
+        """Loop only: push cached host-offset seed to every daemon advertising ``accepts``."""
+        proc = self._daemon_proc
+        if not self.is_running() or AIR_ENVELOPE_VERSION not in self.air_accepts or self._air_retired:
+            self._air_calibrated_proc = None
+            return
+        target = self._resolve_air_host_target()
+        if proc is self._air_calibrated_proc and target == self._air_calibrated_value:
+            return
+        changed = target != self._air_calibrated_value
+        offset_ms, codec, rate, adapter = target
+        if self.send_air_command(SetAirHostOffset(offset_ms=offset_ms, codec=codec, rate=rate, adapter=adapter)):
+            self._air_calibrated_proc, self._air_calibrated_value = proc, target
+            if changed:
+                logger.info(
+                    "[%s] Air host-offset seed applied: %s (codec %s, rate %s, adapter %s)",
+                    self.player_name,
+                    "none" if offset_ms is None else f"{offset_ms:+.1f} ms",
+                    codec,
+                    rate,
+                    adapter,
+                )
+
+    def _take_air_host_offset(self, playout: object) -> None:
+        """Persist one clean-start host-offset sample from ``playout.air_host_offset``."""
+        sample = playout.get("air_host_offset") if isinstance(playout, dict) else None
+        proc = self._daemon_proc
+        if not isinstance(sample, dict) or self._air_retired or proc is None:
+            return
+        seq = sample.get("seq")
+        if not isinstance(seq, int) or isinstance(seq, bool):
+            return
+        parsed = None
+        with self._air_lock:
+            seen = self._air_host_offset_seen
+            if seen is not None and seen[0] is proc and seen[1] == seq:
+                return
+            self._air_host_offset_seen = (proc, seq)
+            parsed = self._valid_air_host_offset_sample(sample)
+            if parsed is not None:
+                key, offset_ms = parsed
+                try:
+                    self.air_host_offset_map = record_air_host_offset(
+                        self.air_host_offset_map,
+                        key,
+                        offset_ms,
+                        datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    )
+                except Exception as exc:
+                    logger.debug(
+                        "[%s] Air host-offset sample not usable: %s (%r)",
+                        self.player_name,
+                        type(exc).__name__,
+                        sample,
+                    )
+                    return
+        if parsed is None:
+            logger.debug("[%s] Ignoring invalid air host-offset sample: %r", self.player_name, sample)
+            return
+        key, offset_ms = parsed
+        owner_id = self.config_id or self.player_id
+        if owner_id:
+            self._air_host_offset_writes += 1
+            self._schedule_persist(
+                f"air_host_offset:{self._air_host_offset_writes}",
+                lambda pid, val: save_air_host_offset_sample(pid, key, val),
+                owner_id,
+                offset_ms,
+            )
+        logger.info(
+            "[%s] Recorded air host-offset sample %+.1f ms (codec %s, rate %s, adapter %s)",
+            self.player_name,
+            offset_ms,
+            *key,
+        )
+
+    @staticmethod
+    def _valid_air_host_offset_sample(sample: dict) -> tuple[tuple[str, int, str], float] | None:
+        """``(key, offset_ms)`` of a valid clean-start host-offset sample, else ``None``."""
+        codec, rate, adapter = sample.get("codec"), sample.get("rate"), normalize_mac(sample.get("adapter"))
+        if not isinstance(codec, str) or not codec.strip() or not adapter:
+            return None
+        if not isinstance(rate, int) or isinstance(rate, bool) or rate <= 0:
+            return None
+        value = sample.get("offset_ms")
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value):
+            return None
+        offset_ms = float(value)
+        if not -300.0 <= offset_ms <= 300.0:
+            return None
+        return (codec.strip().lower(), rate, adapter), offset_ms
+
+    def retire_air_subscription(self) -> None:
+        """The player was removed: unsubscribe now and never again (late daemon status included)."""
+        self._air_retired = True
+        self.sync_air_subscription()
 
     # ── Idle disconnect timer ────────────────────────────────────────────
 
@@ -1046,7 +1463,9 @@ class SendspinClient:
             return
         from sendspin_bridge.services.audio.pulse import asuspend_sink
 
+        self._mark_suspend_requested()
         ok = await asuspend_sink(sink, True)
+        self._mark_suspend_requested()
         if ok:
             self._update_status({"bt_power_save": True})
             logger.info("[%s] Entered power-save (PA sink suspended)", self.player_name)
@@ -1069,6 +1488,63 @@ class SendspinClient:
             logger.info("[%s] Exited power-save (PA sink resumed)", self.player_name)
         else:
             logger.warning("[%s] Failed to resume PA sink from power-save", self.player_name)
+
+    # ---- Host sink-suspend check (read-only) ----
+
+    _OWN_SUSPEND_WINDOW_S = 2.0
+
+    def _mark_suspend_requested(self, now: float | None = None) -> None:
+        """Remember that the bridge itself is suspending (or just suspended) its sink."""
+        self._suspend_requested_at = time.monotonic() if now is None else now
+
+    def _bridge_requested_suspend(self, now: float | None = None) -> bool:
+        at = self._suspend_requested_at
+        if at is None:
+            return False
+        return ((time.monotonic() if now is None else now) - at) <= self._OWN_SUSPEND_WINDOW_S
+
+    def _on_sink_state_change(self, mac: str, old: str | None, new: str, sink_name: str) -> None:
+        """SinkMonitor listener: record a host-initiated suspend of this speaker's sink."""
+        own = self.bt_manager.mac_address if self.bt_manager else None
+        if not own or str(own).upper() != str(mac).upper():
+            return
+        bridge_requested = bool(
+            self.status.get("bt_power_save") or self.status.get("bt_standby") or self._bridge_requested_suspend()
+        )
+        self._suspend_observer.on_state(
+            old, new, bridge_requested=bridge_requested, connected=bool(self.status.get("bluetooth_connected"))
+        )
+        self._publish_host_sink_suspends()
+
+    def set_suspend_policy(self, policy: SuspendPolicy | None) -> None:
+        """The orchestrator's latest static probe of the host's suspend policy."""
+        self._suspend_policy = policy
+        self._publish_host_sink_suspends()
+
+    def _publish_host_sink_suspends(self) -> None:
+        if self.backend_type != BLUETOOTH:
+            return
+        snapshot = self._suspend_observer.snapshot(self._suspend_policy)
+        if snapshot != self.status.get("host_sink_suspends"):
+            warn = bool(snapshot and snapshot.get("warn"))
+            if warn and not self._suspend_warned:
+                logger.info(
+                    "[%s] The host suspends the Bluetooth sink in gaps (%s); see the Bluetooth sink suspend docs",
+                    self.player_name,
+                    (snapshot or {}).get("reason"),
+                )
+            self._suspend_warned = warn
+            self._update_status({"host_sink_suspends": snapshot})
+
+    def _attach_suspend_listener(self, monitor: object | None) -> None:
+        add = getattr(monitor, "add_state_listener", None)
+        if add is None or self._suspend_listener_attached or self.backend_type != BLUETOOTH:
+            return
+        self._suspend_listener_attached = True
+        add(self._on_sink_state_change)
+        cached = last_suspend_policy()
+        if cached is not None and self._suspend_policy is None:
+            self.set_suspend_policy(cached)
 
     # ---- Sink mute watchdog (safety net) ----
 
@@ -1160,21 +1636,180 @@ class SendspinClient:
         finally:
             lease.release()
 
-    async def _enter_standby(self) -> None:
-        """Disconnect BT and park daemon on null sink to let the speaker save power.
+    # ── Local output (pulse_sink): unplug, replug, rename ────────────────
+
+    def follow_output(self, monitor: Any) -> None:
+        """Have *monitor* report this pulse_sink player's output going and coming back."""
+        self._output_monitor = monitor
+        self._sink_monitor = monitor
+        monitor.register_presence(
+            self.player_id,
+            self.sink_match,
+            self.configured_sink,
+            self._on_output_present,
+            self._on_output_absent,
+            current_sink=self.bluetooth_sink_name,
+            on_active=self._on_sink_active,
+            on_idle=self._on_sink_idle,
+            owner=self,
+        )
+
+    def stop_following_output(self) -> None:
+        monitor = self._output_monitor
+        if monitor is not None:
+            monitor.unregister_presence(self.player_id, owner=self)
+
+    def _on_output_absent(self) -> None:
+        self._schedule_output_change(self._output_lost())
+
+    def _on_output_present(self, sink_name: str) -> None:
+        self._schedule_output_change(self._output_found(sink_name))
+
+    def _schedule_output_change(self, coro: Any) -> None:
+        try:
+            task: asyncio.Future[None] = asyncio.get_running_loop().create_task(coro)
+        except RuntimeError:
+            schedule_on_bridge_loop(coro, description="audio output change")
+            return
+        self._output_tasks.add(task)
+        task.add_done_callback(self._output_tasks.discard)
+        task.add_done_callback(self._log_output_change_failure)
+
+    def _log_output_change_failure(self, task: asyncio.Future[None]) -> None:
+        """Nobody awaits an output change: its failure would only surface at garbage collection."""
+        if task.cancelled():
+            return
+        exc = task.exception()
+        if exc is not None:
+            logger.error("[%s] Audio output change failed", self.player_name, exc_info=exc)
+
+    def _output_change_lock(self) -> asyncio.Lock:
+        if self._output_lock is None:
+            self._output_lock = asyncio.Lock()
+        return self._output_lock
+
+    async def _output_lost(self) -> None:
+        """The output was unplugged: park the daemon on the standby null sink.
+
+        Nothing may play to another output meanwhile, so the only move target
+        is the bridge's own null sink; without it the daemon is stopped.
+        """
+        async with self._output_change_lock():
+            daemon_pid = self._daemon_proc.pid if self.is_running() and self._daemon_proc else None
+            self._mark_output_missing("sink_missing")
+            if not daemon_pid:
+                return
+            from sendspin_bridge.services.audio import pulse
+
+            if not await pulse.aensure_null_sink():
+                logger.warning("[%s] No standby sink — stopping the player until its output is back", self.player_name)
+                await self.stop_sendspin()
+                return
+            try:
+                await self.send_command(SetStandby(sink=pulse.STANDBY_SINK_NAME))
+                await self.send_available(False)
+            except IPCError as exc:
+                logger.debug("[%s] set_standby IPC failed (daemon may have exited): %s", self.player_name, exc)
+            moved = await pulse.amove_pid_sink_inputs(daemon_pid, pulse.STANDBY_SINK_NAME)
+            logger.info("[%s] Output unplugged — moved %d stream(s) to the standby sink", self.player_name, moved)
+
+    async def _output_found(self, sink_name: str) -> None:
+        """The output is back (possibly renamed): play to it again, or start the player."""
+        async with self._output_change_lock():
+            if not self.running:
+                return
+            was_missing = bool(self.status.get("sink_missing"))
+            await self._adopt_output(sink_name, method=None)
+            daemon = self._daemon_proc if self.is_running() else None
+            if daemon is not None:
+                from sendspin_bridge.services.audio import pulse
+
+                try:
+                    await self.send_command(SetStandby(sink=sink_name))
+                    await self.send_available(True)
+                except IPCError as exc:
+                    logger.debug("[%s] set_standby IPC failed: %s", self.player_name, exc)
+                moved = await pulse.amove_pid_sink_inputs(daemon.pid, sink_name)
+                logger.info("[%s] Output back as %s — moved %d stream(s)", self.player_name, sink_name, moved)
+            if was_missing:
+                device_events.publish_device_event(
+                    self._event_device_id(),
+                    DeviceEventType.SINK_RESTORED,
+                    message=f"Audio output is back: {sink_name}",
+                    details={"sink": sink_name},
+                )
+        if daemon is None:
+            # Outside the lock: the spawn takes it to read the sink it plays to.
+            await self.start_sendspin()
+
+    async def _adopt_output(self, sink_name: str, *, method: str | None) -> None:
+        """Play to *sink_name* from now on; a new name is saved to the config."""
+        self.bluetooth_sink_name = sink_name
+        self._update_status(
+            {"audio_sink": sink_name, "sink_missing": False, "sink_match_status": "ok"},
+        )
+        if sink_name == self.configured_sink:
+            return
+        from sendspin_bridge.services.bluetooth.device_activation import record_rematched_sink
+
+        previous = self.configured_sink
+        self.configured_sink = sink_name
+        if self._output_monitor is not None:
+            self._output_monitor.set_presence_stored_name(self.player_id, sink_name)
+        # A config write: off the loop that serves every player's IPC.
+        await asyncio.get_running_loop().run_in_executor(
+            None, record_rematched_sink, self.player_id, previous, sink_name, method
+        )
+
+    def _mark_output_missing(self, match_status: str) -> None:
+        """No output to play to: never start, and say so once if it was there."""
+        was_present = self.bluetooth_sink_name is not None
+        self.bluetooth_sink_name = None
+        self._update_status({"sink_missing": True, "sink_match_status": match_status, "bt_power_save": False})
+        if was_present:
+            device_events.publish_device_event(
+                self._event_device_id(),
+                DeviceEventType.SINK_LOST,
+                level="warning",
+                message="Audio output unplugged — the player waits on the standby sink",
+                details={"sink": self.configured_sink, "status": match_status},
+            )
+
+    async def _rematch_output(self) -> None:
+        """Before a (re)start: find the output again rather than trust a stale name."""
+        monitor = self._output_monitor
+        if monitor is None or not monitor.has_presence(self.player_id):
+            return
+        from sendspin_bridge.services.audio.sink_inventory import SinkInventoryUnavailable
+
+        try:
+            found = await monitor.rematch(self.player_id)
+        except SinkInventoryUnavailable as exc:
+            # PulseAudio is unreachable — so is any other output; keep the name.
+            logger.debug("[%s] Could not re-read the audio outputs: %s", self.player_name, exc)
+            return
+        if found.status == "ok" and found.sink is not None:
+            await self._adopt_output(found.sink.name, method=found.method)
+        else:
+            self._mark_output_missing(found.status)
+
+    async def _enter_standby(self, *, reason: str = "idle_timeout", disconnect_bt: bool = True) -> None:
+        """Disconnect BT (optionally) and park daemon on null sink to let the speaker save power.
 
         Phase 2 behavior: daemon stays alive on a PA null sink so the player
         remains visible in MA.  When MA sends play, the bridge auto-reconnects BT.
         """
         if self.status.get("bt_standby"):
             return
-        self._update_status(
-            {
-                "bt_standby": True,
-                "bt_standby_since": datetime.now(tz=UTC).isoformat(),
-                "bt_released_by": "idle_timeout",
-            }
-        )
+        status_updates: dict[str, Any] = {
+            "bt_standby": True,
+            "bt_standby_since": datetime.now(tz=UTC).isoformat(),
+            "bt_released_by": reason,
+        }
+        if reason == "unexpected_disconnect":
+            status_updates["reconnecting"] = False
+            status_updates["reconnect_attempt"] = 0
+        self._update_status(status_updates)
         # Move daemon streams to null sink instead of killing daemon
         daemon_pid = self._daemon_proc.pid if self._daemon_proc else None
         if daemon_pid:
@@ -1183,7 +1818,7 @@ class SendspinClient:
             if await aensure_null_sink():
                 # Redirect PULSE_SINK so new streams go to null sink (not missing BT sink)
                 try:
-                    await self._send_subprocess_command(SetStandby(sink=STANDBY_SINK_NAME))
+                    await self.send_command(SetStandby(sink=STANDBY_SINK_NAME))
                 except IPCError as exc:
                     logger.debug("[%s] set_standby IPC failed (daemon may have exited): %s", self.player_name, exc)
                 moved = await amove_pid_sink_inputs(daemon_pid, STANDBY_SINK_NAME)
@@ -1192,17 +1827,72 @@ class SendspinClient:
                 logger.warning("[%s] Could not create null sink — falling back to daemon stop", self.player_name)
                 await self.stop_sendspin()
 
-        # Disconnect BT to save speaker battery
-        await self._disconnect_bt_for_standby()
-        _state.publish_device_event(
+        # Disconnect BT to save speaker battery (skip when already disconnected)
+        if disconnect_bt:
+            await self._disconnect_bt_for_standby()
+        event_msg = (
+            "Speaker entered standby after unexpected disconnect"
+            if reason == "unexpected_disconnect"
+            else "Speaker entered standby after idle timeout"
+        )
+        device_events.publish_device_event(
             self._event_device_id(),
             DeviceEventType.BLUETOOTH_STANDBY_ENTERED,
-            message="Speaker entered standby after idle timeout",
-            details={"idle_minutes": self.idle_disconnect_minutes},
+            message=event_msg,
+            details={"idle_minutes": self.idle_disconnect_minutes, "reason": reason},
         )
-        logger.info("[%s] Entered standby (BT disconnected, daemon on null sink)", self.player_name)
+        logger.info("[%s] Entered standby (reason=%s, daemon on null sink)", self.player_name, reason)
 
-    async def _wake_from_standby(self) -> None:
+    async def enter_standby_on_disconnect(self) -> bool:
+        """Park an ``auto_disconnect`` speaker in standby after an unexpected BT drop (#608).
+
+        Returns True when the daemon is parked on the null sink so ``bt_monitor``
+        skips reconnect polling and daemon teardown.
+        """
+        if getattr(self, "idle_mode", "default") != "auto_disconnect":
+            return False
+        if self.status.get("bt_standby") or self.status.get("bt_waking"):
+            return False
+        if not self.is_subprocess_running():
+            return False
+        if not self.status.get("group_id"):
+            await self.send_command(Pause(), best_effort=True)
+            await asyncio.sleep(0.2)
+        await self._enter_standby(reason="unexpected_disconnect", disconnect_bt=False)
+        return bool(self.status.get("bt_standby") and self.is_subprocess_running())
+
+    async def _start_in_standby(self) -> bool:
+        """Park a Bluetooth speaker on the null sink at bridge startup (#578).
+
+        Returns True when the player was started in standby and the initial BT
+        connect should be skipped until Music Assistant starts playback.
+        """
+        from sendspin_bridge.services.audio.pulse import aensure_null_sink
+
+        if not await aensure_null_sink():
+            logger.warning(
+                "[%s] Could not create null sink for start_in_standby — falling back to normal startup connect",
+                self.player_name,
+            )
+            return False
+        self._update_status(
+            {
+                "bt_standby": True,
+                "bt_standby_since": datetime.now(tz=UTC).isoformat(),
+                "bt_released_by": "startup_standby",
+            }
+        )
+        await self.start_sendspin()
+        device_events.publish_device_event(
+            self._event_device_id(),
+            DeviceEventType.BLUETOOTH_STANDBY_ENTERED,
+            message="Speaker started in standby",
+            details={"reason": "startup_standby"},
+        )
+        logger.info("[%s] Started in standby (BT not connected, daemon on null sink)", self.player_name)
+        return True
+
+    async def wake_from_standby(self) -> None:
         """Begin BT reconnect while keeping daemon alive on null sink.
 
         Sets ``bt_waking=True`` so bt_monitor reconnects BT without killing
@@ -1226,7 +1916,7 @@ class SendspinClient:
             self.bt_manager.signal_standby_wake()
             # Kick off BT connect directly — don't wait for bt_monitor's loop.
             await self._connect_bt_for_wake()
-        _state.publish_device_event(
+        device_events.publish_device_event(
             self._event_device_id(),
             DeviceEventType.BLUETOOTH_STANDBY_EXITED,
             message="Speaker waking from standby",
@@ -1243,7 +1933,7 @@ class SendspinClient:
         if not self.status.get("bt_standby") or self.status.get("bt_waking"):
             return
         logger.info("[%s] Play detected during standby — auto-waking", self.player_name)
-        await self._wake_from_standby()
+        await self.wake_from_standby()
 
     async def _reroute_to_bt_sink(self) -> bool:
         """After BT reconnect, move streams from null sink to the BT sink and reanchor.
@@ -1261,7 +1951,7 @@ class SendspinClient:
 
         # Restore PULSE_SINK to BT sink before rerouting so future streams target it
         try:
-            await self._send_subprocess_command(SetStandby())
+            await self.send_command(SetStandby())
         except IPCError as exc:
             logger.debug("[%s] set_standby clear IPC failed: %s", self.player_name, exc)
         moved = await amove_pid_sink_inputs(daemon_pid, self.bluetooth_sink_name)
@@ -1282,7 +1972,7 @@ class SendspinClient:
         if moved > 0:
             logger.info("[%s] Rerouted %d stream(s) to BT sink %s", self.player_name, moved, self.bluetooth_sink_name)
             try:
-                await self._send_subprocess_command(Reconnect(delay_s=1.0))
+                await self.send_command(Reconnect(delay_s=1.0))
             except IPCError as exc:
                 logger.debug("[%s] reanchor IPC failed after wake: %s", self.player_name, exc)
             else:
@@ -1294,7 +1984,7 @@ class SendspinClient:
         # subprocess restart because it skips process spawn + mDNS registration.
         logger.info("[%s] No streams to reroute — sending MA reconnect to daemon", self.player_name)
         try:
-            await self._send_subprocess_command(Reconnect(delay_s=0.5))
+            await self.send_command(Reconnect(delay_s=0.5))
         except IPCError as exc:
             logger.debug("[%s] MA reconnect IPC failed: %s", self.player_name, exc)
         return True
@@ -1367,17 +2057,21 @@ class SendspinClient:
         """Start the daemon subprocess (BluetoothManagerHost protocol)."""
         await self.start_sendspin()
 
-    async def send_subprocess_command(self, cmd: dict) -> None:
-        """Send command to daemon stdin (BluetoothManagerHost protocol).
+    async def send_command(self, cmd: Command, *, best_effort: bool = False) -> None:
+        """Send a typed :class:`Command` to the daemon subprocess stdin.
 
-        Best-effort: IPC errors are logged at DEBUG and swallowed so BT-monitor
-        callers (``services/bluetooth/monitor.py``) don't crash their tasks
-        when a daemon happens to be exiting concurrently.
+        By default (``best_effort=False``), write/drain failures on a live
+        subprocess raise :class:`IPCError` so transactional callers can avoid
+        committing inconsistent parent state. Callers in background monitor
+        loops pass ``best_effort=True`` so concurrent daemon shutdown does not
+        crash their tasks.
         """
         try:
-            await self._send_subprocess_command(cmd)
+            await self._ipc_transport.send(self._daemon_proc, cmd)
         except IPCError as exc:
-            logger.debug("[%s] %s IPC failed: %s", self.player_name, cmd.get("cmd"), exc)
+            if not best_effort:
+                raise
+            logger.debug("[%s] %s IPC failed: %s", self.player_name, type(cmd).__name__, exc)
 
     def get_subprocess_pid(self) -> int | None:
         """Return daemon subprocess PID if alive (BluetoothManagerHost protocol)."""
@@ -1425,6 +2119,7 @@ class SendspinClient:
                                 "bluetooth_connected_at": datetime.now(tz=UTC).isoformat(),
                             }
                         )
+                    self._sync_bt_profile_status()
 
                 # Check daemon subprocess health
                 if self._daemon_proc is not None:
@@ -1457,6 +2152,8 @@ class SendspinClient:
                         status_updates: dict[str, Any] = {
                             "server_connected": False,
                             "connected": False,
+                            # The sensor belonged to the daemon that exited.
+                            "air_sensor": None,
                             "group_name": None,
                             "group_id": None,
                             "pairing_pin": None,
@@ -1566,8 +2263,28 @@ class SendspinClient:
         """Restart subprocess to recover from zombie playback."""
         await self._restart_daemon(settle_s=1.0)
 
+    def _headset_owns_link(self) -> bool:
+        """Whether the Source feed owns this link: a Microphone hand-off is under way or stuck."""
+        from sendspin_bridge.services.bluetooth.headset import owns_link
+
+        mac = getattr(getattr(self, "bt_manager", None), "mac_address", None)
+        return isinstance(mac, str) and owns_link(mac)
+
     async def start_sendspin(self) -> None:
         """Start the sendspin daemon as an isolated subprocess with PULSE_SINK routing."""
+        from sendspin_bridge.services.bluetooth.headset import get_headset_profiles
+
+        mac = getattr(getattr(self, "bt_manager", None), "mac_address", None)
+        if isinstance(mac, str) and mac:
+            if self._headset_owns_link():
+                return
+            async with get_headset_profiles().player_start(mac) as allowed:
+                if allowed:
+                    await self._start_sendspin_owned()
+            return
+        await self._start_sendspin_owned()
+
+    async def _start_sendspin_owned(self) -> None:
         lock = self._start_sendspin_lock
         if lock is None:
             await self._start_sendspin_inner()
@@ -1581,8 +2298,78 @@ class SendspinClient:
                 self._start_sendspin_processed = self._start_sendspin_requests
                 await self._start_sendspin_inner()
 
+    def _config_entry(self, config: dict) -> dict:
+        """This player's entry in *config*'s ``players`` (empty when it has none)."""
+        entry = find_player_by_id(config, self.config_id) if self.config_id else None
+        mac = getattr(self.bt_manager, "mac_address", None)
+        if entry is None and isinstance(mac, str) and mac:
+            entry = find_player_by_mac(config, mac)
+        return entry or {}
+
+    async def _resolve_own_server(self) -> OwnServer | None:
+        """The Music Assistant this bridge belongs to, as far as its configuration says."""
+        config = load_config()
+        if not config.get("SENDSPIN_OWN_SERVER_ONLY", True):
+            return None
+        from sendspin_bridge.services.music_assistant.ma_runtime_state import get_ma_api_credentials
+
+        try:
+            return await resolve_own_server(
+                sendspin_server=self.server_host,
+                ma_api_urls=[config.get("MA_API_URL"), get_ma_api_credentials()[0]],
+            )
+        except Exception as exc:
+            logger.debug("[%s] Could not work out the bridge's Music Assistant: %s", self.player_name, exc)
+            return None
+
+    def _sync_bt_profile_status(self) -> None:
+        """Copy the Bluetooth manager's profile evidence into the device status."""
+        manager = getattr(self, "bt_manager", None)
+        if manager is None:
+            return
+        updates: dict[str, Any] = {}
+        for name in ("a2dp_available", "hfp_available", "microphone_available", "profile_mode"):
+            value = getattr(manager, name, None)
+            if name == "microphone_available":
+                value = getattr(manager, "hfp_available", None)
+            if value is not None and self.status.get(name) != value:
+                updates[name] = value
+        if updates:
+            self._update_status(updates)
+
+    async def retry_a2dp(self) -> bool:
+        """Retry on the bridge loop through the profile owner, never a worker thread."""
+        from sendspin_bridge.services.bluetooth.headset import get_headset_profiles
+
+        manager = getattr(self, "bt_manager", None)
+        if manager is None or not manager.connected:
+            return False
+        return await get_headset_profiles().retry_a2dp(manager.mac_address)
+
     async def _start_sendspin_inner(self) -> None:
         """Spawn daemon_process.py subprocess with PULSE_SINK in its environment."""
+        if self._headset_owns_link():
+            # The Source feed has taken the card (microphone) or is restoring
+            # it; it resumes the Player itself once the A2DP sink is proven.
+            logger.debug("[%s] Source capture owns the link — not starting the daemon", self.player_name)
+            return
+        is_pulse_sink = getattr(self, "backend_type", BLUETOOTH) == PULSE_SINK
+        if is_pulse_sink:
+            await self._rematch_output()
+        if is_pulse_sink and not self.bluetooth_sink_name:
+            # Without its sink the daemon would play to the default sink —
+            # someone else's output.  It starts once the sink is found.
+            logger.info("[%s] Audio output not present — player not started", self.player_name)
+            self._update_status({"sink_missing": True})
+            return
+        if is_pulse_sink and self.reset_output_on_start and self.bluetooth_sink_name:
+            self.reset_output_on_start = False
+            from sendspin_bridge.services.audio import pulse
+
+            self._mark_suspend_requested()
+            await pulse.asuspend_sink(self.bluetooth_sink_name, True)
+            self._mark_suspend_requested()
+            await pulse.asuspend_sink(self.bluetooth_sink_name, False)
         try:
             # Pre-flight gate (#291): refuse to spawn when SENDSPIN_SERVER is
             # malformed (scheme prefix, embedded port, slashes, whitespace).
@@ -1614,6 +2401,30 @@ class SendspinClient:
             if self.bt_manager and self.bt_manager.connected and not self.bluetooth_sink_name:
                 loop = asyncio.get_running_loop()
                 await loop.run_in_executor(None, self.bt_manager.configure_bluetooth_audio)
+            if not is_pulse_sink and self.bt_manager:
+                self._sync_bt_profile_status()
+                # #586: never start a Bluetooth player when the host only
+                # registered an HFP profile. The daemon would otherwise play
+                # into a call-mode sink and MA would claim playback.
+                if (
+                    getattr(self.bt_manager, "audio_sink_ready", None) is False
+                    and getattr(self.bt_manager, "a2dp_available", None) is False
+                ):
+                    self._update_status(
+                        {
+                            "a2dp_available": False,
+                            "profile_mode": "hfp_only"
+                            if getattr(self.bt_manager, "hfp_available", False)
+                            else "unavailable",
+                            "sink_missing": True,
+                            "playing": False,
+                        }
+                    )
+                    logger.warning(
+                        "[%s] A2DP sink is unavailable; not starting the player (#586)",
+                        self.player_name,
+                    )
+                    return
 
             # Phase 2 standby wake: daemon is alive on null sink — reroute streams
             # to the BT sink instead of spawning a new subprocess.
@@ -1755,72 +2566,145 @@ class SendspinClient:
                 bt_product_name = identity.name
                 bt_manufacturer = vendor_from_modalias(identity.modalias)
 
-            params = json.dumps(
-                with_protocol_version(
-                    {
-                        "player_name": self.player_name,
-                        "client_id": str(client_id),
-                        "listen_port": self.listen_port,
-                        "url": server_url,
-                        "static_delay_ms": static_delay_ms,
-                        "required_lead_time_ms": self.required_lead_time_ms,
-                        "min_buffer_ms": self.min_buffer_ms,
-                        "bluetooth_sink_name": self.bluetooth_sink_name,
-                        # Where BlueZ actually has this speaker, for the daemon's
-                        # own logs and for a bug report to name the controller.
-                        "bluetooth_device_path": device.object_path if device is not None else None,
-                        "volume": self.status.get("volume", 100),
-                        "muted": bool(self.status.get("muted", False)),
-                        "settings_dir": f"/tmp/sendspin-{self._safe_id}",
-                        "preferred_format": self.preferred_format,
-                        "config_schema_version": CONFIG_SCHEMA_VERSION,
-                        "bt_product_name": bt_product_name,
-                        "bt_manufacturer": bt_manufacturer,
-                        "require_pairing": bool(load_config().get("SENDSPIN_PAIRING", False)),
-                    }
+            # An unplug may land in any await since the rematch.  The sink is
+            # read once under the output-change lock; an unplug during the spawn
+            # waits for the daemon to exist and then parks it on the standby sink.
+            spawn_guard = self._output_change_lock() if is_pulse_sink else contextlib.nullcontext()
+            async with spawn_guard:
+                spawn_sink = self.bluetooth_sink_name
+                standby_spawn = bool(not is_pulse_sink and not spawn_sink and self.status.get("bt_standby"))
+                if standby_spawn:
+                    from sendspin_bridge.services.audio.pulse import STANDBY_SINK_NAME
+
+                    spawn_sink = STANDBY_SINK_NAME
+                if is_pulse_sink and not spawn_sink:
+                    logger.info("[%s] Audio output gone before the start — player not started", self.player_name)
+                    self._update_status({"sink_missing": True})
+                    return
+                own_server = await self._resolve_own_server()
+                self._seen_server_delay_seq = 0
+                spawn_config = load_config()
+                player_cfg = self._config_entry(spawn_config)
+                # The switch needs a restart: what counts is whether the air sensor service runs
+                # now, not the saved value (toggled at runtime, nothing half-applies).
+                air_effective, air_reason = air_sensor_effective(
+                    player_cfg, {**spawn_config, "EXPERIMENTAL_AIR_SENSOR": get_air_sensor_service() is not None}
                 )
-            )
+                state_owner_id = str((player_cfg or {}).get("id") or self.config_id or self.player_id or "")
+                state_entry = player_state(spawn_config, state_owner_id) if state_owner_id else {}
+                self.air_host_offset_map = valid_air_host_offset_map(state_entry.get("air_host_offset"))
+                self.delay_profiles_map = valid_delay_profile_map(state_entry.get("delay_profiles"))
+                if self.delay_profiles_map:
+                    self._update_status({"delay_profiles": self.delay_profiles_map})
+                if air_reason != "switch_off":
+                    # Switch on: a speaker the sensor is not effective for reports why (its daemon
+                    # never builds the sensor); an effective one leaves the value to its daemon.
+                    # Switch off: never set (stays None).
+                    self._update_status(
+                        {"air_sensor": None if air_effective else {"state": "off", "reason": air_reason}}
+                    )
+                spawn_air_target = self._resolve_air_host_target() if air_effective else (None, None, None, None)
+                spawn_air_sensor: dict[str, Any] = {"enabled": True, "host_offset_ms": spawn_air_target[0]}
+                params = json.dumps(
+                    with_protocol_version(
+                        {
+                            "player_name": self.player_name,
+                            "client_id": str(client_id),
+                            "listen_port": self.listen_port,
+                            "url": server_url,
+                            "static_delay_ms": static_delay_ms,
+                            "required_lead_time_ms": self.required_lead_time_ms,
+                            "min_buffer_ms": self.min_buffer_ms,
+                            "bluetooth_sink_name": spawn_sink,
+                            # Where BlueZ actually has this speaker, for the daemon's
+                            # own logs and for a bug report to name the controller.
+                            "bluetooth_device_path": device.object_path if device is not None else None,
+                            "volume": self.status.get("volume", 100),
+                            "muted": bool(self.status.get("muted", False)),
+                            "settings_dir": f"/tmp/sendspin-{self._safe_id}",
+                            "artwork_cache_dir": getattr(self, "artwork_cache_dir", None),
+                            "artwork_cache_key": self.player_id,
+                            "preferred_format": self.preferred_format,
+                            "volume_controller": getattr(self, "volume_controller", "pa"),
+                            "config_schema_version": CONFIG_SCHEMA_VERSION,
+                            "bt_product_name": bt_product_name,
+                            "bt_manufacturer": bt_manufacturer,
+                            "require_pairing": bool(spawn_config.get("SENDSPIN_PAIRING", False)),
+                            "local_pairing_enabled": bool(os.environ.get("SUPERVISOR_TOKEN")),
+                            "own_server": own_server.to_params() if own_server else None,
+                            "own_server_only": bool(spawn_config.get("SENDSPIN_OWN_SERVER_ONLY", True)),
+                            "compensate_output_latency": bool(spawn_config.get("COMPENSATE_OUTPUT_LATENCY", True)),
+                            "playout_diag": bool(spawn_config.get("PLAYOUT_DIAG", False)),
+                            # PLAYOUT_SYNC: off (legacy player) / measure / loop.
+                            # A speaker that opted out (playout_sync_enabled=false) always runs "off".
+                            "playout": {"mode": effective_playout_mode(player_cfg, spawn_config)},
+                            # The pre-open (#555) is skipped when the speaker is meant to sleep.
+                            "idle_mode": str(getattr(self, "idle_mode", "default") or "default"),
+                            "power_save_delay_minutes": int(getattr(self, "power_save_delay_minutes", 1) or 0),
+                            "warm_hold_seconds": int(getattr(self, "warm_hold_seconds", 30)),
+                            "measurement_mode": bool(getattr(self, "measurement_mode", False)),
+                            # EXPERIMENTAL_AIR_SENSOR: only a speaker the sensor is effective for
+                            # gets the key; without it the daemon builds nothing (switch off).
+                            **({"air_sensor": spawn_air_sensor} if air_effective else {}),
+                        }
+                    )
+                )
 
-            env = os.environ.copy()
-            env["PULSE_PROP_application.name"] = f"sendspin-{self.player_id}"
+                env = os.environ.copy()
+                env["PULSE_PROP_application.name"] = f"sendspin-{self.player_id}"
+                # The bridge's own environment holds PULSE_LATENCY_MSEC as of start-up; a value
+                # saved since (Settings respawns every daemon) must reach the new daemon.
+                saved_latency = spawn_config.get("PULSE_LATENCY_MSEC")
+                if isinstance(saved_latency, int) and not isinstance(saved_latency, bool) and saved_latency > 0:
+                    env["PULSE_LATENCY_MSEC"] = str(saved_latency)
+                for cfg_key in ("SENDSPIN_PLAYOUT_DEBUG", "SENDSPIN_AIR_DEBUG", "PLAYOUT_RATE"):
+                    if not os.environ.get(cfg_key) and spawn_config.get(cfg_key):
+                        env[cfg_key] = "1"
+                if (is_pulse_sink or standby_spawn) and spawn_sink:
+                    env["PULSE_SINK"] = spawn_sink
 
-            self._daemon_proc = await asyncio.create_subprocess_exec(
-                sys.executable,
-                "-m",
-                "sendspin_bridge.services.ipc.daemon_process",
-                params,
-                stdout=asyncio.subprocess.PIPE,
-                stdin=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-                env=env,
-                cwd=os.path.dirname(os.path.abspath(__file__)),
-                limit=1024
-                * 1024,  # 1 MB readline buffer — leaves headroom for occasional fat status frames (track metadata + queue context)
-                # The kernel reaps the daemon if this process dies outright.
-                # Graceful stop is still the normal path; this covers OOM,
-                # `docker kill` and the Supervisor watchdog, after which a
-                # surviving daemon would hold its listen port against the
-                # next start.
-                **spawn_kwargs(),
-            )
-            self._update_status({"playing": False})
-            self._clear_ma_reconnecting()
-            self._pending_reconnect_unmute_sync = True
+                self._daemon_proc = await asyncio.create_subprocess_exec(
+                    sys.executable,
+                    "-m",
+                    "sendspin_bridge.services.ipc.daemon_process",
+                    params,
+                    stdout=asyncio.subprocess.PIPE,
+                    stdin=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE,
+                    env=env,
+                    cwd=os.path.dirname(os.path.abspath(__file__)),
+                    limit=1024
+                    * 1024,  # 1 MB readline buffer — leaves headroom for occasional fat status frames (track metadata + queue context)
+                    # The kernel reaps the daemon if this process dies outright.
+                    # Graceful stop is still the normal path; this covers OOM,
+                    # `docker kill` and the Supervisor watchdog, after which a
+                    # surviving daemon would hold its listen port against the
+                    # next start.
+                    **spawn_kwargs(),
+                )
+                if air_effective:
+                    # The spawn param already carries it: no command until the value changes.
+                    self._air_calibrated_proc, self._air_calibrated_value = self._daemon_proc, spawn_air_target
+                self._update_status({"playing": False})
+                self._clear_ma_reconnecting()
+                self._pending_reconnect_unmute_sync = True
 
-            # Start async tasks to consume subprocess stdout and stderr
-            self._daemon_task = asyncio.create_task(self._read_subprocess_output())
-            self._stderr_task = asyncio.create_task(self._read_subprocess_stderr())
+                # Start async tasks to consume subprocess stdout and stderr
+                self._daemon_task = asyncio.create_task(self._read_subprocess_output())
+                self._stderr_task = asyncio.create_task(self._read_subprocess_stderr())
 
-            handler = self._make_reader_done_handler()
-            self._daemon_task.add_done_callback(handler)
-            self._stderr_task.add_done_callback(handler)
-            logger.info("Sendspin daemon subprocess started (PID %s) for '%s'", self._daemon_proc.pid, self.player_name)
-            # Open a spawn-history entry — the death handler fills the rest.
-            self._current_spawn = SpawnRecord(
-                pid=int(self._daemon_proc.pid),
-                spawn_at=datetime.now(tz=UTC),
-            )
-            self._supervisor.record(self._current_spawn)
+                handler = self._make_reader_done_handler()
+                self._daemon_task.add_done_callback(handler)
+                self._stderr_task.add_done_callback(handler)
+                logger.info(
+                    "Sendspin daemon subprocess started (PID %s) for '%s'", self._daemon_proc.pid, self.player_name
+                )
+                # Open a spawn-history entry — the death handler fills the rest.
+                self._current_spawn = SpawnRecord(
+                    pid=int(self._daemon_proc.pid),
+                    spawn_at=datetime.now(tz=UTC),
+                )
+                self._supervisor.record(self._current_spawn)
 
         except Exception as e:
             logger.error("Failed to start Sendspin daemon subprocess: %s", e)
@@ -1829,7 +2713,30 @@ class SendspinClient:
     _STDOUT_IDLE_TIMEOUT_SECS: float = 120.0
     _PERSIST_DEBOUNCE_SECS: float = 1.0
 
-    def _schedule_persist(self, key: str, fn, mac: str, value: int) -> None:
+    def _take_server_static_delay(self, updates: dict, mac: str | None) -> None:
+        """Keep a delay Music Assistant set on the daemon, and only that.
+
+        MA's ``set_output_delay`` is applied inside the daemon, which mirrors
+        it into its status with ``static_delay_server_seq`` counted up; a delay
+        the bridge sets itself never moves that counter.  On a new count the
+        delay becomes the parent's (a warm restart re-spawns with it) and is
+        saved to the player's config (a full restart starts with it), labelled
+        ``music_assistant``.  Nothing is sent back to the daemon or to MA.
+        """
+        seq = updates.get("static_delay_server_seq")
+        delay = updates.get("static_delay_ms")
+        if not isinstance(seq, int) or isinstance(seq, bool) or seq <= self._seen_server_delay_seq:
+            return
+        if not isinstance(delay, (int, float)) or isinstance(delay, bool):
+            return
+        self._seen_server_delay_seq = seq
+        set_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        from sendspin_bridge.services.audio.speaker_timing import timing_for
+
+        timing_for(self).observe_server(float(delay), set_at)
+        logger.info("[%s] Music Assistant set the delay to %.0f ms", self.player_name, delay)
+
+    def _schedule_persist(self, key: str, fn, mac: str, value: float) -> None:
         """Debounce a daemon-driven config write and run it off the loop.
 
         Mirrors ``routes/api._schedule_volume_persist``: a ``threading.Timer``
@@ -1847,14 +2754,31 @@ class SendspinClient:
             self._persist_timers[key] = timer
             timer.start()
 
-    def _run_persist(self, key: str, fn, mac: str, value: int) -> None:
+    def _run_persist(self, key: str, fn, mac: str, value: float) -> None:
         # Runs on the Timer's own thread — the fsync never touches the loop.
-        # Stale entries are replaced by the next ``_schedule_persist`` and
-        # cleared by ``_cancel_persist_timers``, so no cleanup is needed here.
+        # Drop this run's entry (keys with a unique suffix would pile up otherwise);
+        # a newer timer under the same key stays.
+        with self._persist_timers_lock:
+            if self._persist_timers.get(key) is threading.current_thread():
+                del self._persist_timers[key]
         try:
             fn(mac, value)
         except Exception:  # pragma: no cover - best-effort persistence
             logger.exception("[%s] failed to persist %s=%s", self.player_name, key, value)
+
+    async def _flush_persist_timers(self) -> None:
+        """Run the debounced writes still waiting, off the loop (called on stop).
+
+        A stop or warm restart inside the debounce window would otherwise lose
+        a delay Music Assistant just set: the respawn uses it, the config not.
+        """
+        with self._persist_timers_lock:
+            pending = [timer for timer in self._persist_timers.values() if not timer.finished.is_set()]
+            for timer in pending:
+                timer.cancel()
+            self._persist_timers.clear()
+        for timer in pending:
+            await asyncio.to_thread(timer.function, *timer.args)
 
     def _cancel_persist_timers(self) -> None:
         """Cancel any pending debounced writes (called on stop/teardown)."""
@@ -1965,17 +2889,9 @@ class SendspinClient:
         _mac = self.bt_manager.mac_address if self.bt_manager else None
         if isinstance(new_volume, int) and _mac:
             self._schedule_persist("volume", save_device_volume, _mac, new_volume)
-        # MA-driven static_delay_ms changes flow through the daemon's
-        # status mirror (BridgeDaemon._handle_server_command). Persist
-        # to BLUETOOTH_DEVICES[i].static_delay_ms so the value
-        # survives restart and the bridge UI repaints from config.
-        new_delay = updates.get("static_delay_ms")
-        if isinstance(new_delay, int) and _mac:
-            self._schedule_persist("static_delay", save_device_static_delay, _mac, new_delay)
-            # Keep the parent-side cache in sync so a subsequent
-            # warm_restart doesn't re-spawn the subprocess with a
-            # stale ctor value.
-            self.static_delay_ms = float(new_delay)
+        elif isinstance(new_volume, int) and self.backend_type == PULSE_SINK and self.config_id:
+            self._schedule_persist("volume", save_player_volume, self.config_id, new_volume)
+        self._take_server_static_delay(updates, _mac)
         # Sync unmute to MA after reconnect (#132) and after
         # initial spawn (the daemon mutes the PA sink during
         # startup to hide format-probe noise; MA polls
@@ -2067,16 +2983,41 @@ class SendspinClient:
         """Compatibility proxy for stderr classification tests and legacy call sites."""
         self._stderr_service.handle_line(line)
 
-    async def _send_subprocess_command(self, cmd: Command | dict) -> None:
-        """Write a command to the daemon subprocess stdin.
+    #: Above this many bytes buffered on the daemon's stdin an air command is skipped, not queued.
+    #: 32 KiB keeps control commands (volume, stop, ...) well below the pipe's high-water mark.
+    AIR_WRITE_BUFFER_LIMIT = 32 * 1024
 
-        Command objects carry their own payload keys and ranges, so callers
-        stop repeating what the daemon will accept.  Plain dictionaries are
-        still honoured for the routes that forward an action they have
-        already validated.
+    @property
+    def air_accepts(self) -> tuple[int, ...]:
+        """Air payload versions the daemon advertised in ``status.air_sensor.accepts`` (R-6); ``()`` if none."""
+        info = self.status.get("air_sensor")
+        accepts = info.get("accepts") if isinstance(info, dict) else None
+        if not isinstance(accepts, list):
+            return ()
+        return tuple(v for v in accepts if type(v) is int)
+
+    def send_air_command(self, cmd: AirCommand) -> bool:
+        """Write one air command to the daemon's stdin without waiting; ``False`` when not written.
+
+        Not written when the daemon has not advertised the air payload version, is not running,
+        or its stdin transport holds more than ``AIR_WRITE_BUFFER_LIMIT`` bytes (the caller keeps
+        the command and retries next round instead of awaiting ``drain()``).
         """
-        payload = encode_command(cmd) if not isinstance(cmd, dict) else cmd
-        await self._command_service.send(self._daemon_proc, payload)
+        if AIR_ENVELOPE_VERSION not in self.air_accepts:
+            return False
+        proc = self._daemon_proc
+        stdin = proc.stdin if proc is not None and proc.returncode is None else None
+        transport = getattr(stdin, "transport", None)
+        if stdin is None or transport is None:
+            return False
+        try:
+            if transport.is_closing() or transport.get_write_buffer_size() > self.AIR_WRITE_BUFFER_LIMIT:
+                return False
+            stdin.write((json.dumps(encode_command(cmd)) + "\n").encode())
+        except Exception as exc:
+            logger.debug("[%s] air command write failed: %s", self.player_name, type(exc).__name__)
+            return False
+        return True
 
     async def send_reconnect(self) -> None:
         """Trigger the sendspin subprocess to reconnect to MA server.
@@ -2095,7 +3036,7 @@ class SendspinClient:
             return
         self._mark_ma_reconnecting()
         try:
-            await self._send_subprocess_command(Reconnect(delay_s=3.0))
+            await self.send_command(Reconnect(delay_s=3.0))
         except IPCError as exc:
             logger.debug("[%s] MA reconnect IPC failed: %s", self.player_name, exc)
             self._clear_ma_reconnecting()
@@ -2108,9 +3049,42 @@ class SendspinClient:
         if self._daemon_proc is None or self._daemon_proc.returncode is not None:
             return False
         try:
-            await self._send_subprocess_command(Transport(action=action, value=value))
+            await self.send_command(Transport(action=action, value=value))
         except IPCError as exc:
             logger.debug("[%s] transport %s IPC failed: %s", self.player_name, action, exc)
+            return False
+        return True
+
+    async def send_available(self, available: bool) -> bool:
+        """Advertise availability change to Sendspin server when daemon is running."""
+        if self._daemon_proc is None or self._daemon_proc.returncode is not None:
+            return False
+        try:
+            await self.send_command(SetAvailable(available=bool(available)))
+        except IPCError as exc:
+            logger.debug("[%s] set_available IPC failed: %s", self.player_name, exc)
+            return False
+        return True
+
+    async def send_leave_group(self) -> bool:
+        """Send native Sendspin ``client/leave`` via daemon subprocess."""
+        if self._daemon_proc is None or self._daemon_proc.returncode is not None:
+            return False
+        try:
+            await self.send_command(LeaveGroup())
+        except IPCError as exc:
+            logger.debug("[%s] leave_group IPC failed: %s", self.player_name, exc)
+            return False
+        return True
+
+    async def close_pairing_window(self) -> bool:
+        """Close or cancel the Sendspin pairing window on the daemon subprocess."""
+        if self._daemon_proc is None or self._daemon_proc.returncode is not None:
+            return False
+        try:
+            await self.send_command(ClosePairingWindow())
+        except IPCError as exc:
+            logger.debug("[%s] close_pairing_window IPC failed: %s", self.player_name, exc)
             return False
         return True
 
@@ -2120,6 +3094,7 @@ class SendspinClient:
     # not require an IPC round-trip nor a subprocess restart.
     _RECONFIG_PARENT_ONLY_FIELDS: tuple[str, ...] = (
         "idle_mode",
+        "start_in_standby",
         "idle_disconnect_minutes",
         "power_save_delay_minutes",
         "keepalive_enabled",
@@ -2145,33 +3120,17 @@ class SendspinClient:
         unconditionally.
         """
         applied: list[str] = []
-        restart_metronome = bool(
-            "static_delay_ms" in fields_payload and self.status.get("calibration_metronome_active")
-        )
 
         for key, value in fields_payload.items():
             if key in ("static_delay_ms", "required_lead_time_ms", "min_buffer_ms"):
+                from sendspin_bridge.application.errors import UseCaseError
+                from sendspin_bridge.services.audio.speaker_timing import timing_for
+
                 try:
-                    delay_ms = float(value) if value is not None else 0.0  # type: ignore[arg-type]
-                except (TypeError, ValueError):
-                    logger.warning("[%s] Ignoring invalid %s: %r", self.player_name, key, value)
+                    await timing_for(self).apply_runtime(key, value)
+                except (TypeError, ValueError, IPCError, UseCaseError) as exc:
+                    logger.warning("[%s] Could not apply %s: %s", self.player_name, key, exc)
                     continue
-                if self.is_running():
-                    try:
-                        await self._send_subprocess_command(_BUFFER_COMMANDS[key](value=delay_ms))
-                    except IPCError as exc:
-                        logger.warning(
-                            "[%s] hot-apply %s IPC failed: %s — parent-state unchanged",
-                            self.player_name,
-                            key,
-                            exc,
-                        )
-                        continue
-                if key == "static_delay_ms":
-                    self.static_delay_ms = delay_ms
-                else:
-                    setattr(self, key, round(delay_ms))
-                self._update_status({key: round(delay_ms)})
                 applied.append(key)
             elif key == "keepalive_interval":
                 try:
@@ -2196,6 +3155,18 @@ class SendspinClient:
                 self.keepalive_enabled = new_mode == "keep_alive" or explicit_keepalive
                 self._update_status({"idle_mode": new_mode})
                 applied.append(key)
+            elif key == "warm_hold_seconds":
+                try:
+                    seconds = max(0, min(300, int(30 if value is None else value)))  # type: ignore[call-overload]
+                except (TypeError, ValueError):
+                    logger.warning("[%s] Ignoring invalid warm_hold_seconds: %r", self.player_name, value)
+                    continue
+                self.warm_hold_seconds = seconds
+                self._update_status({"warm_hold_seconds": seconds})
+                if self.is_running():
+                    with contextlib.suppress(IPCError):
+                        await self.send_command(SetWarmHoldSeconds(value=seconds))
+                applied.append(key)
             elif key in {"static_delay_source", "static_delay_calibrated_at", "static_delay_codec"}:
                 self._update_status({key: value})
                 applied.append(key)
@@ -2203,10 +3174,6 @@ class SendspinClient:
                 if hasattr(self, key):
                     setattr(self, key, value)
                     applied.append(key)
-
-        if restart_metronome and "static_delay_ms" in applied:
-            await self.stop_calibration_metronome()
-            await self.start_calibration_metronome()
 
         self._sync_keepalive_task()
         return applied
@@ -2240,19 +3207,19 @@ class SendspinClient:
             await self.stop_sendspin()
             if settle_s:
                 await asyncio.sleep(settle_s)
-            if self.running:
+            if self.running and not self._headset_owns_link():
                 await self._start_sendspin_inner()
             return
         async with lock:
             await self.stop_sendspin()
             if settle_s:
                 await asyncio.sleep(settle_s)
-            if self.running:
+            if self.running and not self._headset_owns_link():
                 # Every start request raised up to this point is served by the
                 # spawn below — including the ones that queued while we were
                 # stopping.  Stamped here rather than on entry so those are
                 # counted, and not at all when nothing is spawned: a stopped
-                # client has served nobody.
+                # client or a blocked gate has served nobody.
                 self._start_sendspin_processed = self._start_sendspin_requests
                 await self._start_sendspin_inner()
 
@@ -2286,6 +3253,12 @@ class SendspinClient:
             self.preferred_format = str(fmt_val) if fmt_val else None
         if "adapter" in device and self.bt_manager is not None:
             self.bt_manager.retarget_adapter(str(device.get("adapter") or ""))
+        if "prefer_sbc" in device and self.bt_manager is not None:
+            raw_sbc = device.get("prefer_sbc")
+            if isinstance(raw_sbc, bool):
+                self.bt_manager.prefer_sbc = raw_sbc
+            else:
+                self.bt_manager.prefer_sbc = bool((load_config() or {}).get("PREFER_SBC_CODEC", False))
         if "static_delay_ms" in device:
             raw = device.get("static_delay_ms")
             try:
@@ -2295,6 +3268,17 @@ class SendspinClient:
         for hot_key in self._RECONFIG_PARENT_ONLY_FIELDS:
             if hot_key in device and hasattr(self, hot_key):
                 setattr(self, hot_key, device[hot_key])
+        if "warm_hold_seconds" in device:
+            raw_wh = device.get("warm_hold_seconds")
+            if isinstance(raw_wh, bool):
+                self.warm_hold_seconds = 30
+            elif isinstance(raw_wh, int | float | str):
+                try:
+                    self.warm_hold_seconds = max(0, min(300, int(raw_wh)))
+                except (TypeError, ValueError):
+                    self.warm_hold_seconds = 30
+            else:
+                self.warm_hold_seconds = 30
         if "keepalive_interval" in device:
             # Same floor as __init__ and the hot path: a fresh UI row carries
             # 0, and the burst loop would spin on asyncio.sleep(0).
@@ -2316,6 +3300,7 @@ class SendspinClient:
         self._update_status(
             {
                 "idle_mode": self.idle_mode,
+                "warm_hold_seconds": self.warm_hold_seconds,
                 "listen_port": self.listen_port,
                 **{
                     key: device[key]
@@ -2368,25 +3353,60 @@ class SendspinClient:
             device = self.bt_manager.device if self.bt_manager else None
             if device is not None:
                 snapshot = await device.transport_snapshot()
+                line = transport_connect_line(self._described_transport_path, snapshot)
+                if line is not None:
+                    logger.info("[%s] %s", self.player_name, line)
+                    self._logged_transport_delay_ms = snapshot.delay_ms
+                elif (change := delay_change_line(self._logged_transport_delay_ms, snapshot)) is not None:
+                    logger.info("[%s] %s", self.player_name, change)
+                    self._logged_transport_delay_ms = snapshot.delay_ms
+                if snapshot.path is None:
+                    self._logged_transport_delay_ms = None
+                self._described_transport_path = snapshot.path
                 codec_name = (
                     snapshot.codec_name
                     or ("sbc" if getattr(self.bt_manager, "prefer_sbc", False) else None)
                     or self.status.get("bt_codec_name")
                 )
+                rec_ctx = self._timing_recommendation_context()
+                active_codec, active_rate, active_adapter = self._air_calibration_key()
+                if not active_codec and codec_name:
+                    active_codec = str(codec_name).strip().lower()
+                live_cfg = load_config()
+                if self.delay_profiles_map is None and self.config_id:
+                    raw_ps = live_cfg.get("PLAYER_STATE")
+                    entry = raw_ps.get(str(self.config_id)) if isinstance(raw_ps, dict) else None
+                    if isinstance(entry, dict):
+                        self.delay_profiles_map = valid_delay_profile_map(entry.get("delay_profiles"))
+                        if self.delay_profiles_map:
+                            self._update_status({"delay_profiles": self.delay_profiles_map})
+                cached_profile = (
+                    resolve_delay_profile(
+                        {"delay_profiles": self.delay_profiles_map},
+                        active_codec,
+                        active_rate,
+                        active_adapter,
+                    )
+                    if self.delay_profiles_map
+                    else None
+                )
+                profile_kwargs: dict[str, Any] = {}
+                if cached_profile is not None:
+                    profile_kwargs["calibrated_delay_ms"] = cached_profile["static_delay_ms"]
+                    profile_kwargs["calibration_source"] = "delay_profile"
                 recommendation = build_latency_recommendation(
                     reported_bt_delay_ms=snapshot.delay_ms,
                     codec_name=codec_name,
-                    calibrated_delay_ms=(
-                        self.status.get("static_delay_ms")
-                        if self.status.get("static_delay_source") in {"microphone_calibration", "manual_calibration"}
-                        else None
-                    ),
-                    calibration_source=self.status.get("static_delay_source"),
+                    **profile_kwargs,
+                    **rec_ctx,
                 )
                 revision = f"{snapshot.path}:{snapshot.delay_tenths_ms}:{snapshot.codec_id}"
                 backend_latency = self.status.get("backend_output_latency_ms")
+                # A compensated pipeline latency is taken out of the schedule,
+                # so it can no longer count twice with the speaker's Delay.
                 double_count_risk = bool(
-                    snapshot.delay_ms is not None
+                    not output_latency_compensated(live_cfg)
+                    and snapshot.delay_ms is not None
                     and isinstance(backend_latency, (int, float))
                     and backend_latency >= snapshot.delay_ms * 0.75
                 )
@@ -2395,6 +3415,33 @@ class SendspinClient:
                     explanation += (
                         " The audio backend reports a similar latency; verify by ear to avoid double compensation."
                     )
+                playout_info = self.status.get("playout") if isinstance(self.status.get("playout"), dict) else {}
+                air_info = self.status.get("air_sensor") if isinstance(self.status.get("air_sensor"), dict) else {}
+                act_air_active = bool(
+                    playout_info.get("air_bias_state") in ("seeded", "active") or air_info.get("state") == "locked"
+                )
+                air_host_entry = playout_info.get("air_host_offset")
+                act_air_offset = (
+                    air_host_entry.get("offset_ms")
+                    if isinstance(air_host_entry, dict)
+                    and isinstance(air_host_entry.get("offset_ms"), (int, float))
+                    and not isinstance(air_host_entry.get("offset_ms"), bool)
+                    else None
+                )
+                mismatch = detect_delay_profile_mismatch(
+                    calibrated_delay_ms=self.status.get("static_delay_ms"),
+                    calibrated_source=self.status.get("static_delay_source"),
+                    calibrated_profile=self._calibrated_profile_snapshot(),
+                    calibrated_codec=self.status.get("static_delay_codec"),
+                    active_codec=active_codec,
+                    active_rate=active_rate,
+                    active_adapter=active_adapter,
+                    active_avdtp_ms=snapshot.delay_ms,
+                    active_air_sensor_active=act_air_active,
+                    active_air_host_offset_ms=act_air_offset,
+                    delay_profiles=self.delay_profiles_map,
+                    is_grouped=bool(rec_ctx.get("grouped")),
+                )
                 self._update_status(
                     {
                         "bt_transport_path": snapshot.path,
@@ -2410,6 +3457,7 @@ class SendspinClient:
                         "latency_suggestion_explanation": explanation,
                         "latency_suggestion_revision": revision,
                         "latency_double_count_risk": double_count_risk,
+                        "delay_profile_mismatch": mismatch,
                     }
                 )
                 await self._apply_initial_latency_recommendation(recommendation, codec_name)
@@ -2426,39 +3474,23 @@ class SendspinClient:
         provenance replaces the marker both in runtime state and config, so
         future BlueZ changes can never overwrite a manual adjustment.
         """
-        if self.status.get("static_delay_source") != "auto_pending" or recommendation.value_ms is None:
-            return False
+        from sendspin_bridge.services.audio.speaker_timing import timing_for
 
-        applied = await self.apply_hot_config({"static_delay_ms": recommendation.value_ms})
-        if "static_delay_ms" not in applied:
-            return False
-
-        source = recommendation.source
         codec = str(codec_name).strip() if codec_name else None
-        calibrated_at = datetime.now(UTC).isoformat()
-        self._update_status(
-            {
-                "static_delay_source": source,
-                "static_delay_calibrated_at": calibrated_at,
-                "static_delay_codec": codec,
-            }
-        )
-        mac = getattr(self.bt_manager, "mac_address", None) if self.bt_manager else None
-        if mac:
-            await asyncio.to_thread(
-                save_device_static_delay,
-                mac,
-                recommendation.value_ms,
-                source=source,
-                codec=codec,
-            )
+        if not await timing_for(self).initialize(recommendation, codec):
+            return False
         logger.info(
             "[%s] Applied initial static delay %d ms from %s; automatic initialization is now complete",
             self.player_name,
             recommendation.value_ms,
-            source,
+            recommendation.source,
         )
         return True
+
+    def _timing_recommendation_context(self) -> dict:
+        from sendspin_bridge.services.audio.speaker_timing import recommendation_context
+
+        return recommendation_context(self)
 
     async def _send_keepalive_burst(self) -> None:
         """Write the configured keepalive payload to the BT PulseAudio sink via paplay.
@@ -2491,9 +3523,21 @@ class SendspinClient:
         except Exception as exc:
             logger.debug("[%s] Keepalive burst failed: %s", self.player_name, exc)
 
+    def _calibration_sink(self) -> str | None:
+        """The sink calibration audio can play on right now, or None.
+
+        A local audio output is usable while its sink is present; a Bluetooth
+        speaker only while it is connected.
+        """
+        if not self.bluetooth_sink_name:
+            return None
+        if self.backend_type == PULSE_SINK:
+            return None if self.status.get("sink_missing") else self.bluetooth_sink_name
+        return self.bluetooth_sink_name if self.status.get("bluetooth_connected") else None
+
     async def play_calibration_tone(self) -> bool:
-        """Play a bounded calibration chirp directly on this device's BT sink."""
-        if not self.bluetooth_sink_name or not self.status.get("bluetooth_connected"):
+        """Play a bounded calibration chirp directly on this device's sink."""
+        if self._calibration_sink() is None:
             return False
         try:
             logger.info(
@@ -2531,45 +3575,116 @@ class SendspinClient:
             logger.warning("[%s] Calibration tone failed: %s", self.player_name, exc)
             return False
 
-    async def _metronome_for_current_sink(self) -> CalibrationMetronome:
-        """This device's click train, rebuilt when the sink changes.
+    async def _prewarm_a2dp_for_measurement(self) -> None:
+        """Warm the A2DP PulseAudio sink with silent PCM when MA calibration starts."""
+        if (
+            getattr(self, "backend_type", BLUETOOTH) == PULSE_SINK
+            or not self.bluetooth_sink_name
+            or not self.status.get("bluetooth_connected")
+        ):
+            return
+        if self.status.get("playing") or self.status.get("audio_streaming"):
+            self._update_status({"a2dp_prewarm_state": "ready"})
+            return
+        self._update_status({"a2dp_prewarm_state": "warming"})
+        proc: asyncio.subprocess.Process | None = None
+        try:
+            if self.status.get("bt_power_save"):
+                with contextlib.suppress(Exception):
+                    await self._exit_power_save()
+            silence = b"\x00" * (48000 * 2 * 2 * 3 // 2)
+            proc = await asyncio.create_subprocess_exec(
+                "paplay",
+                f"--device={self.bluetooth_sink_name}",
+                "--raw",
+                "--format=s16le",
+                "--rate=48000",
+                "--channels=2",
+                stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.DEVNULL,
+            )
+            if proc.stdin:
+                proc.stdin.write(silence)
+                await proc.stdin.drain()
+                proc.stdin.close()
+            await asyncio.wait_for(proc.wait(), timeout=4.0)
+            if proc.returncode == 0:
+                self._update_status({"a2dp_prewarm_state": "ready"})
+                logger.info("[%s] A2DP sink pre-warmed for measurement mode", self.player_name)
+            else:
+                self._update_status({"a2dp_prewarm_state": "failed"})
+                logger.debug("[%s] A2DP pre-warm exited with code %s", self.player_name, proc.returncode)
+        except asyncio.CancelledError:
+            if proc is not None and proc.returncode is None:
+                with contextlib.suppress(ProcessLookupError):
+                    proc.kill()
+                with contextlib.suppress(Exception):
+                    await proc.wait()
+            self._update_status({"a2dp_prewarm_state": "idle"})
+            raise
+        except Exception as exc:
+            if proc is not None and proc.returncode is None:
+                with contextlib.suppress(ProcessLookupError):
+                    proc.kill()
+                with contextlib.suppress(Exception):
+                    await proc.wait()
+            self._update_status({"a2dp_prewarm_state": "failed"})
+            logger.debug("[%s] A2DP pre-warm failed: %s", self.player_name, exc)
 
-        A running train owns a player process, so the one built for the old
-        sink has to be stopped rather than dropped: letting go of the only
-        reference leaves that player clicking with nothing able to stop it,
-        and the next start puts a second one on top of it.
-        """
-        sink = self.bluetooth_sink_name or ""
-        existing = self._calibration_metronome
-        if existing is not None and existing.sink_name == sink:
-            return existing
-        if existing is not None:
-            await existing.stop()
-        metronome = CalibrationMetronome(
-            sink_name=sink,
-            player_name=self.player_name,
-            static_delay_ms=lambda: float(self.status.get("static_delay_ms") or 0.0),
-            on_active_change=lambda active: self._update_status({"calibration_metronome_active": active}),
-        )
-        self._calibration_metronome = metronome
-        return metronome
-
-    async def start_calibration_metronome(self) -> bool:
-        """Start a phase-aligned continuous metronome on this device's BT sink."""
-        if not self.status.get("bluetooth_connected"):
-            return False
-        metronome = await self._metronome_for_current_sink()
-        return await metronome.start()
-
-    async def stop_calibration_metronome(self) -> None:
-        """Stop this device's continuous calibration metronome immediately."""
-        if self._calibration_metronome is not None:
-            await self._calibration_metronome.stop()
+    async def set_measurement_mode(self, enabled: bool, *, ttl_s: float | None = None) -> None:
+        """Freeze rate/jump actuation and extend warm-hold during MA calibration / Room Correction."""
+        flag = bool(enabled)
+        was_enabled = bool(getattr(self, "measurement_mode", False))
+        timer = getattr(self, "_measurement_mode_timer", None)
+        if timer is not None:
+            timer.cancel()
+            self._measurement_mode_timer = None
+        self.measurement_mode = flag
+        if flag and ttl_s is not None and ttl_s > 0:
+            with contextlib.suppress(RuntimeError):
+                loop = asyncio.get_running_loop()
+                self._measurement_mode_timer = loop.call_later(
+                    ttl_s,
+                    lambda: schedule_on_bridge_loop(
+                        self.set_measurement_mode(False),
+                        description=f"measurement mode TTL expire ({self.player_name})",
+                    ),
+                )
+        prewarm_task = getattr(self, "_a2dp_prewarm_task", None)
+        if flag and not was_enabled:
+            if prewarm_task is not None and not prewarm_task.done():
+                prewarm_task.cancel()
+            if (
+                getattr(self, "backend_type", BLUETOOTH) != PULSE_SINK
+                and self.bluetooth_sink_name
+                and self.status.get("bluetooth_connected")
+            ):
+                with contextlib.suppress(RuntimeError):
+                    loop = asyncio.get_running_loop()
+                    self._a2dp_prewarm_task = loop.create_task(self._prewarm_a2dp_for_measurement())
+        elif not flag:
+            if prewarm_task is not None and not prewarm_task.done():
+                prewarm_task.cancel()
+            self._a2dp_prewarm_task = None
+            self._update_status({"a2dp_prewarm_state": "idle"})
+        if self.is_running():
+            try:
+                await self.send_command(SetMeasurementMode(enabled=flag))
+            except IPCError as exc:
+                logger.debug("[%s] set_measurement_mode(%s) IPC skipped: %s", self.player_name, flag, exc)
 
     async def stop_sendspin(self) -> None:
         """Stop the daemon subprocess gracefully."""
-        await self.stop_calibration_metronome()
-        self._cancel_persist_timers()
+        timer = getattr(self, "_measurement_mode_timer", None)
+        if timer is not None:
+            timer.cancel()
+            self._measurement_mode_timer = None
+        prewarm_task = getattr(self, "_a2dp_prewarm_task", None)
+        if prewarm_task is not None and not prewarm_task.done():
+            prewarm_task.cancel()
+        self._a2dp_prewarm_task = None
+        await self._flush_persist_timers()
         # Flag the upcoming death as expected so the death-handler does NOT
         # populate ``last_error`` or emit the "exited unexpectedly" log.  Only
         # set when there's actually a daemon to stop — otherwise a no-op call
@@ -2578,7 +3693,7 @@ class SendspinClient:
             self._explicit_stop_pending = True
         cleared_tasks = await self._stop_service.stop_process(
             self._daemon_proc,
-            send_stop=self._send_subprocess_command,
+            send_stop=self.send_command,
             player_name=self.player_name,
             reader_tasks={
                 "_daemon_task": self._daemon_task,
@@ -2593,6 +3708,7 @@ class SendspinClient:
             self._stderr_task = None
         self._daemon_proc = None
         self._clear_ma_reconnecting()
+        clear_artwork(self.artwork_cache_dir, self.player_id)
 
         self._update_status(
             {
@@ -2606,6 +3722,19 @@ class SendspinClient:
                 "reanchoring": False,
                 "group_name": None,
                 "group_id": None,
+                "seek_max_ms": None,
+                "track_progress_ms": None,
+                "track_progress_updated_at": None,
+                "track_duration_ms": None,
+                "artwork_revision": None,
+                "artwork_mime": None,
+                "track_color": None,
+                # The engine's snapshot belongs to the daemon that is gone; a restart
+                # in another mode must not inherit it.
+                "playout": None,
+                "air_sensor": None,
+                "effective_required_lead_time_ms": None,
+                "playback_sync_error_ms": None,
             }
         )
 
@@ -2658,12 +3787,29 @@ class SendspinClient:
         self._start_sendspin_requests = 0
         self._start_sendspin_processed = 0
 
-        # Start Sendspin player: immediately if no BT device, deferred if BT configured
+        if self.backend_type == PULSE_SINK:
+            from sendspin_bridge.services.lifecycle.bridge_runtime_state import get_sink_monitor
+
+            monitor = self._sink_monitor or get_sink_monitor()
+            if monitor is not None and hasattr(monitor, "register_presence"):
+                self.follow_output(monitor)
+        else:
+            from sendspin_bridge.services.lifecycle.bridge_runtime_state import get_sink_monitor
+
+            self._attach_suspend_listener(self._sink_monitor or get_sink_monitor())
+
+        # Start Sendspin player: immediately if no BT device or start_in_standby,
+        # otherwise deferred until BT connects.
+        started_in_standby = False
         if not self.bt_management_enabled:
             logger.info("[%s] BT management disabled — skipping sendspin startup", self.player_name)
         elif not self.bt_manager:
             # No BT device configured — start on default audio immediately
             await self.start_sendspin()
+        elif self.start_in_standby:
+            started_in_standby = await self._start_in_standby()
+            if not started_in_standby:
+                logger.info("[%s] Waiting for BT connection before starting player", self.player_name)
         else:
             # BT device configured — defer daemon start until BT actually connects
             logger.info("[%s] Waiting for BT connection before starting player", self.player_name)
@@ -2728,7 +3874,8 @@ class SendspinClient:
                 except Exception as e:
                     logger.error("Error connecting Bluetooth: %s", e)
 
-            tasks.append(asyncio.create_task(connect_bluetooth_async()))
+            if not started_in_standby:
+                tasks.append(asyncio.create_task(connect_bluetooth_async()))
             mon_task = asyncio.create_task(self.bt_manager.monitor_and_reconnect())
 
             def _on_monitor_done(t):
@@ -2771,6 +3918,7 @@ class SendspinClient:
             if self._keepalive_task is not None:
                 self._keepalive_task.cancel()
                 self._keepalive_task = None
+            self.stop_following_output()
             await self.stop_sendspin()
 
     async def stop(self) -> None:
@@ -2817,7 +3965,7 @@ class SendspinClient:
     def _publish_bt_release_internal_event(self, event_type: str, payload: dict[str, Any]) -> None:
         subject_id = str(getattr(self, "player_id", "") or getattr(self, "player_name", "") or "unknown")
         try:
-            _state.publish_internal_event(
+            device_events.publish_internal_event(
                 event_type=event_type,
                 category="device_status",
                 subject_id=subject_id,
@@ -2825,10 +3973,7 @@ class SendspinClient:
             )
         except Exception as exc:
             logger.debug(
-                "[%s] Failed to publish %s internal event: %s",
-                getattr(self, "player_name", ""),
-                event_type,
-                exc,
+                "[%s] Failed to publish %s internal event: %s", getattr(self, "player_name", ""), event_type, exc
             )
 
     @staticmethod
@@ -2938,7 +4083,7 @@ class SendspinClient:
         # Stop daemon via asyncio event loop (subprocess objects are not thread-safe)
         if self.is_running() and self._daemon_proc:
             logger.info("[%s] BT released — stopping sendspin daemon", self.player_name)
-            loop = _state.get_main_loop()
+            loop = bridge_runtime_state.get_main_loop()
             if loop and loop.is_running():
                 fut = asyncio.run_coroutine_threadsafe(self.stop_sendspin(), loop)
                 try:
@@ -2968,9 +4113,7 @@ class SendspinClient:
             )
             if self._commit_bt_release_result(seq, no_mgr_result):
                 logger.warning(
-                    "[%s] BT management released without Bluetooth manager (op=%s)",
-                    self.player_name,
-                    operation_id,
+                    "[%s] BT management released without Bluetooth manager (op=%s)", self.player_name, operation_id
                 )
                 return no_mgr_result
             return None
@@ -3061,9 +4204,7 @@ class SendspinClient:
         if outcome is BtReleaseOutcome.DISCONNECTED:
             if command_ok:
                 logger.info(
-                    "[%s] BT adapter released to host (disconnect verified, op=%s)",
-                    self.player_name,
-                    operation_id,
+                    "[%s] BT adapter released to host (disconnect verified, op=%s)", self.player_name, operation_id
                 )
             else:
                 logger.warning(
@@ -3114,6 +4255,7 @@ async def main():
             filter_devices_fn=_filter_duplicate_bluetooth_devices,
             load_saved_volume_fn=_load_saved_device_volume,
             persist_enabled_fn=_persist_enabled,
+            load_player_volume_fn=load_player_volume,
         )
     except asyncio.CancelledError:
         logger.info("Client shutting down...")

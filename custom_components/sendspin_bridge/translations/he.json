@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "התחברות אל Sendspin BT Bridge",
+        "description": "הזן את המארח והפורט של הגשר. **השאר את האסימון ריק לצימוד אוטומטי ב-HAOS** — הגשר ינפיק אסימון אוטומטית דרך Supervisor. אם צימוד אוטומטי אינו זמין, פתח את ממשק האינטרנט של הגשר ובחר **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**.\n\n_לחיבור מספר גשרים, הרץ תהליך זה פעם אחת עבור כל גשר — כל אחד יופיע בנפרד תחת הגדרות ← מכשירים ושירותים._",
+        "data": {
+          "host": "מארח",
+          "port": "פורט",
+          "token": "אסימון Bearer",
+          "use_https": "שימוש ב-HTTPS"
+        }
+      },
+      "pair": {
+        "title": "זוהה Sendspin BT Bridge בכתובת {host}:{port}",
+        "description": "{ui_url_block}בממשק האינטרנט של הגשר עבור אל **Configuration → Home Assistant → Access tokens (HACS only) → Generate token**, ולאחר מכן הדבק את האסימון למטה.\n\n_זוהו מספר גשרים? הרץ שלב זה עבור כל אחד מהם — Home Assistant מתייחס לכל גשר כרשומת הגדרה נפרדת._",
+        "data": {
+          "token": "אסימון Bearer",
+          "use_https": "שימוש ב-HTTPS"
+        }
+      },
+      "reauth_confirm": {
+        "title": "אימות מחדש של Sendspin BT Bridge",
+        "description": "אסימון ה-Bearer שלך נדחה. {ui_url_block}בממשק האינטרנט של הגשר עבור אל **Configuration → Home Assistant → Access tokens (HACS only) → Generate token** כדי להנפיק אסימון חדש, ולאחר מכן הדבק אותו למטה.",
+        "data": {
+          "token": "אסימון Bearer"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "האסימון נדחה — ודא שהוא הונפק זה עתה ולא בוטל.",
+      "auto_pair_failed": "הצימוד האוטומטי דרך Supervisor נכשל — הדבק אסימון מממשק האינטרנט של הגשר (Configuration → Home Assistant → Access tokens (HACS only) → Generate token)."
+    },
+    "abort": {
+      "already_configured": "גשר זה כבר מוגדר.",
+      "missing_host_id": "בפרסום ה-mDNS של הגשר חסרה רשומת TXT של host_id.",
+      "reauth_successful": "האסימון עודכן בהצלחה."
+    }
+  }
+}

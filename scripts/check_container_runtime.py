@@ -18,7 +18,7 @@ if str(REPO_ROOT) not in sys.path:
 RUNTIME_MODULES = (
     "sendspin_bridge.bridge.orchestrator",
     "sendspin_bridge.bridge.client",
-    "sendspin_bridge.web.interface",
+    "sendspin_bridge.api.app",
 )
 TRANSLATOR_PATH = REPO_ROOT / "scripts" / "translate_ha_config.py"
 
@@ -40,7 +40,6 @@ def _build_minimal_options() -> dict[str, object]:
         "bluetooth_adapters": [],
         "tz": "UTC",
         "log_level": "info",
-        "volume_via_ma": True,
     }
 
 

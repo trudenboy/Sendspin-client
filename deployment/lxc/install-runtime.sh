@@ -5,7 +5,7 @@ set -euo pipefail
 app_root="${1:?missing app directory}"
 bootstrap=$(mktemp -d)
 trap 'rm -rf "$bootstrap"' EXIT
-pip3 install -q --target "$bootstrap" --no-deps uv==0.13.13
+pip3 install -q --target "$bootstrap" --no-deps uv==0.13.17
 uv="$bootstrap/bin/uv"
 export UV_PYTHON_INSTALL_DIR=/opt/sendspin-python
 export UV_LINK_MODE=copy

@@ -1,0 +1,3087 @@
+{
+  "app": {
+    "title": "Sendspin Bridge",
+    "ma": "Music Assistant"
+  },
+  "header": {
+    "bugReport": "Bug report",
+    "docs": "Documentation",
+    "github": "GitHub repository",
+    "help": "Help",
+    "preferences": "Preferences",
+    "display": "Display",
+    "language": "Language",
+    "theme": "Theme",
+    "themes": {
+      "auto": "Automatic",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "openDiagnostics": "Open diagnostics",
+    "sponsor": "Sponsor",
+    "sponsorHint": "Support the project",
+    "bridgeName": "This bridge",
+    "runtimeRow": "Bridge runtime",
+    "hostname": "Host name",
+    "ipAddress": "IP address",
+    "upFor": "up {uptime}",
+    "speakersConnected": "{n}/{total} Bluetooth connected",
+    "runtime": {
+      "ha_addon": "Home Assistant add-on",
+      "docker": "Docker",
+      "lxc": "LXC",
+      "systemd": "systemd",
+      "standalone": "Standalone"
+    },
+    "resetTechnicalDetails": "Use bridge default for technical details"
+  },
+  "status": {
+    "kind": {
+      "audio_link": "Audio link",
+      "ma_account": "Music Assistant account",
+      "bluetooth": "Bluetooth connection"
+    },
+    "hint": {
+      "audio_link": "The audio link is the stream between this player and Music Assistant",
+      "ma_account": "The Music Assistant account is the bridge’s sign-in to the Music Assistant API",
+      "bluetooth": "The Bluetooth connection is the link between the bridge and the speaker"
+    },
+    "audio_link": {
+      "connected": "Connected",
+      "streaming": "Playing",
+      "foreign": "Other server",
+      "disconnected": "Down",
+      "unavailable": "Unavailable"
+    },
+    "ma_account": {
+      "signed_in": "Signed in",
+      "signed_out": "Signed out",
+      "not_configured": "Not set up"
+    },
+    "bluetooth": {
+      "connected": "Connected",
+      "connecting": "Connecting",
+      "disconnected": "Disconnected",
+      "standby": "Standby",
+      "released": "Released",
+      "disabled": "Disabled",
+      "not_paired": "Not paired"
+    },
+    "reason": {
+      "reconnecting": "The bridge is reconnecting",
+      "user": "Released by you",
+      "auto": "Released automatically after repeated connection problems",
+      "foreign_server": "The player is on a Music Assistant that is not this bridge’s",
+      "bluetooth_down": "Waiting for the Bluetooth connection",
+      "standby": "The speaker is on standby",
+      "released": "The speaker is released",
+      "disabled": "The player is disabled",
+      "unreachable_or_rejected": "Music Assistant is not reachable or did not accept the sign-in"
+    },
+    "bluetoothSummary": "{n}/{total} Bluetooth connected",
+    "sectionTitle": "Connection states",
+    "accountRow": "Music Assistant account",
+    "speakersTitle": "Speakers"
+  },
+  "device": {
+    "role": {
+      "output": "Output",
+      "input": "Input",
+      "bluetooth": "Bluetooth",
+      "disabled": "Disabled"
+    },
+    "context": {
+      "playing": "Playing",
+      "nothingPlaying": "Nothing playing",
+      "disabled": "This player is disabled"
+    },
+    "microphone": "Microphone",
+    "microphoneMode": "Microphone mode — A2DP playback is paused",
+    "a2dpUnavailable": "A2DP audio is unavailable",
+    "a2dpUnavailableHint": "The host registered only an HFP/call profile for this device. Music cannot play until A2DP returns.",
+    "retryA2dp": "Retry A2DP",
+    "status": {
+      "connected": "Connected",
+      "streaming": "Playing",
+      "ready": "Ready",
+      "connecting": "Connecting",
+      "error": "Error",
+      "offline": "Offline",
+      "standby": "Standby",
+      "idle": "Idle",
+      "degraded": "Problem",
+      "recovering": "Reconnecting…",
+      "transitioning": "Connecting…",
+      "disabled": "Disabled",
+      "released": "Released",
+      "output_missing": "Output missing",
+      "buffering": "Buffering",
+      "sink_muted": "Muted by system",
+      "stopping": "Stopping",
+      "reconnecting": "Reconnecting",
+      "autoReleased": "Released automatically",
+      "autoReleasedTitle": "The bridge released this speaker after repeated connection problems. Reclaim it to retry.",
+      "standbyFor": "{state} · {elapsed}",
+      "standbySince": "On standby since {time}"
+    },
+    "actions": {
+      "reconnect": "Reconnect",
+      "disconnect": "Disconnect",
+      "remove": "Remove",
+      "wake": "Wake",
+      "standby": "Standby",
+      "enable": "Enable",
+      "disable": "Disable",
+      "details": "Details",
+      "enableFailed": "Could not enable or disable the player",
+      "volumeFailed": "Could not change the volume of {name}",
+      "muteFailed": "Could not mute or unmute {name}",
+      "releaseFailed": "Could not release {name}",
+      "claimFailed": "Could not reclaim {name}",
+      "forget": "Forget Bluetooth bond",
+      "forgetConfirm": "Forget the Bluetooth bond? The speaker must be paired again.",
+      "repair": "Pair again",
+      "claim": "Use this bridge as the source",
+      "reconnectFailed": "Reconnect failed",
+      "forgetTitle": "Forget {name}?",
+      "more": "More actions for {name}"
+    },
+    "battery": "Battery {level}%",
+    "backend": {
+      "bluetooth_a2dp": "Bluetooth A2DP",
+      "local_sink": "Local Audio",
+      "usb_audio": "USB Audio",
+      "virtual_sink": "Virtual Sink",
+      "snapcast_client": "Snapcast",
+      "vban": "VBAN",
+      "le_audio": "LE Audio"
+    },
+    "select": "Select {name}",
+    "chips": {
+      "sync": {
+        "label": "Sync",
+        "reanchoring": "Resyncing",
+        "errorMs": "{ms} ms",
+        "title": "Playback in sync with the group",
+        "reanchoringTitle": "Resyncing stream timing",
+        "count": "×{count}",
+        "countTitle": "Resyncs: {count} this session · {m5} in 5 min · {m30} in 30 min",
+        "playout": "Playout",
+        "playoutTitle": "Measured playout error at the speaker output",
+        "settling": "Settling",
+        "settlingTitle": "Sync is settling; the error is shown as measured and counts as steady within {s} s at most",
+        "jumpsTitle": "Playout jumps: {count} this session"
+      },
+      "signal": {
+        "value": "{value} Δ dB",
+        "title": "Signal {value} Δ dB from the adapter’s ideal receive range",
+        "tier": {
+          "excellent": "Excellent signal",
+          "strong": "Strong signal",
+          "fair": "Fair signal",
+          "poor": "Poor signal",
+          "bad": "Bad signal",
+          "stale": "Signal reading is out of date"
+        },
+        "staleTitle": "Last signal reading ({value} Δ dB) is more than 30 s old"
+      },
+      "group": {
+        "title": "Music Assistant group {name}",
+        "external": "{n} more on other bridges",
+        "openAction": "Open in Music Assistant",
+        "leave": "Leave group"
+      },
+      "adapter": {
+        "title": "Adapter {name} ({hci}) · {state}",
+        "open": "Open adapter {name} in Configuration",
+        "state": {
+          "connected": "Bluetooth connected",
+          "disconnected": "Bluetooth disconnected",
+          "reconnecting": "Bluetooth reconnecting",
+          "released": "Bluetooth released",
+          "autoReleased": "Bluetooth released automatically after connection issues",
+          "disabled": "Speaker disabled"
+        }
+      },
+      "output": {
+        "title": "Audio output {name}"
+      },
+      "transfer": {
+        "ready": "Room switch",
+        "notReady": "Not ready",
+        "readyTitle": "Ready to switch rooms",
+        "notReadyTitle": "Not ready to switch rooms: {reason}",
+        "reasons": {
+          "ready": "ready",
+          "disabled": "speaker disabled",
+          "bt_management_disabled": "Bluetooth released",
+          "stopping": "stopping",
+          "reconnecting": "reconnecting",
+          "music_assistant_reconnecting": "Music Assistant reconnecting",
+          "reanchoring": "resyncing",
+          "output_missing": "output missing",
+          "daemon_unavailable": "player not running",
+          "bluetooth_disconnected": "Bluetooth disconnected",
+          "music_assistant_disconnected": "Music Assistant disconnected",
+          "sink_missing": "no audio sink"
+        }
+      },
+      "blocked": {
+        "why": "Why?",
+        "needs": "Needs: {list}",
+        "openDiagnostics": "Open diagnostics",
+        "sinkMutedReason": "The audio output is muted at system level, so no sound will play. Unmute it in the volume control.",
+        "title": {
+          "sink_muted": "Muted by the system",
+          "reconnect": "Reconnect unavailable",
+          "toggle_bt_management": "Release unavailable",
+          "play_pause": "Playback unavailable",
+          "volume": "Volume unavailable",
+          "queue_control": "Queue controls unavailable"
+        },
+        "deps": {
+          "bt_management_enabled": "Bluetooth managed by this bridge",
+          "bluetooth_paired": "Bluetooth pairing",
+          "reconnect_idle": "Reconnect to finish",
+          "device_not_stopping": "Player stop to finish",
+          "sendspin_connected": "Sendspin link",
+          "audio_sink": "An audio sink",
+          "ma_connected": "Music Assistant link",
+          "ma_player_registered": "Player registered in Music Assistant"
+        },
+        "summary": "Some controls are unavailable"
+      },
+      "backend": {
+        "bluetooth": "Bluetooth speaker",
+        "output": "Audio output"
+      },
+      "server": {
+        "title": "Audio link to Music Assistant {where}",
+        "foreign": "Audio link goes to {where} — not this bridge’s Music Assistant"
+      }
+    },
+    "elapsed": {
+      "underMinute": "<1 min",
+      "minutes": "{n} min",
+      "hours": "{h} h {m} min"
+    },
+    "pairingPin": {
+      "title": "Pairing code",
+      "waiting": "Pairing window open — enter code on server",
+      "copy": "Copy pairing code",
+      "copied": "Copied",
+      "trustHint": "Only trust a code that appeared after you opened pairing for this speaker.",
+      "close": "Close pairing window",
+      "aborted": "Pairing interrupted: {reason}"
+    },
+    "multichannel": "Multichannel: {value}",
+    "detail": {
+      "nowPlaying": "Now playing",
+      "album": "Album",
+      "albumArtist": "Album artist",
+      "year": "Year",
+      "trackNumber": "Track #",
+      "playbackSpeed": "Playback speed",
+      "seekRange": "Seek range",
+      "multichannel": "Multichannel group",
+      "serverClientName": "Server name"
+    }
+  },
+  "config": {
+    "ma": "Music Assistant",
+    "save": "Save",
+    "adapterPowered": "Powered",
+    "adapterOff": "Off",
+    "noAdapters": "No adapters detected",
+    "passwordMismatch": "Passwords do not match",
+    "invalidJson": "Invalid JSON"
+  },
+  "diagnostics": {
+    "tabs": {
+      "logs": "Logs",
+      "system": "System",
+      "overview": "Overview"
+    },
+    "health": {
+      "title": "Bridge Health",
+      "healthy": "Healthy",
+      "degraded": "Degraded",
+      "error": "Error",
+      "unknown": "Unknown",
+      "audio": "Audio Backend",
+      "bluetooth": "BT Controller",
+      "dbus": "D-Bus",
+      "memory": "Memory",
+      "check": {
+        "ok": "OK",
+        "warning": "Attention",
+        "error": "Problem",
+        "unknown": "Unknown"
+      }
+    },
+    "events": {
+      "loadMore": "Load more",
+      "empty": "No events",
+      "emptyDesc": "No events have been recorded yet."
+    },
+    "recovery": {
+      "title": "Recovery Guidance",
+      "runChecks": "Run Checks",
+      "noIssues": "All clear",
+      "noIssuesDesc": "No issues detected. All systems are operating normally."
+    },
+    "copy": "Copy",
+    "copied": "Copied!",
+    "copyFailed": "Copy failed",
+    "downloadCsv": "Download CSV",
+    "audioSink": "Audio Sink",
+    "codec": "Codec",
+    "sampleRate": "Sample Rate",
+    "reanchorCount": "Resyncs",
+    "logs": {
+      "title": "Application Logs",
+      "logLevel": "Log Level",
+      "autoScroll": "Auto-scroll",
+      "refresh": "Refresh",
+      "download": "Download",
+      "apply": "Apply",
+      "search": "Search logs…",
+      "showingLines": "Showing {shown} of {total} lines",
+      "noLogs": "No log entries",
+      "loadFailed": "Could not load the logs.",
+      "levelApplied": "Now logging at {level}",
+      "levelFailed": "Could not change the log level",
+      "copyLine": "Copy line",
+      "live": "Live",
+      "lines": "Lines"
+    },
+    "timeline": {
+      "title": "Recent events"
+    }
+  },
+  "ma": {
+    "login": {
+      "title": "Connect to Music Assistant",
+      "step1": "Step 1: Server Address",
+      "step2": "Step 2: Sign in with your Music Assistant account",
+      "serverUrl": "Server URL",
+      "serverUrlPlaceholder": "http://192.168.1.100:8095",
+      "discover": "Auto-Discover",
+      "token": "Token",
+      "submit": "Connect",
+      "failed": "Connection failed. Check your credentials.",
+      "username": "Username",
+      "password": "Password",
+      "withHa": "Sign in with Home Assistant",
+      "connected": "Signed in to Music Assistant at {url}",
+      "useToken": "Use a token instead",
+      "maToken": "Music Assistant token",
+      "maTokenHint": "Create a long-lived token in Music Assistant → Settings → Profile, then paste it here.",
+      "tokenSubmit": "Connect with token",
+      "tokenFailed": "Music Assistant did not accept the token.",
+      "noServers": "No Music Assistant server was found on the network. Enter its address above."
+    },
+    "groups": {
+      "members": "members",
+      "empty": "No Sync Groups",
+      "emptyDesc": "No Music Assistant sync groups found. Discover groups to get started.",
+      "discover": "Discover Groups",
+      "create": "Create a group in Music Assistant",
+      "tuneByEar": "Tune by ear",
+      "tuneDrawer": {
+        "title": "Tune group sync by ear",
+        "legend": "Play rhythmic music in this group and adjust each Bluetooth speaker until beats align. Sounds later → +, earlier → −.",
+        "mute": "Mute",
+        "unmute": "Unmute",
+        "revertAll": "Revert all changes"
+      }
+    },
+    "nowPlaying": {
+      "artwork": "Album artwork",
+      "artworkPreview": "Artwork Preview",
+      "artworkClose": "Close",
+      "noTrack": "Nothing playing",
+      "prev": "Previous track",
+      "playPause": "Play / Pause",
+      "next": "Next track",
+      "notPlaying": "Not playing — last played"
+    },
+    "autoConnecting": "Connecting to Music Assistant...",
+    "openInMA": "Open in Music Assistant",
+    "silentAuthFailed": "Auto-connect failed, please log in manually"
+  },
+  "login": {
+    "title": "Sign In",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "submit": "Sign In",
+    "failed": "Invalid password. Please try again.",
+    "username": "Username",
+    "code": "Authentication code",
+    "codePrompt": "Enter the code from {module}",
+    "codeSubmit": "Verify",
+    "method": {
+      "password": "Bridge password",
+      "ma": "Music Assistant account",
+      "ha_via_ma": "Home Assistant account",
+      "ha": "Home Assistant account"
+    }
+  },
+  "devices": {
+    "addDevice": "Add device",
+    "empty": {
+      "title": "No players yet",
+      "description": "Scan for Bluetooth speakers or add a player manually."
+    },
+    "viewGrid": "Grid view",
+    "viewList": "List view",
+    "allAdapters": "All adapters",
+    "allGroups": "All groups",
+    "selected": "{count} of {total} selected",
+    "noneSelected": "0 selected",
+    "selectAll": "Select all",
+    "groupVolume": "Group volume",
+    "muteAll": "Mute all",
+    "pauseAll": "Pause all",
+    "reconnectAll": "Reconnect all",
+    "list": {
+      "name": "Name",
+      "status": "Status",
+      "volume": "Volume",
+      "transport": "Transport",
+      "adapter": "Adapter",
+      "actions": "Actions",
+      "expand": "Show details for {name}",
+      "collapse": "Hide details for {name}",
+      "quickActions": "Quick actions"
+    },
+    "bulk": {
+      "power_save": {
+        "label": "Power save",
+        "title": "Turn on power save for {count} of {total} selected (Bluetooth stays connected)"
+      },
+      "standby": {
+        "label": "Standby",
+        "title": "Disconnect Bluetooth on {count} of {total} selected to save the speakers' battery",
+        "confirmTitle": "Put {count} speaker(s) on standby?",
+        "confirmMessage": "Bluetooth disconnects and playback stops on: {names}. Wake them from their menu."
+      },
+      "release": {
+        "label": "Release",
+        "title": "Release {count} of {total} selected so other devices can use them",
+        "confirmTitle": "Release {count} speaker(s)?",
+        "confirmMessage": "The bridge stops managing: {names}. They will not reconnect until you reclaim them."
+      },
+      "failed": "{action} failed for: {names}",
+      "enable": {
+        "label": "Enable",
+        "title": "Enable {count} of {total} selected (disabled players)"
+      },
+      "remove": {
+        "label": "Remove",
+        "title": "Remove {count} of {total} selected (disabled players)",
+        "confirmTitle": "Remove {count} player(s)?",
+        "confirmMessage": "Their players disappear from Music Assistant and Bluetooth pairings are removed: {names}."
+      }
+    },
+    "sort": {
+      "label": "Sort by",
+      "activity": "Activity",
+      "name": "Name",
+      "status": "Status"
+    },
+    "backendFilter": {
+      "label": "Player type",
+      "all": "All players",
+      "bluetooth": "Bluetooth speakers",
+      "output": "Audio outputs"
+    },
+    "sources": {
+      "title": "Sources",
+      "add": "Add source",
+      "empty": "No audio source is configured yet. Add a Bluetooth source or a local audio input.",
+      "bluetooth": "Bluetooth",
+      "local": "Local input",
+      "headsetMicrophone": "Headset microphone",
+      "available": "Available",
+      "streaming": "Streaming",
+      "error": "Error",
+      "active": "Active",
+      "connected": "Connected",
+      "monitor": "System audio",
+      "unavailable": "Unavailable",
+      "paired": "Paired",
+      "playsOn": "Plays on: {target}",
+      "rename": "Rename",
+      "use": "Use",
+      "remove": "Remove input",
+      "forget": "Forget device",
+      "removeTitle": "Remove {name}?",
+      "removeConsequence": "The source stops being available here. A Bluetooth device is forgotten from the bridge; Music Assistant pairing is kept.",
+      "removed": "Source removed",
+      "removeFailed": "Could not remove the source.",
+      "useFailed": "Could not switch the source.",
+      "renameFailed": "Could not rename the source.",
+      "enterSourceMode": "Source",
+      "backToPlayback": "Back to playback",
+      "switchingToSource": "Switching to source…",
+      "switchingToPlayback": "Back to playback…",
+      "sourceMode": "Source mode",
+      "waitingForStream": "Waiting for stream",
+      "capturing": "Capturing this device's microphone",
+      "gain": "Gain",
+      "mute": "Mute input",
+      "unmute": "Unmute input",
+      "level": "Input level",
+      "noSignal": "No signal — check the mute on the device.",
+      "toggleFailed": "Could not switch the device between playback and source mode.",
+      "commandFailed": "The bridge refused that input command.",
+      "unavailableDisconnected": "Connect the device to switch modes.",
+      "unavailableStandby": "Wake the device from standby to switch modes.",
+      "unavailableDisabled": "Enable the device to switch modes.",
+      "pressPlay": "Source switched. Press Play in Music Assistant to start it on the new input."
+    },
+    "outputs": "Outputs",
+    "density": {
+      "label": "Display density",
+      "comfortable": "Comfortable view",
+      "compact": "Compact view"
+    }
+  },
+  "drawer": {
+    "tabs": {
+      "overview": "Overview",
+      "config": "Settings",
+      "timing": "Timing",
+      "history": "History"
+    },
+    "status": {
+      "playerState": "State",
+      "audioSink": "Audio Sink",
+      "codec": "Codec",
+      "reportedDelay": "Reported latency",
+      "reportedDelayHint": "Latency the speaker reports over Bluetooth (A2DP Delay Reporting). Advisory: reported by the speaker, not measured.",
+      "sampleRate": "Sample Rate"
+    },
+    "config": {
+      "name": "Name",
+      "mac": "MAC Address",
+      "adapter": "Adapter",
+      "port": "Listen Port",
+      "delay": "Speaker latency compensation",
+      "enabled": "Enabled",
+      "save": "Save",
+      "saveFailed": "Failed to save configuration",
+      "enabledHelp": "A disabled speaker keeps its settings but gets no player.",
+      "playoutSync": "Playout sync",
+      "playoutSyncHelp": "Turn off to run this speaker the way it worked before playout sync: the plain audio output, with no playout measurement.",
+      "notConfigured": "This speaker is not in the configuration."
+    },
+    "events": {
+      "empty": "No events recorded"
+    },
+    "signal": {
+      "port": "port {port}",
+      "corrections": "{n} correction | {n} corrections",
+      "subprocess": "Player process"
+    },
+    "actions": {
+      "more": "More actions",
+      "reconnect": "Reconnect",
+      "reconnectDone": "Reconnecting",
+      "repair": "Pair again",
+      "repairDone": "Pairing again",
+      "pairing": "Let Music Assistant pair",
+      "pairingDone": "Music Assistant can pair for a while",
+      "unmute": "Unmute the audio output",
+      "unmuteDone": "Audio output unmuted",
+      "release": "Turn on power save",
+      "releaseDone": "Power save is on",
+      "resume": "Turn off power save",
+      "resumeDone": "Power save is off"
+    },
+    "server": {
+      "title": "Music Assistant server",
+      "name": "Name",
+      "host": "Address",
+      "id": "Server ID",
+      "url": "URL",
+      "foreign": "The audio link goes to Music Assistant on {where}, not to this bridge’s Music Assistant. Another server took this player first; reconnect the player so this bridge’s Music Assistant can take it.",
+      "refusedTitle": "Turned away",
+      "refusedCount": "{n} attempts"
+    },
+    "troubleshoot": {
+      "label": "Troubleshoot",
+      "guided": "Guided troubleshoot…"
+    },
+    "overview": {
+      "audioPath": "Audio path",
+      "events": "Latest events",
+      "allEvents": "All events →"
+    }
+  },
+  "volume": {
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "label": "Volume of {name}"
+  },
+  "bluetooth": {
+    "scan": {
+      "scanning": "Scanning…",
+      "pair": "Pair",
+      "unknown": "Unknown Device",
+      "noDevices": "No devices found",
+      "adapter": "Adapter",
+      "add": "Add",
+      "added": "On this bridge",
+      "pairFailed": "Pairing failed: {reason}",
+      "quiesce": "Temporarily disconnect other speakers on this adapter while pairing",
+      "noIo": "Pair without a PIN prompt (Just Works) — for speakers that cancel pairing",
+      "hfp": "Also allow the hands-free profile (calls)"
+    },
+    "audioOnly": "Audio only",
+    "release": "Release speaker",
+    "reclaim": "Reclaim speaker",
+    "released": "Released"
+  },
+  "common": {
+    "experimental": "Experimental",
+    "loading": "Loading...",
+    "error": "Error",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "search": "Search",
+    "noResults": "No results",
+    "no": "No",
+    "back": "Back",
+    "on": "On",
+    "off": "Off"
+  },
+  "update": {
+    "title": "Software Update",
+    "available": "Update available",
+    "badge": "Update v{version}",
+    "checkNow": "Check for updates",
+    "upToDate": "You are running the latest version",
+    "versionCompare": "Version update",
+    "instructions": "Update Instructions",
+    "releaseNotes": "Release Notes",
+    "recheck": "Re-check",
+    "viewRelease": "Release Notes",
+    "applyNow": "Update Now",
+    "confirmTitle": "Update to v{version}?",
+    "applyStarted": "Update started — the bridge will restart shortly",
+    "openHa": "Update in HA",
+    "copyCommand": "Copy command",
+    "checking": "Checking for updates…",
+    "channel": "Channel",
+    "checkChannel": "Check"
+  },
+  "transport": {
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next track",
+    "previous": "Previous track",
+    "failed": "Transport command failed",
+    "position": "Track position",
+    "shuffleOn": "Shuffle on — turn off",
+    "shuffleOff": "Shuffle off — turn on",
+    "repeat": {
+      "off": "Repeat off — repeat all",
+      "all": "Repeat all — repeat one",
+      "one": "Repeat one — turn off"
+    },
+    "queue": "Queue controls",
+    "live": "Live",
+    "stop": "Stop",
+    "seekBackward10s": "Seek backward 10 seconds",
+    "seekForward10s": "Seek forward 10 seconds",
+    "switchGroup": "Switch group",
+    "groupVolume": "Group volume",
+    "groupMute": "Mute group",
+    "groupUnmute": "Unmute group",
+    "playbackSpeed": "Playback speed {speed}"
+  },
+  "adapter": {
+    "turnOff": "Turn off",
+    "turnOn": "Turn on",
+    "confirmOffTitle": "Turn off adapter {adapter}?",
+    "confirmRebootTitle": "Reboot adapter {adapter}?",
+    "reboot": "Reboot",
+    "powerToggled": "Adapter power toggled",
+    "powerFailed": "Failed to toggle adapter power",
+    "rebooted": "Adapter rebooted",
+    "rebootFailed": "Failed to reboot adapter",
+    "confirmNone": "No speakers are using it right now.",
+    "openInHardware": "Open in Hardware"
+  },
+  "hardware": {
+    "notConnected": "Not connected",
+    "openDetailsShort": "Details",
+    "context": {
+      "sourceOnly": "Source-only Bluetooth device",
+      "bond": "Bluetooth bonding"
+    },
+    "subtitle": "The Bluetooth adapters, the devices bonded to them, and this host's audio.",
+    "refresh": "Refresh",
+    "stale": "Data may be out of date",
+    "controllers": "Bluetooth controllers",
+    "devices": "Bluetooth devices",
+    "noControllers": "No Bluetooth controllers found",
+    "noDevices": "No Bluetooth devices paired",
+    "deviceCount": "Devices: {n}",
+    "powered": "On",
+    "poweredOff": "Off",
+    "connected": "Connected",
+    "paired": "Paired",
+    "trusted": "Trusted",
+    "roleOutput": "Plays audio",
+    "roleInput": "Receives audio",
+    "battery": "Battery: {pct}%",
+    "rssi": "{db} dB",
+    "signal": "Signal: {db} dB",
+    "addAsSpeaker": "Add as speaker",
+    "addSpeakerFailed": "Could not add {name} as a speaker.",
+    "forgotBond": "Bluetooth bond for {name} forgotten.",
+    "forgetFailed": "Could not forget the bond: {reason}",
+    "forgetPlayer": "The bond backs the player {player}.",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "pairDevice": "Pair a device",
+    "connectFailed": "Could not connect {name}: {reason}",
+    "disconnectFailed": "Could not disconnect {name}: {reason}",
+    "bondInUseTitle": "This bond backs a player",
+    "bondInUse": "This bond backs a player; remove that player before forgetting the bond.",
+    "openPlayer": "Open {player} on Home",
+    "btRefused": "BlueZ refused ({code})",
+    "btUnavailable": "the Bluetooth stack did not answer ({code})",
+    "player": "Player",
+    "controllerId": "Controller",
+    "classOfDevice": "Class of device",
+    "area": "Area",
+    "openDetails": "Show details for {name}",
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "Unknown",
+    "unavailable": {
+      "dbusTitle": "This host has no D-Bus",
+      "dbusBody": "D-Bus did not answer, so the bridge cannot ask BlueZ about its adapters.",
+      "bluetoothTitle": "This host has no readable Bluetooth",
+      "bluetoothBody": "The bridge cannot see a Bluetooth adapter on this host.",
+      "hardwareTitle": "This host's hardware cannot be read",
+      "hardwareBody": "Neither D-Bus nor bluetoothctl could answer.",
+      "nextStep": "Check that the bridge can reach the host's Bluetooth stack, then reload this page.",
+      "reason": "Reason code: {reason}"
+    },
+    "unsupported": {
+      "title": "This bridge cannot report hardware",
+      "body": "Its API has no /hardware route. Update the bridge, or use the Settings and Diagnostics pages."
+    },
+    "drawer": {
+      "overview": "Overview",
+      "technical": "Technical details",
+      "power": "Power",
+      "present": "Present",
+      "area": "Area",
+      "classOfDevice": "Class of device",
+      "deviceCount": "Devices on this controller",
+      "roles": "Link roles",
+      "player": "Player",
+      "battery": "Battery",
+      "rssi": "Signal",
+      "bonded": "Bonded",
+      "controllers": "Controllers holding the bond",
+      "synthetic": "Synthetic id (no sysfs entry)",
+      "observedAt": "Observed at",
+      "id": "Id",
+      "mac": "MAC"
+    },
+    "audio": {
+      "title": "Audio",
+      "cards": "Audio cards",
+      "outputs": "Audio outputs",
+      "inputs": "Audio inputs",
+      "noDevices": "No audio devices",
+      "noDevicesBody": "The audio server answered and reports no cards, outputs or inputs.",
+      "noCards": "No audio cards",
+      "noOutputs": "No audio outputs",
+      "noInputs": "No audio inputs",
+      "notReportedTitle": "This bridge does not report audio",
+      "notReportedBody": "Its hardware API predates the audio half. Update the bridge to see cards, outputs and inputs.",
+      "unavailableTitle": "This host's audio cannot be read",
+      "unavailableBody": "No PulseAudio-compatible server answered, so cards, outputs and inputs are unknown.",
+      "captureUnavailableTitle": "The phone input is unavailable",
+      "captureUnavailableBody": "The phone over Bluetooth cannot be captured on this host, so the source feed has nothing to play.",
+      "noDriver": "No driver",
+      "driver": "Driver",
+      "activeProfile": "Active profile",
+      "profileCount": "Profiles",
+      "portCount": "Ports",
+      "profiles": "Profiles",
+      "profileActive": "In use",
+      "profileAvailable": "Available",
+      "profileUnavailable": "Not available",
+      "profileUnknown": "Availability unknown",
+      "profileSwitch": "Switch profile",
+      "profileSelectLabel": "Profile",
+      "profileConfirmTitle": "Switch {card} to profile {profile}?",
+      "profileConsequence": "Every output on {card} can go silent while the new profile starts.",
+      "profileConsequenceInUse": "Every output on {card} can go silent while the new profile starts, and so may {players}.",
+      "profileConfirm": "Switch profile",
+      "profileSwitched": "{card} now uses profile {profile}.",
+      "detailStale": "The audio server could not refresh this read; it may not show the latest state.",
+      "profileManagedByConnection": "The Bluetooth connection chooses this card's profile.",
+      "profileNone": "No profile",
+      "ports": "Ports",
+      "portActive": "Active",
+      "portAvailable": "Available",
+      "portUnavailable": "Not available",
+      "portUnknown": "Availability unknown",
+      "portSwitch": "Switch port",
+      "portSelectLabel": "Port",
+      "portConfirmTitle": "Switch {name} to {port}?",
+      "portConsequence": "{name} may go silent while the new port takes over, and so may anything playing through it.",
+      "portConsequenceInUse": "{name} may go silent while the new port takes over, and so may {player}, which is playing through it.",
+      "portConfirm": "Switch port",
+      "portSwitched": "{name} now uses port {port}.",
+      "endpoints": "Endpoints",
+      "output": "Output",
+      "input": "Input",
+      "direction": "Direction",
+      "state": "State",
+      "stateRunning": "Running",
+      "stateIdle": "Idle",
+      "stateSuspended": "Paused",
+      "stateUnavailable": "Unavailable",
+      "stateUnknown": "Unknown",
+      "activePort": "Active port",
+      "portUnavailableReason": "Its active port is not available, so this input hears nothing.",
+      "inputUnavailable": "This input is unavailable; the audio server did not say why.",
+      "outputPortUnavailableReason": "Its active port is not available, so this output cannot play.",
+      "outputUnavailable": "This output is unavailable; the audio server did not say why.",
+      "volume": "Volume",
+      "muted": "Muted",
+      "inUse": "Used by",
+      "default": "Default",
+      "setDefault": "Make default",
+      "defaultConfirmTitle": "Make {name} the default output?",
+      "defaultConsequence": "Every sound without a chosen output plays on {name}.",
+      "makeDefault": "Make default",
+      "defaultSet": "{name} is now the default output.",
+      "suspend": "Pause",
+      "resume": "Resume",
+      "suspendConfirmTitle": "Pause {name}?",
+      "suspendConsequence": "Only {name} goes quiet: it stays in the list and plays nothing until it is resumed.",
+      "suspended": "{name} paused.",
+      "commandFailed": "Could not change {name}: {reason}",
+      "kindMicrophone": "Microphone",
+      "kindLineIn": "Line in",
+      "kindMonitor": "Monitor",
+      "kindPhone": "Phone over Bluetooth",
+      "monitorOf": "Monitors",
+      "owner": "Belongs to",
+      "ownerUnknown": "Not classified",
+      "ownerCard": "Card {card}",
+      "ownerBluetooth": "Bluetooth device {mac}",
+      "ownerInternal": "The bridge itself",
+      "sampleSpec": "Sample format",
+      "identifierSerial": "Serial",
+      "identifierBusPath": "Bus path",
+      "identifierVendorId": "Vendor id",
+      "identifierProductId": "Product id",
+      "identifierAlsaLongCardName": "ALSA long card name"
+    },
+    "source": {
+      "errorCapture": "The phone's audio cannot be captured on this host.",
+      "errorCaptureNext": "The bridge needs PipeWire capture nodes for the phone; check the host's audio backend.",
+      "errorHeadsetA2dp": "The headset's microphone was released, but its Bluetooth audio output did not come back.",
+      "errorHeadsetA2dpNext": "Reconnect the headset, then retry its A2DP output from the device card. The player stays stopped until it works.",
+      "errorNoAdapter": "No Bluetooth adapter accepted discoverability.",
+      "errorNoAgent": "The bridge could not register a Bluetooth pairing agent.",
+      "errorBluetoothNext": "Check the Bluetooth controllers above, then try pairing again.",
+      "errorNextStep": "Check the source settings in Settings → Music Assistant, then start the source again.",
+      "maOff": "The source is off. Enable it to offer the phone to Music Assistant.",
+      "maError": "The connection to Music Assistant failed.",
+      "maConnected": "Connected. Playback and routing are managed in Music Assistant.",
+      "maReconnecting": "Paired. Reconnecting to Music Assistant…",
+      "maConnectedShort": "connected",
+      "maPairedShort": "paired",
+      "maUnpairedShort": "not paired",
+      "maCodeLabel": "Pairing code",
+      "maCodeHint": "Enter this code in Music Assistant. It stays valid for {time}.",
+      "maPair": "Pair with Music Assistant",
+      "maForget": "Forget pairing",
+      "maForgetConfirmTitle": "Forget the Music Assistant pairing?",
+      "maForgetConfirmBody": "The bridge will need a new code before Music Assistant can play the phone again.",
+      "maForgetDone": "Music Assistant pairing forgotten",
+      "maUnreachable": "Music Assistant is not reachable.",
+      "maUnreachableNext": "Check that Music Assistant is running and that SENDSPIN_SERVER points at it; the bridge keeps retrying.",
+      "maPairingRequired": "A pairing code is needed.",
+      "maRejected": "Music Assistant rejected the pairing code.",
+      "maUnsupported": "This Music Assistant does not offer a Sendspin source.",
+      "maUnsupportedNext": "Update Music Assistant to 2.10 or newer and enable its Sendspin source provider.",
+      "maPairingNext": "Open a pairing window and enter the code in Music Assistant."
+    },
+    "sourceDevice": "Source device",
+    "tabs": {
+      "bluetooth": "Bluetooth",
+      "audio": "Audio"
+    },
+    "search": "Filter controllers, devices, or audio…",
+    "noMatches": "Nothing matches “{query}”."
+  },
+  "kit": {
+    "closeDialog": "Close dialog",
+    "closeDrawer": "Close drawer",
+    "dismissNotification": "Dismiss notification",
+    "removeBadge": "Remove",
+    "signalPath": "Signal path",
+    "selectAllRows": "Select all rows",
+    "clearSearch": "Clear search",
+    "loading": "Loading"
+  },
+  "sidebar": {
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "undo": {
+    "label": "Undo",
+    "handedOver": "{name} released. It will not reconnect until you reclaim it.",
+    "disabled": "{name} disabled.",
+    "standby": "{name} on standby: Bluetooth disconnected, playback stopped.",
+    "woke": "{name} woken.",
+    "enabled": "{name} enabled.",
+    "muted": "Muted: {name}.",
+    "powerSave": "Power save on: {name}.",
+    "btConnected": "{name} connected.",
+    "btDisconnected": "{name} disconnected.",
+    "audioMuted": "{name} muted.",
+    "audioUnmuted": "{name} unmuted.",
+    "audioVolume": "Volume set: {name}.",
+    "audioResumed": "Resumed: {name}."
+  },
+  "restart": {
+    "stopping": "Stopping bridge…",
+    "restarting": "Restarting bridge…",
+    "ready": "Bridge restarted successfully",
+    "error": "Restart failed",
+    "openLogs": "Open logs",
+    "dismiss": "Dismiss",
+    "updating": "Updating… the bridge restarts",
+    "updated": "Updated, the bridge is back",
+    "updateFailed": "Update failed",
+    "errorNext": "Open the logs to see why, then try again.",
+    "updateTimedOut": "The update did not finish — open the logs",
+    "updateTimedOutNext": "The bridge has not come back after 3 minutes. Open the logs to see where the update stopped; if the bridge is still the old version, try the update again."
+  },
+  "bugreport": {
+    "title": "File a Bug Report",
+    "hints": {
+      "min": "At least {n} characters."
+    },
+    "submitBy": {
+      "github": "Open GitHub issue",
+      "proxy": "Send report",
+      "copy": "Copy report"
+    },
+    "fileReport": "File Bug Report",
+    "fields": {
+      "title": "Issue Title",
+      "titlePlaceholder": "Brief description of the issue",
+      "description": "Description",
+      "descPlaceholder": "What happened? What did you expect instead?",
+      "email": "Your Email (for follow-up)"
+    },
+    "errors": {
+      "titleShort": "Title must be at least 5 characters",
+      "descShort": "Description must be at least 10 characters",
+      "emailInvalid": "Please enter a valid email address"
+    },
+    "method": {
+      "github": "GitHub",
+      "proxy": "Submit",
+      "copy": "Copy"
+    },
+    "diagnosticsPreview": "Diagnostic data",
+    "autoAttached": "auto-attached",
+    "loadingDiagnostics": "Loading diagnostics...",
+    "loadFailed": "Failed to load diagnostic data",
+    "submit": "Submit Report",
+    "download": "Download",
+    "submitted": "Bug report submitted successfully",
+    "submitFailed": "Failed to submit bug report",
+    "copied": "Report copied to clipboard",
+    "copyFailed": "Failed to copy to clipboard",
+    "likelyCausesTitle": "Try this first",
+    "tryThisFirst": "Go to fix",
+    "aiAttached": "Troubleshooting details and AI analysis will be attached to this report."
+  },
+  "troubleshoot": {
+    "openButton": "Troubleshoot",
+    "title": "Guided Troubleshooter",
+    "targetLabel": "What are we checking?",
+    "targetBridge": "Whole bridge",
+    "loadFailed": "Failed to load troubleshooter context",
+    "pickSymptom": "What do you notice?",
+    "fixAvailable": "Suggested fix",
+    "suggestedSettings": "Suggested settings",
+    "restartBadge": "Requires restart",
+    "applySelected": "Apply selected settings",
+    "appliedSuccess": "Settings applied",
+    "stillNotWorking": "Still not working? Report a bug",
+    "describeCard": {
+      "title": "Describe in your own words",
+      "desc": "Generate a privacy-safe prompt for ChatGPT, Claude, or a local LLM."
+    },
+    "privacyNote": "Speaker names, MAC addresses, IPs, URLs, and tokens are automatically stripped before building the prompt.",
+    "describeLabel": "What is happening?",
+    "describePlaceholder": "Example: Audio drops out every 10 seconds on my speaker after resuming playback...",
+    "copyPrompt": "Copy sanitized prompt",
+    "promptCopied": "Sanitized prompt copied to clipboard",
+    "promptCopiedMeta": "Copied {chars} characters ({redacted} personal/sensitive item(s) redacted).",
+    "ai": {
+      "cardTitle": "Troubleshoot with Home Assistant AI",
+      "cardDesc": "Describe the issue in your own words and ask your configured Home Assistant AI Task.",
+      "entityLabel": "AI Task entity",
+      "privacyNote": "Your description, sanitized fixed-value settings, and up to 5 redacted errors will be sent to Home Assistant ({entity}). Names, MACs, IPs, URLs, and tokens are stripped.",
+      "unavailableHint": "Configure an AI Task integration in Home Assistant (2025.8+) to enable direct AI diagnosis here.",
+      "disabledHint": "Built-in AI diagnosis is experimental and off by default. Enable it in Settings → MCP & AI agents, or copy the sanitized prompt below.",
+      "copyInstead": "Copy prompt instead",
+      "askButton": "Ask Home Assistant AI",
+      "thinking": "Asking {entity}…",
+      "errorNextStep": "You can retry, copy the sanitized prompt for another LLM, or file a bug report below.",
+      "skippedNote": "{count} suggested change(s) were omitted because they are unsupported or already active.",
+      "helped": "That helped"
+    },
+    "symptoms": {
+      "dropouts": {
+        "title": "Audio stutters or drops out",
+        "desc": "Crackling, brief pauses, or playback stopping mid-track.",
+        "tip": "Your codec and buffer settings already use conservative values. Try moving the speaker closer or reducing 2.4 GHz Wi-Fi congestion."
+      },
+      "out_of_sync": {
+        "title": "Out of sync with other speakers or TV",
+        "desc": "Audio arrives too early or too late compared to other players.",
+        "tip": "Adjust Static Output Delay on the speaker's Timing tab, or calibrate in Music Assistant Sendspin Sync."
+      },
+      "silent": {
+        "title": "Connected, but no sound",
+        "desc": "The speaker shows connected but produces silence.",
+        "tip": "Check that playback is active in Music Assistant and that the speaker itself is not paused or switched to another input."
+      },
+      "disconnects": {
+        "title": "Keeps disconnecting or won't connect",
+        "desc": "Frequent Bluetooth dropouts or reconnect loops.",
+        "tip": "Ensure the speaker is not actively connected to a phone or tablet, and check Bluetooth interference nearby."
+      },
+      "not_found": {
+        "title": "Speaker not appearing in bridge or MA",
+        "desc": "Missing during scan or invisible in Music Assistant.",
+        "tip": "Put the speaker into pairing mode, verify Bluetooth adapter availability, and check Music Assistant connection status."
+      },
+      "volume": {
+        "title": "Volume jumps or doesn't respond",
+        "desc": "Volume slider resets or has no effect.",
+        "tip": "Compare PulseAudio sink volume vs Sendspin software volume in the speaker's Settings tab."
+      }
+    },
+    "findings": {
+      "weak_rssi": "Weak Bluetooth signal detected ({rssi_dbm} dBm). Moving the speaker or adapter closer can stop dropouts.",
+      "delay_profile_mismatch": "Saved delay profile differs from the current codec or adapter path. Re-check Timing or re-calibrate.",
+      "sendspin_sync_available": "Music Assistant is connected — you can run Sendspin Sync calibration directly inside Music Assistant.",
+      "speaker_muted": "This speaker or its PulseAudio sink is currently muted.",
+      "zero_volume": "Speaker volume is currently at 0%.",
+      "a2dp_unavailable": "Bluetooth connected without the A2DP music profile (HFP/call profile active or refused).",
+      "missing_sink": "Bluetooth link is active, but no PulseAudio/PipeWire audio sink appeared. Reconnect the speaker or restart PipeWire/PulseAudio.",
+      "never_paired": "This speaker has never completed Bluetooth pairing.",
+      "no_bluetooth_adapter": "No Bluetooth adapter is currently detected by the bridge.",
+      "ma_not_connected": "Music Assistant integration is configured but currently disconnected."
+    },
+    "actions": {
+      "open_device_timing": "Open Timing tab",
+      "open_latency_settings": "Open Audio settings",
+      "unmute_sink": "Unmute speaker",
+      "reconnect_device": "Reconnect speaker",
+      "enable_device": "Enable speaker",
+      "pair_device": "Start pairing",
+      "open_bluetooth_adapters": "Check Bluetooth adapters",
+      "open_ma_settings": "Open Music Assistant settings",
+      "rerun_safe_check": "Run Bluetooth check"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "showAdvanced": "Show technical details",
+    "unsaved": "Unsaved changes",
+    "save": "Save",
+    "discard": "Discard",
+    "saved": "Settings saved",
+    "restartNeeded": "Restart the bridge to apply some changes",
+    "restartNow": "Restart now",
+    "restartConfirmTitle": "Restart the bridge now?",
+    "units": {
+      "ms": "ms",
+      "s": "s",
+      "min": "min",
+      "h": "h"
+    },
+    "auto": "Automatic",
+    "embedded": {
+      "security": "Signed in through Home Assistant. Sign-in and access are managed there.",
+      "updates": "Updates come from the Home Assistant add-on store."
+    },
+    "sections": {
+      "general": {
+        "title": "General",
+        "description": "Name, time zone and logging."
+      },
+      "musicAssistant": {
+        "title": "Music Assistant",
+        "description": "Connection to your Music Assistant server and how players are controlled."
+      },
+      "audio": {
+        "title": "Audio",
+        "description": "Buffering and codec choices for Bluetooth playback."
+      },
+      "bridgeSync": {
+        "title": "Bridge sync",
+        "description": "Experimental bridge-level playback sync, SBC air-sensor correction and clock diagnostics. Off by default; standard sync calibration is handled in Music Assistant."
+      },
+      "bluetooth": {
+        "title": "Bluetooth",
+        "description": "Adapters, reconnecting and recovery."
+      },
+      "homeAssistant": {
+        "title": "Home Assistant",
+        "description": "Entities in Home Assistant and room names from its areas."
+      },
+      "mcp": {
+        "title": "MCP & AI agents",
+        "description": "Experimental AI assistant, Home Assistant AI troubleshooting, and built-in Model Context Protocol server. Off by default."
+      },
+      "security": {
+        "title": "Security",
+        "description": "Sign-in, sessions and API tokens."
+      },
+      "updates": {
+        "title": "Updates",
+        "description": "How the bridge finds and installs new versions."
+      },
+      "guidance": {
+        "title": "Guidance",
+        "description": "When the dashboard starts showing setup and recovery hints."
+      },
+      "backup": {
+        "title": "Backup",
+        "description": "Export, import or edit the configuration file."
+      },
+      "source": {
+        "title": "Audio source",
+        "description": "Optionally accept Bluetooth audio from a phone, tablet or laptop and offer it to Music Assistant as a source."
+      }
+    },
+    "fields": {
+      "BRIDGE_NAME": {
+        "label": "Bridge name",
+        "help": "Shown in Music Assistant next to each player. Leave empty to use the host name.",
+        "addonHelp": "In the Home Assistant add-on, the add-on's own bridge_name option (Configuration tab) sets this on every restart. Change it there to keep it."
+      },
+      "TZ": {
+        "label": "Time zone",
+        "help": "IANA name, for example Europe/Berlin. Used for log and event times.",
+        "addonHelp": "In the Home Assistant add-on, the add-on's own tz option (Configuration tab) sets this on every restart. Change it there to keep it."
+      },
+      "WEB_HOST": {
+        "label": "Web bind address",
+        "help": "IP address or localhost for this web interface. Empty uses the WEB_HOST environment variable or 0.0.0.0. Takes effect after a restart."
+      },
+      "WEB_PORT": {
+        "label": "Web port",
+        "help": "Port of this web interface. Empty uses the WEB_PORT environment variable or 8080. Takes effect after a restart."
+      },
+      "LOG_LEVEL": {
+        "label": "Log level",
+        "help": "DEBUG writes much more detail; use it while investigating a problem.",
+        "addonHelp": "In the Home Assistant add-on, the add-on's own log_level option (Configuration tab) sets this on every restart. Change it there to keep it."
+      },
+      "SENDSPIN_SERVER": {
+        "label": "Music Assistant server",
+        "help": "Host name or IP address of Music Assistant, or auto to find it on the network.",
+        "addonHelp": "In the Home Assistant add-on, the add-on's own sendspin_server option (Configuration tab) sets this on every restart. Change it there to keep it."
+      },
+      "SENDSPIN_PORT": {
+        "label": "Sendspin port",
+        "help": "Music Assistant's Sendspin port, normally 8927.",
+        "addonHelp": "In the Home Assistant add-on, the add-on's own sendspin_port option (Configuration tab) sets this on every restart. Change it there to keep it."
+      },
+      "BASE_LISTEN_PORT": {
+        "label": "First player port",
+        "help": "Speakers listen on consecutive ports from here. Empty picks free ports automatically.",
+        "addonHelp": "In the Home Assistant add-on, the add-on's own base_listen_port option (Configuration tab) sets this on every restart. Change it there to keep it."
+      },
+      "SENDSPIN_PAIRING": {
+        "label": "Require pairing",
+        "help": "Music Assistant must enter a PIN before it can play to these speakers."
+      },
+      "SENDSPIN_OWN_SERVER_ONLY": {
+        "label": "Only this bridge's Music Assistant",
+        "help": "Turn away any other Music Assistant that tries to take a speaker. Applies once the bridge knows its own Music Assistant (a server address or the Music Assistant API URL)."
+      },
+      "MA_AUTO_SILENT_AUTH": {
+        "label": "Renew sign-in automatically",
+        "help": "Refresh the Music Assistant sign-in in the background when it expires."
+      },
+      "MA_ADDON_SLUG": {
+        "label": "Music Assistant add-on from another repository",
+        "help": "Home Assistant add-on only. Leave empty for the official Music Assistant add-on or one in the local add-on folder. For one from another repository, enter its slug so the bridge may sign in through it."
+      },
+      "DUPLICATE_DEVICE_CHECK": {
+        "label": "Warn about speakers on other bridges",
+        "help": "Ask Music Assistant whether another bridge already serves the same speaker."
+      },
+      "PULSE_LATENCY_MSEC": {
+        "label": "Audio buffer",
+        "help": "Higher values survive busy hosts and virtual machines; lower values react faster."
+      },
+      "PREFER_SBC_CODEC": {
+        "label": "Prefer SBC codec",
+        "help": "Use SBC instead of AAC or aptX. Helps speakers that stutter with other codecs."
+      },
+      "DISABLE_PA_RESCUE_STREAMS": {
+        "label": "Stop PulseAudio moving streams",
+        "help": "Unload module-rescue-streams so a reconnecting speaker never borrows another's audio."
+      },
+      "COMPENSATE_OUTPUT_LATENCY": {
+        "label": "Compensate the audio buffer latency",
+        "help": "Play on schedule whatever the PulseAudio latency is. Off restores the older timing, behind by that latency."
+      },
+      "PLAYOUT_SYNC": {
+        "label": "Playout sync",
+        "help": "Off keeps the plain audio output. Measure is experimental: it measures the playout error at the speaker output and reports it, without correcting it. Measure and correct corrects each start's placement using the air sensor; it needs the experimental air sensor and without it behaves like measure. Takes effect after the speakers restart.",
+        "options": {
+          "off": "Off",
+          "measure": "Measure only",
+          "loop": "Measure and correct"
+        }
+      },
+      "PLAYOUT_DIAG": {
+        "label": "Playback clock diagnostics",
+        "help": "Also log the speaker sink's own clock rate in the minute-by-minute Clock diag line. Playback is unchanged."
+      },
+      "PULSE_SINK_RESET_ON_START": {
+        "label": "Reset audio outputs on start",
+        "help": "Pause and resume each local audio output once before its player first starts. Helps an output that comes up silent."
+      },
+      "BT_CHECK_INTERVAL": {
+        "label": "Connection check interval",
+        "help": "How often the bridge checks that each speaker is still connected."
+      },
+      "BT_MAX_RECONNECT_FAILS": {
+        "label": "Reconnect attempts",
+        "help": "Failed reconnects in a row before the bridge stops trying. 0 keeps trying."
+      },
+      "SHOW_TECHNICAL_DETAILS": {
+        "label": "Technical details by default",
+        "help": "Show signal levels, sync counters, server IDs and advanced settings in browsers that have not chosen. Each browser can change this from its preferences menu."
+      },
+      "RSSI_BADGE": {
+        "label": "Signal strength",
+        "help": "Show live signal strength on each connected speaker."
+      },
+      "BT_CHURN_THRESHOLD": {
+        "label": "Reconnect loop limit",
+        "help": "Connect/disconnect cycles within the window that make the bridge release a speaker. 0 turns this off."
+      },
+      "BT_CHURN_WINDOW": {
+        "label": "Reconnect loop window",
+        "help": "Time window for counting those cycles."
+      },
+      "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE": {
+        "label": "Recover a missing audio sink",
+        "help": "On by default. Asks a speaker that is also an audio source (such as an Amazon Echo) to accept audio as soon as it connects, switches a sound card left on the source profile back to the sink one (retrying briefly, because a fresh connect answers \"Input/output error\" until BlueZ has the sink), and if the audio output still does not appear, reconnects the speaker up to twice in ten minutes."
+      },
+      "EXPERIMENTAL_PA_MODULE_RELOAD": {
+        "label": "Reload the PulseAudio Bluetooth module",
+        "help": "Experimental. Last resort when PulseAudio stops creating Bluetooth outputs."
+      },
+      "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY": {
+        "label": "Reset a stuck adapter",
+        "help": "Experimental. After the reconnect attempts run out, power-cycle or reset the Bluetooth adapter."
+      },
+      "EXPERIMENTAL_AIR_SENSOR": {
+        "label": "Air sensor (SBC speakers)",
+        "help": "Experimental, opt-in; needs a bridge restart. Measures when audio really leaves over the air. Needs playout sync in measure or loop mode, a Bluetooth SBC speaker and CAP_NET_RAW. Measures in measure mode; corrects placement in loop mode.",
+        "disabledReason": "Turn on playout sync (measure or loop mode) first."
+      },
+      "HA_INTEGRATION": {
+        "mode": {
+          "label": "Connection to Home Assistant",
+          "help": "MQTT publishes entities through your broker; Integration uses the Sendspin Bridge custom integration.",
+          "options": {
+            "off": "Off",
+            "mqtt": "MQTT",
+            "rest": "Integration"
+          }
+        },
+        "mqtt": {
+          "broker": {
+            "label": "MQTT broker",
+            "help": "Host name or IP, or auto to use the Mosquitto add-on."
+          },
+          "port": {
+            "label": "MQTT port",
+            "help": "Usually 1883, or 8883 with TLS."
+          },
+          "tls": {
+            "label": "Use TLS",
+            "help": "Encrypt the connection to the broker."
+          },
+          "username": {
+            "label": "MQTT user",
+            "help": "Leave empty when the broker allows anonymous clients."
+          },
+          "password": {
+            "label": "MQTT password",
+            "help": "Stored on the bridge and never shown again."
+          },
+          "discovery_prefix": {
+            "label": "Discovery prefix",
+            "help": "Must match Home Assistant's MQTT discovery prefix."
+          },
+          "client_id": {
+            "label": "Client ID",
+            "help": "Empty derives one from the bridge."
+          }
+        },
+        "rest": {
+          "advertise_mdns": {
+            "label": "Announce on the network",
+            "help": "Let Home Assistant discover the bridge and offer the integration."
+          },
+          "supervisor_pair": {
+            "label": "Pair through the Supervisor",
+            "help": "On Home Assistant OS the integration gets its token without copying it by hand."
+          },
+          "advertise_host": {
+            "label": "Announced address",
+            "help": "The address Home Assistant uses to reach the bridge. Set it when the bridge sits behind a reverse proxy or NAT; empty detects it."
+          },
+          "advertise_port": {
+            "label": "Announced port",
+            "help": "0 announces the web port."
+          }
+        }
+      },
+      "HA_AREA_NAME_ASSIST_ENABLED": {
+        "label": "Room names from areas",
+        "help": "Suggest room names for speakers from Home Assistant areas."
+      },
+      "AUTH_ENABLED": {
+        "label": "Require sign-in",
+        "help": "Ask for a password or account before showing this interface.",
+        "disabledReason": "Set a password first."
+      },
+      "SESSION_TIMEOUT_HOURS": {
+        "label": "Session length",
+        "help": "How long a sign-in lasts."
+      },
+      "BRUTE_FORCE_PROTECTION": {
+        "label": "Lock out repeated failures",
+        "help": "Block sign-in for a while after too many wrong passwords."
+      },
+      "BRUTE_FORCE_MAX_ATTEMPTS": {
+        "label": "Failed attempts allowed",
+        "help": "Wrong passwords within the window before the lockout starts."
+      },
+      "BRUTE_FORCE_WINDOW_MINUTES": {
+        "label": "Counting window",
+        "help": "Time over which failed attempts are counted."
+      },
+      "BRUTE_FORCE_LOCKOUT_MINUTES": {
+        "label": "Lockout length",
+        "help": "How long sign-in stays blocked."
+      },
+      "TRUSTED_PROXIES": {
+        "label": "Trusted proxies",
+        "help": "One IP address per line. Only these may tell the bridge the real client address."
+      },
+      "CHECK_UPDATES": {
+        "label": "Check for updates",
+        "help": "Look for new versions in the background."
+      },
+      "UPDATE_CHANNEL": {
+        "label": "Update channel",
+        "help": "Stable for everyday use; release candidates and betas arrive earlier and may break.",
+        "options": {
+          "stable": "Stable",
+          "rc": "Release candidate",
+          "beta": "Beta"
+        }
+      },
+      "AUTO_UPDATE": {
+        "label": "Install updates automatically",
+        "help": "Install a new version on the chosen channel as soon as it is found."
+      },
+      "STARTUP_BANNER_GRACE_SECONDS": {
+        "label": "Startup grace period",
+        "help": "Wait this long after start before showing setup hints."
+      },
+      "RECOVERY_BANNER_GRACE_SECONDS": {
+        "label": "Recovery grace period",
+        "help": "Wait this long before suggesting fixes for a speaker that dropped."
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "PipeWire capture node",
+        "help": "Pin a specific PipeWire source node name for Sendspin source capture (empty selects automatically). Overrides or falls back to the SENDSPIN_SOURCE_NODE environment variable."
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "Frequent playout summary logs",
+        "help": "Log playout engine summaries every 5 seconds instead of once a minute. Takes effect on speaker restart; overridden by SENDSPIN_PLAYOUT_DEBUG."
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "Air sensor window logs",
+        "help": "Log each SBC air-sensor measurement window for diagnostics. Takes effect on speaker restart; overridden by SENDSPIN_AIR_DEBUG."
+      },
+      "PLAYOUT_RATE": {
+        "label": "Dynamic sink rate control",
+        "help": "Allow the playout engine to adjust resampling rate dynamically instead of only nudging buffer placement. Takes effect on speaker restart; overridden by PLAYOUT_RATE."
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "Audio sink discovery retries",
+        "help": "How many times to poll PulseAudio/PipeWire for a speaker's Bluetooth sink after connecting (default 5). Overridden by the SINK_RETRY_COUNT environment variable."
+      },
+      "HA_CORE_URL": {
+        "label": "Home Assistant Core URL override",
+        "help": "Explicit URL to Home Assistant Core for authentication (empty resolves automatically via Supervisor or default http://homeassistant:8123). Overridden by HA_CORE_URL."
+      },
+      "MCP_ENABLED": {
+        "label": "Built-in MCP server",
+        "help": "Experimental. Expose a Model Context Protocol (MCP) Streamable HTTP endpoint at /mcp for Home Assistant Assist and AI agents. Off by default."
+      },
+      "MCP_HA_DISCOVERY_PROFILE": {
+        "label": "Home Assistant MCP access profile",
+        "help": "Capability level granted automatically to Home Assistant when MCP is discovered through Supervisor.",
+        "options": {
+          "read_only": "Read-only (status, logs, diagnostics)",
+          "control": "Control (+ speaker volume, reconnect, standby)",
+          "troubleshoot": "Troubleshoot (+ whitelisted diagnostic fixes)"
+        }
+      },
+      "AI_ENABLED": {
+        "label": "AI assistant and troubleshooting",
+        "help": "Experimental. Show contextual Ask AI controls across the dashboard and enable AI-assisted troubleshooting. Off by default."
+      },
+      "AI_PROVIDER": {
+        "label": "AI assistant provider",
+        "help": "Which backend powers the built-in AI assistant drawer.",
+        "options": {
+          "auto": "Automatic (OpenAI-compatible endpoint if configured, else Home Assistant AI, else prompt export)",
+          "ha": "Home Assistant AI (conversation / AI Task)",
+          "openai_compatible": "OpenAI-compatible HTTP endpoint",
+          "prompt_only": "Prompt export only (no LLM calls)"
+        }
+      },
+      "AI_BASE_URL": {
+        "label": "OpenAI-compatible endpoint URL",
+        "help": "Base URL ending in /v1 for any standard OpenAI-compatible HTTP API."
+      },
+      "AI_MODEL": {
+        "label": "Model ID",
+        "help": "Model identifier passed in chat completions requests."
+      },
+      "AI_API_KEY": {
+        "label": "API key",
+        "help": "Optional Bearer token sent to the OpenAI-compatible endpoint (leave empty for local unauthenticated endpoints)."
+      },
+      "AI_REDACT_NETWORK": {
+        "label": "Mask MACs, IPs, and URLs in AI context",
+        "help": "Replace hardware addresses, IP addresses, and host URLs with placeholders before sending telemetry to an AI model (API secrets are always stripped)."
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "Strict SSRF protection",
+        "help": "Block outbound server fetches to loopback and private LAN (RFC1918) addresses, except HA Supervisor proxy paths. Recommended only if exposed to untrusted networks; overridden by SENDSPIN_STRICT_SSRF."
+      }
+    },
+    "sectionsNav": "Sections",
+    "parts": {
+      "maConnection": {
+        "label": "Music Assistant account",
+        "help": "Sign in so the bridge can show groups and now playing and control the queue.",
+        "change": "Sign in again",
+        "signIn": "Sign in"
+      },
+      "sendspinTest": {
+        "label": "Sendspin connection",
+        "help": "Check that the bridge reaches Music Assistant with the server and port above.",
+        "run": "Test",
+        "ok": "OK",
+        "failed": "Failed"
+      },
+      "aiProviderTest": {
+        "label": "AI endpoint connection",
+        "help": "Check that the bridge reaches the OpenAI-compatible endpoint and model configured above.",
+        "run": "Test AI endpoint",
+        "ok": "OK",
+        "failed": "Failed",
+        "okConnected": "Endpoint answered.",
+        "okModels": "Endpoint answered ({count} models listed).",
+        "okModelFound": "Endpoint answered and configured model was found ({count} models listed)."
+      },
+      "adapters": {
+        "label": "Adapters",
+        "help": "Give adapters a name you recognise. Device class is a workaround for speakers that refuse unknown computers; leave it empty unless you need it.",
+        "name": "Name",
+        "deviceClass": "Device class",
+        "deviceClassHelp": "Six-digit hex, for example 0x00010c (laptop). Empty keeps the system default."
+      },
+      "ha": {
+        "publisher": "MQTT publisher",
+        "publisherHelp": "Publishes the bridge and its speakers as Home Assistant entities.",
+        "publisherBroker": "Connected to {broker}.",
+        "mosquitto": "Mosquitto add-on",
+        "mosquittoMissing": "Home Assistant has no MQTT broker yet. Install the Mosquitto add-on, then set the broker to auto.",
+        "install": "Install",
+        "broker": "Broker",
+        "brokerHelp": "Find the broker automatically, or test the address and credentials below before saving.",
+        "detect": "Detect",
+        "test": "Test",
+        "detected": "Broker found and filled in.",
+        "notDetected": "No broker found; enter it by hand.",
+        "testOk": "The broker accepted the connection ({ms} ms).",
+        "testFailed": "The broker refused the connection.",
+        "component": "Sendspin Bridge integration",
+        "componentSeen": "Last contact {when}.",
+        "componentMissing": "Install the integration from HACS, then add it in Home Assistant.",
+        "installHacs": "Open in HACS",
+        "connected": "Connected",
+        "mdns": "Network announcement",
+        "mdnsHelp": "Home Assistant finds the bridge through this announcement.",
+        "announced": "Announced",
+        "notAnnounced": "Not announced"
+      },
+      "areaMap": {
+        "label": "Rooms by adapter",
+        "help": "Speakers on an adapter get its room. The area ID is the last part of the area's address in Home Assistant (Settings → Areas).",
+        "areaId": "Area ID",
+        "areaName": "Room name",
+        "tokenLabel": "Home Assistant access token",
+        "tokenPlaceholder": "Paste a temporary HA access token…",
+        "fetchAreas": "Fetch areas",
+        "applySuggestions": "Apply matches",
+        "lookupFailed": "Could not load areas from Home Assistant.",
+        "loadedCount": "{count} areas loaded from Home Assistant.",
+        "pickArea": "Choose a Home Assistant area",
+        "chooseArea": "Select area…"
+      },
+      "password": {
+        "label": "Password",
+        "set": "A password is set for signing in to this interface.",
+        "notSet": "No password yet. Create one before requiring sign-in.",
+        "change": "Change",
+        "create": "Create",
+        "current": "Current password",
+        "new": "New password",
+        "confirm": "Repeat the new password",
+        "tooShort": "At least 8 characters.",
+        "save": "Save password",
+        "changed": "Password saved"
+      },
+      "tokens": {
+        "label": "API tokens",
+        "help": "For the Home Assistant integration and your own scripts: send as Authorization: Bearer <token>.",
+        "once": "Copy this token now. It is not shown again.",
+        "copy": "Copy",
+        "copied": "Token copied",
+        "created": "created {when}",
+        "lastUsed": "last used {when}",
+        "revoke": "Revoke",
+        "revokeConfirm": "Revoke this token? Anything using it stops working.",
+        "newLabel": "Token name",
+        "create": "Create token"
+      },
+      "mcpConnect": {
+        "title": "AI agent connection",
+        "help": "Connect any MCP-compatible client or AI agent to this bridge over Streamable HTTP.",
+        "tokensHeading": "Active MCP tokens",
+        "tokensHelp": "Change the capability profile or revoke tokens used by Home Assistant and external AI agents.",
+        "mcpProfile": "MCP access profile",
+        "profileUpdated": "Token MCP profile updated",
+        "mcpProfiles": {
+          "disabled": "No MCP access",
+          "read_only": "Read only (10 tools)",
+          "control": "Control (16 tools)",
+          "troubleshoot": "Troubleshoot (17 tools)"
+        },
+        "saveFirst": "Save settings to activate the MCP server and generate connection configs for AI agents.",
+        "activeBadge": "Active at /mcp",
+        "haAnnounced": "HA Discovery: announced",
+        "haNotAnnounced": "HA Discovery: pending",
+        "tokensCount": "{count} MCP token | {count} MCP tokens",
+        "connectBtn": "Connect AI agent",
+        "directUrlLabel": "Direct MCP URL",
+        "urlCopied": "MCP URL copied",
+        "haDynamicPortHint": "In Home Assistant add-on mode without a fixed Web UI port, Supervisor assigned port {port} for direct LAN/Docker access (HA Ingress URLs cannot be used directly by external MCP clients).",
+        "haDirectUrlHint": "Use the direct bridge URL from your LAN or Docker network — Home Assistant Ingress panels require browser cookies and cannot authenticate external MCP clients.",
+        "dialog": {
+          "title": "Connect to MCP server",
+          "formatLabel": "Generate config or prompt",
+          "formats": {
+            "prompt": "Universal prompt",
+            "json": "JSON (mcpServers)",
+            "http": "Streamable HTTP"
+          },
+          "profileLabel": "Capability profile",
+          "profileShort": {
+            "read_only": "Read only",
+            "control": "Control",
+            "troubleshoot": "Troubleshoot"
+          },
+          "profileDesc": {
+            "read_only": "Status, telemetry, logs, recovery timeline, and safe checks.",
+            "control": "Read-only tools plus volume, mute, standby, reconnect, and enable controls.",
+            "troubleshoot": "Full control plus validated troubleshooting setting changes."
+          },
+          "urlLabel": "MCP endpoint URL",
+          "tokenNameLabel": "Token name",
+          "tokenValueLabel": "Bearer token",
+          "tokenPlaceholder": "Click Create token or paste an existing token",
+          "showToken": "Show token",
+          "hideToken": "Hide token",
+          "tokenCopied": "Bearer token copied",
+          "createToken": "Create token",
+          "regenerateToken": "New token",
+          "tokenReady": "Token created — use the field below or open a format snippet",
+          "copyBtn": "Copy",
+          "copiedBtn": "Copied",
+          "copied": "MCP connection snippet copied",
+          "copyFallback": "Clipboard is unavailable here; select and copy the text manually.",
+          "testBtn": "Test connection",
+          "testSuccess": "Connected cleanly — {count} tools available.",
+          "testFailed": "Connection test failed: {detail}"
+        }
+      },
+      "updates": {
+        "label": "Version {version}",
+        "available": "Version {version} is available.",
+        "upToDate": "No newer version found on this channel.",
+        "check": "Check now",
+        "install": "Update"
+      },
+      "backup": {
+        "export": "Export",
+        "exportHelp": "Download the configuration with passwords and tokens removed.",
+        "download": "Download",
+        "import": "Import",
+        "importHelp": "Replace the configuration with a file exported earlier. Secrets already on the bridge are kept.",
+        "choose": "Choose file",
+        "imported": "Configuration imported",
+        "confirmTitle": "Replace the configuration?",
+        "confirmLabel": "Replace",
+        "raw": "Edit as JSON",
+        "rawHelp": "For keys this screen does not show. Changes are saved with the Save button.",
+        "edit": "Edit",
+        "apply": "Apply"
+      },
+      "latency": {
+        "label": "Buffer presets",
+        "recommended": "recommended"
+      },
+      "maPairing": {
+        "label": "Music Assistant pairing",
+        "help": "Music Assistant must trust this bridge before it can play the source audio.",
+        "whereToEnter": "In Music Assistant: Settings → Players → this bridge → Configure → Static pairing code.",
+        "routing": "Playback and routing stay in Music Assistant; the bridge only captures the audio.",
+        "notPaired": "Not paired yet. Open a pairing window, then enter the code in Music Assistant."
+      },
+      "sourceMode": {
+        "label": "Audio source",
+        "help": "Capture Bluetooth audio from a paired device and offer it to Music Assistant. Off by default; enabling starts the source immediately.",
+        "off": "The source is off. Enable it to start capturing the selected source input.",
+        "failed": "The source could not be started. Check Music Assistant and the host audio server, then try again.",
+        "confirmTitle": "Turn source mode off?",
+        "confirmBody": "The active input is released and its capture stops. Players return to the speaker list.",
+        "confirmDisable": "Turn off source mode"
+      },
+      "sourceTarget": {
+        "label": "Play source on",
+        "help": "Choose a Music Assistant player or group. “Choose in Music Assistant” keeps routing in MA; a chosen queue starts the source there automatically.",
+        "default": "Choose in Music Assistant",
+        "groups": "Groups",
+        "players": "Players",
+        "unavailable": "unavailable",
+        "apiUnavailable": "Add a Music Assistant API token to choose a target here. Until then, pick the source in Music Assistant.",
+        "apiUnavailableAction": "Music Assistant settings",
+        "loading": "Loading Music Assistant players…",
+        "loadFailed": "Could not load Music Assistant players.",
+        "saveFailed": "Could not save the target.",
+        "playFailed": "The source could not start on the selected target.",
+        "note": "The source starts on this player or group when a device begins streaming. Choose in Music Assistant if you prefer to route it there.",
+        "unsupported": "unsupported",
+        "unsupportedSelected": "This player does not accept live audio sources. Choose another player or group."
+      },
+      "guidancePrefs": {
+        "showOnboarding": {
+          "label": "Show setup checklist",
+          "help": "Shows first-run setup steps on the Devices page until completed or hidden."
+        },
+        "showRecovery": {
+          "label": "Show attention and recovery notices",
+          "help": "Displays bridge guidance banners when something needs attention."
+        },
+        "reset": {
+          "label": "Hidden notices",
+          "help": "Restore notices and checklists that were dismissed in this browser.",
+          "action": "Restore hidden notices",
+          "actionWithCount": "Restore hidden ({count})"
+        }
+      }
+    },
+    "leaveConfirm": "You have unsaved settings. Leave anyway?",
+    "device": {
+      "name": {
+        "label": "Name",
+        "help": "Shown as the player in Music Assistant."
+      },
+      "backend": {
+        "adapter": {
+          "label": "Bluetooth adapter",
+          "help": "The adapter that connects this speaker. Automatic uses the default adapter."
+        },
+        "sink": {
+          "label": "Audio output",
+          "help": "The sound output of this computer this player plays to. Outputs another player uses are not offered."
+        }
+      },
+      "room_name": {
+        "label": "Room",
+        "help": "Shown with the player and offered to Home Assistant."
+      },
+      "room_id": {
+        "label": "Home Assistant area ID",
+        "help": "Links the speaker to an area in Home Assistant."
+      },
+      "volume_controller": {
+        "label": "Volume control",
+        "help": "PulseAudio changes the system volume of the speaker; Sendspin scales the audio stream instead.",
+        "options": {
+          "pa": "PulseAudio",
+          "sendspin": "Sendspin stream"
+        }
+      },
+      "listen_port": {
+        "label": "Player port",
+        "help": "Port Music Assistant connects to for this speaker. Empty picks one automatically."
+      },
+      "idle_mode": {
+        "label": "When idle",
+        "help": "What the bridge does while nothing plays.",
+        "options": {
+          "default": "Stay connected",
+          "power_save": "Power save",
+          "auto_disconnect": "Disconnect",
+          "keep_alive": "Keep the speaker awake"
+        }
+      },
+      "power_save_delay_minutes": {
+        "label": "Power save after",
+        "help": "Turn on power save after this long without sound."
+      },
+      "idle_disconnect_minutes": {
+        "label": "Disconnect after",
+        "help": "Disconnect Bluetooth after this long without sound. 0 never disconnects."
+      },
+      "start_in_standby": {
+        "label": "Start in standby",
+        "help": "Keep Bluetooth disconnected when the bridge starts and connect only when Music Assistant plays to this speaker."
+      },
+      "keep_alive_method": {
+        "label": "Keep-awake signal",
+        "help": "An inaudible 2 Hz tone suits most speakers; silence helps the few that react to the tone.",
+        "options": {
+          "infrasound": "Inaudible tone",
+          "silence": "Silence",
+          "none": "Nothing"
+        }
+      },
+      "keepalive_interval": {
+        "label": "Signal interval",
+        "help": "Time between keep-awake bursts."
+      },
+      "static_delay_ms": {
+        "label": "Speaker latency compensation",
+        "help": "How late this speaker plays its sound. The bridge sends audio this much earlier so it stays in time with the group."
+      },
+      "min_buffer_ms": {
+        "label": "Minimum buffer",
+        "help": "Audio the speaker keeps queued while playing."
+      },
+      "required_lead_time_ms": {
+        "label": "Start-up lead time",
+        "help": "Time the speaker needs before the first sound plays."
+      },
+      "allow_call_mode": {
+        "label": "Allow the headset profile (calls)",
+        "help": "Off keeps the speaker on A2DP for music and switches the card back if the host restores a headset profile. On lets another app use the speaker's microphone for calls; sound drops to 8 kHz mono while that profile is active."
+      },
+      "warm_hold_seconds": {
+        "label": "Warm hold after stop",
+        "help": "Seconds to keep the audio sink open between tracks or sweeps so the next stream starts seamlessly."
+      },
+      "prefer_sbc": {
+        "label": "Prefer SBC codec",
+        "help": "Force SBC instead of AAC or aptX for this speaker (on restart). Useful for a single speaker that stutters or when using the SBC air sensor."
+      },
+      "preferred_format": {
+        "label": "Preferred Sendspin audio format",
+        "help": "Optional format hint advertised to Music Assistant (for example flac:44100:16:2 or pcm:48000:16:2). Leave empty for default."
+      },
+      "listen_host": {
+        "label": "Bind address override",
+        "help": "Explicit IP address advertised for this player's Sendspin listener on multi-interface hosts. Leave empty to auto-detect."
+      }
+    },
+    "deviceGroups": {
+      "speaker": "Speaker",
+      "idle": "Idle behaviour",
+      "sync": "Timing"
+    },
+    "leave": "Leave without saving",
+    "search": "Search settings",
+    "nothingFound": "Nothing matches “{q}”.",
+    "changed": "Changed",
+    "loadFailed": "Settings could not be loaded.",
+    "retry": "Try again",
+    "autosave": {
+      "saved": "Saved",
+      "failed": "Not saved: {reason}",
+      "hint": "Changes save automatically.",
+      "saving": "Saving…"
+    },
+    "appliesAfterRestart": "Some settings here apply after a restart; saving offers one when needed.",
+    "experimental": "Experimental",
+    "timezone": {
+      "preview": "Local time: {time}",
+      "invalid": "Unknown IANA time zone name"
+    }
+  },
+  "timing": {
+    "suggestion": "Suggested latency compensation: {value} ms",
+    "applySuggestion": "Apply",
+    "history": {
+      "title": "Recent timing",
+      "syncError": "Sync error {ms} ms",
+      "empty": "No timing samples yet; they appear while the speaker plays.",
+      "buffer": "Buffered audio",
+      "error": "Sync error"
+    },
+    "playout": {
+      "title": "Playout",
+      "yes": "Yes",
+      "no": "No",
+      "settling": "settling, {s} s at most",
+      "fallback": "Playout sync fell back to the plain output: {reason}",
+      "unknownReason": "unknown reason",
+      "rows": {
+        "error": "Error",
+        "p95": "Error p95",
+        "slope": "Error drift",
+        "corrections": "Corrections",
+        "jumps": "Jumps",
+        "underruns": "Underruns",
+        "paLatency": "PulseAudio latency",
+        "hostLatency": "Host latency",
+        "sinkRate": "Sink rate",
+        "clockSlew": "Clock slew",
+        "warm": "Warm",
+        "warmHold": "Warm hold",
+        "measurementMode": "Measurement mode"
+      }
+    },
+    "air": {
+      "title": "Air sensor",
+      "chip": "air: {state}, H {h} ms",
+      "chipNoH": "air: {state}",
+      "states": {
+        "off": "Off",
+        "unavailable": "Unavailable",
+        "unsupported_codec": "Unsupported codec",
+        "unsupported_input": "Unsupported input",
+        "no_signal": "No signal",
+        "acquiring": "Acquiring",
+        "locked": "Locked",
+        "holding": "Holding",
+        "no_lock": "Lock lost"
+      },
+      "rows": {
+        "state": "State",
+        "host": "Host placement",
+        "confidence": "Confidence",
+        "psr": "Peak ratio (PSR)",
+        "lock": "Last confirmed"
+      },
+      "agoSeconds": "{s} s ago",
+      "reasons": {
+        "needs_measure": "Needs playout sync in measure or loop mode.",
+        "not_bluetooth": "Only Bluetooth speakers are supported.",
+        "cpu_budget": "Stopped: the sensor used too much processor time.",
+        "internal_error": "Stopped after an internal error; it restarts with the next stream.",
+        "playout_fallback": "Playout sync fell back to the plain output.",
+        "unsupported_input": "The audio format is not supported (44.1 and 48 kHz, 16 to 32 bit).",
+        "no_cap_net_raw": "The Bluetooth monitor is not available (needs CAP_NET_RAW).",
+        "unsupported_platform": "This system has no Bluetooth HCI monitor (Linux only).",
+        "monitor_error": "The Bluetooth monitor failed.",
+        "sbc_params": "The SBC stream parameters are not supported.",
+        "sbc_fragmented": "The speaker splits SBC frames over several packets.",
+        "codec": "The speaker uses {codec}; only SBC is supported.",
+        "unknown": "Reason: {reason}"
+      },
+      "correction": {
+        "bias": "Air bias {value} ms",
+        "corrections": "Air corrections {n}",
+        "state": "Air bias: {state}",
+        "states": {
+          "none": "none",
+          "seeded": "pre-seeded",
+          "seeding": "seeding",
+          "active": "active",
+          "held": "held"
+        }
+      }
+    },
+    "details": "Technical details",
+    "maSync": {
+      "label": "Group sync calibration",
+      "help": "Speaker acoustic delay calibration and room correction run in Music Assistant under Settings -> Sendspin Sync.",
+      "open": "Calibrate in Music Assistant"
+    },
+    "calibrationActive": "Music Assistant calibration or room correction is running — automatic sync adjustments are paused and manual delay edits are locked.",
+    "calibrationSilentHint": "This speaker is currently muted or at 0% volume. Unmute it and raise its volume before starting Music Assistant calibration.",
+    "delayProfiles": {
+      "title": "Saved Bluetooth path profiles",
+      "clear": "Clear profiles",
+      "cleared": "Saved Bluetooth path profiles cleared"
+    },
+    "liveTuner": {
+      "title": "Live tune by ear (±250 ms zoom)",
+      "sliderLabel": "Fine latency compensation slider",
+      "revert": "Revert ({ms} ms)",
+      "directionHint": "Speaker sounds later than group → drag/press +; earlier → −.",
+      "playMusicHint": "Start rhythmic music in a Music Assistant group to fine-tune delay by ear."
+    },
+    "readiness": {
+      "label": "Calibration path readiness",
+      "status": {
+        "success": "Ready",
+        "warning": "Check warnings",
+        "error": "Not ready"
+      },
+      "prewarm": {
+        "idle": "Idle",
+        "warming": "Pre-warming A2DP…",
+        "ready": "A2DP warm",
+        "failed": "Pre-warm failed"
+      },
+      "issues": {
+        "disconnected": "Bluetooth speaker is disconnected.",
+        "standby": "Bluetooth speaker is in standby.",
+        "no_sink": "Bluetooth audio sink is not ready yet.",
+        "silent": "Speaker is muted or volume is 0% — raise volume so the test tone is audible.",
+        "warming": "Pre-warming A2DP audio path — wait a couple seconds before running the sweep.",
+        "settling": "Playout engine is still settling.",
+        "weak_signal": "Weak Bluetooth signal ({dbm} dBm) may cause jitter during measurement.",
+        "unstable_stream": "Recent buffer underruns or resyncs detected — consider re-measuring if sync shifts."
+      }
+    }
+  },
+  "system": {
+    "bridge": "Bridge",
+    "uptime": "Uptime",
+    "memory": "Memory",
+    "platform": "Platform",
+    "python": "Python",
+    "audio": "Audio server",
+    "bluez": "BlueZ",
+    "downloads": "Downloads",
+    "downloadAction": "Download",
+    "download": {
+      "report": {
+        "label": "Diagnostics report",
+        "help": "Everything a bug report needs, with secrets removed."
+      },
+      "logs": {
+        "label": "Service log",
+        "help": "The bridge log as text."
+      },
+      "timeline": {
+        "label": "Recovery timeline",
+        "help": "Startup and device events as CSV."
+      },
+      "config": {
+        "label": "Configuration",
+        "help": "Without passwords and tokens."
+      }
+    },
+    "players": "Player processes",
+    "noPlayers": "No player processes running.",
+    "player": "Player",
+    "restarts": "Restarts",
+    "state": "State",
+    "running": "Running",
+    "reconnecting": "Reconnecting",
+    "stopped": "Stopped",
+    "hooks": {
+      "title": "Webhooks",
+      "help": "The bridge POSTs device and bridge events to these addresses. They last until the bridge restarts.",
+      "allEvents": "all events",
+      "counts": "{ok} delivered, {failed} failed",
+      "remove": "Remove",
+      "url": "Address",
+      "categories": "Categories (optional)",
+      "add": "Add"
+    }
+  },
+  "guidance": {
+    "title": "What needs attention",
+    "done": "Done: {action}",
+    "dismiss": "Dismiss notice"
+  },
+  "nav": {
+    "home": "Devices",
+    "homeShort": "Devices",
+    "groups": "Groups",
+    "groupsShort": "Groups",
+    "settings": "Settings",
+    "settingsShort": "Settings",
+    "diagnostics": "Diagnostics",
+    "diagnosticsShort": "Health",
+    "hardware": "Hardware",
+    "hardwareShort": "Hardware"
+  },
+  "home": {
+    "connected": "{n} of {total} Bluetooth connected",
+    "playing": "{n} playing",
+    "source": {},
+    "checklist": {
+      "title": "First steps",
+      "progress": "{done} of {total} done",
+      "speaker": "Add your first speaker",
+      "speakerAction": "Add speaker",
+      "ma": "Sign in to Music Assistant",
+      "maAction": "Open settings",
+      "dismiss": "Hide first steps"
+    }
+  },
+  "groups": {
+    "via": "Music Assistant at {url}",
+    "connectFirst": "Connect the bridge to Music Assistant to see and control its groups.",
+    "refresh": "Refresh"
+  },
+  "addSpeaker": {
+    "title": "Add device",
+    "findHelp": "Put the speaker in pairing mode. Speakers nearby appear below.",
+    "scan": "Search",
+    "scanAgain": "Search again",
+    "scanHint": "Put the speaker in pairing mode, then press Search.",
+    "looking": "Looking for speakers…",
+    "add": "Add",
+    "signal": {
+      "success": "Strong",
+      "warning": "Fair",
+      "error": "Weak",
+      "neutral": "—"
+    },
+    "trouble": "Speaker not found or pairing fails?",
+    "alreadyPaired": "Choose a speaker that is already paired",
+    "backToScan": "Back to search",
+    "paired": "Paired. Give it a name and a room.",
+    "roomHint": "Optional. Shown with the player and offered to Home Assistant.",
+    "addToBridge": "Add to bridge",
+    "addedTitle": "{name} is on the bridge.",
+    "testHelp": "Play a short click to check that you hear it.",
+    "waiting": "Connecting the speaker's audio — this takes a few seconds.",
+    "testSound": "Play test sound",
+    "done": "Done",
+    "tabs": {
+      "bluetooth": "Speaker",
+      "audio": "Audio output",
+      "source": "Audio source"
+    },
+    "audio": {
+      "intro": "Play to an audio output of this computer, such as a USB DAC, a sound card or HDMI.",
+      "none": "No audio outputs found.",
+      "refresh": "Refresh",
+      "inUse": "Already used by another player",
+      "named": "Choose a name and a room for this output.",
+      "looking": "Looking for audio outputs…",
+      "taken": "Another player already uses this output."
+    },
+    "pairing": "Pairing {name}…",
+    "errorNext": "Check that the speaker is in pairing mode and close to the adapter, then try again.",
+    "source": {
+      "help": "Choose a local audio input or pair a Bluetooth device. This works even while Music Assistant is not paired yet.",
+      "bluetooth": "Bluetooth source",
+      "local": "Local input",
+      "maHint": "Music Assistant is not paired yet; you can add the source now and pair Music Assistant later.",
+      "pairing": "Pairing window open: {time}",
+      "pairingHint": "On the phone, tablet or laptop, choose the bridge in Bluetooth settings and allow media audio.",
+      "stopPairing": "Stop pairing",
+      "pair": "Pair a device",
+      "pairHint": "The bridge becomes discoverable for two minutes.",
+      "noBluetooth": "No Bluetooth source is paired yet.",
+      "showMonitors": "Show system audio sources",
+      "refresh": "Refresh",
+      "captureUnavailable": "Audio capture is unavailable on this host ({kind}); pairing still works, local inputs cannot be added.",
+      "choose": "Choose",
+      "noLocal": "No local audio input found.",
+      "node": "Audio input",
+      "nodeHint": "PulseAudio source name or PipeWire node.name. Pick a discovered input above or enter one manually.",
+      "name": "Name",
+      "add": "Add input",
+      "manualHint": "The input is saved but not enabled: use the source switch in Settings when you want to start capturing.",
+      "added": "{name} added.",
+      "localFailed": "Could not load local audio inputs.",
+      "pairFailed": "Could not open the pairing window.",
+      "addFailed": "Could not add that audio input."
+    }
+  },
+  "connection": {
+    "lost": "Lost connection to the bridge — reconnecting. What you see may be out of date.",
+    "reload": "Reload"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "places": "Go to Speakers, Groups, Settings, Diagnostics, Hardware",
+    "add": "Add a speaker",
+    "search": "Search on this page",
+    "help": "Show this list",
+    "close": "Close a dialog or menu"
+  },
+  "speaker": {
+    "retryA2dp": "Retry A2DP",
+    "groups": {
+      "connection": "Connection",
+      "bridge": "On this bridge"
+    },
+    "reconnect": "Reconnect",
+    "standby": "Put on standby",
+    "wake": "Wake",
+    "claim": "Use this bridge as the source",
+    "handOver": "Release speaker",
+    "takeBack": "Reclaim speaker",
+    "disable": "Disable",
+    "enable": "Enable",
+    "remove": "Remove speaker",
+    "removeTitle": "Remove {name}?",
+    "removeMessage": "Its player disappears from Music Assistant and its Bluetooth pairing is removed. To use it again, add it as a new speaker.",
+    "settings": "Settings",
+    "repairTitle": "Pair {name} again?"
+  },
+  "server": {
+    "action": {
+      "apply_latency_recommended": {
+        "label": "Apply {value} ms latency"
+      },
+      "edit_ma_server": {
+        "label": "Edit the Music Assistant server"
+      },
+      "enable_device": {
+        "label": "Enable | Enable {count} speakers"
+      },
+      "open_adapter_settings": {
+        "label": "Open adapter settings"
+      },
+      "open_audio_diagnostics": {
+        "label": "Open diagnostics"
+      },
+      "open_bluetooth_settings": {
+        "label": "Open Bluetooth settings"
+      },
+      "open_config": {
+        "label": "Open settings"
+      },
+      "open_devices_settings": {
+        "label": "Open speaker settings"
+      },
+      "open_diagnostics": {
+        "label": "Open diagnostics"
+      },
+      "open_ma_settings": {
+        "label": "Open Music Assistant settings"
+      },
+      "open_output_diagnostics": {
+        "label": "Open diagnostics"
+      },
+      "open_player_settings": {
+        "label": "Open player settings"
+      },
+      "open_runtime_diagnostics": {
+        "label": "Open diagnostics"
+      },
+      "prefer_sbc_codec": {
+        "label": "Prefer the SBC codec"
+      },
+      "recheck_outputs": {
+        "label": "Recheck audio outputs"
+      },
+      "reclaim_bluetooth": {
+        "label": "Reclaim speaker | Reclaim {count} speakers"
+      },
+      "reconnect_device": {
+        "label": "Reconnect speaker | Reconnect {count} speakers"
+      },
+      "release_bluetooth": {
+        "label": "Release speaker"
+      },
+      "repair_speaker": {
+        "label": "Pair speaker again"
+      },
+      "rerun_checks": {
+        "label": "Run the checks again"
+      },
+      "rerun_preflight": {
+        "label": "Run the host check again"
+      },
+      "retry_ma_discovery": {
+        "label": "Find Music Assistant again"
+      },
+      "revalidate_ma_link": {
+        "label": "Check the Music Assistant link again"
+      },
+      "review_buffer_settings": {
+        "label": "Review buffer settings"
+      },
+      "review_diagnostics": {
+        "label": "Review diagnostics"
+      },
+      "review_latency_settings": {
+        "label": "Review latency settings"
+      },
+      "review_pulse_latency": {
+        "label": "Review audio latency"
+      },
+      "scan_devices": {
+        "label": "Scan for speakers"
+      },
+      "start_pairing": {
+        "label": "Start pairing"
+      },
+      "test_ma_connection": {
+        "label": "Test the Music Assistant connection"
+      },
+      "tune_latency_compensation": {
+        "label": "Tune latency compensation"
+      },
+      "unmute_speaker": {
+        "label": "Unmute speaker"
+      }
+    },
+    "blocked": {
+      "daemon_disconnected": {
+        "message": "The audio link to Music Assistant is not connected."
+      },
+      "ma_disconnected": {
+        "message": "The bridge is not connected to the Music Assistant API."
+      },
+      "ma_queue_unknown": {
+        "message": "Music Assistant has no queue for this speaker yet."
+      },
+      "ma_reconnecting": {
+        "message": "Music Assistant is reconnecting."
+      },
+      "no_sink": {
+        "message": "No audio output is configured."
+      },
+      "not_paired": {
+        "message": "The speaker is no longer paired. Put it in pairing mode and pair it again."
+      },
+      "reconnecting": {
+        "message": "A reconnect is already in progress."
+      },
+      "released": {
+        "message": "Bluetooth is released from the bridge. Reclaim the speaker first."
+      },
+      "stopping": {
+        "message": "The player is stopping."
+      }
+    },
+    "cause": {
+      "air_not_effective": {
+        "text": "The air sensor is not running for this speaker (it needs a Bluetooth speaker)."
+      },
+      "air_not_locked": {
+        "text": "The air sensor has not locked onto this speaker's stream since it started."
+      },
+      "air_unavailable": {
+        "text": "The air sensor cannot run for this speaker (see its air sensor state)."
+      },
+      "cpu_budget": {
+        "text": "Reading the Bluetooth monitor used more CPU than its budget, so the air sensor is off until the bridge restarts."
+      },
+      "internal_error": {
+        "text": "The air sensor hit an internal error and turned itself off (details in the log)."
+      },
+      "module_suspend_on_idle": {
+        "text": "PulseAudio's module-suspend-on-idle is loaded and pauses idle outputs."
+      },
+      "monitor_error": {
+        "text": "The Bluetooth monitor socket failed; the bridge keeps retrying."
+      },
+      "no_cap_net_raw": {
+        "text": "The bridge cannot open the Bluetooth monitor socket: it needs the NET_RAW capability (add NET_RAW to the container's cap_add)."
+      },
+      "observed_suspend": {
+        "text": "The host paused this speaker's audio output while the speaker was connected and idle."
+      },
+      "playout_fallback": {
+        "text": "The playout engine fell back to the legacy player, so there is no schedule to compare with."
+      },
+      "sink_ambiguous": {
+        "text": "Several identical outputs match it and none can be told apart."
+      },
+      "sink_in_use": {
+        "text": "Another player already plays to it."
+      },
+      "sink_unplugged": {
+        "text": "It is unplugged or was renamed."
+      },
+      "unknown_suspend": {
+        "text": "The host paused this speaker's audio output."
+      },
+      "unsupported_input": {
+        "text": "The stream's audio format is not supported (the air sensor needs 44.1 or 48 kHz)."
+      },
+      "unsupported_platform": {
+        "text": "This system has no Bluetooth monitor socket (Linux only)."
+      },
+      "wireplumber_suspend_timeout": {
+        "text": "WirePlumber pauses idle Bluetooth nodes (session.suspend-timeout-seconds)."
+      }
+    },
+    "event": {
+      "audio-stream-stalled": {
+        "summary": "Playback is active but no audio stream arrives",
+        "title": "Audio stalled"
+      },
+      "audio-streaming": {
+        "summary": "The audio stream became active",
+        "title": "Audio streaming"
+      },
+      "bluetooth-connected": {
+        "summary": "Bluetooth speaker connected",
+        "title": "Speaker connected"
+      },
+      "bluetooth-disconnected": {
+        "summary": "Bluetooth speaker disconnected",
+        "title": "Speaker disconnected"
+      },
+      "bluetooth-reconnect-failed": {
+        "summary": "Bluetooth reconnect failed",
+        "title": "Reconnect failed"
+      },
+      "bluetooth-reconnected": {
+        "summary": "Bluetooth reconnect succeeded",
+        "title": "Speaker reconnected"
+      },
+      "bluetooth-standby-entered": {
+        "summary": "The speaker went to standby after {idle_minutes} minutes without sound",
+        "title": "Standby"
+      },
+      "bluetooth-standby-exited": {
+        "summary": "The speaker is waking from standby",
+        "title": "Waking up"
+      },
+      "bt-management-disabled": {
+        "summary": "The bridge released this speaker's Bluetooth",
+        "title": "Bluetooth released"
+      },
+      "bt-management-reclaimed": {
+        "summary": "The speaker reconnected on its own, so the bridge reclaimed its Bluetooth",
+        "title": "Bluetooth reclaimed"
+      },
+      "daemon-connected": {
+        "summary": "The player connected to Music Assistant",
+        "title": "Audio link up"
+      },
+      "daemon-disconnected": {
+        "summary": "The player disconnected from Music Assistant",
+        "title": "Audio link down"
+      },
+      "health-bluetooth_disconnected": {
+        "summary": "The Bluetooth speaker is disconnected",
+        "title": "Disconnected"
+      },
+      "health-a2dp_unavailable": {
+        "summary": "The host registered only an HFP/call profile; music cannot play until A2DP returns.",
+        "title": "A2DP unavailable"
+      },
+      "health-daemon_disconnected": {
+        "summary": "The Sendspin player is not connected",
+        "title": "Audio link down"
+      },
+      "health-error": {
+        "summary": "{error}",
+        "title": "Error"
+      },
+      "health-foreign_server": {
+        "summary": "Connected to Music Assistant on {host} {name}, not to this bridge's Music Assistant",
+        "title": "Another Music Assistant"
+      },
+      "health-idle": {
+        "summary": "Idle",
+        "title": "Idle"
+      },
+      "health-ma_reconnecting": {
+        "summary": "The Music Assistant connection is being refreshed",
+        "title": "Refreshing Music Assistant link"
+      },
+      "health-output_missing": {
+        "summary": "The audio output is missing",
+        "title": "Audio output missing"
+      },
+      "health-playback_without_audio": {
+        "summary": "Playback is active but no audio stream arrives",
+        "title": "Audio stalled"
+      },
+      "health-reconnecting": {
+        "summary": "A Bluetooth reconnect is in progress",
+        "title": "Reconnecting"
+      },
+      "health-released": {
+        "summary": "Bluetooth is released from the bridge",
+        "title": "Released"
+      },
+      "health-resyncing": {
+        "summary": "The audio is being resynced",
+        "title": "Resyncing"
+      },
+      "health-sink_muted": {
+        "summary": "The audio output is muted in the system",
+        "title": "Audio output muted"
+      },
+      "health-stopping": {
+        "summary": "The player is stopping",
+        "title": "Stopping"
+      },
+      "ma-monitor-stale": {
+        "summary": "The Music Assistant connection dropped: {error}",
+        "title": "Music Assistant link lost"
+      },
+      "ma-server-refused": {
+        "summary": "Refused Music Assistant at {host}: this bridge belongs to {owner}",
+        "title": "Music Assistant refused"
+      },
+      "playback-started": {
+        "summary": "Playback started",
+        "title": "Playback started"
+      },
+      "playback-stopped": {
+        "summary": "Playback stopped",
+        "title": "Playback stopped"
+      },
+      "reanchoring": {
+        "summary": "The stream timing is being resynced",
+        "title": "Resyncing"
+      },
+      "reconnecting": {
+        "summary": "Bluetooth reconnect in progress",
+        "title": "Reconnecting"
+      },
+      "runtime-error-cleared": {
+        "summary": "The error is gone",
+        "title": "Error cleared"
+      },
+      "runtime-error": {
+        "summary": "{error}",
+        "title": "Error"
+      },
+      "sink-lost": {
+        "summary": "The audio output was unplugged; the player waits on a placeholder output",
+        "title": "Audio output lost"
+      },
+      "sink-muted": {
+        "summary": "The audio output is muted in the system",
+        "title": "Audio output muted"
+      },
+      "sink-rematched": {
+        "summary": "The audio output was found under a new name: {sink}",
+        "title": "Audio output renamed"
+      },
+      "sink-restored": {
+        "summary": "The audio output is back: {sink}",
+        "title": "Audio output back"
+      },
+      "sink-unmuted": {
+        "summary": "The audio output is unmuted",
+        "title": "Audio output unmuted"
+      },
+      "startup-config": {
+        "summary": "Loading configuration",
+        "title": "Configuration"
+      },
+      "startup-devices": {
+        "summary": "The speaker list is prepared",
+        "title": "Speakers"
+      },
+      "startup-failed": {
+        "summary": "Startup failed: {message}",
+        "title": "Startup failed"
+      },
+      "startup-idle": {
+        "summary": "Startup initiated",
+        "title": "Startup"
+      },
+      "startup-integrations": {
+        "summary": "Music Assistant integration initialized",
+        "title": "Integrations"
+      },
+      "startup-ready": {
+        "summary": "Startup complete",
+        "title": "Ready"
+      },
+      "startup-runtime": {
+        "summary": "Runtime configuration prepared",
+        "title": "Runtime"
+      },
+      "startup-shutdown": {
+        "summary": "The bridge is shutting down",
+        "title": "Shutdown"
+      },
+      "startup-web": {
+        "summary": "The web interface is ready",
+        "title": "Web interface"
+      }
+    },
+    "header": {
+      "add_first_speaker": {
+        "label": "Add first speaker"
+      },
+      "all_disabled": {
+        "label": "All speakers disabled"
+      },
+      "all_released": {
+        "label": "All speakers released"
+      },
+      "devices_ready": {
+        "label": "{ready}/{total} active speakers ready"
+      },
+      "first_run": {
+        "label": "First run"
+      },
+      "issues_attention": {
+        "label": "{count} issues need attention"
+      },
+      "no_playable_speaker": {
+        "label": "No playable speaker available"
+      },
+      "setup_progress": {
+        "label": "Setup {percent}%"
+      },
+      "startup": {
+        "label": "Startup {percent}%"
+      },
+      "startup_finalizing": {
+        "label": "Startup 90%"
+      },
+      "waiting_for_setup": {
+        "label": "Waiting for setup"
+      }
+    },
+    "issue": {
+      "air_correction_inactive": {
+        "summary": "This speaker is in loop mode but the air correction is not running; it plays as in measure mode. {cause}",
+        "title": "{device}: the air correction is not running"
+      },
+      "air_sensor_codec": {
+        "summary": "The speaker streams {codec}, and the air sensor reads only SBC. Turn on PREFER_SBC_CODEC and reconnect the speaker. Playback is not affected.",
+        "title": "{device}: the air sensor needs the SBC codec"
+      },
+      "air_sensor_codec_unsupported": {
+        "summary": "The speaker uses SBC settings the air sensor does not support ({settings}). Playback is not affected.",
+        "title": "{device}: the air sensor cannot read this speaker's SBC stream"
+      },
+      "air_sensor_unavailable": {
+        "summary": "{causes} Playback is not affected. To hide this, turn off EXPERIMENTAL_AIR_SENSOR (needs a restart).",
+        "title": "{device}: the air sensor is unavailable | The air sensor is unavailable on {count} speakers"
+      },
+      "audio_unavailable": {
+        "summary": "The bridge cannot reach its audio system right now.",
+        "summary_all_disabled": "The bridge cannot reach its audio system right now. Restore audio access before you enable a speaker, or playback stays unavailable.",
+        "summary_no_server": "No PulseAudio or PipeWire server was found.",
+        "summary_no_server_env": "No PulseAudio or PipeWire server was found: PULSE_SERVER is not set.",
+        "summary_socket_missing": "The audio socket {socket} is configured but does not exist on the host; no audio server has ever created it.",
+        "summary_socket_refused": "The audio socket {socket} is mounted, but the audio server refused the connection ({error}).",
+        "summary_socket_unreachable": "The audio socket {socket} is mounted, but the bridge cannot open it ({error}).",
+        "title": "Audio system unavailable"
+      },
+      "auto_disabled_never_paired": {
+        "summary": "This speaker was disabled after repeated pairing failures. Put it in pairing mode and click Enable to try again.",
+        "summary_error": "{error}",
+        "title": "{device} was disabled automatically: never paired"
+      },
+      "auto_released": {
+        "summary": "The bridge released this speaker's Bluetooth after repeated connection problems. | Reclaim {devices} so the bridge manages them again.",
+        "summary_error": "{error}",
+        "title": "{device} was released automatically | {count} speakers were released automatically"
+      },
+      "bluetooth_unavailable": {
+        "summary": "The bridge found no Bluetooth adapter. Open the adapter settings and refresh the list.",
+        "summary_all_disabled": "The bridge cannot reach a Bluetooth adapter right now. Restore adapter access before you enable a speaker, or playback stays unavailable.",
+        "summary_daemon_down": "The Bluetooth service (bluetoothd) is not running on the host, so the bridge sees no adapter until it starts.",
+        "title": "Bluetooth adapter unavailable"
+      },
+      "bt_sink_suspend_in_gaps": {
+        "summary": "{cause} After such a pause the speaker restarts its stream and may shift by tens of milliseconds. The bridge never changes host audio settings; to stop it, stop the host from suspending idle audio outputs: {docs}",
+        "title": "{device}: the host pauses the audio output between songs"
+      },
+      "config_dir_not_writable": {
+        "summary": "The bridge process (UID {uid}) cannot write to {config_dir}. Saving the Music Assistant token, password changes and speaker settings will all fail. Fix: {remediation}",
+        "title": "{config_dir} is not writable by the bridge"
+      },
+      "config_migration_failed": {
+        "summary": "The bridge started without speakers. config.json was left untouched and is still the old file. Error: {error}. Please send a bug report.",
+        "title": "The configuration could not be updated to this version"
+      },
+      "delay_profile_mismatch": {
+        "summary": "The active Bluetooth path changed since calibration ({detail}). Re-calibrate or verify speaker timing.",
+        "title": "{device}: Bluetooth delay calibration may be stale"
+      },
+      "disconnected": {
+        "summary": "Power on the speaker or reconnect it. | Power on or reconnect {devices}.",
+        "summary_error": "{error}",
+        "title": "{device} is disconnected | {count} speakers are disconnected"
+      },
+      "duplicate_device": {
+        "summary": "This speaker is also registered as '{other_bridge}' in Music Assistant. Running it on two bridges causes reconnect loops. Disable it on one bridge or stop the other one. | These speakers are also registered on another bridge: {devices}. Disable them on one bridge or stop the other one to avoid reconnect loops.",
+        "title": "{device} may conflict with another bridge | {count} speakers may conflict with another bridge"
+      },
+      "latency": {
+        "summary": "Latency tuning could be improved.",
+        "summary_high_latency": "Latency compensation is set, but the global audio latency is still high.",
+        "summary_multi_no_delays": "There are several speakers but none has a latency compensation yet.",
+        "summary_repeated_resyncs": "Repeated resyncs were seen during playback.",
+        "title": "Latency tuning needs attention"
+      },
+      "ma_auth": {
+        "summary": "Music Assistant is not ready yet.",
+        "summary_no_credentials": "Music Assistant sign-in details are missing.",
+        "summary_no_url": "The Music Assistant address is not set.",
+        "summary_not_connected": "Sign-in details for Music Assistant are saved, but the bridge is not connected.",
+        "title": "Music Assistant needs attention"
+      },
+      "missing_sink": {
+        "summary": "The speaker is connected, but its Bluetooth audio output is not ready yet. | Reconnect or check the audio setup for {devices}.",
+        "summary_error": "{error}",
+        "title": "{device} is connected but has no audio output ready | {count} speakers are connected but have no audio output ready"
+      },
+      "needs_attention": {
+        "summary": "Review the recent events and diagnostics.",
+        "summary_daemon_disconnected": "The Sendspin player is not connected.",
+        "summary_error": "{error}",
+        "summary_foreign_server": "Connected to Music Assistant on {host} {name}, not to this bridge's Music Assistant.",
+        "summary_playback_without_audio": "Playback is active but no audio stream arrives.",
+        "summary_reconnecting": "A Bluetooth reconnect is in progress.",
+        "summary_resyncing": "The audio is being resynced.",
+        "summary_sink_muted": "The audio output is muted in the system.",
+        "summary_stopping": "The player is stopping.",
+        "title": "{device} needs attention"
+      },
+      "never_paired": {
+        "summary": "This speaker was added to the bridge but has never appeared in Bluetooth. Put it in pairing mode and click Start pairing. | These speakers were added but have never appeared in Bluetooth: {devices}. Put them in pairing mode and start pairing.",
+        "summary_error": "{error}",
+        "title": "{device} has never been paired | {count} speakers have never been paired"
+      },
+      "output_missing": {
+        "summary": "The output {sink} is not available. {cause} Plug the device back in, or pick another output in the player's settings. Until then the player stays in its Music Assistant groups, silent.",
+        "title": "{device}: the audio output is missing"
+      },
+      "output_muted": {
+        "summary": "The output {sink} is muted in the system mixer, so nothing is audible. Music Assistant's volume cannot unmute it: unmute it in the system sound settings. | The same applies to: {others}.",
+        "title": "{device}: the audio output is muted | {count} audio outputs need attention"
+      },
+      "output_port_unavailable": {
+        "summary": "The active port {port} of {sink} reports no connection. Check the cable or the speakers. | The same applies to: {others}.",
+        "title": "{device}: nothing is plugged into the audio output | {count} audio outputs need attention"
+      },
+      "output_volume_zero": {
+        "summary": "The output {sink} is set to 0 % in the system mixer. Music Assistant's volume cannot raise it: raise it in the system sound settings. | The same applies to: {others}.",
+        "title": "{device}: the audio output volume is 0 % | {count} audio outputs need attention"
+      },
+      "pa_socket_missing": {
+        "summary": "The audio socket {socket} is configured but does not exist on the host yet; no PipeWire or PulseAudio server has created it. This is the usual sign of a headless host without user-session lingering.",
+        "title": "Audio server unreachable: enable user lingering"
+      },
+      "pa_socket_refused": {
+        "summary": "The audio socket {socket} is mounted, but the host's PipeWire or PulseAudio server refused the connection. This is the usual sign of a headless host without user-session lingering.",
+        "title": "Audio server unreachable: enable user lingering"
+      },
+      "repair_required": {
+        "summary": "The speaker is no longer paired, so reconnect attempts keep failing. Put it in pairing mode and pair it again. | These speakers are no longer paired. Pair {devices} again from pairing mode.",
+        "summary_error": "{error}",
+        "title": "{device} needs to be paired again | {count} speakers need to be paired again"
+      },
+      "runtime_access": {
+        "summary": "The bridge cannot reach the host D-Bus services it needs for Bluetooth control. Open Diagnostics and check the container's mounts and privileges.",
+        "summary_all_disabled": "The bridge cannot reach the host services it needs right now. Restore host access before you enable a speaker, or playback stays unavailable.",
+        "title": "The bridge cannot reach the host services it needs"
+      },
+      "samsung_cod_filter": {
+        "summary": "{adapter} sent the connect attempt and the speaker rejected it with 'Limited Resources'. Samsung Q-series soundbars filter incoming pairings by the initiator's Bluetooth Class of Device. Set device_class to 0x00010c on {adapter} in Settings, Bluetooth, then pair again.",
+        "summary_no_adapter": "The Bluetooth adapter sent the connect attempt and the speaker rejected it with 'Limited Resources'. Samsung Q-series soundbars filter incoming pairings by the initiator's Bluetooth Class of Device. Set device_class to 0x00010c on the adapter in Settings, Bluetooth, then pair again.",
+        "title": "{device}: pairing rejected by the speaker's Class of Device filter"
+      },
+      "sendspin_daemon_loop_timeout": {
+        "summary": "The player connects but is dropped, or drops itself, on a steady timer ({interval} s). Check the Music Assistant server and port, then run Test connection.",
+        "title": "{device}: the Sendspin player exits every {interval} s | {count} speakers: the Sendspin player exits at a fixed interval"
+      },
+      "sendspin_port_unreachable": {
+        "summary": "{error} Check that SENDSPIN_PORT in the bridge settings matches the Sendspin port in Music Assistant.",
+        "summary_error_only": "{error}",
+        "title": "{device} cannot reach the Sendspin server"
+      },
+      "sendspin_url_malformed": {
+        "summary": "Edit the Music Assistant server in Settings. It must be a bare host name or IP address, with no http://, port or path.",
+        "title": "{device}: the Music Assistant server address is invalid | The Music Assistant server address is invalid"
+      },
+      "setup_audio": {
+        "summary_no_server": "No PulseAudio or PipeWire server was found.",
+        "summary_no_server_env": "No PulseAudio or PipeWire server was found: PULSE_SERVER is not set.",
+        "summary_no_sinks": "The audio server is reachable, but it has no audio outputs yet.",
+        "summary_socket_missing": "The audio socket {socket} is configured but does not exist on the host; no audio server has ever created it.",
+        "summary_socket_refused": "The audio socket {socket} is mounted, but the audio server refused the connection ({error}).",
+        "summary_socket_unreachable": "The audio socket {socket} is mounted, but the bridge cannot open it ({error}).",
+        "title": "Check the audio system"
+      },
+      "setup_bluetooth": {
+        "summary_daemon_down": "The Bluetooth service (bluetoothd) is not running on the host, so the bridge sees no adapter until it starts.",
+        "summary_no_controller": "The bridge found no Bluetooth adapter.",
+        "summary_no_paired": "No paired Bluetooth speaker is available to the bridge.",
+        "summary_no_paired_disabled": "No paired Bluetooth speaker is available, and the saved speaker is disabled.",
+        "title": "Check Bluetooth access"
+      },
+      "setup_bluetooth_pair": {
+        "summary_no_paired": "No paired Bluetooth speaker is available to the bridge.",
+        "summary_no_paired_disabled": "No paired Bluetooth speaker is available, and the saved speaker is disabled.",
+        "title": "Pair or find a speaker"
+      },
+      "setup_bridge_control": {
+        "summary_all_disabled": "All configured speakers are disabled right now.",
+        "summary_all_released": "All configured speakers are released from the bridge right now.",
+        "summary_all_released_auto": "The bridge released all configured speakers automatically after connection failures.",
+        "title": "Make a speaker available"
+      },
+      "setup_latency": {
+        "summary_high_latency": "Latency compensation is set, but the global audio latency is quite high.",
+        "summary_multi_no_delays": "There are several speakers but none has a latency compensation yet.",
+        "title": "Review latency tuning"
+      },
+      "setup_ma_auth": {
+        "summary_no_credentials": "Music Assistant sign-in details are missing.",
+        "summary_no_url": "The Music Assistant address is not set.",
+        "summary_not_connected": "Sign-in details for Music Assistant are saved, but the bridge is not connected.",
+        "title": "Connect Music Assistant"
+      },
+      "setup_runtime_access": {
+        "summary_no_dbus": "The bridge cannot reach the host D-Bus services it needs for Bluetooth control.",
+        "title": "Check access to the host"
+      },
+      "setup_sink_verification": {
+        "summary_missing_sink": "Some connected speakers have no Bluetooth audio output ready.",
+        "summary_none_configured": "No players are configured yet.",
+        "summary_none_connected_bluetooth": "Players are configured, but no speaker is connected over Bluetooth right now.",
+        "summary_none_connected_mixed": "Players are configured, but no speaker is connected over Bluetooth and no audio output is present.",
+        "summary_none_connected_outputs": "Players are configured, but none of their audio outputs is present.",
+        "title": "Connect your first speaker"
+      },
+      "setup_step": {
+        "summary": "The setup checklist still has an unfinished step.",
+        "title": "Finish setup"
+      },
+      "sink_system_muted": {
+        "summary": "The audio output is muted. Nothing plays until it is unmuted. This can happen after a crash or restart.",
+        "summary_error": "{error}",
+        "title": "{device}: the audio output is muted in the system"
+      },
+      "transport_down": {
+        "summary": "The speaker is connected, but its Sendspin player is not running. | Reconnect {devices} to bring the audio link back.",
+        "summary_error": "{error}",
+        "title": "{device} lost its audio link | {count} speakers lost their audio link"
+      }
+    },
+    "problem": {
+      "timing_changed": {
+        "detail": "Speaker timing changed elsewhere. Refresh the values and measure the group again before applying a proposal."
+      },
+      "config_conflict": {
+        "detail": "Player settings changed while this page was open. Reload the configuration before saving; your current compensation and calibrations have been kept."
+      },
+      "already_in_standby": {
+        "detail": "The speaker is already on standby."
+      },
+      "bad_request": {
+        "detail": "The request was not valid."
+      },
+      "bluetooth_busy": {
+        "detail": "Bluetooth is busy with another operation. Try again in a moment."
+      },
+      "conflict": {
+        "detail": "This conflicts with the current state."
+      },
+      "forbidden": {
+        "detail": "You are not allowed to do this."
+      },
+      "http_error": {
+        "detail": "The request failed."
+      },
+      "internal_error": {
+        "detail": "The bridge hit an internal error."
+      },
+      "invalid_credentials": {
+        "detail": "The sign-in details are not correct."
+      },
+      "invalid_mac": {
+        "detail": "The Bluetooth address is not valid."
+      },
+      "invalid_request": {
+        "detail": "Some values are not valid."
+      },
+      "job_in_progress": {
+        "detail": "The same operation is already running."
+      },
+      "login_failed": {
+        "detail": "Sign-in failed."
+      },
+      "ma_not_configured": {
+        "detail": "Music Assistant is not set up yet."
+      },
+      "ma_unavailable": {
+        "detail": "Music Assistant is not available."
+      },
+      "ma_unreachable": {
+        "detail": "The bridge cannot reach Music Assistant."
+      },
+      "method_not_allowed": {
+        "detail": "This action is not available here."
+      },
+      "network_error": {
+        "detail": "The bridge cannot be reached. Check your connection."
+      },
+      "no_bluetooth": {
+        "detail": "No Bluetooth adapter is available."
+      },
+      "not_connected": {
+        "detail": "The speaker is not connected."
+      },
+      "not_found": {
+        "detail": "Not found."
+      },
+      "not_in_standby": {
+        "detail": "The speaker is not on standby."
+      },
+      "not_ready": {
+        "detail": "Not ready yet. Try again in a moment."
+      },
+      "pairing_disabled": {
+        "detail": "Pairing is turned off."
+      },
+      "pairing_failed": {
+        "detail": "Pairing failed."
+      },
+      "payload_too_large": {
+        "detail": "The data is too large."
+      },
+      "scan_in_progress": {
+        "detail": "A scan is already running."
+      },
+      "session_expired": {
+        "detail": "Your session has expired. Sign in again."
+      },
+      "timeout": {
+        "detail": "The operation took too long."
+      },
+      "too_many_requests": {
+        "detail": "Too many requests. Wait a moment and try again."
+      },
+      "unauthorized": {
+        "detail": "Sign in to continue."
+      },
+      "unavailable": {
+        "detail": "Not available right now."
+      },
+      "unknown_check": {
+        "detail": "That check does not exist."
+      },
+      "unknown_device": {
+        "detail": "That speaker is not known to the bridge."
+      },
+      "unknown_job": {
+        "detail": "That operation is not known (it may have expired)."
+      },
+      "upstream_error": {
+        "detail": "A service the bridge depends on answered with an error."
+      }
+    },
+    "shared": {
+      "another_server": {
+        "text": "another server"
+      },
+      "attempt": {
+        "open": "Reconnect attempt {attempt} is in progress.",
+        "with_limit": "Reconnect attempt {attempt}/{max}. {remaining} attempts remain before the bridge releases the speaker."
+      },
+      "list": {
+        "more": "{first}, {second}, and {count} more"
+      },
+      "recovered": {
+        "text": "(recovered)"
+      }
+    },
+    "source": {
+      "bridge_startup": {
+        "name": "Bridge startup"
+      }
+    }
+  },
+  "consequence": {
+    "stopsPlayback": "Playback stops on: {names}.",
+    "disconnects": "Bluetooth disconnects on: {names}.",
+    "leavesMa": "The player disappears from Music Assistant: {names}.",
+    "unpairs": "The Bluetooth pairing is removed. To use it again, add it as a new speaker.",
+    "adapterDisconnects": "Every speaker on it disconnects and playback stops until they reconnect: {names}.",
+    "restartMinute": "Playback stops on every speaker for about a minute while the bridge restarts.",
+    "playingNow": "Playing now: {names}.",
+    "replacesConfig": "All settings and speakers are replaced with the contents of this file.",
+    "noUndo": "This cannot be undone.",
+    "rollback": "To go back, install the previous version.",
+    "noReconnect": "The bridge stops managing: {names}. They do not reconnect until you reclaim them.",
+    "wakeFromMenu": "Wake them from their menu.",
+    "downloadFirst": "Download current config first",
+    "repairs": "The Bluetooth pairing is removed and created again; the speaker may need to be in pairing mode."
+  },
+  "longOp": {
+    "elapsed": "{seconds}s",
+    "cancel": "Cancel",
+    "cancelling": "Cancelling…",
+    "retry": "Try again"
+  },
+  "authWarning": {
+    "title": "Web UI is not password-protected",
+    "description": "Authentication is turned off, so anyone on your network can change bridge settings.",
+    "action": "Set password",
+    "dismiss": "Dismiss warning"
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content"
+  },
+  "assistant": {
+    "title": "AI Assistant",
+    "subtitle": "Contextual inspection of status, capabilities, and issues",
+    "ask": "Ask AI",
+    "agentLabel": "AI agent",
+    "newChat": "New conversation",
+    "detachEntity": "Remove entity from context",
+    "viewContext": "View context",
+    "hideContext": "Hide context",
+    "loadingContext": "Collecting live entity context…",
+    "copyPrompt": "Copy prompt",
+    "copiedBtn": "Copied",
+    "promptCopied": "Contextual prompt copied",
+    "promptOnlyTitle": "No live AI provider configured",
+    "promptOnlyHint": "Configure an OpenAI-compatible endpoint or Home Assistant AI agent under Settings → MCP & AI agents. You can also copy the complete redacted context prompt above and paste it into any external AI.",
+    "configureProvider": "Configure AI provider",
+    "toolCalls": "Checked read-only tools",
+    "quickStart": "Quick questions",
+    "collectingContext": "Collecting live entity telemetry…",
+    "thinking": "Waiting for AI response…",
+    "retry": "Retry",
+    "emptyReply": "The AI agent returned an empty reply.",
+    "inputPlaceholder": "Ask about this entity's status, settings, or issues…",
+    "promptOnlyPlaceholder": "Copy the contextual prompt above for an external AI",
+    "send": "Send",
+    "stop": "Stop",
+    "quickPromptsByKind": {
+      "bridge": {
+        "inspect": "Bridge health & active issues"
+      },
+      "player": {
+        "inspect": "Speaker status & issues"
+      },
+      "bt_controller": {
+        "inspect": "Adapter state & attached speakers"
+      },
+      "bt_device": {
+        "inspect": "Device pairing & link state"
+      },
+      "audio_card": {
+        "inspect": "Card profile & port status"
+      },
+      "audio_sink": {
+        "inspect": "Audio output state & routing"
+      },
+      "audio_source": {
+        "inspect": "Audio input capture & routing"
+      },
+      "sync_group": {
+        "inspect": "Group sync & member health"
+      },
+      "source_mode": {
+        "inspect": "Source mode status & setup"
+      },
+      "issue": {
+        "inspect": "Active issues & remediation"
+      }
+    },
+    "quickPrompts": {
+      "inspect": "Status & active issues",
+      "health_root_cause": "Most likely root causes",
+      "explain_logs": "Recent warnings in logs",
+      "player_connection": "Why isn't it connecting or playing?",
+      "audio_dropouts": "Bluetooth link, codec & buffer",
+      "sync_delay": "Latency compensation & sync",
+      "power_and_bonds": "Adapter power vs speaker state",
+      "adapter_interference": "Load & interference risk",
+      "pairing_and_link": "Pairing, trust & A2DP status",
+      "promote_to_player": "How to add as a bridge speaker",
+      "bt_device_player_link": "Link to configured speaker",
+      "card_profiles": "Active profile & alternatives",
+      "ports_check": "Check ports & jack availability",
+      "sink_silence": "Why might output be silent?",
+      "format_and_latency": "Sample format & latency",
+      "capture_state": "Is capture active right now?",
+      "stream_to_ma": "How audio reaches Music Assistant",
+      "group_sync_drift": "Sync stability across members",
+      "missing_member": "Check offline or missing members",
+      "source_setup": "How to configure audio source",
+      "source_no_audio": "Why source audio isn't reaching MA",
+      "when_to_change": "When should I change this?",
+      "side_effects": "Restart impact & side effects",
+      "remediation_steps": "Step-by-step safe remediation"
+    },
+    "quickPromptText": {
+      "health_root_cause": "What are the most likely root causes of the active bridge issues right now?",
+      "explain_logs": "Summarize recent warnings and errors related to this entity.",
+      "player_connection": "Explain the Bluetooth link state, audio sink readiness, and why this speaker may not be playing.",
+      "audio_dropouts": "Analyze Bluetooth RSSI/link quality, active codec, and buffer settings for dropouts.",
+      "sync_delay": "Explain this speaker's current latency compensation and multi-room synchronization setup.",
+      "power_and_bonds": "Check whether this Bluetooth adapter's power state matches its bonded speakers.",
+      "adapter_interference": "How many devices share this Bluetooth adapter and is there an overload or interference risk?",
+      "pairing_and_link": "Check pairing, bond, trust, and A2DP connection state for this Bluetooth device.",
+      "promote_to_player": "What is needed to configure this Bluetooth device as a Sendspin speaker?",
+      "bt_device_player_link": "Verify how this Bluetooth device maps to its configured speaker and whether all states match.",
+      "card_profiles": "Inspect this audio card's active profile and available alternatives.",
+      "ports_check": "Check this audio card's ports and whether an unplugged port blocks sound.",
+      "sink_silence": "Check mute, paused state, default sink routing, and active streams to explain silence.",
+      "format_and_latency": "Evaluate this audio output's sample specification and latency settings.",
+      "capture_state": "Is capture active on this audio input and what is blocking it if not?",
+      "stream_to_ma": "Trace how audio captured from this input reaches Music Assistant.",
+      "group_sync_drift": "Analyze what affects synchronization across the members of this group.",
+      "missing_member": "Are any speakers offline, released, or misaligned in this sync group?",
+      "source_setup": "Explain the current audio source mode status and what must be paired or selected next.",
+      "source_no_audio": "Diagnose why incoming audio from the source device is not playing in Music Assistant.",
+      "when_to_change": "Explain what this setting controls and when it should be changed from default.",
+      "side_effects": "Does changing this setting require a restart and what side effects should I expect?",
+      "remediation_steps": "Provide concise, safe step-by-step actions to resolve the active issues."
+    }
+  }
+}

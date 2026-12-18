@@ -19,6 +19,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # Validate published add-on documentation against the RC and beta tags.
+          fetch-depth: 0
 
       - name: Inject version into sendspin_bridge.config
         if: inputs.version != ''
@@ -29,9 +32,9 @@ jobs:
           sed -i "s/^BUILD_DATE = .*/BUILD_DATE = \"$(date -u +%Y-%m-%d)\"/" src/sendspin_bridge/config/__init__.py
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
-          version: "0.13.13"
+          version: "0.13.17"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
           # setup-uv v9 defaults this to false; preserve v7 cache pruning.
@@ -72,6 +75,13 @@ jobs:
       - name: Verify HA addon variants are in sync with template
         run: uv run python scripts/generate_ha_addon_variants.py check-current-repo
 
+      - name: Verify the OpenAPI document is current
+        # The SPA's typed client is generated from ui/openapi.json.
+        run: uv run python scripts/export_openapi.py --check
+
+      - name: Verify config schema.json matches Pydantic models
+        run: uv run python scripts/export_config_schema.py --check
+
       - name: Verify uv.lock is in sync with pyproject.toml
         run: uv lock --check
 
@@ -101,3 +111,35 @@ jobs:
       # Dependency CVE audit moved to ``_test.yml`` so it runs against
       # the already-installed venv rather than resolving metadata in a
       # sandboxed virtualenv of its own.
+
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify the generated API types match ui/openapi.json
+        run: npm run check:api
+
+      - name: Check locale files
+        run: npm run check:locales
+
+      - name: Type-check and build
+        run: npm run build
+
+      - name: Unit and component tests
+        run: npm test

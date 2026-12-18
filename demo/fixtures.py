@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from typing import Any
 from urllib.parse import quote
 
 from sendspin_bridge.config import VERSION
@@ -40,6 +41,8 @@ def _track(title: str, artist: str, album: str, duration_ms: int, background: st
         "album": album,
         "duration_ms": duration_ms,
         "image_url": _artwork_data_uri(title, f"{artist} · {album}", background, accent),
+        "background": background,
+        "accent": accent,
     }
 
 
@@ -61,6 +64,21 @@ SOLO_TRACK_INDEX = 6
 MAIN_FLOOR_TRACK = DEMO_TRACKS[MAIN_FLOOR_TRACK_INDEX]
 SECOND_GROUP_TRACK = DEMO_TRACKS[SECOND_GROUP_TRACK_INDEX]
 SOLO_TRACK = DEMO_TRACKS[SOLO_TRACK_INDEX]
+
+
+def demo_track_meta(title: object) -> dict[str, Any]:
+    """Return ``current_album`` and ``track_color`` fields for a demo track title."""
+    for track in DEMO_TRACKS:
+        if track["title"] == title:
+            return {
+                "current_album": str(track["album"]),
+                "track_color": {
+                    "primary": str(track["background"]),
+                    "accent": str(track["accent"]),
+                    "background_dark": str(track["background"]),
+                },
+            }
+    return {"current_album": None, "track_color": None}
 
 
 def demo_track_summary(track_index: int) -> dict[str, str]:
@@ -518,6 +536,64 @@ DEMO_BT_DEVICE_INFO = [
     }
     for device in DEMO_PAIRED_DEVICES
     if str(device["mac"]).startswith("AA:BB:CC:DD:EE:")
+]
+
+# ---------------------------------------------------------------------------
+# Audio cards, sources and BlueZ transports (the Hardware page's audio half)
+# ---------------------------------------------------------------------------
+DEMO_CARDS = [
+    {
+        "name": f"bluez_card.{str(device['mac']).replace(':', '_')}",
+        "driver": "bluez",
+        "active_profile": "a2dp-sink",
+        "profiles": [
+            {
+                "name": "a2dp-sink",
+                "description": "High Fidelity Playback (A2DP Sink)",
+                "available": True,
+            },
+            {
+                "name": "headset-head-unit",
+                "description": "Headset Head Unit (HSP/HFP)",
+                "available": True,
+            },
+        ],
+        "ports": [
+            {
+                "name": "headset-output",
+                "description": f"{device['player_name']} output",
+                "available": True,
+                "active": True,
+            }
+        ],
+        "endpoints": [
+            {
+                "kind": "sink",
+                "name": f"bluez_output.{str(device['mac']).replace(':', '_')}.1",
+            }
+        ],
+    }
+    for device in DEMO_DEVICES
+]
+
+DEMO_SOURCES = [
+    {
+        "name": f"bluez_source.{str(device['mac']).replace(':', '_')}",
+        "description": f"{device['player_name']} capture",
+        "state": "RUNNING" if DEMO_DEVICE_STATUS.get(str(device["mac"]), {}).get("playing") else "IDLE",
+    }
+    for device in DEMO_DEVICES[:1]
+]
+
+DEMO_BT_TRANSPORTS = [
+    {
+        "mac": str(device["mac"]),
+        "codec": "SBC",
+        "codec_id": 0,
+        "state": "active" if bool(device.get("connected")) else "idle",
+        "delay_ms": 150.0,
+    }
+    for device in DEMO_PAIRED_DEVICES
 ]
 
 DEMO_PORTAUDIO_DEVICES = [

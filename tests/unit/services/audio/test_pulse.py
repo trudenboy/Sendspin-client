@@ -2,6 +2,7 @@
 
 import asyncio
 import sys
+import threading
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
@@ -180,6 +181,32 @@ def test_cleanup_loops_skips_already_closed():
     _pulse_mod._cleanup_loops()  # should not raise
     with _pulse_mod._thread_loops_lock:
         assert len(_pulse_mod._thread_loops) == 0
+
+
+def test_run_closes_the_loop_of_a_thread_that_died():
+    """A helper loop is bound to its thread; the next call must reap it.
+
+    Short-lived worker threads (executor pools, hardware snapshots) create one
+    loop each.  Left in ``_thread_loops`` until process exit they strand a
+    selector and a socket pair per thread, which is how the add-on ran out of
+    file descriptors.
+    """
+    captured: dict[str, asyncio.AbstractEventLoop] = {}
+
+    def worker() -> None:
+        _pulse_mod._run(asyncio.sleep(0))
+        captured["loop"] = _pulse_mod._thread_local.loop
+
+    thread = threading.Thread(target=worker)
+    thread.start()
+    thread.join()
+    loop = captured["loop"]
+    assert not loop.is_closed()
+
+    del thread  # the only strong reference; the loop must not keep the thread alive
+    _pulse_mod._run(asyncio.sleep(0))
+
+    assert loop.is_closed()
 
 
 # ---------------------------------------------------------------------------
@@ -686,3 +713,151 @@ async def test_audio_server_snapshot_uses_one_connection():
     assert opened.call_count == 1
     assert server_name == "pulseaudio"
     assert [s["name"] for s in sinks] == ["bluez_sink.x"]
+
+
+@pytest.mark.asyncio
+async def test_pid_sink_input_latency_reads_only_this_process_stream():
+    own = SimpleNamespace(index=11, buffer_usec=87_000, sink_usec=25_300, proplist={"application.process.id": "1234"})
+    other = SimpleNamespace(index=12, buffer_usec=1, sink_usec=1, proplist={"application.process.id": "9999"})
+    pulse = MagicMock()
+    pulse.sink_input_list = AsyncMock(return_value=[other, own])
+
+    with (
+        patch.object(_pulse_mod, "_PULSECTL_AVAILABLE", True),
+        patch.object(_pulse_mod.pulsectl_asyncio, "PulseAsync", return_value=_pulse_context(pulse)),
+    ):
+        latency = await _pulse_mod.apid_sink_input_latency(1234)
+
+    assert latency == {"buffer_ms": 87.0, "sink_ms": 25.3}
+
+
+@pytest.mark.asyncio
+async def test_pid_sink_input_latency_is_none_without_a_stream():
+    pulse = MagicMock()
+    pulse.sink_input_list = AsyncMock(return_value=[])
+
+    with (
+        patch.object(_pulse_mod, "_PULSECTL_AVAILABLE", True),
+        patch.object(_pulse_mod.pulsectl_asyncio, "PulseAsync", return_value=_pulse_context(pulse)),
+    ):
+        assert await _pulse_mod.apid_sink_input_latency(1234) is None
+
+
+# -- the default sink -----------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_the_default_sink_comes_from_the_server_info_first():
+    pulse = MagicMock()
+    pulse.server_info = AsyncMock(return_value=SimpleNamespace(default_sink_name="alsa_output.usb.dac"))
+
+    with (
+        patch.object(_pulse_mod, "_PULSECTL_AVAILABLE", True),
+        patch.object(_pulse_mod.pulsectl_asyncio, "PulseAsync", return_value=_pulse_context(pulse)),
+        patch.object(_pulse_mod.subprocess, "run") as run,
+    ):
+        assert await _pulse_mod.aget_default_sink_name() == "alsa_output.usb.dac"
+
+    run.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_the_default_sink_falls_back_to_pactl():
+    pulse = MagicMock()
+    pulse.server_info = AsyncMock(side_effect=RuntimeError("no server"))
+
+    with (
+        patch.object(_pulse_mod, "_PULSECTL_AVAILABLE", True),
+        patch.object(_pulse_mod.pulsectl_asyncio, "PulseAsync", return_value=_pulse_context(pulse)),
+        patch.object(_pulse_mod.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="bluez_sink.x\n")),
+    ):
+        assert await _pulse_mod.aget_default_sink_name() == "bluez_sink.x"
+
+
+def test_pactl_saying_nothing_means_none():
+    with patch.object(_pulse_mod.subprocess, "run", return_value=SimpleNamespace(returncode=1, stdout="")):
+        assert _pulse_mod._fallback_default_sink_name() is None
+
+
+# ---------------------------------------------------------------------------
+# set_sink_port — explicit port switch, via pulsectl or `pactl set-sink-port`
+# ---------------------------------------------------------------------------
+
+
+def test_fallback_set_sink_port_runs_pactl():
+    from sendspin_bridge.services.audio.pulse import _fallback_set_sink_port
+
+    with patch.object(_pulse_mod, "subprocess") as mock_sub:
+        mock_sub.run.return_value = MagicMock(returncode=0)
+        assert _fallback_set_sink_port("alsa_output.usb-dac.analog-stereo", "analog-output-headphones") is True
+        assert mock_sub.run.call_args[0][0] == [
+            "pactl",
+            "set-sink-port",
+            "alsa_output.usb-dac.analog-stereo",
+            "analog-output-headphones",
+        ]
+
+
+def test_fallback_set_sink_port_reports_a_refusal():
+    from sendspin_bridge.services.audio.pulse import _fallback_set_sink_port
+
+    with patch.object(_pulse_mod, "subprocess") as mock_sub:
+        mock_sub.run.return_value = MagicMock(returncode=1, stderr="Failure: No such entity")
+        assert _fallback_set_sink_port("alsa_output.usb-dac.analog-stereo", "hdmi-output-0") is False
+
+
+def test_fallback_set_sink_port_survives_a_missing_pactl():
+    from sendspin_bridge.services.audio.pulse import _fallback_set_sink_port
+
+    with patch.object(_pulse_mod, "subprocess") as mock_sub:
+        mock_sub.SubprocessError = __import__("subprocess").SubprocessError
+        mock_sub.run.side_effect = OSError("pactl missing")
+        assert _fallback_set_sink_port("any", "any") is False
+
+
+@pytest.mark.asyncio
+async def test_aset_sink_port_switches_the_sink_to_the_named_port():
+    sink = SimpleNamespace(index=72, name="alsa_output.usb-dac.analog-stereo")
+    pulse = MagicMock()
+    pulse.sink_list = AsyncMock(return_value=[sink])
+    pulse.sink_port_set = AsyncMock()
+
+    with (
+        patch.object(_pulse_mod, "_PULSECTL_AVAILABLE", True),
+        patch.object(_pulse_mod.pulsectl_asyncio, "PulseAsync", return_value=_pulse_context(pulse)),
+    ):
+        assert await _pulse_mod.aset_sink_port(sink.name, "analog-output-headphones") is True
+
+    pulse.sink_port_set.assert_awaited_once_with(sink.index, "analog-output-headphones")
+
+
+@pytest.mark.asyncio
+async def test_aset_sink_port_reports_a_sink_that_is_not_there():
+    pulse = MagicMock()
+    pulse.sink_list = AsyncMock(return_value=[])
+    pulse.sink_port_set = AsyncMock()
+
+    with (
+        patch.object(_pulse_mod, "_PULSECTL_AVAILABLE", True),
+        patch.object(_pulse_mod.pulsectl_asyncio, "PulseAsync", return_value=_pulse_context(pulse)),
+    ):
+        assert await _pulse_mod.aset_sink_port("gone", "analog-output") is False
+
+    pulse.sink_port_set.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_aset_card_profile_sets_the_choice_without_cycling_through_off():
+    """The explicit-choice setter must not pass through ``off``: that would drop audio."""
+    card = SimpleNamespace(name="bluez_card.FC_58_FA_EB_08_6C")
+    pulse = MagicMock()
+    pulse.card_list = AsyncMock(return_value=[card])
+    pulse.card_profile_set = AsyncMock()
+
+    with (
+        patch.object(_pulse_mod, "_PULSECTL_AVAILABLE", True),
+        patch.object(_pulse_mod.pulsectl_asyncio, "PulseAsync", return_value=_pulse_context(pulse)),
+    ):
+        assert await _pulse_mod.aset_card_profile(card.name, "headset_head_unit") is True
+
+    assert [call.args for call in pulse.card_profile_set.await_args_list] == [(card, "headset_head_unit")]

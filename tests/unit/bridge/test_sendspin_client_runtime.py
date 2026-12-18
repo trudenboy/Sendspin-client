@@ -10,11 +10,11 @@ from unittest.mock import patch
 
 import pytest
 
-import sendspin_bridge.bridge.state as state
 from sendspin_bridge.bridge.client import SendspinClient, _filter_duplicate_bluetooth_devices
 from sendspin_bridge.services.audio.latency_recommendation import LatencyRecommendation
+from sendspin_bridge.services.diagnostics import device_events as state
 from sendspin_bridge.services.diagnostics.log_analysis import classify_subprocess_stderr_level
-from sendspin_bridge.services.ipc.commands import Reconnect, encode_command
+from sendspin_bridge.services.ipc.commands import Pause, Reconnect, Stop
 from sendspin_bridge.services.ipc.ipc_protocol import IPC_PROTOCOL_VERSION
 
 
@@ -64,58 +64,36 @@ class _YieldingLock:
 
 
 @pytest.mark.asyncio
-async def test_send_subprocess_command_uses_snapshot_when_proc_changes():
+async def test_send_command_uses_snapshot_when_proc_changes():
     """Command send should survive proc mutation between guard and drain()."""
     client = SendspinClient("Test Player", "localhost", 9000)
     stdin = _RaceyStdin(client)
     client._daemon_proc = _FakeProc(stdin)
 
-    await client._send_subprocess_command({"cmd": "stop"})
+    await client.send_command(Stop())
 
     assert stdin.writes == [f'{{"cmd": "stop", "protocol_version": {IPC_PROTOCOL_VERSION}}}\n'.encode()]
 
 
 @pytest.mark.asyncio
-async def test_send_subprocess_command_delegates_to_command_service():
+async def test_send_command_delegates_to_ipc_transport():
     client = SendspinClient("Test Player", "localhost", 9000)
     proc = object()
     client._daemon_proc = proc
 
-    class _FakeService:
+    class _FakeTransport:
         def __init__(self):
             self.calls = []
 
         async def send(self, current_proc, cmd):
             self.calls.append((current_proc, cmd))
 
-    fake_service = _FakeService()
-    client._command_service = fake_service
+    fake_transport = _FakeTransport()
+    client._ipc_transport = fake_transport
 
-    await client._send_subprocess_command({"cmd": "pause"})
+    await client.send_command(Pause())
 
-    assert fake_service.calls == [(proc, {"cmd": "pause"})]
-
-
-@pytest.mark.asyncio
-async def test_active_metronome_rejoins_shared_phase_after_delay_nudge(monkeypatch):
-    client = SendspinClient("Test Player", "localhost", 9000)
-    client.status.update({"calibration_metronome_active": True})
-    calls: list[object] = []
-
-    async def _stop():
-        calls.append("stop")
-
-    async def _start():
-        calls.append(("start", client.status.get("static_delay_ms")))
-        return True
-
-    monkeypatch.setattr(client, "stop_calibration_metronome", _stop)
-    monkeypatch.setattr(client, "start_calibration_metronome", _start)
-
-    applied = await client.apply_hot_config({"static_delay_ms": 180})
-
-    assert applied == ["static_delay_ms"]
-    assert calls == ["stop", ("start", 180)]
+    assert fake_transport.calls == [(proc, Pause())]
 
 
 @pytest.mark.asyncio
@@ -125,20 +103,20 @@ async def test_send_reconnect_marks_expected_ma_reconnect_and_clears_on_server_c
     client._daemon_proc = proc
     client.status.update({"server_connected": True})
 
-    class _FakeService:
+    class _FakeTransport:
         def __init__(self):
             self.calls = []
 
         async def send(self, current_proc, cmd):
             self.calls.append((current_proc, cmd))
 
-    fake_service = _FakeService()
-    client._command_service = fake_service
+    fake_transport = _FakeTransport()
+    client._ipc_transport = fake_transport
 
     await client.send_reconnect()
 
     assert client.status.get("ma_reconnecting") is True
-    assert fake_service.calls == [(proc, encode_command(Reconnect(delay_s=3.0)))]
+    assert fake_transport.calls == [(proc, Reconnect(delay_s=3.0))]
 
     client._update_status({"server_connected": True})
     client._clear_ma_reconnecting()
@@ -155,7 +133,7 @@ async def test_send_reconnect_timeout_clears_stuck_ma_reconnect(monkeypatch):
     async def _fake_send(_proc, _cmd):
         return None
 
-    monkeypatch.setattr(client._command_service, "send", _fake_send)
+    monkeypatch.setattr(client._ipc_transport, "send", _fake_send)
     monkeypatch.setattr("sendspin_bridge.bridge.client._MA_RECONNECT_TIMEOUT_S", 0.0)
 
     await client.send_reconnect()
@@ -198,13 +176,13 @@ async def test_stop_sendspin_delegates_to_stop_service():
     fake_service = _FakeService()
     client._stop_service = fake_service
 
-    with patch("sendspin_bridge.bridge.client._state.notify_status_changed"):
+    with patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"):
         await client.stop_sendspin()
 
     assert len(fake_service.stop_calls) == 1
     call = fake_service.stop_calls[0]
     assert call[0] is proc
-    assert call[1].__func__ is client._send_subprocess_command.__func__
+    assert call[1].__func__ is client.send_command.__func__
     assert call[2] == "Test Player"
     assert call[3] == {"_daemon_task": daemon_task, "_stderr_task": stderr_task}
     assert client._daemon_task is None
@@ -461,7 +439,7 @@ def test_filter_duplicate_bluetooth_devices_keeps_first_mac():
 def test_update_status_resets_stream_tracking_when_playback_stops():
     client = SendspinClient("Test Player", "localhost", 9000)
 
-    with patch("sendspin_bridge.bridge.client._state.notify_status_changed"):
+    with patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"):
         client._update_status({"playing": True})
         client._update_status({"audio_streaming": True})
 
@@ -478,7 +456,7 @@ def test_update_status_records_structured_device_events():
     state.clear_device_events(client.player_id)
 
     try:
-        with patch("sendspin_bridge.bridge.client._state.notify_status_changed"):
+        with patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"):
             client._update_status({"bluetooth_connected": True, "server_connected": True})
             client._update_status({"playing": True})
             client._update_status({"audio_streaming": True})
@@ -502,7 +480,7 @@ def test_zombie_watchdog_triggers_after_second_play_without_audio():
     client = SendspinClient("Test Player", "localhost", 9000)
     client._daemon_proc = SimpleNamespace(returncode=None)
 
-    with patch("sendspin_bridge.bridge.client._state.notify_status_changed"):
+    with patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"):
         client._update_status({"playing": True})
         client._update_status({"audio_streaming": True})
         client._update_status({"playing": False})
@@ -530,7 +508,7 @@ def test_handle_subprocess_stderr_line_sets_last_error_for_crash_output():
     client = SendspinClient("Test Player", "localhost", 9000)
 
     with (
-        patch("sendspin_bridge.bridge.client._state.notify_status_changed"),
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
         patch("sendspin_bridge.bridge.client.logger.error") as log_error,
     ):
         client._handle_subprocess_stderr_line("TypeError: unexpected keyword argument 'use_hardware_volume'")
@@ -544,7 +522,7 @@ def test_handle_subprocess_stderr_line_keeps_benign_stderr_as_warning():
     client = SendspinClient("Test Player", "localhost", 9000)
 
     with (
-        patch("sendspin_bridge.bridge.client._state.notify_status_changed"),
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
         patch("sendspin_bridge.bridge.client.logger.warning") as log_warning,
     ):
         client._handle_subprocess_stderr_line("ALSA lib pcm.c:2666: Unknown PCM default")
@@ -599,7 +577,7 @@ async def test_sink_unmute_syncs_to_ma_when_muted_via_ma():
     )
 
     with (
-        patch("sendspin_bridge.bridge.client._state.notify_status_changed"),
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
         patch("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", return_value=True),
         patch("sendspin_bridge.services.music_assistant.ma_monitor.send_player_cmd", return_value=True) as mock_cmd,
     ):
@@ -637,7 +615,7 @@ async def test_sink_unmute_skipped_when_ma_not_connected():
     )
 
     with (
-        patch("sendspin_bridge.bridge.client._state.notify_status_changed"),
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
         patch("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", return_value=False),
         patch("sendspin_bridge.services.music_assistant.ma_monitor.send_player_cmd", return_value=True) as mock_cmd,
     ):
@@ -684,7 +662,7 @@ async def test_sink_unmute_force_pushes_to_ma_even_when_local_status_says_unmute
     )
 
     with (
-        patch("sendspin_bridge.bridge.client._state.notify_status_changed"),
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
         patch("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", return_value=True),
         patch("sendspin_bridge.services.music_assistant.ma_monitor.send_player_cmd", return_value=True) as mock_cmd,
     ):
@@ -709,7 +687,7 @@ async def test_sync_unmute_to_ma_without_force_skips_when_already_unmuted():
     client._update_status({"muted": False})
 
     with (
-        patch("sendspin_bridge.bridge.client._state.notify_status_changed"),
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
         patch("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", return_value=True),
         patch("sendspin_bridge.services.music_assistant.ma_monitor.send_player_cmd", return_value=True) as mock_cmd,
     ):
@@ -744,7 +722,7 @@ async def test_sink_unmute_not_synced_without_reconnect_flag():
     )
 
     with (
-        patch("sendspin_bridge.bridge.client._state.notify_status_changed"),
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
         patch("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", return_value=True),
         patch("sendspin_bridge.services.music_assistant.ma_monitor.send_player_cmd", return_value=True) as mock_cmd,
     ):
@@ -780,7 +758,7 @@ async def test_sink_unmute_deferred_until_server_connected_and_resolved():
     )
 
     with (
-        patch("sendspin_bridge.bridge.client._state.notify_status_changed"),
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
         patch("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", return_value=True),
         patch("sendspin_bridge.services.music_assistant.ma_monitor.send_player_cmd", return_value=True) as mock_cmd,
     ):
@@ -805,7 +783,7 @@ async def test_sink_unmute_deferred_until_server_connected_and_resolved():
     )
 
     with (
-        patch("sendspin_bridge.bridge.client._state.notify_status_changed"),
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
         patch("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", return_value=True),
         patch("sendspin_bridge.services.music_assistant.ma_runtime_state.get_ma_player_id", return_value=""),
         patch("sendspin_bridge.services.music_assistant.ma_monitor.send_player_cmd", return_value=False) as mock_cmd,
@@ -820,7 +798,7 @@ async def test_sink_unmute_deferred_until_server_connected_and_resolved():
 
     # Once MA player id resolves to canonical MA 2.11 id, maybe_sync_pending_unmute succeeds
     with (
-        patch("sendspin_bridge.bridge.client._state.notify_status_changed"),
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
         patch("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", return_value=True),
         patch(
             "sendspin_bridge.services.music_assistant.ma_runtime_state.get_ma_player_id",
@@ -1018,6 +996,8 @@ async def test_read_subprocess_output_persists_static_delay_from_ma(monkeypatch)
                         "type": "status",
                         "protocol_version": IPC_PROTOCOL_VERSION,
                         "static_delay_ms": 750,
+                        # The daemon numbers each delay the server sets.
+                        "static_delay_server_seq": 1,
                     }
                 ).encode(),
             ]
@@ -1026,10 +1006,10 @@ async def test_read_subprocess_output_persists_static_delay_from_ma(monkeypatch)
 
     saved: list[tuple[str, int]] = []
 
-    def _fake_save(mac, delay_ms):
+    def _fake_save(mac, delay_ms, **_metadata):
         saved.append((mac, delay_ms))
 
-    monkeypatch.setattr("sendspin_bridge.bridge.client.save_device_static_delay", _fake_save)
+    monkeypatch.setattr("sendspin_bridge.config.save_device_static_delay", _fake_save)
 
     await client._read_subprocess_output()
     await asyncio.sleep(0.1)  # let the debounced write fire
@@ -1063,7 +1043,7 @@ async def test_read_subprocess_output_skips_static_delay_persist_when_no_mac(mon
 
     saved: list[tuple[str, int]] = []
     monkeypatch.setattr(
-        "sendspin_bridge.bridge.client.save_device_static_delay",
+        "sendspin_bridge.config.save_device_static_delay",
         lambda mac, val: saved.append((mac, val)),
     )
 
@@ -1074,6 +1054,13 @@ async def test_read_subprocess_output_skips_static_delay_persist_when_no_mac(mon
 
 @pytest.mark.asyncio
 async def test_initial_latency_recommendation_is_applied_and_persisted_once(monkeypatch):
+    monkeypatch.setattr(
+        "sendspin_bridge.services.music_assistant.ma_runtime_state.get_ma_player_id", lambda _id: "standalone"
+    )
+    monkeypatch.setattr("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", lambda: True)
+    monkeypatch.setattr(
+        "sendspin_bridge.services.music_assistant.ma_runtime_state.get_ma_group_for_player_id", lambda _id: None
+    )
     client = SendspinClient(
         "Test Player",
         "localhost",
@@ -1085,17 +1072,15 @@ async def test_initial_latency_recommendation_is_applied_and_persisted_once(monk
     applied: list[dict[str, int]] = []
     saved: list[tuple[str, int, str | None, str | None]] = []
 
-    async def _apply_hot_config(updates):
-        applied.append(updates)
-        client.static_delay_ms = float(updates["static_delay_ms"])
-        client.status["static_delay_ms"] = float(updates["static_delay_ms"])
-        return ["static_delay_ms"]
+    async def _send(command):
+        applied.append({"static_delay_ms": command.value})
 
-    def _save(mac, value, *, source=None, codec=None):
+    def _save(mac, value, *, source=None, codec=None, **_policy):
         saved.append((mac, value, source, codec))
 
-    monkeypatch.setattr(client, "apply_hot_config", _apply_hot_config)
-    monkeypatch.setattr("sendspin_bridge.bridge.client.save_device_static_delay", _save)
+    monkeypatch.setattr(client, "is_running", lambda: True)
+    monkeypatch.setattr(client, "send_command", _send)
+    monkeypatch.setattr("sendspin_bridge.config.save_device_static_delay", _save)
     recommendation = LatencyRecommendation(
         value_ms=125,
         source="codec_fallback",
@@ -1295,7 +1280,7 @@ async def test_sink_unmute_is_sent_to_the_player_music_assistant_knows():
     client._update_status({"muted": True, "sendspin_client_id": "RND_peer"})
 
     with (
-        patch("sendspin_bridge.bridge.client._state.notify_status_changed"),
+        patch("sendspin_bridge.services.lifecycle.bridge_runtime_state.notify_status_changed"),
         patch("sendspin_bridge.services.music_assistant.ma_runtime_state.is_ma_connected", return_value=True),
         patch("sendspin_bridge.services.music_assistant.ma_monitor.send_player_cmd", return_value=True) as mock_cmd,
     ):

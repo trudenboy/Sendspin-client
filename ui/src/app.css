@@ -1,0 +1,194 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/roboto';
+
+/*
+ * Design tokens.
+ *
+ * The bridge lives next to Music Assistant and inside Home Assistant (ingress),
+ * so it borrows both: Music Assistant's accent (#03a9f4) and component shapes,
+ * Home Assistant's surfaces, text colours, status colours, radii and Roboto.
+ * Components use only these semantic names; light and dark differ in the
+ * variables below, never in per-component `dark:` colour overrides.
+ * When the page runs inside Home Assistant, useTheme copies HA's live
+ * primary colour and dark mode onto the root (see composables/useTheme.ts).
+ */
+@theme inline {
+  /* --color-primary is decorative (icons, sliders, focus); text and filled
+     surfaces use the -text / -fill shades, which keep WCAG AA contrast. */
+  --color-primary: var(--sb-primary);
+  --color-primary-dark: var(--sb-primary-fill-hover);
+  --color-primary-fill: var(--sb-primary-fill);
+  --color-primary-text: var(--sb-primary-text);
+  --color-on-primary: var(--sb-on-primary);
+  --color-error-fill: var(--sb-error-fill);
+
+  --color-success: var(--sb-success);
+  --color-warning: var(--sb-warning);
+  /* --color-warning is decorative (icons, fills); use warning-text for text. */
+  --color-warning-text: var(--sb-warning-text);
+  --color-error: var(--sb-error);
+  --color-info: var(--sb-info);
+
+  --color-surface: var(--sb-background);
+  --color-surface-primary: var(--sb-card);
+  --color-surface-card: var(--sb-card);
+  --color-surface-secondary: var(--sb-fill);
+  --color-surface-raised: var(--sb-raised);
+
+  --color-text-primary: var(--sb-text);
+  --color-text-secondary: var(--sb-text-secondary);
+  --color-text-tertiary: var(--sb-text-tertiary);
+  --color-text-disabled: var(--sb-text-disabled);
+
+  --color-border: var(--sb-divider);
+  --color-border-strong: var(--sb-input-border);
+
+  --color-code-bg: var(--sb-code-bg);
+  --color-code-text: var(--sb-code-text);
+
+  --radius-card: 12px;
+  --radius-badge: 9999px;
+  --radius-button: 8px;
+  --radius-input: 8px;
+
+  --font-sans: 'Roboto Variable', Roboto, Noto, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --sb-primary: #03a9f4;
+  --sb-primary-fill: #0277bd;
+  --sb-primary-fill-hover: #01579b;
+  --sb-primary-text: #025f97;
+  --sb-on-primary: #ffffff;
+  --sb-focus-ring: #025f97;
+
+  /* Status colours as text on light surfaces: darker shades of HA's palette. */
+  --sb-success: #286d2c;
+  --sb-warning: #ffa600;
+  --sb-warning-text: #8a5a00;
+  --sb-error: #b22424;
+  --sb-error-fill: #c62828;
+  --sb-info: #025f97;
+
+  --sb-background: #fafafa;
+  --sb-card: #ffffff;
+  --sb-fill: #f0f0f0;
+  --sb-raised: #ffffff;
+
+  --sb-text: #212121;
+  --sb-text-secondary: #545454;
+  --sb-text-tertiary: #666666;
+  --sb-text-disabled: #bdbdbd;
+
+  --sb-divider: rgb(0 0 0 / 0.12);
+  --sb-input-border: rgb(0 0 0 / 0.24);
+
+  --sb-code-bg: #1e1e1e;
+  --slider-track: var(--sb-fill);
+  --sb-code-text: #e1e1e1;
+}
+
+.dark {
+  color-scheme: dark;
+  --sb-primary-text: #4fc3f7;
+  --sb-focus-ring: #4fc3f7;
+  --sb-success: #66bb6a;
+  --sb-warning-text: #ffb74d;
+  --sb-error: #ff8a80;
+  --sb-info: #29b6f6;
+
+  --sb-background: #111111;
+  --sb-card: #1c1c1c;
+  --sb-fill: #282828;
+  --sb-raised: #232323;
+
+  --sb-text: #e1e1e1;
+  --sb-text-secondary: #aaaaaa;
+  --sb-text-tertiary: #9e9e9e;
+  --sb-text-disabled: #5e5e5e;
+
+  --sb-divider: rgb(225 225 225 / 0.12);
+  --sb-input-border: rgb(225 225 225 / 0.24);
+
+  --sb-code-bg: #0b0b0b;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Status tones: a quiet tinted fill with the status colour as text. */
+@utility tone-success {
+  background-color: color-mix(in srgb, var(--sb-success) 14%, transparent);
+  color: var(--sb-success);
+}
+
+@utility tone-warning {
+  background-color: color-mix(in srgb, var(--sb-warning) 16%, transparent);
+  color: var(--sb-warning-text);
+}
+
+@utility tone-error {
+  background-color: color-mix(in srgb, var(--sb-error) 14%, transparent);
+  color: var(--sb-error);
+}
+
+@utility tone-info {
+  background-color: color-mix(in srgb, var(--sb-info) 14%, transparent);
+  color: var(--sb-info);
+}
+
+@utility tone-neutral {
+  background-color: var(--sb-fill);
+  color: var(--sb-text-secondary);
+}
+
+/* Tailwind 4 draws an uncoloured border in currentColor; ours are dividers.
+   In the base layer so border-* utilities still win. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--sb-divider);
+  }
+}
+
+/* One keyboard-focus indicator for every control (WCAG 1.4.11, >=3:1 on both
+   themes). In the base layer so a component can still override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--sb-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+html {
+  /* Inside the HA ingress iframe a drag that nothing scrolls would chain out to
+     HA's pull-to-refresh and reload the panel. */
+  overscroll-behavior-y: none;
+  background-color: var(--sb-background);
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--sb-text);
+  background-color: var(--sb-background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+:root {
+  --sb-header-h: 4rem;
+}
+:root[data-embedded] {
+  --sb-header-h: 2.75rem;
+}

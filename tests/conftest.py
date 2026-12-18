@@ -11,7 +11,7 @@ def _unsampled_host_probe():
     process-wide cache, so without this a probe stubbed by one test would be
     served to the next one that builds a status payload.
     """
-    from sendspin_bridge.web.routes.api_status import reset_preflight_probe
+    from sendspin_bridge.application.diagnostics import reset_preflight_probe
 
     reset_preflight_probe()
     yield
@@ -162,9 +162,9 @@ def _reset_shared_module_state():
     # 1. Clear MA API credentials so `_build_imageproxy_url` returns the
     #    raw path instead of a fully-qualified `http://ma:8095/imageproxy`
     #    URL when the test didn't explicitly opt in.
-    import sendspin_bridge.bridge.state as _state
+    from sendspin_bridge.services.music_assistant.ma_runtime_state import set_ma_api_credentials
 
-    _state.set_ma_api_credentials("", "")
+    set_ma_api_credentials("", "")
 
     # 2. Clear in-flight scan jobs so /api/bt/scan doesn't 409 with
     #    "scan already in progress" from a sibling test.
@@ -173,34 +173,41 @@ def _reset_shared_module_state():
     with _ajs._scan_jobs_lock:
         _ajs._scan_jobs.clear()
 
-    # 3. Re-sync the `routes` package's submodule attributes with the
-    #    sys.modules entries. test_scan_cooldown's stash/pop fixture
-    #    sometimes leaves `routes.api_bt` pointing at a re-imported,
-    #    now-popped instance while sys.modules holds the original —
-    #    `monkeypatch.setattr(api_bt, ...)` then patches one and
-    #    Flask's blueprint references the other.
-    import sys as _sys
+    # 3. Forget jobs and the scan cooldown left by a sibling test.
+    import sendspin_bridge.application.bluetooth as _app_bt
+    from sendspin_bridge.application.jobs import jobs as _jobs
 
-    import sendspin_bridge.web.routes as _routes_pkg
+    _jobs.clear()
+    _app_bt._last_scan_completed = 0.0
 
-    for _submod in (
-        "api",
-        "api_bt",
-        "api_config",
-        "api_status",
-        "api_ha",
-        "api_ma",
-        "api_transport",
-        "api_ws",
-        "auth",
-        "ma_auth",
-        "ma_groups",
-        "ma_playback",
-        "views",
-        "_helpers",
-    ):
-        _full = f"sendspin_bridge.web.routes.{_submod}"
-        if _full in _sys.modules:
-            setattr(_routes_pkg, _submod, _sys.modules[_full])
+    # 4. Forget the host's sink-suspend policy a sibling test's probe remembered.
+    import sendspin_bridge.services.audio.sink_suspend_policy as _suspend
+
+    _suspend._last_policy = None
 
     yield
+
+
+@pytest.fixture(autouse=True)
+def _no_real_audio_inventory(monkeypatch):
+    """No test reads the developer's own cards, sinks or sources.
+
+    The hardware reader now includes the audio half.  A test that means to
+    exercise it patches ``_read_audio_async`` itself; every other test gets an
+    empty, truthful answer instead of a real ``pactl``/``wpctl`` round trip.
+    """
+    from sendspin_bridge.services.hardware import inventory
+
+    async def _empty():
+        return inventory.AudioFacts()
+
+    monkeypatch.setattr(inventory, "_read_audio_async", _empty)
+    yield
+
+
+@pytest.fixture
+def api_client():
+    """The bridge API with authentication off."""
+    from tests.support.api_client import make_client
+
+    return make_client()

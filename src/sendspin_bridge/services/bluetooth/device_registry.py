@@ -55,6 +55,14 @@ class DeviceRegistrySnapshot:
             if (mac := getattr(getattr(client, "bt_manager", None), "mac_address", None))
         }
 
+    def client_map_by_config_id(self) -> dict[str, Any]:
+        """Index active clients by their player id in the config (``config_id``)."""
+        return {
+            config_id: client
+            for client in self.active_clients
+            if isinstance(config_id := getattr(client, "config_id", None), str) and config_id
+        }
+
     def released_clients(self) -> list[Any]:
         """Return active clients whose BT management is currently released/disabled."""
         return [client for client in self.active_clients if not getattr(client, "bt_management_enabled", True)]
@@ -117,45 +125,18 @@ class DeviceRegistry:
 
 
 _device_registry = DeviceRegistry()
-_registry_listener_lock = threading.Lock()
-_registry_listeners: list[Callable[[DeviceRegistrySnapshot], None]] = []
-
-
-def register_registry_listener(listener: Callable[[DeviceRegistrySnapshot], None]) -> None:
-    """Register a callback that receives fresh registry snapshots after writes."""
-    with _registry_listener_lock:
-        if listener not in _registry_listeners:
-            _registry_listeners.append(listener)
-
-
-def unregister_registry_listener(listener: Callable[[DeviceRegistrySnapshot], None]) -> None:
-    """Remove a previously registered registry listener."""
-    with _registry_listener_lock:
-        if listener in _registry_listeners:
-            _registry_listeners.remove(listener)
-
-
-def _notify_registry_listeners(snapshot: DeviceRegistrySnapshot) -> None:
-    with _registry_listener_lock:
-        listeners = list(_registry_listeners)
-    for listener in listeners:
-        listener(snapshot)
 
 
 def set_active_clients(active_clients: list[Any] | None) -> DeviceRegistrySnapshot:
-    """Replace the active client inventory and notify listeners."""
-    snapshot = _device_registry.set_active_clients(active_clients)
-    _notify_registry_listeners(snapshot)
-    return snapshot
+    """Replace the active client inventory."""
+    return _device_registry.set_active_clients(active_clients)
 
 
 def mutate_active_clients(
     mutator: Callable[[list[Any]], list[Any]],
 ) -> DeviceRegistrySnapshot:
-    """Atomically transform the active client list and notify listeners."""
-    snapshot = _device_registry.mutate_active_clients(mutator)
-    _notify_registry_listeners(snapshot)
-    return snapshot
+    """Atomically transform the active client list."""
+    return _device_registry.mutate_active_clients(mutator)
 
 
 def get_active_clients_snapshot() -> list[Any]:
@@ -164,10 +145,8 @@ def get_active_clients_snapshot() -> list[Any]:
 
 
 def set_disabled_devices(disabled_devices: list[dict[str, Any]] | None) -> DeviceRegistrySnapshot:
-    """Replace the disabled-device inventory and notify listeners."""
-    snapshot = _device_registry.set_disabled_devices(disabled_devices)
-    _notify_registry_listeners(snapshot)
-    return snapshot
+    """Replace the disabled-device inventory."""
+    return _device_registry.set_disabled_devices(disabled_devices)
 
 
 def get_disabled_devices_snapshot() -> list[dict[str, Any]]:

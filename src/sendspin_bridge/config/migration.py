@@ -14,7 +14,8 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-CONFIG_SCHEMA_VERSION = 5
+CONFIG_SCHEMA_VERSION = 6
+LEGACY_V5_KEYS = frozenset({"BLUETOOTH_DEVICES", "LAST_VOLUMES", "LAST_SINKS"})
 UPDATE_CHANNELS = ("stable", "rc", "beta")
 DEFAULT_UPDATE_CHANNEL = "stable"
 _VALID_IDLE_MODES = frozenset(("default", "power_save", "auto_disconnect", "keep_alive"))
@@ -161,19 +162,31 @@ def _normalize_bluetooth_devices(config: dict, *, defaults: Mapping[str, Any]) -
             normalized.pop("room_name", None)
         normalized.pop("handoff_mode", None)
         _migrate_negative_static_delay(normalized)
-        if "static_delay_ms" in normalized and not normalized.get("static_delay_source"):
-            normalized["static_delay_source"] = "legacy"
-        for latency_key in ("required_lead_time_ms", "min_buffer_ms"):
-            if latency_key not in normalized:
-                continue
-            try:
-                normalized[latency_key] = max(0, min(30000, int(normalized[latency_key])))
-            except (TypeError, ValueError):
-                normalized.pop(latency_key, None)
-        _migrate_device_idle_mode(normalized)
-        _migrate_power_save_delay(normalized)
+        normalize_device_settings(normalized)
         normalized_devices.append(normalized)
     return normalized_devices
+
+
+def normalize_device_settings(device: dict) -> None:
+    """Clamp-and-continue clean-up of a speaker's settings, in place.
+
+    Shared by the v5 device migration and upload validation of Bluetooth
+    players: latency hints clamped to 0-30000 (dropped when not a number),
+    an invalid ``idle_mode`` removed or a legacy one derived, legacy
+    ``power_save_delay_seconds`` converted. Never raises. ``static_delay_ms``
+    range is left to the caller (migration clamps it, validation rejects it).
+    """
+    if "static_delay_ms" in device and not device.get("static_delay_source"):
+        device["static_delay_source"] = "legacy"
+    for latency_key in ("required_lead_time_ms", "min_buffer_ms"):
+        if latency_key not in device:
+            continue
+        try:
+            device[latency_key] = max(0, min(30000, int(device[latency_key])))
+        except (TypeError, ValueError):
+            device.pop(latency_key, None)
+    _migrate_device_idle_mode(device)
+    _migrate_power_save_delay(device)
 
 
 _warned_static_delay_issues: set[tuple[str, str]] = set()
@@ -238,6 +251,29 @@ def _migrate_power_save_delay(device: dict) -> None:
     if old is not None and "power_save_delay_minutes" not in device:
         seconds = _coerce_int(old)
         device["power_save_delay_minutes"] = max(1, round(seconds / 60))
+    _clamp_power_save_delay(device)
+
+
+def _clamp_power_save_delay(device: dict) -> None:
+    """Keep ``power_save_delay_minutes`` within 0-60; drop a value that is not a number."""
+    raw = device.get("power_save_delay_minutes")
+    if raw is None or isinstance(raw, bool):
+        return
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        device.pop("power_save_delay_minutes", None)
+        return
+    clamped = max(0, min(60, value))
+    if clamped != raw:
+        if clamped != value:
+            logger.warning(
+                "Device %s: power_save_delay_minutes=%r is outside 0-60; clamping to %d",
+                device.get("mac", device.get("id", "?")),
+                raw,
+                clamped,
+            )
+        device["power_save_delay_minutes"] = clamped
 
 
 def _normalize_mac_key(raw_mac: object) -> str:
@@ -246,58 +282,211 @@ def _normalize_mac_key(raw_mac: object) -> str:
     return raw_mac.strip().upper()
 
 
-def _prune_last_volumes(config: dict, *, defaults: Mapping[str, Any]) -> None:
-    last_volumes = config.get("LAST_VOLUMES", defaults["LAST_VOLUMES"])
-    if not isinstance(last_volumes, dict):
-        logger.warning("Invalid LAST_VOLUMES value %r in config; using default {}", last_volumes)
-        config["LAST_VOLUMES"] = {}
+def migrate_v5_to_v6(config: dict) -> list:
+    """Move ``BLUETOOTH_DEVICES``/``LAST_VOLUMES``/``LAST_SINKS`` into ``players`` + ``PLAYER_STATE``.
+
+    Mutates *config*. Runs whenever a legacy key is present: the add-on's
+    translator writes the current schema number next to its device list.
+    """
+    from sendspin_bridge.config import ConfigMigrationIssue
+    from sendspin_bridge.config.players import (
+        LEGACY_DEVICE_STATE_KEYS,
+        legacy_device_to_player,
+        normalize_mac,
+        player_id_for_mac,
+    )
+
+    issues: list = []
+    if not any(key in config for key in LEGACY_V5_KEYS):
+        return issues
+
+    # Atomic: nothing in *config* changes until the conversion has succeeded,
+    # so an exception leaves the legacy keys (and every speaker) untouched.
+    legacy_devices = copy.deepcopy(config.get("BLUETOOTH_DEVICES"))
+    last_volumes = config.get("LAST_VOLUMES")
+    last_sinks = config.get("LAST_SINKS")
+
+    if isinstance(config.get("players"), list):
+        for key in LEGACY_V5_KEYS:
+            config.pop(key, None)
+        if legacy_devices:
+            issues.append(
+                ConfigMigrationIssue(
+                    field="BLUETOOTH_DEVICES",
+                    message="BLUETOOTH_DEVICES ignored: the config already has players",
+                )
+            )
+        return issues
+
+    devices = _normalize_bluetooth_devices(
+        {"BLUETOOTH_DEVICES": legacy_devices or []}, defaults={"BLUETOOTH_DEVICES": []}
+    )
+    players: list[dict] = []
+    state: dict[str, dict] = {}
+    seen: set[str] = set()
+    for device in devices:
+        try:
+            player = legacy_device_to_player(device)
+        except ValueError as exc:
+            issues.append(ConfigMigrationIssue(field="BLUETOOTH_DEVICES", message=f"Skipped device: {exc}"))
+            continue
+        mac = player["backend"]["mac"]
+        if mac in seen:
+            issues.append(ConfigMigrationIssue(field="BLUETOOTH_DEVICES", message=f"Skipped duplicate device {mac}"))
+            continue
+        seen.add(mac)
+        players.append(player)
+        entry = {key: device[key] for key in LEGACY_DEVICE_STATE_KEYS if device.get(key) is not None}
+        if entry:
+            state[player["id"]] = entry
+
+    known_ids = {player_id_for_mac(mac) for mac in seen}
+    for store, field in ((last_volumes, "volume"), (last_sinks, "sink")):
+        if not isinstance(store, dict):
+            continue
+        for raw_mac, value in store.items():
+            mac = normalize_mac(raw_mac)
+            pid = player_id_for_mac(mac) if mac else ""
+            if pid not in known_ids:
+                continue
+            if field == "volume" and not (isinstance(value, int) and 0 <= value <= 100):
+                logger.warning("Ignoring invalid saved volume %r for %s", value, raw_mac)
+                continue
+            if field == "sink" and not (isinstance(value, str) and value.strip()):
+                logger.warning("Ignoring invalid saved sink %r for %s", value, raw_mac)
+                continue
+            state.setdefault(pid, {})[field] = value.strip() if field == "sink" else value
+
+    for key in LEGACY_V5_KEYS:
+        config.pop(key, None)
+    config["players"] = players
+    config["PLAYER_STATE"] = state
+    issues.append(
+        ConfigMigrationIssue(
+            field="players",
+            message=f"Migrated {len(players)} Bluetooth device(s) to players (config schema v6)",
+        )
+    )
+    return issues
+
+
+def _player_backend_is_valid(entry: dict) -> bool:
+    from pydantic import ValidationError
+
+    from sendspin_bridge.config.players import PULSE_SINK, BluetoothBackend, PulseSinkBackend
+
+    backend = entry.get("backend")
+    if not isinstance(backend, dict):
+        return False
+    model = PulseSinkBackend if backend.get("type") == PULSE_SINK else BluetoothBackend
+    try:
+        model.model_validate(backend)
+    except ValidationError:
+        return False
+    return True
+
+
+def _strip_removed_calibration_keys(config: dict) -> bool:
+    """Drop beta-removed sync/calibration keys so older files validate cleanly."""
+    changed = "SYNC_PROFILES" in config
+    config.pop("SYNC_PROFILES", None)
+    players = config.get("players")
+    if isinstance(players, list):
+        for entry in players:
+            if not isinstance(entry, dict):
+                continue
+            for removed in ("air_to_sound_latency", "air_learned_latency", "calibration_bed"):
+                if removed in entry:
+                    entry.pop(removed, None)
+                    changed = True
+    return changed
+
+
+def _clamp_warm_hold_seconds(device: dict) -> None:
+    """Keep ``warm_hold_seconds`` within 0-300; drop a non-numeric value."""
+    raw = device.get("warm_hold_seconds")
+    if raw is None or isinstance(raw, bool):
         return
-
-    # Map UPPER(mac) → the device's canonical MAC casing so a saved volume
-    # under a differently-cased key still matches (MACs are compared
-    # case-insensitively everywhere else).
-    configured_by_upper = {
-        device["mac"].upper(): device["mac"]
-        for device in config.get("BLUETOOTH_DEVICES", [])
-        if isinstance(device, dict) and isinstance(device.get("mac"), str) and device.get("mac")
-    }
-    sanitized: dict[str, int] = {}
-    for mac, volume in last_volumes.items():
-        canonical = configured_by_upper.get(mac.upper()) if isinstance(mac, str) else None
-        if canonical is None:
-            continue
-        if not isinstance(volume, int) or not 0 <= volume <= 100:
-            logger.warning("Ignoring invalid saved volume %r for %s", volume, mac)
-            continue
-        sanitized[canonical] = volume
-    config["LAST_VOLUMES"] = sanitized
-
-
-def _prune_last_sinks(config: dict, *, defaults: Mapping[str, Any]) -> None:
-    last_sinks = config.get("LAST_SINKS", defaults["LAST_SINKS"])
-    if not isinstance(last_sinks, dict):
-        logger.warning("Invalid LAST_SINKS value %r in config; using default %r", last_sinks, {})
-        config["LAST_SINKS"] = {}
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        device.pop("warm_hold_seconds", None)
         return
+    clamped = max(0, min(300, value))
+    if clamped != raw:
+        device["warm_hold_seconds"] = clamped
 
-    configured_macs = {
-        _normalize_mac_key(device.get("mac"))
-        for device in config.get("BLUETOOTH_DEVICES", [])
-        if isinstance(device, dict) and _normalize_mac_key(device.get("mac"))
-    }
-    sanitized: dict[str, str] = {}
-    for mac, sink_name in last_sinks.items():
-        normalized_mac = _normalize_mac_key(mac)
-        if not normalized_mac:
-            logger.warning("Ignoring non-string MAC key %r in LAST_SINKS", mac)
-            continue
-        if normalized_mac not in configured_macs:
-            continue
-        if not isinstance(sink_name, str) or not sink_name.strip():
-            logger.warning("Ignoring invalid saved sink %r for %s", sink_name, mac)
-            continue
-        sanitized[normalized_mac] = sink_name.strip()
-    config["LAST_SINKS"] = sanitized
+
+def _normalize_players(config: dict) -> None:
+    from pydantic import ValidationError
+
+    from sendspin_bridge.config.players import (
+        Player,
+        PlayerState,
+        valid_air_host_offset_map,
+        valid_delay_profile_map,
+    )
+
+    _strip_removed_calibration_keys(config)
+    raw_players = config.get("players")
+    kept: list[dict] = []
+    if isinstance(raw_players, list):
+        for entry in raw_players:
+            if isinstance(entry, dict):
+                _clamp_power_save_delay(entry)
+                _clamp_warm_hold_seconds(entry)
+            try:
+                kept.append(Player.model_validate(entry).model_dump(mode="json", exclude_unset=True))
+                continue
+            except ValidationError as exc:
+                failing = sorted({".".join(str(part) for part in err["loc"]) for err in exc.errors()})
+                # One out-of-range setting must not delete a speaker: keep the
+                # entry as written when its id and backend are usable.
+                if (
+                    isinstance(entry, dict)
+                    and isinstance(entry.get("id"), str)
+                    and entry["id"].strip()
+                    and _player_backend_is_valid(entry)
+                ):
+                    logger.warning(
+                        "Player %s has invalid setting(s) %s; keeping it as written", entry["id"], ", ".join(failing)
+                    )
+                    kept.append(entry)
+                else:
+                    logger.warning("Skipping invalid player %r: %s", entry, exc.errors(include_url=False))
+    config["players"] = kept
+
+    known = {player["id"] for player in kept}
+    raw_state = config.get("PLAYER_STATE")
+    pruned: dict[str, dict] = {}
+    if isinstance(raw_state, dict):
+        for pid, entry in raw_state.items():
+            if pid not in known or not isinstance(entry, dict):
+                continue
+            clean = {
+                key: value for key, value in entry.items() if key in PlayerState.model_fields and value is not None
+            }
+            if "volume" in clean and not (
+                isinstance(clean["volume"], int)
+                and not isinstance(clean["volume"], bool)
+                and 0 <= clean["volume"] <= 100
+            ):
+                logger.warning("Ignoring invalid saved volume %r for player %s", clean.pop("volume"), pid)
+            if "air_host_offset" in clean:
+                valid_offsets = valid_air_host_offset_map(clean["air_host_offset"])
+                if valid_offsets:
+                    clean["air_host_offset"] = valid_offsets
+                else:
+                    clean.pop("air_host_offset", None)
+            if "delay_profiles" in clean:
+                valid_profiles = valid_delay_profile_map(clean["delay_profiles"])
+                if valid_profiles:
+                    clean["delay_profiles"] = valid_profiles
+                else:
+                    clean.pop("delay_profiles", None)
+            if clean:
+                pruned[pid] = clean
+    config["PLAYER_STATE"] = pruned
 
 
 def _normalize_adapter_area_map(config: dict, *, defaults: Mapping[str, Any]) -> None:
@@ -371,10 +560,43 @@ def _normalize_ha_integration(config: dict, *, defaults: Mapping[str, Any]) -> N
         )
 
 
+def _normalize_source_profiles(config: dict, *, defaults: Mapping[str, Any]) -> None:
+    """Normalise saved local sources and the active source id.
+
+    Bluetooth source ids are deliberately not checked here: a bond can be
+    temporarily absent while its id stays in config, and the source reports
+    ``input_missing`` instead of silently forgetting the operator's choice.
+    """
+    raw = config.get("SENDSPIN_SOURCES", defaults.get("SENDSPIN_SOURCES", []))
+    normalized: list[dict[str, str]] = []
+    seen: set[str] = set()
+    if not isinstance(raw, list):
+        logger.warning("Invalid SENDSPIN_SOURCES value %r; using []", raw)
+        raw = []
+    for entry in raw:
+        if not isinstance(entry, dict):
+            logger.warning("Ignoring invalid local source entry %r", entry)
+            continue
+        node = str(entry.get("node") or "").strip()
+        if not node:
+            logger.warning("Ignoring local source without a node: %r", entry)
+            continue
+        if node in seen:
+            logger.warning("Ignoring duplicate local source %s", node)
+            continue
+        seen.add(node)
+        name = str(entry.get("name") or "").strip()
+        normalized.append({"id": f"local:{node}", "kind": "local", "node": node, "name": name})
+    config["SENDSPIN_SOURCES"] = normalized
+    active = config.get("SENDSPIN_SOURCE_ACTIVE", defaults.get("SENDSPIN_SOURCE_ACTIVE"))
+    if active is not None and not isinstance(active, str):
+        logger.warning("Invalid SENDSPIN_SOURCE_ACTIVE value %r; using null", active)
+        active = None
+    config["SENDSPIN_SOURCE_ACTIVE"] = active.strip() if isinstance(active, str) and active.strip() else None
+
+
 def _normalize_loaded_config(config: dict, *, defaults: Mapping[str, Any]) -> None:
-    config["BLUETOOTH_DEVICES"] = _normalize_bluetooth_devices(config, defaults=defaults)
-    _prune_last_volumes(config, defaults=defaults)
-    _prune_last_sinks(config, defaults=defaults)
+    _normalize_players(config)
     _normalize_ha_area_name_assist_enabled(config, defaults=defaults)
     _normalize_adapter_area_map(config, defaults=defaults)
     _normalize_ha_integration(config, defaults=defaults)
@@ -382,6 +604,7 @@ def _normalize_loaded_config(config: dict, *, defaults: Mapping[str, Any]) -> No
     for key, min_value, max_value in (
         ("SENDSPIN_PORT", 1, 65535),
         ("PULSE_LATENCY_MSEC", 1, 5000),
+        ("SINK_RETRY_COUNT", 1, 30),
         ("BT_CHECK_INTERVAL", 1, 3600),
         ("BT_MAX_RECONNECT_FAILS", 0, 1000),
         ("BT_CHURN_THRESHOLD", 0, 1000),
@@ -420,16 +643,28 @@ def _normalize_loaded_config(config: dict, *, defaults: Mapping[str, Any]) -> No
         "AUTH_ENABLED",
         "BRUTE_FORCE_PROTECTION",
         "MA_AUTO_SILENT_AUTH",
-        "MA_WEBSOCKET_MONITOR",
-        "SMOOTH_RESTART",
         "AUTO_UPDATE",
         "CHECK_UPDATES",
         "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE",
         "EXPERIMENTAL_PA_MODULE_RELOAD",
         "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY",
         "RSSI_BADGE",
+        "SHOW_TECHNICAL_DETAILS",
+        "COMPENSATE_OUTPUT_LATENCY",
+        "SENDSPIN_SOURCE",
+        "PLAYOUT_DIAG",
+        "EXPERIMENTAL_AIR_SENSOR",
+        "SENDSPIN_STRICT_SSRF",
+        "SENDSPIN_PLAYOUT_DEBUG",
+        "SENDSPIN_AIR_DEBUG",
+        "PLAYOUT_RATE",
+        "AI_ENABLED",
+        "AI_REDACT_NETWORK",
+        "MCP_ENABLED",
     ):
         _normalize_bool_setting(config, key, defaults=defaults)
+
+    _normalize_source_profiles(config, defaults=defaults)
 
     for key in ("BLUETOOTH_ADAPTERS", "TRUSTED_PROXIES"):
         value = config.get(key, defaults.get(key, []))
@@ -501,6 +736,8 @@ def resolve_device_room_context(
     adapter_mac: str = "",
 ) -> dict[str, str]:
     """Resolve room metadata for a configured Bluetooth device."""
+    from sendspin_bridge.config.players import device_entries
+
     resolved = {
         "room_id": "",
         "room_name": "",
@@ -513,7 +750,7 @@ def resolve_device_room_context(
     normalized_device_mac = _normalize_mac_key(device_mac)
     normalized_adapter_mac = _normalize_mac_key(adapter_mac)
     configured_device = None
-    for device in config.get("BLUETOOTH_DEVICES", []) or []:
+    for device in device_entries(config):
         if isinstance(device, dict) and _configured_device_matches(
             device,
             player_name=str(player_name or "").strip(),
@@ -552,9 +789,10 @@ def _filter_allowed_config_keys(config: dict[str, Any], *, allowed_keys: frozens
 
 
 def migrate_config_payload(config: dict[str, Any], *, allowed_keys: frozenset[str]) -> ConfigMigrationResult:
+    """Normalise a raw config and bring it to schema v6 (``players`` + ``PLAYER_STATE``)."""
     from sendspin_bridge.config import ConfigMigrationIssue, ConfigMigrationResult
 
-    normalized = _filter_allowed_config_keys(config, allowed_keys=allowed_keys)
+    normalized = _filter_allowed_config_keys(config, allowed_keys=allowed_keys | LEGACY_V5_KEYS)
     warnings: list[ConfigMigrationIssue] = []
     needs_persist = False
 
@@ -664,6 +902,18 @@ def migrate_config_payload(config: dict[str, Any], *, allowed_keys: frozenset[st
         )
         needs_persist = True
 
+    if normalized.get("CONFIG_SCHEMA_VERSION", CONFIG_SCHEMA_VERSION) <= CONFIG_SCHEMA_VERSION:
+        v6_issues = migrate_v5_to_v6(normalized)
+        if v6_issues:
+            warnings.extend(v6_issues)
+            needs_persist = True
+    else:
+        for key in LEGACY_V5_KEYS:
+            normalized.pop(key, None)
+
+    if _strip_removed_calibration_keys(normalized):
+        needs_persist = True
+
     # Detection-only check for malformed SENDSPIN_SERVER values written before
     # the strict validator landed (issue #291). We do NOT auto-strip — Strict
     # mode keeps the broken value visible so the operator notices the banner
@@ -685,5 +935,13 @@ def migrate_config_payload(config: dict[str, Any], *, allowed_keys: frozenset[st
                     message=server_issue.message,
                 )
             )
+
+    # SHOW_TECHNICAL_DETAILS arrived with the web UI's progressive disclosure:
+    # off for a new install, on for one that already has speakers (those
+    # operators are used to the technical chips). A file that already carries
+    # the key keeps its value; ``update_config`` stamps the decision on the
+    # first write, so adding a first speaker later does not flip a new install.
+    if "SHOW_TECHNICAL_DETAILS" not in normalized and normalized.get("players"):
+        normalized["SHOW_TECHNICAL_DETAILS"] = True
 
     return ConfigMigrationResult(normalized_config=normalized, warnings=warnings, needs_persist=needs_persist)

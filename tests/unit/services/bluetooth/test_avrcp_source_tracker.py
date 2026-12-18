@@ -214,18 +214,15 @@ async def test_wait_for_next_activity_cross_thread_signal():
     ``loop.call_soon_threadsafe`` in the implementation.
     """
     import threading
-    import time as _time
 
     from sendspin_bridge.services.bluetooth.avrcp_source_tracker import AvrcpSourceTracker
 
     tracker = AvrcpSourceTracker()
-
-    def _signal_from_other_thread():
-        _time.sleep(0.005)
-        tracker.note_activity("AA:BB:CC:DD:EE:FF")
-
-    threading.Thread(target=_signal_from_other_thread, daemon=True).start()
+    sender = threading.Thread(target=tracker.note_activity, args=("AA:BB:CC:DD:EE:FF",))
+    # Start the worker on the next loop turn, after the waiter has registered.
+    asyncio.get_running_loop().call_soon(sender.start)
     arrived = await tracker.wait_for_next_activity(timeout=1.0)
+    sender.join(timeout=1.0)
 
     assert arrived is True
 

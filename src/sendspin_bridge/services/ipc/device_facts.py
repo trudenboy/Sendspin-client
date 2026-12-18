@@ -159,8 +159,87 @@ class DeviceFacts:
         return self._field("sink_name") or self._fact("sink_name")
 
     @property
+    def backend_type(self) -> str:
+        return str(self._fact("backend_type") or "bluetooth_a2dp")
+
+    @property
+    def is_local_output(self) -> bool:
+        """A ``pulse_sink`` player: it plays to a local output, not a Bluetooth speaker."""
+        return self.backend_type == "pulse_sink"
+
+    @property
+    def sink_missing(self) -> bool:
+        return bool(self._fact("sink_missing", False))
+
+    @property
+    def output_present(self) -> bool:
+        """A local output player's sink is there to play to — its "connected"."""
+        return self.has_sink and not self.sink_missing
+
+    @property
+    def connected(self) -> bool:
+        """Its audio path is up: a Bluetooth speaker is connected, a local output is present."""
+        return self.output_present if self.is_local_output else self.bluetooth_connected
+
+    @property
+    def sink_match_status(self) -> str | None:
+        return self._fact("sink_match_status")
+
+    @property
+    def a2dp_available(self) -> bool | None:
+        value = self._field("a2dp_available", self._fact("a2dp_available"))
+        return value if isinstance(value, bool) else None
+
+    @property
+    def hfp_available(self) -> bool | None:
+        value = self._field("hfp_available", self._fact("hfp_available"))
+        return value if isinstance(value, bool) else None
+
+    @property
+    def microphone_available(self) -> bool | None:
+        value = self._field("microphone_available", self._fact("microphone_available"))
+        return value if isinstance(value, bool) else None
+
+    @property
+    def profile_mode(self) -> str | None:
+        value = self._field("profile_mode", self._fact("profile_mode"))
+        return str(value) if value else None
+
+    @property
+    def audio_sink(self) -> str | None:
+        """The output a ``pulse_sink`` player plays to, as configured or matched."""
+        return self._fact("audio_sink")
+
+    @property
     def audio_streaming(self) -> bool:
         return bool(self._fact("audio_streaming", False))
+
+    def _dict_fact(self, name: str) -> dict[str, Any] | None:
+        """A dict-valued status fact: a field of the source (status dicts, test doubles) or the bag."""
+        value = self._field(name)
+        if value is None:
+            value = self._fact(name)
+        return value if isinstance(value, dict) else None
+
+    @property
+    def host_sink_suspends(self) -> dict[str, Any] | None:
+        """The read-only host sink-suspend check (``DeviceStatus.host_sink_suspends``)."""
+        return self._dict_fact("host_sink_suspends")
+
+    @property
+    def air_sensor(self) -> dict[str, Any] | None:
+        """The air sensor snapshot (``DeviceStatus.air_sensor``); ``None`` with the switch off."""
+        return self._dict_fact("air_sensor")
+
+    @property
+    def playout(self) -> dict[str, Any] | None:
+        """The playout engine snapshot (``DeviceStatus.playout``)."""
+        return self._dict_fact("playout")
+
+    @property
+    def delay_profile_mismatch(self) -> dict[str, Any] | None:
+        """Drift summary when live Bluetooth path differs from the calibrated path."""
+        return self._dict_fact("delay_profile_mismatch")
 
     # -- runtime --------------------------------------------------------
 
@@ -171,6 +250,20 @@ class DeviceFacts:
     @property
     def reanchoring(self) -> bool:
         return bool(self._fact("reanchoring", False))
+
+    @property
+    def connected_server_own(self) -> bool | None:
+        """Whether the server the player is on is the bridge's own; ``None`` when unknown."""
+        value = self._fact("connected_server_own")
+        return None if value is None else bool(value)
+
+    @property
+    def connected_server_host(self) -> str | None:
+        return self._fact("connected_server_host")
+
+    @property
+    def connected_server_name(self) -> str | None:
+        return self._fact("connected_server_name")
 
     @property
     def ma_reconnecting(self) -> bool:

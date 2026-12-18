@@ -12,11 +12,13 @@ import json
 import logging
 import os
 import subprocess
+import time
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from sendspin_bridge.bluetooth.address import DeviceAddress
-from sendspin_bridge.config import CONFIG_FILE, save_device_sink
 from sendspin_bridge.config import config_lock as config_lock
+from sendspin_bridge.config import save_device_sink
 from sendspin_bridge.services.audio.pulse import (
     cycle_card_profile,
     get_sink_volume,
@@ -41,12 +43,94 @@ _A2DP_PROFILE_DELAY = 3.0
 _SINK_RETRY_DELAY = 3.0
 _SINK_RETRY_COUNT = int(os.environ.get("SINK_RETRY_COUNT", "5"))
 
+
+def _get_sink_retry_count() -> int:
+    """Resolve sink discovery retry count (env overrides config.json, clamped 1..30)."""
+    raw_env = os.environ.get("SINK_RETRY_COUNT", "").strip()
+    if raw_env:
+        try:
+            return max(1, min(30, int(raw_env)))
+        except ValueError:
+            pass
+    if _SINK_RETRY_COUNT != 5:
+        return max(1, min(30, int(_SINK_RETRY_COUNT)))
+    try:
+        from sendspin_bridge.config import load_config
+
+        cfg = load_config() or {}
+        raw_cfg = cfg.get("SINK_RETRY_COUNT")
+        if raw_cfg is not None and not isinstance(raw_cfg, bool):
+            return max(1, min(30, int(raw_cfg)))
+    except Exception:
+        pass
+    return 5
+
+
 # BlueZ 5.82 + PipeWire publishes the A2DP sink profile as ``a2dp-sink``
 # (with a dash); classic PulseAudio uses ``a2dp_sink`` (underscore). Both
 # are accepted upstream by ``pactl set-card-profile``, so we treat them
 # as equivalent here and pass through whichever the card actually
 # advertises. Issue #314.
 _A2DP_SINK_PROFILE_ALIASES = ("a2dp_sink", "a2dp-sink")
+_HFP_PROFILE_MARKERS = (
+    "headset-head-unit",
+    "headset_head_unit",
+    "headset-audio-gateway",
+    "headset_audio_gateway",
+    "handsfree",
+    "headset",
+)
+
+
+@dataclass(frozen=True, slots=True)
+class CardProfileState:
+    """The profiles a bluez card actually offers and the one it is using."""
+
+    active_profile: str
+    profiles: tuple[str, ...]
+    a2dp_available: bool
+    hfp_available: bool
+
+    @property
+    def hfp_only(self) -> bool:
+        return self.hfp_available and not self.a2dp_available
+
+    @property
+    def mode(self) -> str:
+        active = self.active_profile.lower()
+        if any(alias in active for alias in _A2DP_SINK_PROFILE_ALIASES):
+            return "a2dp"
+        if self.hfp_only:
+            return "hfp_only"
+        if any(marker in active for marker in _HFP_PROFILE_MARKERS):
+            return "hfp"
+        return "unknown" if not self.active_profile else "other"
+
+
+def card_profile_state(pa_mac: str) -> CardProfileState | None:
+    """Read the bluez card's profile set without switching anything.
+
+    ``None`` means the card is not registered yet (normal immediately after a
+    connect). An empty A2DP set with HFP profiles is the #586 shape: the peer
+    supports A2DP but BlueZ never registered a sink profile.
+    """
+    expected = f"bluez_card.{pa_mac}"
+    try:
+        cards = list_cards() or []
+    except Exception as exc:  # pragma: no cover — defensive
+        logger.debug("list_cards failed while reading profiles: %s", exc)
+        return None
+    card = next((entry for entry in cards if entry.get("name") == expected), None)
+    if card is None:
+        return None
+    profiles = tuple(str(profile) for profile in card.get("profiles") or ())
+    active = str(card.get("active_profile") or "")
+    return CardProfileState(
+        active_profile=active,
+        profiles=profiles,
+        a2dp_available=_pick_a2dp_sink_profile(list(profiles)) is not None,
+        hfp_available=any(marker in profile.lower() for profile in profiles for marker in _HFP_PROFILE_MARKERS),
+    )
 
 
 def _pick_a2dp_sink_profile(profiles: list[str]) -> str | None:
@@ -58,6 +142,25 @@ def _pick_a2dp_sink_profile(profiles: list[str]) -> str | None:
         if alias in profiles:
             return alias
     return None
+
+
+#: Delays between attempts to set the A2DP sink profile (#476). Right after a connect the card
+#: answers "Input/output error" until BlueZ has connected the sink profile; with bluez/bluez#1898
+#: (the source profile is tried first) that can take a moment. The first attempt runs at once.
+PROFILE_SWITCH_RETRY_S = (0.0, 0.5, 1.0, 2.0)
+
+
+def _set_profile_with_retry(name: str, target: str) -> bool:
+    """Switch the card's profile, retrying the transient refusal a fresh connect gives."""
+    for delay in PROFILE_SWITCH_RETRY_S:
+        if delay:
+            time.sleep(delay)
+        try:
+            if set_card_profile(name, target):
+                return True
+        except Exception as exc:  # pragma: no cover — defensive
+            logger.debug("Profile switch for %s errored: %s", name, exc)
+    return False
 
 
 def _switch_card_profile_to_a2dp(pa_mac: str) -> bool:
@@ -93,18 +196,16 @@ def _switch_card_profile_to_a2dp(pa_mac: str) -> bool:
             )
             return False
         logger.warning(
-            "BlueZ card %s is in profile %s — switching to %s to expose audio sink",
+            "BlueZ card %s is in profile %s (has: %s) — switching to %s to expose audio sink",
             name,
             active or "—",
+            ", ".join(profiles) or "—",
             target,
         )
-        try:
-            if set_card_profile(name, target):
-                logger.info("✓ Switched %s to %s profile", name, target)
-                return True
-            logger.warning("Failed to switch %s to %s profile", name, target)
-        except Exception as exc:  # pragma: no cover — defensive
-            logger.warning("Profile switch for %s errored: %s", name, exc)
+        if _set_profile_with_retry(name, target):
+            logger.info("✓ Switched %s to %s profile", name, target)
+            return True
+        logger.warning("Failed to switch %s to %s profile after %d attempts", name, target, len(PROFILE_SWITCH_RETRY_S))
         return False
     return False
 
@@ -184,6 +285,8 @@ def configure_bluetooth_audio(
     wait_with_cancel: Callable[[float], bool],
     *,
     device: BluetoothDevice | None = None,
+    link_alive: Callable[[], bool] | None = None,
+    allow_hfp: bool = False,
     logger: logging.Logger = logger,
 ) -> bool:
     """Configure PipeWire/PulseAudio to use a Bluetooth device as audio output.
@@ -195,25 +298,53 @@ def configure_bluetooth_audio(
     speaker's device module; when provided, it gates the
     LAST_SINKS fast-path on the A2DP transport state to avoid the issue #269
     AVDTP collision window.
+
+    *link_alive* answers "is the link still up?"; when it goes down during the
+    search, the search stops instead of spending its retry budget on a speaker
+    that is gone (#476: a just-paired ENEBY drops the link, and five 3-second
+    retries then delayed the reconnect that would have fixed it by 12 s). It
+    is only consulted when the link was up as the search began, so a caller
+    that could not tell gets the old behaviour.
     """
     try:
         address = DeviceAddress.require(mac_address)
         pa_mac = address.underscores
 
         # Try cached sink name first — avoids 3s A2DP delay on service restart
-        cached_sink = None
-        try:
-            if CONFIG_FILE.exists():
-                with config_lock, open(CONFIG_FILE) as f:
-                    cfg = json.load(f)
-                cached_sink = cfg.get("LAST_SINKS", {}).get(mac_address)
-        except (OSError, json.JSONDecodeError, ValueError):
-            pass
+        from sendspin_bridge.config import load_player_state_for_mac
+
+        cached_sink = load_player_state_for_mac(mac_address).get("sink")
+        profile_state = card_profile_state(pa_mac)
+        if profile_state is not None and not profile_state.a2dp_available and not allow_hfp:
+            logger.warning(
+                "BlueZ card %s has no A2DP sink profile (active=%s, profiles=%s); "
+                "refusing to play through the HFP profile (#586)",
+                f"bluez_card.{pa_mac}",
+                profile_state.active_profile or "—",
+                ", ".join(profile_state.profiles) or "—",
+            )
+            return False
+
+        # Playback is A2DP-only unless this speaker is allowed the headset
+        # profile (calls). PipeWire/WirePlumber restore the last profile it saw,
+        # so a speaker that once landed in HFP comes back in HFP on every
+        # reconnect — and `bluez_output.<MAC>.1` exists in both profiles, so the
+        # sink lookup below cannot tell them apart (#476 follow-up).
+        switched_from_headset = False
+        if not allow_hfp and _switch_card_profile_to_a2dp(pa_mac):
+            switched_from_headset = True
+            if not wait_with_cancel(_A2DP_PROFILE_DELAY):
+                return False
 
         fast_path_taken = False
         configured_sink: str | None = None
         success = False
-        if cached_sink and get_sink_volume(cached_sink) is not None:
+        link_dropped = False
+        # A speaker that was already down when the search started is the
+        # caller's business — only a link that dies *during* the wait is worth
+        # aborting for.
+        watch_link = link_alive is not None and link_alive()
+        if cached_sink and not switched_from_headset and get_sink_volume(cached_sink) is not None:
             # Even when the PA/PipeWire sink object exists, BlueZ's AVDTP
             # transport may still be settling after the reconnect. If the
             # peer has *already* brought the transport to "active" (an
@@ -241,8 +372,9 @@ def configure_bluetooth_audio(
         if not fast_path_taken:
             if cached_sink:
                 logger.debug("Cached sink %s not available, falling back to discovery", cached_sink)
-            # Wait for PipeWire/PulseAudio to register the device.
-            if not wait_with_cancel(_A2DP_PROFILE_DELAY):
+            # Wait for PipeWire/PulseAudio to register the device. After the
+            # early profile switch the card already had its settle pause.
+            if not switched_from_headset and not wait_with_cancel(_A2DP_PROFILE_DELAY):
                 return False
 
             # Log available sinks for diagnostics
@@ -259,7 +391,7 @@ def configure_bluetooth_audio(
 
             success = False
             configured_sink = None
-            for attempt in range(_SINK_RETRY_COUNT):
+            for attempt in range(_get_sink_retry_count()):
                 for sink_name in sink_names:
                     if sink_name in known_names or get_sink_volume(sink_name) is not None:
                         logger.info("✓ Found audio sink: %s", sink_name)
@@ -269,6 +401,13 @@ def configure_bluetooth_audio(
                     else:
                         logger.debug("Sink %s not found, trying next...", sink_name)
                 if success:
+                    break
+                if watch_link and link_alive is not None and not link_alive():
+                    link_dropped = True
+                    logger.warning(
+                        "Link to %s went away while looking for its audio sink — stopping the search",
+                        mac_address,
+                    )
                     break
                 if attempt < _SINK_RETRY_COUNT - 1:
                     logger.info(
@@ -285,7 +424,7 @@ def configure_bluetooth_audio(
             # profile and no bluez_*sink is ever exposed. If a bluez_card for this
             # MAC exists with a non-a2dp active profile, switch it to a2dp_sink
             # and try one more sink discovery pass.
-            if not success and _switch_card_profile_to_a2dp(pa_mac):
+            if not success and not link_dropped and _switch_card_profile_to_a2dp(pa_mac):
                 if not wait_with_cancel(_SINK_RETRY_DELAY):
                     return False
                 sinks = list_sinks()
@@ -300,7 +439,7 @@ def configure_bluetooth_audio(
             # Fallback: direct set_card_profile sometimes leaves the card on
             # a2dp_sink but PA never re-publishes bluez_sink.*. A cycle
             # off → wait → a2dp_sink forces the republish in that scenario.
-            if not success and _cycle_card_profile_for_mac(pa_mac):
+            if not success and not link_dropped and _cycle_card_profile_for_mac(pa_mac):
                 if not wait_with_cancel(_SINK_RETRY_DELAY):
                     return False
                 sinks = list_sinks()
@@ -312,6 +451,21 @@ def configure_bluetooth_audio(
                         success = True
                         break
 
+        final_profile = card_profile_state(pa_mac)
+        if (
+            success
+            and configured_sink
+            and final_profile is not None
+            and not final_profile.a2dp_available
+            and not allow_hfp
+        ):
+            logger.warning(
+                "BlueZ card %s exposed only HFP while looking for a sink; refusing to play through it (#586)",
+                f"bluez_card.{pa_mac}",
+            )
+            success = False
+            configured_sink = None
+
         if success and configured_sink:
             if prefer_sbc:
                 _force_sbc_codec(pa_mac)
@@ -322,16 +476,12 @@ def configure_bluetooth_audio(
             # Resolve last saved volume for this device
             restored_volume = None
             try:
-                if CONFIG_FILE.exists():
-                    with config_lock, open(CONFIG_FILE) as f:
-                        cfg = json.load(f)
-                    volumes = cfg.get("LAST_VOLUMES", {})
-                    last_volume = volumes.get(mac_address)
-                    if last_volume is not None and isinstance(last_volume, int) and 0 <= last_volume <= 100:
-                        if set_sink_volume(configured_sink, last_volume):
-                            logger.info("✓ Restored volume to %s%% for %s", last_volume, mac_address)
-                            restored_volume = last_volume
-            except (OSError, json.JSONDecodeError, ValueError) as e:
+                last_volume = load_player_state_for_mac(mac_address).get("volume")
+                if last_volume is not None and isinstance(last_volume, int) and 0 <= last_volume <= 100:
+                    if set_sink_volume(configured_sink, last_volume):
+                        logger.info("✓ Restored volume to %s%% for %s", last_volume, mac_address)
+                        restored_volume = last_volume
+            except (OSError, ValueError) as e:
                 logger.warning("Could not restore volume: %s", e)
 
             if restored_volume is None:
@@ -348,7 +498,7 @@ def configure_bluetooth_audio(
 
             # Cache sink name for faster restart
             save_device_sink(mac_address, configured_sink)
-        elif not success:
+        elif not success and not link_dropped:
             logger.warning("Could not find Bluetooth sink for %s", mac_address)
             logger.warning("Audio may play from default device instead of Bluetooth")
             _warn_pipewire_session(known_names, device)

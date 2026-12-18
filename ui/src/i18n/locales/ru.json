@@ -1,0 +1,3087 @@
+{
+  "app": {
+    "title": "Sendspin Bridge",
+    "ma": "Music Assistant"
+  },
+  "header": {
+    "bugReport": "Сообщить об ошибке",
+    "docs": "Документация",
+    "github": "Репозиторий GitHub",
+    "help": "Помощь",
+    "preferences": "Параметры",
+    "display": "Отображение",
+    "language": "Язык",
+    "theme": "Тема",
+    "themes": {
+      "auto": "Автоматически",
+      "light": "Светлая",
+      "dark": "Тёмная"
+    },
+    "openDiagnostics": "Открыть диагностику",
+    "sponsor": "Поддержать",
+    "sponsorHint": "Поддержать проект",
+    "bridgeName": "Этот мост",
+    "runtimeRow": "Среда работы моста",
+    "hostname": "Имя хоста",
+    "ipAddress": "IP-адрес",
+    "upFor": "работает {uptime}",
+    "speakersConnected": "Bluetooth-соединение: {n}/{total}",
+    "runtime": {
+      "ha_addon": "Дополнение Home Assistant",
+      "docker": "Docker",
+      "lxc": "LXC",
+      "systemd": "systemd",
+      "standalone": "Отдельная установка"
+    },
+    "resetTechnicalDetails": "Использовать значение моста по умолчанию"
+  },
+  "status": {
+    "kind": {
+      "audio_link": "Аудиоканал",
+      "ma_account": "Аккаунт Music Assistant",
+      "bluetooth": "Bluetooth-соединение"
+    },
+    "hint": {
+      "audio_link": "Аудиоканал — это поток между этим плеером и Music Assistant",
+      "ma_account": "Аккаунт Music Assistant — это вход моста в API Music Assistant",
+      "bluetooth": "Bluetooth-соединение — это связь между мостом и колонкой"
+    },
+    "audio_link": {
+      "connected": "Подключено",
+      "streaming": "Играет",
+      "foreign": "Другой сервер",
+      "disconnected": "Нет связи",
+      "unavailable": "Недоступен"
+    },
+    "ma_account": {
+      "signed_in": "Вход выполнен",
+      "signed_out": "Вход не выполнен",
+      "not_configured": "Не настроен"
+    },
+    "bluetooth": {
+      "connected": "Подключено",
+      "connecting": "Подключается",
+      "disconnected": "Отключено",
+      "standby": "Режим ожидания",
+      "released": "Освобождена",
+      "disabled": "Выключена",
+      "not_paired": "Не сопряжена"
+    },
+    "reason": {
+      "reconnecting": "Мост переподключается",
+      "user": "Освобождена вами",
+      "auto": "Освобождена автоматически после повторных сбоев связи",
+      "foreign_server": "Плеер подключён к Music Assistant, который не принадлежит этому мосту",
+      "bluetooth_down": "Ожидает Bluetooth-соединения",
+      "standby": "Колонка в режиме ожидания",
+      "released": "Колонка освобождена",
+      "disabled": "Плеер выключен",
+      "unreachable_or_rejected": "Music Assistant недоступен или не принял вход"
+    },
+    "bluetoothSummary": "Bluetooth-соединение: {n}/{total}",
+    "sectionTitle": "Состояния связи",
+    "accountRow": "Аккаунт Music Assistant",
+    "speakersTitle": "Колонки"
+  },
+  "device": {
+    "role": {
+      "output": "Выход",
+      "input": "Вход",
+      "bluetooth": "Bluetooth",
+      "disabled": "Отключено"
+    },
+    "context": {
+      "playing": "Играет",
+      "nothingPlaying": "Ничего не играет",
+      "disabled": "Плеер отключён"
+    },
+    "microphone": "Микрофон",
+    "microphoneMode": "Режим микрофона — воспроизведение A2DP на паузе",
+    "a2dpUnavailable": "A2DP-звук недоступен",
+    "a2dpUnavailableHint": "Хост зарегистрировал только HFP/call-профиль. Музыка не заиграет, пока A2DP не вернётся.",
+    "retryA2dp": "Повторить A2DP",
+    "status": {
+      "connected": "Подключено",
+      "streaming": "Играет",
+      "ready": "Готова",
+      "connecting": "Подключение",
+      "error": "Ошибка",
+      "offline": "Не в сети",
+      "standby": "Режим ожидания",
+      "idle": "Простой",
+      "degraded": "Проблема",
+      "recovering": "Переподключается…",
+      "transitioning": "Подключается…",
+      "disabled": "Выключена",
+      "released": "Освобождена",
+      "output_missing": "Выход недоступен",
+      "buffering": "Буферизация",
+      "sink_muted": "Заглушена системой",
+      "stopping": "Останавливается",
+      "reconnecting": "Переподключение",
+      "autoReleased": "Освобождена автоматически",
+      "autoReleasedTitle": "Мост освободил колонку после повторных сбоев связи. Верните её, чтобы попробовать снова.",
+      "standbyFor": "{state} · {elapsed}",
+      "standbySince": "В режиме ожидания с {time}"
+    },
+    "actions": {
+      "reconnect": "Переподключить",
+      "disconnect": "Отключить",
+      "remove": "Удалить",
+      "wake": "Разбудить",
+      "standby": "В режим ожидания",
+      "enable": "Включить",
+      "disable": "Выключить",
+      "details": "Подробнее",
+      "enableFailed": "Не удалось включить или выключить плеер",
+      "volumeFailed": "Не удалось изменить громкость: {name}",
+      "muteFailed": "Не удалось включить или выключить звук: {name}",
+      "releaseFailed": "Не удалось освободить {name}",
+      "claimFailed": "Не удалось вернуть {name}",
+      "forget": "Забыть Bluetooth-связь",
+      "forgetConfirm": "Забыть Bluetooth-связь? Колонку придётся сопрягать заново.",
+      "repair": "Сопрячь заново",
+      "claim": "Использовать этот мост как источник",
+      "reconnectFailed": "Не удалось переподключить",
+      "forgetTitle": "Забыть {name}?",
+      "more": "Действия для {name}"
+    },
+    "battery": "Батарея {level}%",
+    "backend": {
+      "bluetooth_a2dp": "Bluetooth A2DP",
+      "local_sink": "Локальный аудиовыход",
+      "usb_audio": "USB аудио",
+      "virtual_sink": "Виртуальный выход",
+      "snapcast_client": "Snapcast",
+      "vban": "VBAN",
+      "le_audio": "LE Audio"
+    },
+    "select": "Выбрать {name}",
+    "chips": {
+      "sync": {
+        "label": "Синхр.",
+        "reanchoring": "Пересинхр.",
+        "errorMs": "{ms} мс",
+        "title": "Воспроизведение синхронно с группой",
+        "reanchoringTitle": "Пересинхронизация потока",
+        "count": "×{count}",
+        "countTitle": "Пересинхронизаций: {count} за сеанс · {m5} за 5 мин · {m30} за 30 мин",
+        "playout": "Воспроизв.",
+        "playoutTitle": "Измеренная ошибка воспроизведения на выходе колонки",
+        "settling": "Стабилизация",
+        "settlingTitle": "Синхронизация стабилизируется; ошибка показана как измерена и считается устойчивой не позднее чем через {s} с",
+        "jumpsTitle": "Скачков воспроизведения: {count} за сеанс"
+      },
+      "signal": {
+        "value": "{value} Δ дБ",
+        "title": "Сигнал {value} Δ дБ от идеального диапазона приёма адаптера",
+        "tier": {
+          "excellent": "Отличный сигнал",
+          "strong": "Сильный сигнал",
+          "fair": "Средний сигнал",
+          "poor": "Слабый сигнал",
+          "bad": "Плохой сигнал",
+          "stale": "Показание сигнала устарело"
+        },
+        "staleTitle": "Последнее показание сигнала ({value} Δ dB) старше 30 с"
+      },
+      "group": {
+        "title": "Группа Music Assistant {name}",
+        "external": "Ещё {n} на других мостах",
+        "openAction": "Открыть в Music Assistant",
+        "leave": "Выйти из группы"
+      },
+      "adapter": {
+        "title": "Адаптер {name} ({hci}) · {state}",
+        "open": "Открыть адаптер {name} в настройках",
+        "state": {
+          "connected": "Bluetooth подключён",
+          "disconnected": "Bluetooth отключён",
+          "reconnecting": "Bluetooth переподключается",
+          "released": "Bluetooth освобождён",
+          "autoReleased": "Bluetooth освобождён автоматически из-за сбоев связи",
+          "disabled": "Колонка выключена"
+        }
+      },
+      "output": {
+        "title": "Аудиовыход {name}"
+      },
+      "transfer": {
+        "ready": "Смена комнаты",
+        "notReady": "Не готова",
+        "readyTitle": "Готова к смене комнаты",
+        "notReadyTitle": "Не готова к смене комнаты: {reason}",
+        "reasons": {
+          "ready": "готова",
+          "disabled": "колонка выключена",
+          "bt_management_disabled": "Bluetooth освобождён",
+          "stopping": "останавливается",
+          "reconnecting": "переподключается",
+          "music_assistant_reconnecting": "Music Assistant переподключается",
+          "reanchoring": "пересинхронизация",
+          "output_missing": "выход недоступен",
+          "daemon_unavailable": "плеер не запущен",
+          "bluetooth_disconnected": "Bluetooth отключён",
+          "music_assistant_disconnected": "нет связи с Music Assistant",
+          "sink_missing": "нет аудиоприёмника"
+        }
+      },
+      "blocked": {
+        "why": "Почему?",
+        "needs": "Нужно: {list}",
+        "openDiagnostics": "Открыть диагностику",
+        "sinkMutedReason": "Аудиовыход заглушён на уровне системы — звука не будет. Включите звук регулятором громкости.",
+        "title": {
+          "sink_muted": "Заглушена системой",
+          "reconnect": "Переподключение недоступно",
+          "toggle_bt_management": "Освобождение недоступно",
+          "play_pause": "Воспроизведение недоступно",
+          "volume": "Громкость недоступна",
+          "queue_control": "Управление очередью недоступно"
+        },
+        "deps": {
+          "bt_management_enabled": "Bluetooth под управлением этого моста",
+          "bluetooth_paired": "Сопряжение Bluetooth",
+          "reconnect_idle": "Завершение переподключения",
+          "device_not_stopping": "Завершение остановки плеера",
+          "sendspin_connected": "Связь Sendspin",
+          "audio_sink": "Аудиоприёмник",
+          "ma_connected": "Связь с Music Assistant",
+          "ma_player_registered": "Плеер зарегистрирован в Music Assistant"
+        },
+        "summary": "Часть управления недоступна"
+      },
+      "backend": {
+        "bluetooth": "Bluetooth-колонка",
+        "output": "Аудиовыход"
+      },
+      "server": {
+        "title": "Аудиоканал к Music Assistant {where}",
+        "foreign": "Аудиоканал идёт к {where} — это не Music Assistant этого моста"
+      }
+    },
+    "elapsed": {
+      "underMinute": "<1 мин",
+      "minutes": "{n} мин",
+      "hours": "{h} ч {m} мин"
+    },
+    "pairingPin": {
+      "title": "Код сопряжения",
+      "waiting": "Окно сопряжения открыто — введите код на сервере",
+      "copy": "Копировать код",
+      "copied": "Скопировано",
+      "trustHint": "Доверяйте только коду, который появился после того, как вы открыли сопряжение для этой колонки.",
+      "close": "Закрыть окно сопряжения",
+      "aborted": "Сопряжение прервано: {reason}"
+    },
+    "multichannel": "Многоканальный звук: {value}",
+    "detail": {
+      "nowPlaying": "Сейчас играет",
+      "album": "Альбом",
+      "albumArtist": "Исполнитель альбома",
+      "year": "Год",
+      "trackNumber": "Трек №",
+      "playbackSpeed": "Скорость воспроизведения",
+      "seekRange": "Диапазон перемотки",
+      "multichannel": "Многоканальная группа",
+      "serverClientName": "Имя на сервере"
+    }
+  },
+  "config": {
+    "ma": "Music Assistant",
+    "save": "Сохранить",
+    "adapterPowered": "Включён",
+    "adapterOff": "Выключен",
+    "noAdapters": "Адаптеры не обнаружены",
+    "passwordMismatch": "Пароли не совпадают",
+    "invalidJson": "Невалидный JSON"
+  },
+  "diagnostics": {
+    "tabs": {
+      "logs": "Логи",
+      "system": "Система",
+      "overview": "Обзор"
+    },
+    "health": {
+      "title": "Здоровье моста",
+      "healthy": "Исправен",
+      "degraded": "Ухудшение",
+      "error": "Ошибка",
+      "unknown": "Неизвестно",
+      "audio": "Аудиоподсистема",
+      "bluetooth": "BT-контроллер",
+      "dbus": "D-Bus",
+      "memory": "Память",
+      "check": {
+        "ok": "В норме",
+        "warning": "Внимание",
+        "error": "Проблема",
+        "unknown": "Неизвестно"
+      }
+    },
+    "events": {
+      "loadMore": "Загрузить ещё",
+      "empty": "Нет событий",
+      "emptyDesc": "Пока не зарегистрировано ни одного события."
+    },
+    "recovery": {
+      "title": "Рекомендации по восстановлению",
+      "runChecks": "Проверить",
+      "noIssues": "Всё в порядке",
+      "noIssuesDesc": "Проблем не обнаружено. Все системы работают нормально."
+    },
+    "copy": "Копировать",
+    "copied": "Скопировано!",
+    "copyFailed": "Ошибка копирования",
+    "downloadCsv": "Скачать CSV",
+    "audioSink": "Аудио приёмник",
+    "codec": "Кодек",
+    "sampleRate": "Частота дискретизации",
+    "reanchorCount": "Пересинхронизации",
+    "logs": {
+      "title": "Логи приложения",
+      "logLevel": "Уровень логов",
+      "autoScroll": "Авто-прокрутка",
+      "refresh": "Обновить",
+      "download": "Скачать",
+      "apply": "Применить",
+      "search": "Поиск по логам…",
+      "showingLines": "Показано {shown} из {total} записей",
+      "noLogs": "Нет записей в логе",
+      "loadFailed": "Не удалось загрузить журнал.",
+      "levelApplied": "Теперь уровень журнала: {level}",
+      "levelFailed": "Не удалось изменить уровень журнала",
+      "copyLine": "Скопировать строку",
+      "live": "В реальном времени",
+      "lines": "Строк"
+    },
+    "timeline": {
+      "title": "Последние события"
+    }
+  },
+  "ma": {
+    "login": {
+      "title": "Подключение к Music Assistant",
+      "step1": "Шаг 1: Адрес сервера",
+      "step2": "Шаг 2: войдите аккаунтом Music Assistant",
+      "serverUrl": "URL сервера",
+      "serverUrlPlaceholder": "http://192.168.1.100:8095",
+      "discover": "Автообнаружение",
+      "token": "Токен",
+      "submit": "Подключить",
+      "failed": "Не удалось подключиться. Проверьте учётные данные.",
+      "username": "Имя пользователя",
+      "password": "Пароль",
+      "withHa": "Войти через Home Assistant",
+      "connected": "Вход в Music Assistant выполнен: {url}",
+      "useToken": "Использовать токен",
+      "maToken": "Токен Music Assistant",
+      "maTokenHint": "Создайте долгосрочный токен в Music Assistant → Настройки → Профиль и вставьте его сюда.",
+      "tokenSubmit": "Подключить по токену",
+      "tokenFailed": "Music Assistant не принял токен.",
+      "noServers": "Сервер Music Assistant в сети не найден. Введите его адрес выше."
+    },
+    "groups": {
+      "members": "участников",
+      "empty": "Нет групп синхронизации",
+      "emptyDesc": "Группы синхронизации Music Assistant не найдены. Запустите поиск групп.",
+      "discover": "Найти группы",
+      "create": "Создать группу в Music Assistant",
+      "tuneByEar": "Настроить на слух",
+      "tuneDrawer": {
+        "title": "Тонкая настройка синхронизации группы на слух",
+        "legend": "Включите ритмичную музыку в группе и двигайте задержку каждой колонки до совпадения ударов. Звучит позже → +, раньше → −.",
+        "mute": "Приглушить",
+        "unmute": "Включить звук",
+        "revertAll": "Сбросить изменения"
+      }
+    },
+    "nowPlaying": {
+      "artwork": "Обложка альбома",
+      "artworkPreview": "Превью обложки",
+      "artworkClose": "Закрыть",
+      "noTrack": "Ничего не воспроизводится",
+      "prev": "Предыдущий трек",
+      "playPause": "Воспроизведение / Пауза",
+      "next": "Следующий трек",
+      "notPlaying": "Не играет — последний трек"
+    },
+    "autoConnecting": "Подключение к Music Assistant...",
+    "openInMA": "Открыть в Music Assistant",
+    "silentAuthFailed": "Автоподключение не удалось, войдите вручную"
+  },
+  "login": {
+    "title": "Вход",
+    "password": "Пароль",
+    "passwordPlaceholder": "Введите пароль",
+    "submit": "Войти",
+    "failed": "Неверный пароль. Попробуйте ещё раз.",
+    "username": "Имя пользователя",
+    "code": "Код подтверждения",
+    "codePrompt": "Введите код из {module}",
+    "codeSubmit": "Подтвердить",
+    "method": {
+      "password": "Пароль моста",
+      "ma": "Аккаунт Music Assistant",
+      "ha_via_ma": "Аккаунт Home Assistant",
+      "ha": "Аккаунт Home Assistant"
+    }
+  },
+  "devices": {
+    "addDevice": "Добавить устройство",
+    "empty": {
+      "title": "Плееров пока нет",
+      "description": "Выполните поиск Bluetooth-колонок или добавьте плеер вручную."
+    },
+    "viewGrid": "Сетка",
+    "viewList": "Список",
+    "allAdapters": "Все адаптеры",
+    "allGroups": "Все группы",
+    "selected": "Выбрано {count} из {total}",
+    "noneSelected": "Не выбрано",
+    "selectAll": "Выбрать все",
+    "groupVolume": "Общая громкость",
+    "muteAll": "Отключить звук у всех",
+    "pauseAll": "Пауза у всех",
+    "reconnectAll": "Переподключить все",
+    "list": {
+      "name": "Имя",
+      "status": "Статус",
+      "volume": "Громкость",
+      "transport": "Управление",
+      "adapter": "Адаптер",
+      "actions": "Действия",
+      "expand": "Показать подробности: {name}",
+      "collapse": "Скрыть подробности: {name}",
+      "quickActions": "Быстрые действия"
+    },
+    "bulk": {
+      "power_save": {
+        "label": "Энергосбережение",
+        "title": "Включить энергосбережение у {count} из {total} выбранных (Bluetooth остаётся подключённым)"
+      },
+      "standby": {
+        "label": "Режим ожидания",
+        "title": "Отключить Bluetooth у {count} из {total} выбранных, чтобы сберечь батарею колонок",
+        "confirmTitle": "Перевести колонки в режим ожидания ({count})?",
+        "confirmMessage": "Bluetooth отключится, воспроизведение остановится: {names}. Разбудить их можно в меню."
+      },
+      "release": {
+        "label": "Освободить",
+        "title": "Освободить {count} из {total} выбранных, чтобы их могли использовать другие устройства",
+        "confirmTitle": "Освободить колонки ({count})?",
+        "confirmMessage": "Мост перестанет управлять: {names}. Они не переподключатся, пока вы их не вернёте."
+      },
+      "failed": "{action}: не удалось для {names}",
+      "enable": {
+        "label": "Включить",
+        "title": "Включить {count} из {total} выбранных (выключенные плееры)"
+      },
+      "remove": {
+        "label": "Удалить",
+        "title": "Удалить {count} из {total} выбранных (выключенные плееры)",
+        "confirmTitle": "Удалить плееры ({count})?",
+        "confirmMessage": "Их плееры пропадут из Music Assistant, а Bluetooth-сопряжения будут сняты: {names}."
+      }
+    },
+    "sort": {
+      "label": "Сортировка",
+      "activity": "По активности",
+      "name": "По имени",
+      "status": "По статусу"
+    },
+    "backendFilter": {
+      "label": "Тип плеера",
+      "all": "Все плееры",
+      "bluetooth": "Bluetooth-колонки",
+      "output": "Аудиовыходы"
+    },
+    "sources": {
+      "title": "Источники",
+      "add": "Добавить источник",
+      "empty": "Источники звука пока не настроены. Добавьте Bluetooth-источник или локальный аудиовход.",
+      "bluetooth": "Bluetooth",
+      "local": "Локальный вход",
+      "headsetMicrophone": "Микрофон гарнитуры",
+      "available": "Доступен",
+      "streaming": "Передача",
+      "error": "Ошибка",
+      "active": "Активный",
+      "connected": "Подключён",
+      "monitor": "Системный звук",
+      "unavailable": "Недоступен",
+      "paired": "Сопряжён",
+      "playsOn": "Играет на: {target}",
+      "rename": "Переименовать",
+      "use": "Использовать",
+      "remove": "Удалить вход",
+      "forget": "Забыть устройство",
+      "removeTitle": "Удалить {name}?",
+      "removeConsequence": "Источник станет недоступен здесь. Bluetooth-устройство будет забыто мостом; сопряжение с Music Assistant сохранится.",
+      "removed": "Источник удалён",
+      "removeFailed": "Не удалось удалить источник.",
+      "useFailed": "Не удалось переключить источник.",
+      "renameFailed": "Не удалось переименовать источник.",
+      "enterSourceMode": "Источник",
+      "backToPlayback": "Вернуться к воспроизведению",
+      "switchingToSource": "Переключаюсь на источник…",
+      "switchingToPlayback": "Возвращаюсь к воспроизведению…",
+      "sourceMode": "Режим источника",
+      "waitingForStream": "Ожидание потока",
+      "capturing": "Захват микрофона этого устройства",
+      "gain": "Усиление",
+      "mute": "Выключить звук входа",
+      "unmute": "Включить звук входа",
+      "level": "Уровень входа",
+      "noSignal": "Нет сигнала — проверьте выключение звука на устройстве.",
+      "toggleFailed": "Не удалось переключить устройство между воспроизведением и режимом источника.",
+      "commandFailed": "Мост отклонил команду для входа.",
+      "unavailableDisconnected": "Подключите устройство, чтобы переключить режим.",
+      "unavailableStandby": "Выйдите из режима ожидания, чтобы переключить режим.",
+      "unavailableDisabled": "Включите устройство, чтобы переключить режим.",
+      "pressPlay": "Источник переключён. Нажмите Play в Music Assistant, чтобы запустить его с нового входа."
+    },
+    "outputs": "Выходы",
+    "density": {
+      "label": "Плотность отображения",
+      "comfortable": "Обычный вид",
+      "compact": "Компактный вид"
+    }
+  },
+  "drawer": {
+    "tabs": {
+      "overview": "Обзор",
+      "config": "Настройки",
+      "timing": "Тайминг",
+      "history": "История"
+    },
+    "status": {
+      "playerState": "Состояние",
+      "audioSink": "Аудиовыход",
+      "codec": "Кодек",
+      "reportedDelay": "Заявленная задержка",
+      "reportedDelayHint": "Задержка, которую колонка сообщает по Bluetooth (A2DP Delay Reporting). Справочно: значение сообщает колонка, оно не измерено.",
+      "sampleRate": "Частота дискретизации"
+    },
+    "config": {
+      "name": "Имя",
+      "mac": "MAC-адрес",
+      "adapter": "Адаптер",
+      "port": "Порт прослушивания",
+      "delay": "Компенсация задержки колонки",
+      "enabled": "Включено",
+      "save": "Сохранить",
+      "saveFailed": "Не удалось сохранить конфигурацию",
+      "enabledHelp": "Выключенная колонка сохраняет настройки, но не получает плеер.",
+      "playoutSync": "Синхронизация воспроизведения",
+      "playoutSyncHelp": "Выключите, чтобы колонка работала как до появления синхронизации воспроизведения: обычный аудиовыход, без измерения ошибки воспроизведения.",
+      "notConfigured": "Этой колонки нет в конфигурации."
+    },
+    "events": {
+      "empty": "Нет зарегистрированных событий"
+    },
+    "signal": {
+      "port": "порт {port}",
+      "corrections": "{n} пересинхронизация | {n} пересинхронизации | {n} пересинхронизаций",
+      "subprocess": "Процесс плеера"
+    },
+    "actions": {
+      "more": "Другие действия",
+      "reconnect": "Переподключить",
+      "reconnectDone": "Переподключение",
+      "repair": "Сопрячь заново",
+      "repairDone": "Повторное сопряжение",
+      "pairing": "Разрешить сопряжение с Music Assistant",
+      "pairingDone": "Music Assistant может выполнить сопряжение в течение некоторого времени",
+      "unmute": "Включить звук аудиовыхода",
+      "unmuteDone": "Звук аудиовыхода включён",
+      "release": "Включить энергосбережение",
+      "releaseDone": "Энергосбережение включено",
+      "resume": "Выключить энергосбережение",
+      "resumeDone": "Энергосбережение выключено"
+    },
+    "server": {
+      "title": "Сервер Music Assistant",
+      "name": "Имя",
+      "host": "Адрес",
+      "id": "ID сервера",
+      "url": "URL",
+      "foreign": "Аудиоканал идёт к Music Assistant на {where}, а не к Music Assistant этого моста. Этот плеер первым занял другой сервер; переподключите плеер, чтобы его мог занять Music Assistant этого моста.",
+      "refusedTitle": "Отклонены",
+      "refusedCount": "попыток: {n}"
+    },
+    "troubleshoot": {
+      "label": "Устранение неполадок",
+      "guided": "Мастер диагностики…"
+    },
+    "overview": {
+      "audioPath": "Аудиоканал до колонки",
+      "events": "Последние события",
+      "allEvents": "Все события →"
+    }
+  },
+  "volume": {
+    "mute": "Выключить звук",
+    "unmute": "Включить звук",
+    "label": "Громкость {name}"
+  },
+  "bluetooth": {
+    "scan": {
+      "scanning": "Поиск…",
+      "pair": "Сопряжение",
+      "unknown": "Неизвестное устройство",
+      "noDevices": "Устройства не найдены",
+      "adapter": "Адаптер",
+      "add": "Добавить",
+      "added": "Уже в мосте",
+      "pairFailed": "Сопряжение не удалось: {reason}",
+      "quiesce": "На время сопряжения отключить другие колонки на этом адаптере",
+      "noIo": "Сопрягать без запроса PIN (Just Works) — для колонок, которые прерывают сопряжение",
+      "hfp": "Разрешить также профиль гарнитуры (звонки)"
+    },
+    "audioOnly": "Только аудио",
+    "release": "Освободить колонку",
+    "reclaim": "Вернуть колонку",
+    "released": "Освобождена"
+  },
+  "common": {
+    "experimental": "Экспериментально",
+    "loading": "Загрузка...",
+    "error": "Ошибка",
+    "retry": "Повторить",
+    "cancel": "Отмена",
+    "confirm": "Подтвердить",
+    "close": "Закрыть",
+    "search": "Поиск",
+    "noResults": "Нет результатов",
+    "no": "Нет",
+    "back": "Назад",
+    "on": "Вкл",
+    "off": "Выкл"
+  },
+  "update": {
+    "title": "Обновление",
+    "available": "Доступно обновление",
+    "badge": "Обновить до v{version}",
+    "checkNow": "Проверить обновления",
+    "upToDate": "Установлена последняя версия",
+    "versionCompare": "Обновление версии",
+    "instructions": "Инструкция по обновлению",
+    "releaseNotes": "Изменения",
+    "recheck": "Проверить",
+    "viewRelease": "Релиз",
+    "applyNow": "Обновить",
+    "confirmTitle": "Обновить до v{version}?",
+    "applyStarted": "Обновление запущено — бридж перезапустится автоматически",
+    "openHa": "Обновить в HA",
+    "copyCommand": "Скопировать команду",
+    "checking": "Проверка обновлений…",
+    "channel": "Канал",
+    "checkChannel": "Проверить"
+  },
+  "transport": {
+    "play": "Воспроизведение",
+    "pause": "Пауза",
+    "next": "Следующий трек",
+    "previous": "Предыдущий трек",
+    "failed": "Ошибка команды воспроизведения",
+    "position": "Позиция трека",
+    "shuffleOn": "Перемешивание включено — выключить",
+    "shuffleOff": "Перемешивание выключено — включить",
+    "repeat": {
+      "off": "Повтор выключен — повторять всё",
+      "all": "Повтор всего — повторять один",
+      "one": "Повтор одного — выключить"
+    },
+    "queue": "Управление очередью",
+    "live": "Прямой эфир",
+    "stop": "Остановить",
+    "seekBackward10s": "Перемотать назад на 10 секунд",
+    "seekForward10s": "Перемотать вперёд на 10 секунд",
+    "switchGroup": "Переключить группу",
+    "groupVolume": "Громкость группы",
+    "groupMute": "Выключить звук группы",
+    "groupUnmute": "Включить звук группы",
+    "playbackSpeed": "Скорость воспроизведения {speed}"
+  },
+  "adapter": {
+    "turnOff": "Выключить",
+    "turnOn": "Включить",
+    "confirmOffTitle": "Выключить адаптер {adapter}?",
+    "confirmRebootTitle": "Перезагрузить адаптер {adapter}?",
+    "reboot": "Перезагрузка",
+    "powerToggled": "Питание адаптера переключено",
+    "powerFailed": "Не удалось переключить питание адаптера",
+    "rebooted": "Адаптер перезагружен",
+    "rebootFailed": "Не удалось перезагрузить адаптер",
+    "confirmNone": "Сейчас на нём нет колонок.",
+    "openInHardware": "Открыть в «Оборудование»"
+  },
+  "hardware": {
+    "notConnected": "Не подключено",
+    "openDetailsShort": "Подробнее",
+    "context": {
+      "sourceOnly": "Bluetooth-устройство только как источник",
+      "bond": "Bluetooth-сопряжение"
+    },
+    "subtitle": "Bluetooth-адаптеры, привязанные к ним устройства и аудио этого хоста.",
+    "refresh": "Обновить",
+    "stale": "Данные могут быть устаревшими",
+    "controllers": "Bluetooth-адаптеры",
+    "devices": "Bluetooth-устройства",
+    "noControllers": "Bluetooth-адаптеры не найдены",
+    "noDevices": "Нет привязанных Bluetooth-устройств",
+    "deviceCount": "Устройств: {n}",
+    "powered": "Вкл",
+    "poweredOff": "Выкл",
+    "connected": "Подключено",
+    "paired": "Сопряжено",
+    "trusted": "Доверено",
+    "roleOutput": "Играет звук",
+    "roleInput": "Принимает звук",
+    "battery": "Батарея: {pct}%",
+    "rssi": "{db} дБ",
+    "signal": "Сигнал: {db} дБ",
+    "addAsSpeaker": "Добавить как колонку",
+    "addSpeakerFailed": "Не удалось добавить {name} как колонку.",
+    "forgotBond": "Bluetooth-связь с {name} забыта.",
+    "forgetFailed": "Не удалось забыть связь: {reason}",
+    "forgetPlayer": "Эта связь обслуживает плеер {player}.",
+    "connect": "Подключить",
+    "disconnect": "Отключить",
+    "pairDevice": "Сопрячь устройство",
+    "connectFailed": "Не удалось подключить {name}: {reason}",
+    "disconnectFailed": "Не удалось отключить {name}: {reason}",
+    "bondInUseTitle": "Эта связь занята плеером",
+    "bondInUse": "Эта связь нужна плееру; удалите его, прежде чем забывать связь.",
+    "openPlayer": "Открыть {player} на главной",
+    "btRefused": "BlueZ отказал ({code})",
+    "btUnavailable": "стек Bluetooth не ответил ({code})",
+    "player": "Плеер",
+    "controllerId": "Контроллер",
+    "classOfDevice": "Класс устройства",
+    "area": "Зона",
+    "openDetails": "Показать подробности: {name}",
+    "yes": "Да",
+    "no": "Нет",
+    "unknown": "Неизвестно",
+    "unavailable": {
+      "dbusTitle": "На этом хосте нет D-Bus",
+      "dbusBody": "D-Bus не ответил, поэтому мост не может спросить BlueZ о своих адаптерах.",
+      "bluetoothTitle": "Bluetooth этого хоста недоступен",
+      "bluetoothBody": "Мост не видит Bluetooth-адаптер на этом хосте.",
+      "hardwareTitle": "Оборудование этого хоста нельзя прочитать",
+      "hardwareBody": "Ни D-Bus, ни bluetoothctl не ответили.",
+      "nextStep": "Проверьте, что мост видит Bluetooth-стек хоста, и перезагрузите страницу.",
+      "reason": "Код причины: {reason}"
+    },
+    "unsupported": {
+      "title": "Этот мост не умеет показывать оборудование",
+      "body": "В его API нет маршрута /hardware. Обновите мост или используйте страницы настроек и диагностики."
+    },
+    "drawer": {
+      "overview": "Обзор",
+      "technical": "Технические подробности",
+      "power": "Питание",
+      "present": "Присутствует",
+      "area": "Зона",
+      "classOfDevice": "Класс устройства",
+      "deviceCount": "Устройств на контроллере",
+      "roles": "Роли связи",
+      "player": "Плеер",
+      "battery": "Батарея",
+      "rssi": "Сигнал",
+      "bonded": "Привязано",
+      "controllers": "Контроллеры с привязкой",
+      "synthetic": "Синтетический id (нет записи в sysfs)",
+      "observedAt": "Время наблюдения",
+      "id": "Id",
+      "mac": "MAC"
+    },
+    "audio": {
+      "title": "Аудио",
+      "cards": "Аудиокарты",
+      "outputs": "Аудиовыходы",
+      "inputs": "Аудиовходы",
+      "noDevices": "Аудиоустройств нет",
+      "noDevicesBody": "Аудиосервер ответил и сообщает, что карт, выходов и входов нет.",
+      "noCards": "Аудиокарт нет",
+      "noOutputs": "Аудиовыходов нет",
+      "noInputs": "Аудиовходов нет",
+      "notReportedTitle": "Этот мост не сообщает об аудио",
+      "notReportedBody": "Его API оборудования появился до аудио-части. Обновите мост, чтобы увидеть карты, выходы и входы.",
+      "unavailableTitle": "Аудио этого хоста нельзя прочитать",
+      "unavailableBody": "Совместимый с PulseAudio сервер не ответил, поэтому карты, выходы и входы неизвестны.",
+      "captureUnavailableTitle": "Вход с телефона недоступен",
+      "captureUnavailableBody": "Телефон по Bluetooth нельзя захватить на этом хосте, поэтому источнику нечего воспроизводить.",
+      "noDriver": "Без драйвера",
+      "driver": "Драйвер",
+      "activeProfile": "Активный профиль",
+      "profileCount": "Профили",
+      "portCount": "Порты",
+      "profiles": "Профили",
+      "profileActive": "Используется",
+      "profileAvailable": "Доступен",
+      "profileUnavailable": "Недоступен",
+      "profileUnknown": "Доступность неизвестна",
+      "profileSwitch": "Сменить профиль",
+      "profileSelectLabel": "Профиль",
+      "profileConfirmTitle": "Переключить {card} на профиль {profile}?",
+      "profileConsequence": "Все выходы карты {card} могут замолчать, пока запускается новый профиль.",
+      "profileConsequenceInUse": "Все выходы карты {card} могут замолчать, пока запускается новый профиль, и вместе с ними — {players}.",
+      "profileConfirm": "Сменить профиль",
+      "profileSwitched": "{card} теперь использует профиль {profile}.",
+      "detailStale": "Аудиосервер не смог обновить это чтение; состояние может быть неактуальным.",
+      "profileManagedByConnection": "Профиль этой карты выбирает Bluetooth-подключение.",
+      "profileNone": "Нет профиля",
+      "ports": "Порты",
+      "portActive": "Активный",
+      "portAvailable": "Доступен",
+      "portUnavailable": "Недоступен",
+      "portUnknown": "Доступность неизвестна",
+      "portSwitch": "Сменить порт",
+      "portSelectLabel": "Порт",
+      "portConfirmTitle": "Переключить {name} на {port}?",
+      "portConsequence": "{name} может замолчать, пока переключается порт, а вместе с ним — всё, что через него играет.",
+      "portConsequenceInUse": "{name} может замолчать, пока переключается порт, а вместе с ним — {player}, который через него играет.",
+      "portConfirm": "Сменить порт",
+      "portSwitched": "{name} теперь использует порт {port}.",
+      "endpoints": "Точки",
+      "output": "Выход",
+      "input": "Вход",
+      "direction": "Направление",
+      "state": "Состояние",
+      "stateRunning": "Работает",
+      "stateIdle": "Ожидает",
+      "stateSuspended": "На паузе",
+      "stateUnavailable": "Недоступен",
+      "stateUnknown": "Неизвестно",
+      "activePort": "Активный порт",
+      "portUnavailableReason": "Активный порт недоступен, поэтому этот вход ничего не слышит.",
+      "inputUnavailable": "Этот вход недоступен; аудиосервер не сообщил причину.",
+      "outputPortUnavailableReason": "Активный порт недоступен, поэтому этот выход не может воспроизводить звук.",
+      "outputUnavailable": "Этот выход недоступен; аудиосервер не сообщил причину.",
+      "volume": "Громкость",
+      "muted": "Без звука",
+      "inUse": "Использует",
+      "default": "По умолчанию",
+      "setDefault": "Сделать основным",
+      "defaultConfirmTitle": "Сделать {name} выходом по умолчанию?",
+      "defaultConsequence": "Весь звук без выбранного выхода будет играть на {name}.",
+      "makeDefault": "Сделать основным",
+      "defaultSet": "{name} теперь выход по умолчанию.",
+      "suspend": "Пауза",
+      "resume": "Возобновить",
+      "suspendConfirmTitle": "Поставить {name} на паузу?",
+      "suspendConsequence": "Тишина только на {name}: он останется в списке и не будет играть до возобновления.",
+      "suspended": "{name} на паузе.",
+      "commandFailed": "Не удалось изменить {name}: {reason}",
+      "kindMicrophone": "Микрофон",
+      "kindLineIn": "Линейный вход",
+      "kindMonitor": "Монитор",
+      "kindPhone": "Телефон по Bluetooth",
+      "monitorOf": "Мониторит",
+      "owner": "Принадлежит",
+      "ownerUnknown": "Не классифицировано",
+      "ownerCard": "Карта {card}",
+      "ownerBluetooth": "Bluetooth-устройство {mac}",
+      "ownerInternal": "Сам мост",
+      "sampleSpec": "Формат сэмплов",
+      "identifierSerial": "Серийный номер",
+      "identifierBusPath": "Путь на шине",
+      "identifierVendorId": "Id производителя",
+      "identifierProductId": "Id продукта",
+      "identifierAlsaLongCardName": "Длинное имя ALSA-карты"
+    },
+    "source": {
+      "errorCapture": "Звук телефона нельзя захватить на этом хосте.",
+      "errorCaptureNext": "Мосту нужны узлы захвата PipeWire для телефона; проверьте аудиосервер хоста.",
+      "errorHeadsetA2dp": "Микрофон гарнитуры освобождён, но её Bluetooth-выход не вернулся.",
+      "errorHeadsetA2dpNext": "Переподключите гарнитуру и повторите переключение на A2DP в карточке устройства. Плеер остаётся остановленным, пока это не сработает.",
+      "errorNoAdapter": "Ни один Bluetooth-адаптер не включил режим обнаружения.",
+      "errorNoAgent": "Мост не смог зарегистрировать агента сопряжения Bluetooth.",
+      "errorBluetoothNext": "Проверьте контроллеры Bluetooth выше и попробуйте сопрячь снова.",
+      "errorNextStep": "Проверьте настройки источника в «Настройки → Music Assistant» и запустите источник снова.",
+      "maOff": "Источник выключен. Включите его, чтобы отдать телефон в Music Assistant.",
+      "maError": "Не удалось подключиться к Music Assistant.",
+      "maConnected": "Подключено. Воспроизведением и маршрутизацией управляет Music Assistant.",
+      "maReconnecting": "Спарен. Переподключаемся к Music Assistant…",
+      "maConnectedShort": "подключено",
+      "maPairedShort": "спарен",
+      "maUnpairedShort": "не спарен",
+      "maCodeLabel": "Код спаривания",
+      "maCodeHint": "Введите этот код в Music Assistant. Он действует {time}.",
+      "maPair": "Спарить с Music Assistant",
+      "maForget": "Забыть спаривание",
+      "maForgetConfirmTitle": "Забыть спаривание с Music Assistant?",
+      "maForgetConfirmBody": "Мосту понадобится новый код, прежде чем Music Assistant снова сможет играть телефон.",
+      "maForgetDone": "Спаривание с Music Assistant забыто",
+      "maUnreachable": "Music Assistant недоступен.",
+      "maUnreachableNext": "Проверьте, что Music Assistant запущен и SENDSPIN_SERVER указывает на него; мост продолжает попытки.",
+      "maPairingRequired": "Нужен код спаривания.",
+      "maRejected": "Music Assistant отклонил код спаривания.",
+      "maUnsupported": "Этот Music Assistant не предлагает Sendspin-источник.",
+      "maUnsupportedNext": "Обновите Music Assistant до 2.10 или новее и включите провайдер Sendspin-источника.",
+      "maPairingNext": "Откройте окно спаривания и введите код в Music Assistant."
+    },
+    "sourceDevice": "Устройство-источник",
+    "tabs": {
+      "bluetooth": "Bluetooth",
+      "audio": "Аудио"
+    },
+    "search": "Фильтр по адаптерам, устройствам или аудио…",
+    "noMatches": "По запросу «{query}» ничего не найдено."
+  },
+  "kit": {
+    "closeDialog": "Закрыть окно",
+    "closeDrawer": "Закрыть панель",
+    "dismissNotification": "Закрыть уведомление",
+    "removeBadge": "Убрать",
+    "signalPath": "Путь сигнала",
+    "selectAllRows": "Выбрать все строки",
+    "clearSearch": "Очистить поиск",
+    "loading": "Загрузка"
+  },
+  "sidebar": {
+    "collapse": "Свернуть боковую панель",
+    "expand": "Развернуть боковую панель"
+  },
+  "undo": {
+    "label": "Отменить",
+    "handedOver": "{name} освобождена. Она не подключится, пока вы не вернёте её.",
+    "disabled": "{name} выключена.",
+    "standby": "{name}: режим ожидания, Bluetooth отключён, воспроизведение остановлено.",
+    "woke": "{name} разбужена.",
+    "enabled": "{name} включена.",
+    "muted": "Звук выключен: {name}.",
+    "powerSave": "Энергосбережение включено: {name}.",
+    "btConnected": "{name} подключено.",
+    "btDisconnected": "{name} отключено.",
+    "audioMuted": "{name} без звука.",
+    "audioUnmuted": "Звук на {name} включён.",
+    "audioVolume": "Громкость задана: {name}.",
+    "audioResumed": "Возобновлено: {name}."
+  },
+  "restart": {
+    "stopping": "Остановка моста…",
+    "restarting": "Перезапуск моста…",
+    "ready": "Мост успешно перезапущен",
+    "error": "Ошибка перезапуска",
+    "openLogs": "Открыть журнал",
+    "dismiss": "Закрыть",
+    "updating": "Обновление… мост перезапускается",
+    "updated": "Обновлено, мост снова работает",
+    "updateFailed": "Не удалось обновить",
+    "errorNext": "Откройте журнал, чтобы узнать причину, и попробуйте снова.",
+    "updateTimedOut": "Обновление не завершилось — откройте журнал",
+    "updateTimedOutNext": "Мост не вернулся за 3 минуты. Откройте журнал, чтобы увидеть, где остановилось обновление; если мост остался на старой версии, повторите обновление."
+  },
+  "bugreport": {
+    "title": "Сообщить об ошибке",
+    "hints": {
+      "min": "Не меньше {n} символов."
+    },
+    "submitBy": {
+      "github": "Открыть issue на GitHub",
+      "proxy": "Отправить отчёт",
+      "copy": "Скопировать отчёт"
+    },
+    "fileReport": "Сообщить об ошибке",
+    "fields": {
+      "title": "Заголовок",
+      "titlePlaceholder": "Краткое описание проблемы",
+      "description": "Описание",
+      "descPlaceholder": "Что произошло? Что вы ожидали?",
+      "email": "Ваш email (для обратной связи)"
+    },
+    "errors": {
+      "titleShort": "Заголовок должен быть не менее 5 символов",
+      "descShort": "Описание должно быть не менее 10 символов",
+      "emailInvalid": "Введите корректный email"
+    },
+    "method": {
+      "github": "GitHub",
+      "proxy": "Отправить",
+      "copy": "Копировать"
+    },
+    "diagnosticsPreview": "Диагностические данные",
+    "autoAttached": "прикреплены автоматически",
+    "loadingDiagnostics": "Загрузка диагностики...",
+    "loadFailed": "Не удалось загрузить диагностику",
+    "submit": "Отправить отчёт",
+    "download": "Скачать",
+    "submitted": "Отчёт об ошибке успешно отправлен",
+    "submitFailed": "Не удалось отправить отчёт",
+    "copied": "Отчёт скопирован в буфер обмена",
+    "copyFailed": "Не удалось скопировать",
+    "likelyCausesTitle": "Попробуйте сначала это",
+    "tryThisFirst": "Перейти к исправлению",
+    "aiAttached": "Шаги диагностики и AI-анализ будут прикреплены к этому отчёту."
+  },
+  "troubleshoot": {
+    "openButton": "Диагностика",
+    "title": "Мастер диагностики",
+    "targetLabel": "Что проверяем?",
+    "targetBridge": "Весь мост",
+    "loadFailed": "Не удалось загрузить данные диагностики",
+    "pickSymptom": "Что именно происходит?",
+    "fixAvailable": "Есть решение",
+    "suggestedSettings": "Рекомендуемые настройки",
+    "restartBadge": "Нужен перезапуск",
+    "applySelected": "Применить выбранное",
+    "appliedSuccess": "Настройки применены",
+    "stillNotWorking": "Всё ещё не работает? Сообщить об ошибке",
+    "describeCard": {
+      "title": "Описать своими словами",
+      "desc": "Сформировать обезличенный промпт для ChatGPT, Claude или локальной LLM."
+    },
+    "privacyNote": "Имена колонок, MAC-адреса, IP, URL и токены автоматически вырезаются перед формированием промпта.",
+    "describeLabel": "Опишите проблему",
+    "describePlaceholder": "Например: звук заикается каждые 10 секунд на моей колонке после возобновления воспроизведения...",
+    "copyPrompt": "Скопировать промпт",
+    "promptCopied": "Обезличенный промпт скопирован в буфер обмена",
+    "promptCopiedMeta": "Скопировано символов: {chars} (скрыто чувствительных фрагментов: {redacted}).",
+    "ai": {
+      "cardTitle": "Диагностика с Home Assistant AI",
+      "cardDesc": "Опишите проблему своими словами и спросите настроенный в Home Assistant AI Task.",
+      "entityLabel": "Сущность AI Task",
+      "privacyNote": "Описание проблемы, обезличенные настройки и до 5 последних ошибок будут отправлены в Home Assistant ({entity}). Имена, MAC, IP, URL и токены удаляются.",
+      "unavailableHint": "Чтобы запускать AI-анализ прямо здесь, настройте интеграцию AI Task в Home Assistant (2025.8+).",
+      "disabledHint": "Встроенная AI-диагностика экспериментальна и выключена по умолчанию. Включите её в Настройки → MCP и AI-агенты или скопируйте очищенный промпт ниже.",
+      "copyInstead": "Скопировать промпт",
+      "askButton": "Спросить Home Assistant AI",
+      "thinking": "Запрос к {entity}…",
+      "errorNextStep": "Вы можете повторить попытку, скопировать промпт для другой LLM или отправить отчёт об ошибке.",
+      "skippedNote": "Пропущено предложений: {count} (неподдерживаемый ключ или уже активное значение).",
+      "helped": "Помогло"
+    },
+    "symptoms": {
+      "dropouts": {
+        "title": "Звук заикается или пропадает",
+        "desc": "Щелчки, короткие паузы или остановка воспроизведения.",
+        "tip": "Кодек и буфер уже настроены оптимально. Попробуйте поднести колонку ближе или снизить нагрузку на Wi-Fi 2.4 ГГц."
+      },
+      "out_of_sync": {
+        "title": "Рассинхрон с другими колонками или ТВ",
+        "desc": "Звук спешит или отстаёт от других плееров.",
+        "tip": "Настройте статическую задержку во вкладке «Тайминг» колонки или выполните калибровку Sendspin Sync в Music Assistant."
+      },
+      "silent": {
+        "title": "Колонка подключена, но тишина",
+        "desc": "Соединение установлено, но звука нет.",
+        "tip": "Убедитесь, что воспроизведение запущено в Music Assistant, а сама колонка не поставлена на паузу и не переключена на другой вход."
+      },
+      "disconnects": {
+        "title": "Постоянно отключается или не подключается",
+        "desc": "Частые обрывы Bluetooth или бесконечные переподключения.",
+        "tip": "Проверьте, не перехватывает ли колонку телефон или планшет, и нет ли рядом сильных помех 2.4 ГГц."
+      },
+      "not_found": {
+        "title": "Колонка не видна в мосте или в MA",
+        "desc": "Не находится при поиске или отсутствует в Music Assistant.",
+        "tip": "Переведите колонку в режим сопряжения, проверьте Bluetooth-адаптер и подключение к серверу Music Assistant."
+      },
+      "volume": {
+        "title": "Громкость скачет или не реагирует",
+        "desc": "Ползунок громкости сбрасывается или не меняет звук.",
+        "tip": "Сравните управление громкостью через PulseAudio и через Sendspin во вкладке «Настройки» колонки."
+      }
+    },
+    "findings": {
+      "weak_rssi": "Обнаружен слабый сигнал Bluetooth ({rssi_dbm} dBm). Приблизьте колонку или адаптер.",
+      "delay_profile_mismatch": "Сохранённый профиль задержки не совпадает с текущим кодеком или адаптером. Проверьте вкладку «Тайминг».",
+      "sendspin_sync_available": "Music Assistant подключён — калибровку Sendspin Sync можно запустить прямо в интерфейсе Music Assistant.",
+      "speaker_muted": "Для этой колонки или её PulseAudio sink включён mute.",
+      "zero_volume": "Громкость колонки сейчас равна 0%.",
+      "a2dp_unavailable": "Bluetooth подключился без музыкального профиля A2DP (активен профиль звонка HFP или профиль отклонён).",
+      "missing_sink": "Bluetooth подключён, но аудиовыход PulseAudio/PipeWire не появился. Переподключите колонку или перезапустите аудиосервер.",
+      "never_paired": "Эта колонка ещё не проходила сопряжение Bluetooth.",
+      "no_bluetooth_adapter": "Мост не обнаружил ни одного Bluetooth-адаптера.",
+      "ma_not_connected": "Интеграция с Music Assistant настроена, но сейчас нет подключения."
+    },
+    "actions": {
+      "open_device_timing": "Открыть «Тайминг»",
+      "open_latency_settings": "Открыть настройки звука",
+      "unmute_sink": "Включить звук (unmute)",
+      "reconnect_device": "Переподключить колонку",
+      "enable_device": "Включить колонку",
+      "pair_device": "Начать сопряжение",
+      "open_bluetooth_adapters": "Проверить адаптеры Bluetooth",
+      "open_ma_settings": "Открыть настройки Music Assistant",
+      "rerun_safe_check": "Проверить Bluetooth"
+    }
+  },
+  "settings": {
+    "title": "Настройки",
+    "showAdvanced": "Показывать технические подробности",
+    "unsaved": "Есть несохранённые изменения",
+    "save": "Сохранить",
+    "discard": "Отменить",
+    "saved": "Настройки сохранены",
+    "restartNeeded": "Часть изменений вступит в силу после перезапуска моста",
+    "restartNow": "Перезапустить",
+    "restartConfirmTitle": "Перезапустить мост сейчас?",
+    "units": {
+      "ms": "мс",
+      "s": "с",
+      "min": "мин",
+      "h": "ч"
+    },
+    "auto": "Автоматически",
+    "embedded": {
+      "security": "Вход выполнен через Home Assistant. Вход и доступ настраиваются там.",
+      "updates": "Обновления приходят из магазина дополнений Home Assistant."
+    },
+    "sections": {
+      "general": {
+        "title": "Общие",
+        "description": "Имя, часовой пояс и журнал."
+      },
+      "musicAssistant": {
+        "title": "Music Assistant",
+        "description": "Подключение к серверу Music Assistant и управление плеерами."
+      },
+      "audio": {
+        "title": "Звук",
+        "description": "Буферизация и выбор кодека для воспроизведения по Bluetooth."
+      },
+      "bridgeSync": {
+        "title": "Синхронизация моста",
+        "description": "Экспериментальная синхронизация воспроизведения на уровне моста, коррекция по датчику эфира SBC и диагностика часов. По умолчанию выключено; штатная калибровка синхронизации выполняется в Music Assistant."
+      },
+      "bluetooth": {
+        "title": "Bluetooth",
+        "description": "Адаптеры, переподключение и восстановление."
+      },
+      "homeAssistant": {
+        "title": "Home Assistant",
+        "description": "Сущности в Home Assistant и названия комнат из его зон."
+      },
+      "mcp": {
+        "title": "MCP и AI-агенты",
+        "description": "Экспериментальный AI-помощник, AI-диагностика через Home Assistant и встроенный сервер Model Context Protocol. По умолчанию выключено."
+      },
+      "security": {
+        "title": "Безопасность",
+        "description": "Вход, сессии и API-токены."
+      },
+      "updates": {
+        "title": "Обновления",
+        "description": "Как мост находит и ставит новые версии."
+      },
+      "guidance": {
+        "title": "Подсказки",
+        "description": "Когда панель начинает показывать подсказки по настройке и восстановлению."
+      },
+      "backup": {
+        "title": "Резервная копия",
+        "description": "Экспорт, импорт и правка файла конфигурации."
+      },
+      "source": {
+        "title": "Источник звука",
+        "description": "Опционально принимать Bluetooth-звук с телефона, планшета или ноутбука и отдавать его Music Assistant как источник."
+      }
+    },
+    "fields": {
+      "BRIDGE_NAME": {
+        "label": "Имя моста",
+        "help": "Показывается в Music Assistant рядом с каждым плеером. Пусто — имя хоста.",
+        "addonHelp": "В дополнении Home Assistant этот уровень при каждом перезапуске задаёт собственная опция дополнения bridge_name (вкладка «Конфигурация»). Чтобы сохранить его, меняйте там."
+      },
+      "TZ": {
+        "label": "Часовой пояс",
+        "help": "Имя IANA, например Europe/Moscow. Для времени в журнале и событиях.",
+        "addonHelp": "В дополнении Home Assistant этот уровень при каждом перезапуске задаёт собственная опция дополнения tz (вкладка «Конфигурация»). Чтобы сохранить его, меняйте там."
+      },
+      "WEB_HOST": {
+        "label": "Адрес веб-интерфейса",
+        "help": "IP-адрес или localhost для этого интерфейса. Пусто — переменная WEB_HOST или 0.0.0.0. Применяется после перезапуска."
+      },
+      "WEB_PORT": {
+        "label": "Веб-порт",
+        "help": "Порт этого интерфейса. Пусто — переменная WEB_PORT или 8080. Применяется после перезапуска."
+      },
+      "LOG_LEVEL": {
+        "label": "Уровень журнала",
+        "help": "DEBUG пишет гораздо подробнее; включайте на время разбора проблемы.",
+        "addonHelp": "В дополнении Home Assistant этот уровень при каждом перезапуске задаёт собственная опция дополнения log_level (вкладка «Конфигурация»). Чтобы сохранить его, меняйте там."
+      },
+      "SENDSPIN_SERVER": {
+        "label": "Сервер Music Assistant",
+        "help": "Имя хоста или IP-адрес Music Assistant, либо auto для поиска в сети.",
+        "addonHelp": "В дополнении Home Assistant этот уровень при каждом перезапуске задаёт собственная опция дополнения sendspin_server (вкладка «Конфигурация»). Чтобы сохранить его, меняйте там."
+      },
+      "SENDSPIN_PORT": {
+        "label": "Порт Sendspin",
+        "help": "Порт Sendspin у Music Assistant, обычно 8927.",
+        "addonHelp": "В дополнении Home Assistant этот уровень при каждом перезапуске задаёт собственная опция дополнения sendspin_port (вкладка «Конфигурация»). Чтобы сохранить его, меняйте там."
+      },
+      "BASE_LISTEN_PORT": {
+        "label": "Первый порт плееров",
+        "help": "Колонки слушают на последовательных портах начиная с этого. Пусто — свободные порты подбираются сами.",
+        "addonHelp": "В дополнении Home Assistant этот уровень при каждом перезапуске задаёт собственная опция дополнения base_listen_port (вкладка «Конфигурация»). Чтобы сохранить его, меняйте там."
+      },
+      "SENDSPIN_PAIRING": {
+        "label": "Требовать сопряжение",
+        "help": "Music Assistant должен ввести PIN, прежде чем играть на эти колонки."
+      },
+      "SENDSPIN_OWN_SERVER_ONLY": {
+        "label": "Только Music Assistant этого моста",
+        "help": "Отклонять любой другой Music Assistant, который пытается занять колонку. Действует, когда мост знает свой Music Assistant (адрес сервера или URL API Music Assistant)."
+      },
+      "MA_AUTO_SILENT_AUTH": {
+        "label": "Продлевать вход автоматически",
+        "help": "Обновлять вход в Music Assistant в фоне, когда он истекает."
+      },
+      "MA_ADDON_SLUG": {
+        "label": "Аддон Music Assistant из другого репозитория",
+        "help": "Только для аддона Home Assistant. Оставьте пустым для официального аддона Music Assistant или аддона из локальной папки. Для аддона из другого репозитория укажите его slug, чтобы мост мог входить через него."
+      },
+      "DUPLICATE_DEVICE_CHECK": {
+        "label": "Предупреждать о колонках на других мостах",
+        "help": "Спрашивать Music Assistant, не обслуживает ли эту колонку другой мост."
+      },
+      "PULSE_LATENCY_MSEC": {
+        "label": "Аудиобуфер",
+        "help": "Больше — устойчивее на загруженных хостах и виртуальных машинах; меньше — быстрее реакция."
+      },
+      "PREFER_SBC_CODEC": {
+        "label": "Предпочитать кодек SBC",
+        "help": "Использовать SBC вместо AAC или aptX. Помогает колонкам, которые заикаются на других кодеках."
+      },
+      "DISABLE_PA_RESCUE_STREAMS": {
+        "label": "Запретить PulseAudio переносить потоки",
+        "help": "Выгрузить module-rescue-streams, чтобы переподключающаяся колонка не забирала чужой звук."
+      },
+      "COMPENSATE_OUTPUT_LATENCY": {
+        "label": "Компенсировать задержку аудиобуфера",
+        "help": "Играть точно по расписанию при любой задержке PulseAudio. Выключено — прежняя синхронизация, с отставанием на эту задержку."
+      },
+      "PLAYOUT_SYNC": {
+        "label": "Синхронизация воспроизведения",
+        "help": "Выкл. оставляет обычный аудиовыход. Измерение — экспериментальный режим: измеряет ошибку воспроизведения на выходе колонки и показывает её, не исправляя. «Измерять и корректировать» корректирует расположение каждого старта по датчику эфира; нужен экспериментальный датчик эфира, без него режим работает как измерение. Применяется после перезапуска колонок.",
+        "options": {
+          "off": "Выкл.",
+          "measure": "Только измерять",
+          "loop": "Измерять и корректировать"
+        }
+      },
+      "PLAYOUT_DIAG": {
+        "label": "Диагностика часов воспроизведения",
+        "help": "Писать в ежеминутную строку Clock diag ещё и скорость собственных часов аудиовыхода. Воспроизведение не меняется."
+      },
+      "PULSE_SINK_RESET_ON_START": {
+        "label": "Сбрасывать аудиовыходы при запуске",
+        "help": "Один раз поставить на паузу и возобновить каждый локальный аудиовыход перед первым запуском плеера. Помогает выходу, который поднимается без звука."
+      },
+      "BT_CHECK_INTERVAL": {
+        "label": "Интервал проверки связи",
+        "help": "Как часто мост проверяет, что каждая колонка на связи."
+      },
+      "BT_MAX_RECONNECT_FAILS": {
+        "label": "Попытки переподключения",
+        "help": "Сколько неудачных переподключений подряд до остановки попыток. 0 — пытаться всегда."
+      },
+      "SHOW_TECHNICAL_DETAILS": {
+        "label": "Технические подробности по умолчанию",
+        "help": "Показывать уровни сигнала, счётчики синхронизации, идентификаторы серверов и расширенные настройки в браузерах, где выбор не сделан. В каждом браузере это можно изменить в меню настроек."
+      },
+      "RSSI_BADGE": {
+        "label": "Уровень сигнала",
+        "help": "Показывать живой уровень сигнала у каждой подключённой колонки."
+      },
+      "BT_CHURN_THRESHOLD": {
+        "label": "Порог петли переподключений",
+        "help": "Сколько циклов подключения/отключения за окно приводят к автоматическому освобождению колонки. 0 — выключено."
+      },
+      "BT_CHURN_WINDOW": {
+        "label": "Окно петли переподключений",
+        "help": "Окно времени, за которое считаются эти циклы."
+      },
+      "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE": {
+        "label": "Восстанавливать пропавший аудиовыход",
+        "help": "Включено по умолчанию. Просит колонку, которая умеет быть и источником звука (например, Amazon Echo), принимать звук сразу после подключения, возвращает звуковую карту с профиля-источника на профиль-приёмник (с короткими повторами: сразу после подключения BlueZ отвечает «Input/output error», пока не поднимет приёмник) и, если аудиовыход так и не появился, переподключает колонку до двух раз за десять минут."
+      },
+      "EXPERIMENTAL_PA_MODULE_RELOAD": {
+        "label": "Перезагружать модуль Bluetooth PulseAudio",
+        "help": "Экспериментально. Крайняя мера, когда PulseAudio перестаёт создавать Bluetooth-выходы."
+      },
+      "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY": {
+        "label": "Сбрасывать зависший адаптер",
+        "help": "Экспериментально. Когда попытки переподключения кончились, перезапустить или сбросить адаптер."
+      },
+      "EXPERIMENTAL_AIR_SENSOR": {
+        "label": "Датчик эфира (SBC-колонки)",
+        "help": "Экспериментально, по желанию; нужен перезапуск моста. Измеряет, когда звук реально уходит в эфир. Нужны синхронизация воспроизведения в режиме measure или loop, Bluetooth-колонка с SBC и CAP_NET_RAW. В режиме measure измеряет, в режиме loop корректирует расположение.",
+        "disabledReason": "Сначала включите синхронизацию воспроизведения (режим measure или loop)."
+      },
+      "HA_INTEGRATION": {
+        "mode": {
+          "label": "Связь с Home Assistant",
+          "help": "MQTT публикует сущности через ваш брокер; «Интеграция» — через пользовательскую интеграцию Sendspin Bridge.",
+          "options": {
+            "off": "Выключено",
+            "mqtt": "MQTT",
+            "rest": "Интеграция"
+          }
+        },
+        "mqtt": {
+          "broker": {
+            "label": "MQTT-брокер",
+            "help": "Имя хоста или IP, либо auto для дополнения Mosquitto."
+          },
+          "port": {
+            "label": "Порт MQTT",
+            "help": "Обычно 1883, с TLS — 8883."
+          },
+          "tls": {
+            "label": "Использовать TLS",
+            "help": "Шифровать соединение с брокером."
+          },
+          "username": {
+            "label": "Пользователь MQTT",
+            "help": "Пусто, если брокер пускает анонимных клиентов."
+          },
+          "password": {
+            "label": "Пароль MQTT",
+            "help": "Хранится на мосту и больше не показывается."
+          },
+          "discovery_prefix": {
+            "label": "Префикс обнаружения",
+            "help": "Должен совпадать с префиксом MQTT-обнаружения в Home Assistant."
+          },
+          "client_id": {
+            "label": "ID клиента",
+            "help": "Пусто — выводится из моста."
+          }
+        },
+        "rest": {
+          "advertise_mdns": {
+            "label": "Объявлять в сети",
+            "help": "Home Assistant обнаружит мост и предложит интеграцию."
+          },
+          "supervisor_pair": {
+            "label": "Сопряжение через Supervisor",
+            "help": "На Home Assistant OS интеграция получает токен без ручного копирования."
+          },
+          "advertise_host": {
+            "label": "Объявляемый адрес",
+            "help": "Адрес, по которому Home Assistant обращается к мосту. Задайте, если мост за обратным прокси или NAT; пусто — определяется сам."
+          },
+          "advertise_port": {
+            "label": "Объявляемый порт",
+            "help": "0 — объявлять веб-порт."
+          }
+        }
+      },
+      "HA_AREA_NAME_ASSIST_ENABLED": {
+        "label": "Комнаты из зон",
+        "help": "Предлагать названия комнат для колонок из зон Home Assistant."
+      },
+      "AUTH_ENABLED": {
+        "label": "Требовать вход",
+        "help": "Спрашивать пароль или учётную запись перед показом интерфейса.",
+        "disabledReason": "Сначала задайте пароль."
+      },
+      "SESSION_TIMEOUT_HOURS": {
+        "label": "Длительность сессии",
+        "help": "Сколько действует вход."
+      },
+      "BRUTE_FORCE_PROTECTION": {
+        "label": "Блокировать подбор пароля",
+        "help": "Временно блокировать вход после слишком многих неверных паролей."
+      },
+      "BRUTE_FORCE_MAX_ATTEMPTS": {
+        "label": "Допустимые ошибки",
+        "help": "Сколько неверных паролей за окно до блокировки."
+      },
+      "BRUTE_FORCE_WINDOW_MINUTES": {
+        "label": "Окно подсчёта",
+        "help": "Время, за которое считаются ошибки."
+      },
+      "BRUTE_FORCE_LOCKOUT_MINUTES": {
+        "label": "Длительность блокировки",
+        "help": "Сколько вход остаётся заблокированным."
+      },
+      "TRUSTED_PROXIES": {
+        "label": "Доверенные прокси",
+        "help": "По одному IP в строке. Только они могут сообщать мосту реальный адрес клиента."
+      },
+      "CHECK_UPDATES": {
+        "label": "Проверять обновления",
+        "help": "Искать новые версии в фоне."
+      },
+      "UPDATE_CHANNEL": {
+        "label": "Канал обновлений",
+        "help": "Stable для повседневного использования; кандидаты и беты приходят раньше и могут ломаться.",
+        "options": {
+          "stable": "Стабильный",
+          "rc": "Кандидат в релиз",
+          "beta": "Бета"
+        }
+      },
+      "AUTO_UPDATE": {
+        "label": "Ставить обновления автоматически",
+        "help": "Устанавливать новую версию выбранного канала, как только она найдена."
+      },
+      "STARTUP_BANNER_GRACE_SECONDS": {
+        "label": "Пауза после запуска",
+        "help": "Сколько ждать после запуска перед подсказками по настройке."
+      },
+      "RECOVERY_BANNER_GRACE_SECONDS": {
+        "label": "Пауза перед восстановлением",
+        "help": "Сколько ждать, прежде чем предлагать исправления для отвалившейся колонки."
+      },
+      "SENDSPIN_SOURCE_NODE": {
+        "label": "Узел захвата PipeWire",
+        "help": "Зафиксировать имя узла-источника PipeWire для захвата звука (пусто — автоматический выбор). Значение также задаётся переменной окружения SENDSPIN_SOURCE_NODE."
+      },
+      "SENDSPIN_PLAYOUT_DEBUG": {
+        "label": "Подробный лог движка вывода",
+        "help": "Записывать сводку движка вывода каждые 5 секунд вместо одной минуты. Применяется после перезапуска колонок; переопределяется SENDSPIN_PLAYOUT_DEBUG."
+      },
+      "SENDSPIN_AIR_DEBUG": {
+        "label": "Подробный лог окон датчика эфира",
+        "help": "Записывать телеметрию каждого измерительного окна датчика эфира SBC для диагностики. Применяется после перезапуска колонок; переопределяется SENDSPIN_AIR_DEBUG."
+      },
+      "PLAYOUT_RATE": {
+        "label": "Динамическое управление частотой",
+        "help": "Разрешить движку вывода динамически корректировать частоту ресемплинга вместо сдвига только позиции буфера. Применяется после перезапуска колонок; переопределяется PLAYOUT_RATE."
+      },
+      "SINK_RETRY_COUNT": {
+        "label": "Попытки поиска аудиовыхода",
+        "help": "Сколько раз опрашивать PulseAudio/PipeWire при ожидании Bluetooth-выхода после подключения (по умолчанию 5). Переопределяется переменной окружения SINK_RETRY_COUNT."
+      },
+      "HA_CORE_URL": {
+        "label": "Переопределение URL Home Assistant Core",
+        "help": "Явный URL Home Assistant Core для авторизации (пусто — автоопределение через Supervisor или http://homeassistant:8123). Переопределяется HA_CORE_URL."
+      },
+      "MCP_ENABLED": {
+        "label": "Встроенный MCP-сервер",
+        "help": "Экспериментально. Открыть эндпоинт Model Context Protocol (Streamable HTTP) по адресу /mcp для Home Assistant Assist и AI-агентов. По умолчанию выключено."
+      },
+      "MCP_HA_DISCOVERY_PROFILE": {
+        "label": "Профиль доступа MCP для Home Assistant",
+        "help": "Уровень прав, автоматически выдаваемый Home Assistant при обнаружении через Supervisor.",
+        "options": {
+          "read_only": "Только чтение (статус, логи, диагностика)",
+          "control": "Управление (+ громкость, переподключение, standby)",
+          "troubleshoot": "Диагностика и фиксы (+ безопасный белый список настроек)"
+        }
+      },
+      "AI_ENABLED": {
+        "label": "AI-помощник и AI-диагностика",
+        "help": "Экспериментально. Показывать кнопки «Спросить AI» в интерфейсе и включить AI-диагностику. По умолчанию выключено."
+      },
+      "AI_PROVIDER": {
+        "label": "Провайдер AI-помощника",
+        "help": "Какой бэкенд обслуживает встроенную панель AI-помощника.",
+        "options": {
+          "auto": "Автоматически (OpenAI-compatible эндпоинт, иначе Home Assistant AI, иначе экспорт промпта)",
+          "ha": "Home Assistant AI (conversation / AI Task)",
+          "openai_compatible": "OpenAI-compatible HTTP эндпоинт",
+          "prompt_only": "Только экспорт промпта (без запросов к LLM)"
+        }
+      },
+      "AI_BASE_URL": {
+        "label": "URL OpenAI-compatible эндпоинта",
+        "help": "Базовый URL (обычно оканчивается на /v1) для любого стандартного OpenAI-compatible HTTP API."
+      },
+      "AI_MODEL": {
+        "label": "Идентификатор модели",
+        "help": "Имя модели, передаваемое в запросах chat/completions."
+      },
+      "AI_API_KEY": {
+        "label": "API-ключ",
+        "help": "Необязательный Bearer-токен для OpenAI-compatible эндпоинта (оставьте пустым для локальных серверов без авторизации)."
+      },
+      "AI_REDACT_NETWORK": {
+        "label": "Маскировать MAC, IP и URL в контексте AI",
+        "help": "Заменять MAC-адреса, IP и URL хостов на плейсхолдеры перед отправкой телеметрии в AI (секретные ключи и токены скрываются всегда)."
+      },
+      "SENDSPIN_STRICT_SSRF": {
+        "label": "Строгая защита от SSRF",
+        "help": "Запретить исходящие запросы сервера к loopback и локальным сетям (RFC1918), кроме прокси HA Supervisor. Включайте только при доступе из недоверенных сетей; переопределяется SENDSPIN_STRICT_SSRF."
+      }
+    },
+    "sectionsNav": "Разделы",
+    "parts": {
+      "maConnection": {
+        "label": "Аккаунт Music Assistant",
+        "help": "Войдите, чтобы мост показывал группы и «сейчас играет» и управлял очередью.",
+        "change": "Войти заново",
+        "signIn": "Войти"
+      },
+      "sendspinTest": {
+        "label": "Соединение Sendspin",
+        "help": "Проверить, что мост достаёт до Music Assistant с указанными сервером и портом.",
+        "run": "Проверить",
+        "ok": "ОК",
+        "failed": "Ошибка"
+      },
+      "aiProviderTest": {
+        "label": "Проверка AI-эндпоинта",
+        "help": "Проверьте доступность OpenAI-compatible эндпоинта и наличие выбранной модели.",
+        "run": "Проверить AI-эндпоинт",
+        "ok": "ОК",
+        "failed": "Ошибка",
+        "okConnected": "Эндпоинт ответил.",
+        "okModels": "Эндпоинт ответил (найдено моделей: {count}).",
+        "okModelFound": "Эндпоинт ответил, указанная модель найдена (всего моделей: {count})."
+      },
+      "adapters": {
+        "label": "Адаптеры",
+        "help": "Дайте адаптерам понятные имена. Класс устройства — обход для колонок, которые не принимают незнакомые компьютеры; оставьте пустым, если не нужно.",
+        "name": "Имя",
+        "deviceClass": "Класс устройства",
+        "deviceClassHelp": "Шесть шестнадцатеричных цифр, например 0x00010c (ноутбук). Пусто — значение системы."
+      },
+      "ha": {
+        "publisher": "MQTT-публикатор",
+        "publisherHelp": "Публикует мост и колонки как сущности Home Assistant.",
+        "publisherBroker": "Подключён к {broker}.",
+        "mosquitto": "Дополнение Mosquitto",
+        "mosquittoMissing": "В Home Assistant ещё нет MQTT-брокера. Установите дополнение Mosquitto и укажите брокер auto.",
+        "install": "Установить",
+        "broker": "Брокер",
+        "brokerHelp": "Найдите брокер автоматически или проверьте адрес и учётные данные ниже до сохранения.",
+        "detect": "Найти",
+        "test": "Проверить",
+        "detected": "Брокер найден, поля заполнены.",
+        "notDetected": "Брокер не найден, укажите вручную.",
+        "testOk": "Брокер принял соединение ({ms} мс).",
+        "testFailed": "Брокер отклонил соединение.",
+        "component": "Интеграция Sendspin Bridge",
+        "componentSeen": "Последний контакт {when}.",
+        "componentMissing": "Установите интеграцию из HACS и добавьте её в Home Assistant.",
+        "installHacs": "Открыть в HACS",
+        "connected": "Подключено",
+        "mdns": "Объявление в сети",
+        "mdnsHelp": "Home Assistant находит мост по этому объявлению.",
+        "announced": "Объявлен",
+        "notAnnounced": "Не объявлен"
+      },
+      "areaMap": {
+        "label": "Комнаты по адаптерам",
+        "help": "Колонки на адаптере получают его комнату. ID зоны — последняя часть адреса зоны в Home Assistant (Настройки → Зоны).",
+        "areaId": "ID зоны",
+        "areaName": "Название комнаты",
+        "tokenLabel": "Токен доступа Home Assistant",
+        "tokenPlaceholder": "Вставьте временный токен доступа HA…",
+        "fetchAreas": "Загрузить зоны",
+        "applySuggestions": "Применить совпадения",
+        "lookupFailed": "Не удалось загрузить зоны из Home Assistant.",
+        "loadedCount": "Загружено зон из Home Assistant: {count}.",
+        "pickArea": "Выберите зону Home Assistant",
+        "chooseArea": "Выбрать зону…"
+      },
+      "password": {
+        "label": "Пароль",
+        "set": "Для входа в интерфейс задан пароль.",
+        "notSet": "Пароля ещё нет. Создайте его, прежде чем требовать вход.",
+        "change": "Сменить",
+        "create": "Создать",
+        "current": "Текущий пароль",
+        "new": "Новый пароль",
+        "confirm": "Повторите новый пароль",
+        "tooShort": "Не меньше 8 символов.",
+        "save": "Сохранить пароль",
+        "changed": "Пароль сохранён"
+      },
+      "tokens": {
+        "label": "API-токены",
+        "help": "Для интеграции Home Assistant и ваших скриптов: передавайте как Authorization: Bearer <токен>.",
+        "once": "Скопируйте токен сейчас. Повторно он не показывается.",
+        "copy": "Копировать",
+        "copied": "Токен скопирован",
+        "created": "создан {when}",
+        "lastUsed": "использован {when}",
+        "revoke": "Отозвать",
+        "revokeConfirm": "Отозвать токен? Всё, что им пользуется, перестанет работать.",
+        "newLabel": "Имя токена",
+        "create": "Создать токен"
+      },
+      "mcpConnect": {
+        "title": "Подключение AI-агентов",
+        "help": "Подключайте любые MCP-совместимые клиенты и AI-агенты к этому мосту по протоколу Streamable HTTP.",
+        "tokensHeading": "Активные MCP-токены",
+        "tokensHelp": "Меняйте профиль доступа или отзывайте токены, которые используют Home Assistant и внешние AI-агенты.",
+        "mcpProfile": "Профиль доступа MCP",
+        "profileUpdated": "Профиль MCP токена обновлён",
+        "mcpProfiles": {
+          "disabled": "Без доступа MCP",
+          "read_only": "Только чтение (10 инструментов)",
+          "control": "Управление (16 инструментов)",
+          "troubleshoot": "Диагностика и фиксы (17 инструментов)"
+        },
+        "saveFirst": "Сохраните настройки, чтобы активировать MCP-сервер и получить готовую конфигурацию подключения.",
+        "activeBadge": "Активен на /mcp",
+        "haAnnounced": "HA Discovery: анонсирован",
+        "haNotAnnounced": "HA Discovery: ожидание",
+        "tokensCount": "{count} MCP-токен | {count} MCP-токена | {count} MCP-токенов",
+        "connectBtn": "Подключить AI-агента",
+        "directUrlLabel": "Прямой URL MCP",
+        "urlCopied": "URL MCP скопирован",
+        "haDynamicPortHint": "В режиме аддона Home Assistant без фиксированного Web UI порта Supervisor назначил порт {port} для прямого доступа из LAN/Docker (URL панели HA Ingress внешние MCP-клиенты использовать не могут).",
+        "haDirectUrlHint": "Используйте прямой адрес моста в локальной сети или Docker — панель HA Ingress требует cookie браузера и не подходит внешним MCP-клиентам.",
+        "dialog": {
+          "title": "Подключение к MCP-серверу",
+          "formatLabel": "Сформировать конфиг или промпт",
+          "formats": {
+            "prompt": "Универсальный промпт",
+            "json": "JSON (mcpServers)",
+            "http": "Streamable HTTP"
+          },
+          "profileLabel": "Профиль доступа",
+          "profileShort": {
+            "read_only": "Только чтение",
+            "control": "Управление",
+            "troubleshoot": "Диагностика"
+          },
+          "profileDesc": {
+            "read_only": "Статус, телеметрия колонок, логи, таймлайн восстановления и безопасные проверки.",
+            "control": "Чтение + громкость, mute, standby, переподключение и включение колонок.",
+            "troubleshoot": "Полное управление + применение настроек из безопасного белого списка."
+          },
+          "urlLabel": "URL эндпоинта MCP",
+          "tokenNameLabel": "Имя токена",
+          "tokenValueLabel": "Bearer-токен",
+          "tokenPlaceholder": "Нажмите «Создать токен» или вставьте существующий",
+          "showToken": "Показать токен",
+          "hideToken": "Скрыть токен",
+          "tokenCopied": "Bearer-токен скопирован",
+          "createToken": "Создать токен",
+          "regenerateToken": "Новый токен",
+          "tokenReady": "Токен создан — скопируйте его или выберите нужный формат ниже",
+          "copyBtn": "Копировать",
+          "copiedBtn": "Скопировано",
+          "copied": "Конфигурация MCP скопирована",
+          "copyFallback": "Буфер обмена недоступен; выделите и скопируйте текст вручную.",
+          "testBtn": "Проверить подключение",
+          "testSuccess": "Подключение работает — доступно инструментов: {count}.",
+          "testFailed": "Ошибка проверки: {detail}"
+        }
+      },
+      "updates": {
+        "label": "Версия {version}",
+        "available": "Доступна версия {version}.",
+        "upToDate": "Новее версии на этом канале нет.",
+        "check": "Проверить",
+        "install": "Обновить"
+      },
+      "backup": {
+        "export": "Экспорт",
+        "exportHelp": "Скачать конфигурацию без паролей и токенов.",
+        "download": "Скачать",
+        "import": "Импорт",
+        "importHelp": "Заменить конфигурацию ранее экспортированным файлом. Секреты, уже сохранённые на мосту, остаются.",
+        "choose": "Выбрать файл",
+        "imported": "Конфигурация импортирована",
+        "confirmTitle": "Заменить конфигурацию?",
+        "confirmLabel": "Заменить",
+        "raw": "Правка в JSON",
+        "rawHelp": "Для ключей, которых нет на экране. Изменения сохраняются кнопкой «Сохранить».",
+        "edit": "Изменить",
+        "apply": "Применить"
+      },
+      "latency": {
+        "label": "Готовые значения буфера",
+        "recommended": "рекомендуется"
+      },
+      "maPairing": {
+        "label": "Сопряжение с Music Assistant",
+        "help": "Music Assistant должен доверять этому мосту, прежде чем сможет воспроизводить звук источника.",
+        "whereToEnter": "В Music Assistant: Настройки → Плееры → этот мост → Настроить → Статический код сопряжения.",
+        "routing": "Воспроизведение и маршрутизация остаются в Music Assistant; мост только захватывает звук.",
+        "notPaired": "Пока не сопряжено. Откройте окно сопряжения и введите код в Music Assistant."
+      },
+      "sourceMode": {
+        "label": "Источник звука",
+        "help": "Захватывать Bluetooth-звук сопряжённого устройства и отдавать его Music Assistant. По умолчанию выключено; включение сразу запускает источник.",
+        "off": "Источник выключен. Включите его, чтобы начать захват выбранного входа.",
+        "failed": "Не удалось запустить источник. Проверьте Music Assistant и аудиосервер хоста и попробуйте снова.",
+        "confirmTitle": "Выключить режим источника?",
+        "confirmBody": "Активный вход будет освобождён, захват остановится. Проигрыватели вернутся в список колонок.",
+        "confirmDisable": "Выключить режим источника"
+      },
+      "sourceTarget": {
+        "label": "Играть источник на",
+        "help": "Выберите плеер или группу Music Assistant. «Выбрать в Music Assistant» оставляет маршрутизацию в MA; выбранная очередь запускает источник там автоматически.",
+        "default": "Выбрать в Music Assistant",
+        "groups": "Группы",
+        "players": "Плееры",
+        "unavailable": "недоступно",
+        "apiUnavailable": "Добавьте API-токен Music Assistant, чтобы выбирать цель здесь. Пока выбирайте источник в Music Assistant.",
+        "apiUnavailableAction": "Настройки Music Assistant",
+        "loading": "Загрузка плееров Music Assistant…",
+        "loadFailed": "Не удалось загрузить плееры Music Assistant.",
+        "saveFailed": "Не удалось сохранить цель.",
+        "playFailed": "Не удалось запустить источник на выбранной цели.",
+        "note": "Источник запускается на этом плеере или группе, когда устройство начинает передавать звук. Если хотите маршрутизировать его в Music Assistant — оставьте выбор там.",
+        "unsupported": "не поддерживается",
+        "unsupportedSelected": "Этот плеер не принимает живые источники. Выберите другой плеер или группу."
+      },
+      "guidancePrefs": {
+        "showOnboarding": {
+          "label": "Показывать чек-лист настройки",
+          "help": "Показывает шаги первоначальной настройки на странице устройств до завершения или скрытия."
+        },
+        "showRecovery": {
+          "label": "Показывать уведомления о внимании и восстановлении",
+          "help": "Показывает баннеры подсказок моста, когда требуется внимание."
+        },
+        "reset": {
+          "label": "Скрытые уведомления",
+          "help": "Вернуть уведомления и чек-лист, скрытые в этом браузере.",
+          "action": "Вернуть скрытые уведомления",
+          "actionWithCount": "Вернуть скрытые ({count})"
+        }
+      }
+    },
+    "leaveConfirm": "Есть несохранённые настройки. Уйти?",
+    "device": {
+      "name": {
+        "label": "Имя",
+        "help": "Так плеер называется в Music Assistant."
+      },
+      "backend": {
+        "adapter": {
+          "label": "Bluetooth-адаптер",
+          "help": "Адаптер, через который подключается колонка. «Автоматически» — адаптер по умолчанию."
+        },
+        "sink": {
+          "label": "Аудиовыход",
+          "help": "Звуковой выход этого компьютера, на который играет плеер. Выходы, занятые другими плеерами, не предлагаются."
+        }
+      },
+      "room_name": {
+        "label": "Комната",
+        "help": "Показывается у плеера и передаётся в Home Assistant."
+      },
+      "room_id": {
+        "label": "ID зоны Home Assistant",
+        "help": "Привязывает колонку к зоне в Home Assistant."
+      },
+      "volume_controller": {
+        "label": "Регулировка громкости",
+        "help": "PulseAudio меняет системную громкость колонки; Sendspin масштабирует сам аудиопоток.",
+        "options": {
+          "pa": "PulseAudio",
+          "sendspin": "Поток Sendspin"
+        }
+      },
+      "listen_port": {
+        "label": "Порт плеера",
+        "help": "Порт, к которому Music Assistant подключается для этой колонки. Пусто — выбирается сам."
+      },
+      "idle_mode": {
+        "label": "В простое",
+        "help": "Что мост делает, пока ничего не играет.",
+        "options": {
+          "default": "Оставаться на связи",
+          "power_save": "Энергосбережение",
+          "auto_disconnect": "Отключаться",
+          "keep_alive": "Не давать колонке уснуть"
+        }
+      },
+      "power_save_delay_minutes": {
+        "label": "Энергосбережение через",
+        "help": "Включать энергосбережение после стольких минут тишины."
+      },
+      "idle_disconnect_minutes": {
+        "label": "Отключить через",
+        "help": "Отключать Bluetooth после стольких минут тишины. 0 — никогда."
+      },
+      "start_in_standby": {
+        "label": "Запускать в ожидании",
+        "help": "Не подключать Bluetooth при старте моста — подключать колонку только когда Music Assistant начнёт воспроизведение."
+      },
+      "keep_alive_method": {
+        "label": "Сигнал «не спать»",
+        "help": "Неслышимый тон 2 Гц подходит большинству колонок; тишина — тем немногим, что реагируют на тон.",
+        "options": {
+          "infrasound": "Неслышимый тон",
+          "silence": "Тишина",
+          "none": "Ничего"
+        }
+      },
+      "keepalive_interval": {
+        "label": "Интервал сигнала",
+        "help": "Время между импульсами «не спать»."
+      },
+      "static_delay_ms": {
+        "label": "Компенсация задержки колонки",
+        "help": "Насколько эта колонка опаздывает со звуком. Мост отправляет звук настолько раньше, чтобы она не отставала от группы."
+      },
+      "min_buffer_ms": {
+        "label": "Минимальный буфер",
+        "help": "Сколько звука колонка держит в очереди при воспроизведении."
+      },
+      "required_lead_time_ms": {
+        "label": "Время на старт",
+        "help": "Сколько времени колонке нужно до первого звука."
+      },
+      "allow_call_mode": {
+        "label": "Разрешить профиль гарнитуры (звонки)",
+        "help": "Выключено — колонка остаётся на A2DP для музыки, и мост переключает карту назад, если хост восстановил профиль гарнитуры. Включено — другие приложения могут использовать микрофон колонки для звонков; пока этот профиль активен, звук идёт 8 кГц моно."
+      },
+      "warm_hold_seconds": {
+        "label": "Удержание выхода после паузы",
+        "help": "Сколько секунд держать аудиовыход открытым после остановки потока для быстрого старта следующего трека или свипа."
+      },
+      "prefer_sbc": {
+        "label": "Предпочитать кодек SBC",
+        "help": "Принудительно использовать SBC вместо AAC или aptX для этой колонки (после перезапуска плеера). Полезно при заиканиях или для датчика эфира SBC."
+      },
+      "preferred_format": {
+        "label": "Предпочитаемый формат Sendspin",
+        "help": "Необязательный формат, объявляемый в Music Assistant (например, flac:44100:16:2 или pcm:48000:16:2). Пусто — значение по умолчанию."
+      },
+      "listen_host": {
+        "label": "Переопределение IP-адреса",
+        "help": "Явный IP-адрес, объявляемый для Sendspin-прослушивателя на хостах с несколькими интерфейсами. Пусто — автоопределение."
+      }
+    },
+    "deviceGroups": {
+      "speaker": "Колонка",
+      "idle": "Поведение в простое",
+      "sync": "Синхронизация"
+    },
+    "leave": "Уйти без сохранения",
+    "search": "Поиск по настройкам",
+    "nothingFound": "Ничего не найдено по запросу «{q}».",
+    "changed": "Изменено",
+    "loadFailed": "Не удалось загрузить настройки.",
+    "retry": "Повторить",
+    "autosave": {
+      "saved": "Сохранено",
+      "failed": "Не сохранено: {reason}",
+      "hint": "Изменения сохраняются автоматически.",
+      "saving": "Сохранение…"
+    },
+    "appliesAfterRestart": "Часть настроек здесь применяется после перезапуска; после сохранения мост предложит его.",
+    "experimental": "Экспериментально",
+    "timezone": {
+      "preview": "Местное время: {time}",
+      "invalid": "Неизвестный часовой пояс IANA"
+    }
+  },
+  "timing": {
+    "suggestion": "Рекомендуемая компенсация задержки: {value} мс",
+    "applySuggestion": "Применить",
+    "history": {
+      "title": "Недавние тайминги",
+      "syncError": "Ошибка синхронизации {ms} мс",
+      "empty": "Пока нет замеров; они появляются во время воспроизведения.",
+      "buffer": "Буфер",
+      "error": "Ошибка синхронизации"
+    },
+    "playout": {
+      "title": "Воспроизведение",
+      "yes": "Да",
+      "no": "Нет",
+      "settling": "стабилизация, не более {s} с",
+      "fallback": "Синхронизация воспроизведения вернулась к обычному выходу: {reason}",
+      "unknownReason": "причина неизвестна",
+      "rows": {
+        "error": "Ошибка",
+        "p95": "Ошибка p95",
+        "slope": "Дрейф ошибки",
+        "corrections": "Коррекции",
+        "jumps": "Скачки",
+        "underruns": "Опустошения буфера",
+        "paLatency": "Задержка PulseAudio",
+        "hostLatency": "Задержка хоста",
+        "sinkRate": "Частота выхода",
+        "clockSlew": "Уход часов",
+        "warm": "Прогрет",
+        "warmHold": "Тёплое удержание",
+        "measurementMode": "Режим замеров"
+      }
+    },
+    "air": {
+      "title": "Датчик эфира",
+      "chip": "эфир: {state}, H {h} мс",
+      "chipNoH": "эфир: {state}",
+      "states": {
+        "off": "Выключен",
+        "unavailable": "Недоступен",
+        "unsupported_codec": "Кодек не поддерживается",
+        "unsupported_input": "Формат не поддерживается",
+        "no_signal": "Нет сигнала",
+        "acquiring": "Захват",
+        "locked": "Захвачен",
+        "holding": "Удерживается",
+        "no_lock": "Захват потерян"
+      },
+      "rows": {
+        "state": "Состояние",
+        "host": "Смещение на хосте",
+        "confidence": "Уверенность",
+        "psr": "Отношение пиков (PSR)",
+        "lock": "Последнее подтверждение"
+      },
+      "agoSeconds": "{s} с назад",
+      "reasons": {
+        "needs_measure": "Нужна синхронизация воспроизведения в режиме measure или loop.",
+        "not_bluetooth": "Поддерживаются только Bluetooth-колонки.",
+        "cpu_budget": "Остановлен: датчик занимал слишком много процессорного времени.",
+        "internal_error": "Остановлен из-за внутренней ошибки; запустится со следующим потоком.",
+        "playout_fallback": "Синхронизация воспроизведения откатилась на обычный вывод.",
+        "unsupported_input": "Формат звука не поддерживается (44,1 и 48 кГц, от 16 до 32 бит).",
+        "no_cap_net_raw": "Монитор Bluetooth недоступен (нужен CAP_NET_RAW).",
+        "unsupported_platform": "В этой системе нет монитора Bluetooth HCI (только Linux).",
+        "monitor_error": "Монитор Bluetooth дал сбой.",
+        "sbc_params": "Параметры SBC-потока не поддерживаются.",
+        "sbc_fragmented": "Колонка делит SBC-кадры на несколько пакетов.",
+        "codec": "Колонка использует {codec}; поддерживается только SBC.",
+        "unknown": "Причина: {reason}"
+      },
+      "correction": {
+        "bias": "Смещение эфира {value} мс",
+        "corrections": "Коррекций по эфиру: {n}",
+        "state": "Смещение по эфиру: {state}",
+        "states": {
+          "none": "нет",
+          "seeded": "предзагружено",
+          "seeding": "определение",
+          "active": "активно",
+          "held": "удержание"
+        }
+      }
+    },
+    "details": "Технические подробности",
+    "maSync": {
+      "label": "Калибровка синхронизации группы",
+      "help": "Акустическая калибровка задержки и коррекция комнаты выполняются в Music Assistant (Настройки -> Sendspin Sync).",
+      "open": "Открыть калибровку в MA"
+    },
+    "calibrationActive": "Идёт калибровка Music Assistant или коррекция комнаты — автоматическая пересинхронизация временно отключена, ручное изменение задержки заблокировано.",
+    "calibrationSilentHint": "Сейчас звук колонки отключён или громкость равна 0%. Включите звук перед запуском калибровки в Music Assistant.",
+    "delayProfiles": {
+      "title": "Сохранённые профили путей Bluetooth",
+      "clear": "Сбросить профили",
+      "cleared": "Сохранённые профили Bluetooth сброшены"
+    },
+    "liveTuner": {
+      "title": "Плавная регулировка на слух (±250 мс)",
+      "sliderLabel": "Точный ползунок компенсации задержки",
+      "revert": "Откатить ({ms} мс)",
+      "directionHint": "Звучит позже группы → вправо (+), раньше → влево (−).",
+      "playMusicHint": "Запустите ритмичный трек в группе Music Assistant, чтобы отрегулировать задержку на слух."
+    },
+    "readiness": {
+      "label": "Готовность Bluetooth-пути к калибровке",
+      "status": {
+        "success": "Готово",
+        "warning": "Есть предупреждения",
+        "error": "Не готово"
+      },
+      "prewarm": {
+        "idle": "Ожидание",
+        "warming": "Прогрев A2DP…",
+        "ready": "A2DP прогрет",
+        "failed": "Сбой прогрева"
+      },
+      "issues": {
+        "disconnected": "Bluetooth-колонка отключена.",
+        "standby": "Bluetooth-колонка в режиме ожидания.",
+        "no_sink": "Bluetooth-выход аудио ещё не готов.",
+        "silent": "Звук выключен или громкость 0% — поднимите громкость перед калибровкой.",
+        "warming": "Идёт прогрев A2DP-тракта — подождите пару секунд перед запуском замера.",
+        "settling": "Движок воспроизведения ещё стабилизируется.",
+        "weak_signal": "Слабый сигнал Bluetooth ({dbm} дБм) может давать джиттер при замере.",
+        "unstable_stream": "Недавно были опустошения буфера или пересинхронизации — при сбое замера повторите попытку."
+      }
+    }
+  },
+  "system": {
+    "bridge": "Мост",
+    "uptime": "Время работы",
+    "memory": "Память",
+    "platform": "Платформа",
+    "python": "Python",
+    "audio": "Аудиосервер",
+    "bluez": "BlueZ",
+    "downloads": "Выгрузки",
+    "downloadAction": "Скачать",
+    "download": {
+      "report": {
+        "label": "Отчёт диагностики",
+        "help": "Всё, что нужно для отчёта об ошибке, без секретов."
+      },
+      "logs": {
+        "label": "Журнал службы",
+        "help": "Журнал моста в виде текста."
+      },
+      "timeline": {
+        "label": "Хронология восстановления",
+        "help": "События запуска и устройств в CSV."
+      },
+      "config": {
+        "label": "Конфигурация",
+        "help": "Без паролей и токенов."
+      }
+    },
+    "players": "Процессы плееров",
+    "noPlayers": "Процессы плееров не запущены.",
+    "player": "Плеер",
+    "restarts": "Перезапуски",
+    "state": "Состояние",
+    "running": "Работает",
+    "reconnecting": "Переподключается",
+    "stopped": "Остановлен",
+    "hooks": {
+      "title": "Вебхуки",
+      "help": "Мост отправляет события устройств и моста POST-запросом на эти адреса. Они действуют до перезапуска моста.",
+      "allEvents": "все события",
+      "counts": "доставлено {ok}, ошибок {failed}",
+      "remove": "Удалить",
+      "url": "Адрес",
+      "categories": "Категории (необязательно)",
+      "add": "Добавить"
+    }
+  },
+  "guidance": {
+    "title": "Что требует внимания",
+    "done": "Выполнено: {action}",
+    "dismiss": "Скрыть уведомление"
+  },
+  "nav": {
+    "home": "Устройства",
+    "homeShort": "Устройства",
+    "groups": "Группы",
+    "groupsShort": "Группы",
+    "settings": "Настройки",
+    "settingsShort": "Настройки",
+    "diagnostics": "Диагностика",
+    "diagnosticsShort": "Состояние",
+    "hardware": "Оборудование",
+    "hardwareShort": "Железо"
+  },
+  "home": {
+    "connected": "Bluetooth-соединение: {n} из {total}",
+    "playing": "Играют: {n}",
+    "source": {},
+    "checklist": {
+      "title": "Первые шаги",
+      "progress": "Готово {done} из {total}",
+      "speaker": "Добавьте первую колонку",
+      "speakerAction": "Добавить колонку",
+      "ma": "Войдите в Music Assistant",
+      "maAction": "Открыть настройки",
+      "dismiss": "Скрыть первые шаги"
+    }
+  },
+  "groups": {
+    "via": "Music Assistant: {url}",
+    "connectFirst": "Подключите мост к Music Assistant, чтобы видеть его группы и управлять ими.",
+    "refresh": "Обновить"
+  },
+  "addSpeaker": {
+    "title": "Добавить устройство",
+    "findHelp": "Переведите колонку в режим сопряжения. Колонки рядом появятся ниже.",
+    "scan": "Искать",
+    "scanAgain": "Искать снова",
+    "scanHint": "Переведите колонку в режим сопряжения и нажмите «Искать».",
+    "looking": "Ищу колонки…",
+    "add": "Добавить",
+    "signal": {
+      "success": "Сильный",
+      "warning": "Средний",
+      "error": "Слабый",
+      "neutral": "—"
+    },
+    "trouble": "Колонка не находится или не сопрягается?",
+    "alreadyPaired": "Выбрать уже сопряжённую колонку",
+    "backToScan": "Назад к поиску",
+    "paired": "Сопряжено. Дайте колонке имя и комнату.",
+    "roomHint": "Необязательно. Показывается у плеера и передаётся в Home Assistant.",
+    "addToBridge": "Добавить в мост",
+    "addedTitle": "{name} добавлена в мост.",
+    "testHelp": "Проиграйте короткий щелчок, чтобы проверить, что колонку слышно.",
+    "waiting": "Подключаю звук колонки — это занимает несколько секунд.",
+    "testSound": "Тестовый звук",
+    "done": "Готово",
+    "tabs": {
+      "bluetooth": "Колонка",
+      "audio": "Аудиовыход",
+      "source": "Источник звука"
+    },
+    "audio": {
+      "intro": "Играть на аудиовыход этого компьютера: USB-ЦАП, звуковую карту или HDMI.",
+      "none": "Аудиовыходы не найдены.",
+      "refresh": "Обновить",
+      "inUse": "Уже занят другим плеером",
+      "named": "Выберите имя и комнату для этого выхода.",
+      "looking": "Ищем аудиовыходы…",
+      "taken": "Этот выход уже занят другим плеером."
+    },
+    "pairing": "Сопряжение с {name}…",
+    "errorNext": "Убедитесь, что колонка в режиме сопряжения и рядом с адаптером, и попробуйте снова.",
+    "source": {
+      "help": "Выберите локальный аудиовход или сопрягите Bluetooth-устройство. Это работает даже без сопряжения с Music Assistant.",
+      "bluetooth": "Bluetooth-источник",
+      "local": "Локальный вход",
+      "maHint": "Music Assistant ещё не сопряжён; источник можно добавить сейчас, а MA сопрячь позже.",
+      "pairing": "Окно сопряжения открыто: {time}",
+      "pairingHint": "На телефоне, планшете или ноутбуке выберите мост в настройках Bluetooth и разрешите передачу медиа.",
+      "stopPairing": "Остановить сопряжение",
+      "pair": "Сопрячь устройство",
+      "pairHint": "Мост будет видимым для сопряжения две минуты.",
+      "noBluetooth": "Пока нет сопряжённого Bluetooth-источника.",
+      "showMonitors": "Показывать системные источники",
+      "refresh": "Обновить",
+      "captureUnavailable": "Захват звука на этом хосте недоступен ({kind}); сопряжение работает, локальные входы добавить нельзя.",
+      "choose": "Выбрать",
+      "noLocal": "Локальные аудиовходы не найдены.",
+      "node": "Аудиовход",
+      "nodeHint": "Имя source в PulseAudio или node.name в PipeWire. Выберите найденный вход или введите вручную.",
+      "name": "Имя",
+      "add": "Добавить вход",
+      "manualHint": "Вход сохраняется, но не включается: запускайте захват переключателем source в настройках.",
+      "added": "{name} добавлен.",
+      "localFailed": "Не удалось загрузить локальные аудиовходы.",
+      "pairFailed": "Не удалось открыть окно сопряжения.",
+      "addFailed": "Не удалось добавить этот аудиовход."
+    }
+  },
+  "connection": {
+    "lost": "Связь с мостом потеряна — переподключаюсь. Данные на экране могут быть устаревшими.",
+    "reload": "Перезагрузить"
+  },
+  "shortcuts": {
+    "title": "Горячие клавиши",
+    "places": "Перейти: Колонки, Группы, Настройки, Диагностика, Оборудование",
+    "add": "Добавить колонку",
+    "search": "Поиск на странице",
+    "help": "Показать этот список",
+    "close": "Закрыть диалог или меню"
+  },
+  "speaker": {
+    "retryA2dp": "Повторить A2DP",
+    "groups": {
+      "connection": "Связь",
+      "bridge": "В мосте"
+    },
+    "reconnect": "Переподключить",
+    "standby": "Перевести в режим ожидания",
+    "wake": "Разбудить",
+    "claim": "Использовать этот мост как источник",
+    "handOver": "Освободить колонку",
+    "takeBack": "Вернуть колонку",
+    "disable": "Выключить",
+    "enable": "Включить",
+    "remove": "Удалить колонку",
+    "removeTitle": "Удалить {name}?",
+    "removeMessage": "Её плеер пропадёт из Music Assistant, а Bluetooth-сопряжение будет снято. Чтобы пользоваться ею снова, добавьте её как новую колонку.",
+    "settings": "Настройки",
+    "repairTitle": "Подключить {name} заново?"
+  },
+  "server": {
+    "action": {
+      "apply_latency_recommended": {
+        "label": "Применить задержку {value} мс"
+      },
+      "edit_ma_server": {
+        "label": "Изменить сервер Music Assistant"
+      },
+      "enable_device": {
+        "label": "Включить | Включить {count} колонки | Включить {count} колонок"
+      },
+      "open_adapter_settings": {
+        "label": "Открыть настройки адаптеров"
+      },
+      "open_audio_diagnostics": {
+        "label": "Открыть диагностику"
+      },
+      "open_bluetooth_settings": {
+        "label": "Открыть настройки Bluetooth"
+      },
+      "open_config": {
+        "label": "Открыть настройки"
+      },
+      "open_devices_settings": {
+        "label": "Открыть настройки колонок"
+      },
+      "open_diagnostics": {
+        "label": "Открыть диагностику"
+      },
+      "open_ma_settings": {
+        "label": "Открыть настройки Music Assistant"
+      },
+      "open_output_diagnostics": {
+        "label": "Открыть диагностику"
+      },
+      "open_player_settings": {
+        "label": "Открыть настройки плеера"
+      },
+      "open_runtime_diagnostics": {
+        "label": "Открыть диагностику"
+      },
+      "prefer_sbc_codec": {
+        "label": "Предпочитать кодек SBC"
+      },
+      "recheck_outputs": {
+        "label": "Перепроверить аудиовыходы"
+      },
+      "reclaim_bluetooth": {
+        "label": "Вернуть колонку | Вернуть {count} колонки | Вернуть {count} колонок"
+      },
+      "reconnect_device": {
+        "label": "Переподключить колонку | Переподключить {count} колонки | Переподключить {count} колонок"
+      },
+      "release_bluetooth": {
+        "label": "Освободить колонку"
+      },
+      "repair_speaker": {
+        "label": "Сопрячь колонку заново"
+      },
+      "rerun_checks": {
+        "label": "Запустить проверки снова"
+      },
+      "rerun_preflight": {
+        "label": "Повторить проверку хоста"
+      },
+      "retry_ma_discovery": {
+        "label": "Найти Music Assistant снова"
+      },
+      "revalidate_ma_link": {
+        "label": "Проверить связь с Music Assistant снова"
+      },
+      "review_buffer_settings": {
+        "label": "Проверить настройки буфера"
+      },
+      "review_diagnostics": {
+        "label": "Посмотреть диагностику"
+      },
+      "review_latency_settings": {
+        "label": "Проверить настройки задержки"
+      },
+      "review_pulse_latency": {
+        "label": "Проверить звуковую задержку"
+      },
+      "scan_devices": {
+        "label": "Искать колонки"
+      },
+      "start_pairing": {
+        "label": "Начать сопряжение"
+      },
+      "test_ma_connection": {
+        "label": "Проверить подключение к Music Assistant"
+      },
+      "tune_latency_compensation": {
+        "label": "Настроить компенсацию задержки"
+      },
+      "unmute_speaker": {
+        "label": "Включить звук колонки"
+      }
+    },
+    "blocked": {
+      "daemon_disconnected": {
+        "message": "Аудиоканал с Music Assistant не подключён."
+      },
+      "ma_disconnected": {
+        "message": "Мост не подключён к API Music Assistant."
+      },
+      "ma_queue_unknown": {
+        "message": "У Music Assistant пока нет очереди для этой колонки."
+      },
+      "ma_reconnecting": {
+        "message": "Music Assistant переподключается."
+      },
+      "no_sink": {
+        "message": "Аудиовыход не настроен."
+      },
+      "not_paired": {
+        "message": "Колонка больше не сопряжена. Включите на ней режим сопряжения и сопрягите заново."
+      },
+      "reconnecting": {
+        "message": "Переподключение уже идёт."
+      },
+      "released": {
+        "message": "Bluetooth освобождён от моста. Сначала верните колонку."
+      },
+      "stopping": {
+        "message": "Плеер останавливается."
+      }
+    },
+    "cause": {
+      "air_not_effective": {
+        "text": "Датчик эфира для этой колонки не работает (нужна Bluetooth-колонка)."
+      },
+      "air_not_locked": {
+        "text": "Датчик эфира ещё ни разу не захватил поток этой колонки с момента запуска."
+      },
+      "air_unavailable": {
+        "text": "Датчик эфира не может работать для этой колонки (см. его состояние)."
+      },
+      "cpu_budget": {
+        "text": "Чтение монитора Bluetooth превысило лимит процессора, поэтому датчик эфира выключен до перезапуска моста."
+      },
+      "internal_error": {
+        "text": "В датчике эфира произошла внутренняя ошибка, и он выключился (подробности в журнале)."
+      },
+      "module_suspend_on_idle": {
+        "text": "В PulseAudio загружен module-suspend-on-idle, который отключает простаивающие выходы."
+      },
+      "monitor_error": {
+        "text": "Сокет монитора Bluetooth отказал; мост продолжает попытки."
+      },
+      "no_cap_net_raw": {
+        "text": "Мост не может открыть сокет монитора Bluetooth: ему нужна привилегия NET_RAW (добавьте NET_RAW в cap_add контейнера)."
+      },
+      "observed_suspend": {
+        "text": "Хост отключил аудиовыход этой колонки, пока она была подключена и простаивала."
+      },
+      "playout_fallback": {
+        "text": "Движок воспроизведения вернулся к прежнему плееру, поэтому сравнивать не с чем."
+      },
+      "sink_ambiguous": {
+        "text": "Ему соответствует несколько одинаковых выходов, и их нельзя различить."
+      },
+      "sink_in_use": {
+        "text": "На него уже играет другой плеер."
+      },
+      "sink_unplugged": {
+        "text": "Он отключён или переименован."
+      },
+      "unknown_suspend": {
+        "text": "Хост отключил аудиовыход этой колонки."
+      },
+      "unsupported_input": {
+        "text": "Формат звука потока не поддерживается (датчику эфира нужно 44,1 или 48 кГц)."
+      },
+      "unsupported_platform": {
+        "text": "В этой системе нет сокета монитора Bluetooth (только Linux)."
+      },
+      "wireplumber_suspend_timeout": {
+        "text": "WirePlumber отключает простаивающие Bluetooth-узлы (session.suspend-timeout-seconds)."
+      }
+    },
+    "event": {
+      "audio-stream-stalled": {
+        "summary": "Воспроизведение идёт, но звукового потока нет",
+        "title": "Звук прервался"
+      },
+      "audio-streaming": {
+        "summary": "Звуковой поток стал активным",
+        "title": "Звук идёт"
+      },
+      "bluetooth-connected": {
+        "summary": "Bluetooth-колонка подключена",
+        "title": "Колонка подключена"
+      },
+      "bluetooth-disconnected": {
+        "summary": "Bluetooth-колонка отключена",
+        "title": "Колонка отключена"
+      },
+      "bluetooth-reconnect-failed": {
+        "summary": "Не удалось переподключить Bluetooth",
+        "title": "Переподключение не удалось"
+      },
+      "bluetooth-reconnected": {
+        "summary": "Bluetooth переподключён",
+        "title": "Колонка переподключена"
+      },
+      "bluetooth-standby-entered": {
+        "summary": "Колонка перешла в режим ожидания после {idle_minutes} мин тишины",
+        "title": "Режим ожидания"
+      },
+      "bluetooth-standby-exited": {
+        "summary": "Колонка выходит из режима ожидания",
+        "title": "Пробуждение"
+      },
+      "bt-management-disabled": {
+        "summary": "Мост освободил Bluetooth этой колонки",
+        "title": "Bluetooth освобождён"
+      },
+      "bt-management-reclaimed": {
+        "summary": "Колонка переподключилась сама, и мост вернул себе её Bluetooth",
+        "title": "Bluetooth возвращён"
+      },
+      "daemon-connected": {
+        "summary": "Плеер подключился к Music Assistant",
+        "title": "Аудиоканал установлен"
+      },
+      "daemon-disconnected": {
+        "summary": "Плеер отключился от Music Assistant",
+        "title": "Аудиоканал потерян"
+      },
+      "health-bluetooth_disconnected": {
+        "summary": "Bluetooth-колонка отключена",
+        "title": "Отключена"
+      },
+      "health-a2dp_unavailable": {
+        "summary": "Хост зарегистрировал только HFP/call-профиль; музыка не заиграет, пока A2DP не вернётся.",
+        "title": "A2DP недоступен"
+      },
+      "health-daemon_disconnected": {
+        "summary": "Плеер Sendspin не подключён",
+        "title": "Аудиоканал потерян"
+      },
+      "health-error": {
+        "summary": "{error}",
+        "title": "Ошибка"
+      },
+      "health-foreign_server": {
+        "summary": "Подключён к Music Assistant на {host} {name}, а не к Music Assistant этого моста",
+        "title": "Другой Music Assistant"
+      },
+      "health-idle": {
+        "summary": "Простой",
+        "title": "Простой"
+      },
+      "health-ma_reconnecting": {
+        "summary": "Связь с Music Assistant обновляется",
+        "title": "Обновление связи с Music Assistant"
+      },
+      "health-output_missing": {
+        "summary": "Аудиовыход не найден",
+        "title": "Аудиовыход не найден"
+      },
+      "health-playback_without_audio": {
+        "summary": "Воспроизведение идёт, но звукового потока нет",
+        "title": "Звук прервался"
+      },
+      "health-reconnecting": {
+        "summary": "Идёт переподключение Bluetooth",
+        "title": "Переподключение"
+      },
+      "health-released": {
+        "summary": "Bluetooth освобождён от моста",
+        "title": "Освобождена"
+      },
+      "health-resyncing": {
+        "summary": "Идёт пересинхронизация звука",
+        "title": "Пересинхронизация"
+      },
+      "health-sink_muted": {
+        "summary": "Звук аудиовыхода выключен в системе",
+        "title": "Звук аудиовыхода выключен"
+      },
+      "health-stopping": {
+        "summary": "Плеер останавливается",
+        "title": "Остановка"
+      },
+      "ma-monitor-stale": {
+        "summary": "Связь с Music Assistant прервалась: {error}",
+        "title": "Связь с Music Assistant потеряна"
+      },
+      "ma-server-refused": {
+        "summary": "Music Assistant на {host} отклонён: этот мост принадлежит {owner}",
+        "title": "Music Assistant отклонён"
+      },
+      "playback-started": {
+        "summary": "Воспроизведение началось",
+        "title": "Воспроизведение началось"
+      },
+      "playback-stopped": {
+        "summary": "Воспроизведение остановлено",
+        "title": "Воспроизведение остановлено"
+      },
+      "reanchoring": {
+        "summary": "Идёт пересинхронизация потока",
+        "title": "Пересинхронизация"
+      },
+      "reconnecting": {
+        "summary": "Идёт переподключение Bluetooth",
+        "title": "Переподключение"
+      },
+      "runtime-error-cleared": {
+        "summary": "Ошибка устранена",
+        "title": "Ошибка устранена"
+      },
+      "runtime-error": {
+        "summary": "{error}",
+        "title": "Ошибка"
+      },
+      "sink-lost": {
+        "summary": "Аудиовыход отключён; плеер ждёт на запасном выходе",
+        "title": "Аудиовыход пропал"
+      },
+      "sink-muted": {
+        "summary": "Звук аудиовыхода выключен в системе",
+        "title": "Звук аудиовыхода выключен"
+      },
+      "sink-rematched": {
+        "summary": "Аудиовыход найден под новым именем: {sink}",
+        "title": "Аудиовыход переименован"
+      },
+      "sink-restored": {
+        "summary": "Аудиовыход вернулся: {sink}",
+        "title": "Аудиовыход вернулся"
+      },
+      "sink-unmuted": {
+        "summary": "Звук аудиовыхода включён",
+        "title": "Звук аудиовыхода включён"
+      },
+      "startup-config": {
+        "summary": "Загрузка настроек",
+        "title": "Настройки"
+      },
+      "startup-devices": {
+        "summary": "Список колонок подготовлен",
+        "title": "Колонки"
+      },
+      "startup-failed": {
+        "summary": "Запуск не удался: {message}",
+        "title": "Запуск не удался"
+      },
+      "startup-idle": {
+        "summary": "Запуск начат",
+        "title": "Запуск"
+      },
+      "startup-integrations": {
+        "summary": "Интеграция с Music Assistant запущена",
+        "title": "Интеграции"
+      },
+      "startup-ready": {
+        "summary": "Запуск завершён",
+        "title": "Готово"
+      },
+      "startup-runtime": {
+        "summary": "Среда выполнения подготовлена",
+        "title": "Среда выполнения"
+      },
+      "startup-shutdown": {
+        "summary": "Мост останавливается",
+        "title": "Остановка"
+      },
+      "startup-web": {
+        "summary": "Веб-интерфейс готов",
+        "title": "Веб-интерфейс"
+      }
+    },
+    "header": {
+      "add_first_speaker": {
+        "label": "Добавьте первую колонку"
+      },
+      "all_disabled": {
+        "label": "Все колонки выключены"
+      },
+      "all_released": {
+        "label": "Все колонки освобождены"
+      },
+      "devices_ready": {
+        "label": "Готово колонок: {ready} из {total}"
+      },
+      "first_run": {
+        "label": "Первый запуск"
+      },
+      "issues_attention": {
+        "label": "Требуют внимания: {count}"
+      },
+      "no_playable_speaker": {
+        "label": "Нет доступной колонки"
+      },
+      "setup_progress": {
+        "label": "Настройка {percent}%"
+      },
+      "startup": {
+        "label": "Запуск {percent}%"
+      },
+      "startup_finalizing": {
+        "label": "Запуск 90%"
+      },
+      "waiting_for_setup": {
+        "label": "Ожидание настройки"
+      }
+    },
+    "issue": {
+      "air_correction_inactive": {
+        "summary": "Колонка работает в режиме петли, но коррекция по эфиру не работает; она играет как в режиме измерения. {cause}",
+        "title": "{device}: коррекция по эфиру не работает"
+      },
+      "air_sensor_codec": {
+        "summary": "Колонка получает поток {codec}, а датчик эфира читает только SBC. Включите PREFER_SBC_CODEC и переподключите колонку. Воспроизведение не страдает.",
+        "title": "{device}: датчику эфира нужен кодек SBC"
+      },
+      "air_sensor_codec_unsupported": {
+        "summary": "Колонка использует параметры SBC, которые датчик эфира не поддерживает ({settings}). Воспроизведение не страдает.",
+        "title": "{device}: датчик эфира не может прочитать SBC-поток этой колонки"
+      },
+      "air_sensor_unavailable": {
+        "summary": "{causes} Воспроизведение не страдает. Чтобы скрыть это сообщение, выключите EXPERIMENTAL_AIR_SENSOR (нужен перезапуск).",
+        "title": "{device}: датчик эфира недоступен | Датчик эфира недоступен у {count} колонок | Датчик эфира недоступен у {count} колонок"
+      },
+      "audio_unavailable": {
+        "summary": "Мост сейчас не может подключиться к звуковой системе.",
+        "summary_all_disabled": "Мост сейчас не может подключиться к звуковой системе. Восстановите доступ к звуку, прежде чем включать колонку, иначе воспроизведение останется недоступным.",
+        "summary_no_server": "Сервер PulseAudio или PipeWire не найден.",
+        "summary_no_server_env": "Сервер PulseAudio или PipeWire не найден: переменная PULSE_SERVER не задана.",
+        "summary_socket_missing": "Аудиосокет {socket} настроен, но на хосте его нет: звуковой сервер его никогда не создавал.",
+        "summary_socket_refused": "Аудиосокет {socket} смонтирован, но звуковой сервер отклонил подключение ({error}).",
+        "summary_socket_unreachable": "Аудиосокет {socket} смонтирован, но мост не может его открыть ({error}).",
+        "title": "Звуковая система недоступна"
+      },
+      "auto_disabled_never_paired": {
+        "summary": "Колонка выключена после повторных неудачных попыток сопряжения. Включите на ней режим сопряжения и нажмите «Включить», чтобы попробовать снова.",
+        "summary_error": "{error}",
+        "title": "{device}: колонка выключена автоматически, так как ни разу не была сопряжена"
+      },
+      "auto_released": {
+        "summary": "Мост освободил Bluetooth этой колонки после повторных сбоев связи. | Верните {devices}, чтобы мост снова ими управлял. | Верните {devices}, чтобы мост снова ими управлял.",
+        "summary_error": "{error}",
+        "title": "{device}: колонка освобождена автоматически | {count} колонки освобождены автоматически | {count} колонок освобождены автоматически"
+      },
+      "bluetooth_unavailable": {
+        "summary": "Мост не нашёл Bluetooth-адаптер. Откройте настройки адаптеров и обновите список.",
+        "summary_all_disabled": "Мост сейчас не может подключиться к Bluetooth-адаптеру. Восстановите доступ к адаптеру, прежде чем включать колонку, иначе воспроизведение останется недоступным.",
+        "summary_daemon_down": "Служба Bluetooth (bluetoothd) на хосте не запущена, поэтому мост не видит адаптер, пока она не стартует.",
+        "title": "Bluetooth-адаптер недоступен"
+      },
+      "bt_sink_suspend_in_gaps": {
+        "summary": "{cause} После такой паузы колонка заново запускает поток и может сдвинуться на десятки миллисекунд. Мост никогда не меняет звуковые настройки хоста; чтобы это прекратить, запретите хосту отключать простаивающие аудиовыходы: {docs}",
+        "title": "{device}: хост отключает аудиовыход между песнями"
+      },
+      "config_dir_not_writable": {
+        "summary": "Процесс моста (UID {uid}) не может писать в {config_dir}. Не будут сохраняться токен Music Assistant, смена пароля и настройки колонок. Как исправить: {remediation}",
+        "title": "Мост не может писать в {config_dir}"
+      },
+      "config_migration_failed": {
+        "summary": "Мост запущен без колонок. Файл config.json не тронут и остался прежним. Ошибка: {error}. Пожалуйста, отправьте отчёт об ошибке.",
+        "title": "Не удалось обновить настройки до этой версии"
+      },
+      "delay_profile_mismatch": {
+        "summary": "Активный Bluetooth-тракт изменился со времени калибровки ({detail}). Перекалибруйте или проверьте задержку колонки.",
+        "title": "{device}: калибровка задержки Bluetooth могла устареть"
+      },
+      "disconnected": {
+        "summary": "Включите колонку или переподключите её. | Включите или переподключите: {devices}. | Включите или переподключите: {devices}.",
+        "summary_error": "{error}",
+        "title": "{device}: колонка отключена | {count} колонки отключены | {count} колонок отключены"
+      },
+      "duplicate_device": {
+        "summary": "Эта колонка также зарегистрирована в Music Assistant как «{other_bridge}». Работа сразу на двух мостах вызывает циклы переподключения. Выключите её на одном из мостов или остановите второй мост. | Эти колонки также зарегистрированы на другом мосте: {devices}. Выключите их на одном мосте или остановите второй, чтобы избежать циклов переподключения. | Эти колонки также зарегистрированы на другом мосте: {devices}. Выключите их на одном мосте или остановите второй, чтобы избежать циклов переподключения.",
+        "title": "{device}: возможен конфликт с другим мостом | {count} колонки могут конфликтовать с другим мостом | {count} колонок могут конфликтовать с другим мостом"
+      },
+      "latency": {
+        "summary": "Настройку задержки можно улучшить.",
+        "summary_high_latency": "Компенсация задержки задана, но общая звуковая задержка всё ещё высокая.",
+        "summary_multi_no_delays": "Колонок несколько, но ни для одной не задана компенсация задержки.",
+        "summary_repeated_resyncs": "Во время воспроизведения неоднократно была пересинхронизация.",
+        "title": "Нужно настроить задержку"
+      },
+      "ma_auth": {
+        "summary": "Music Assistant ещё не готов.",
+        "summary_no_credentials": "Нет данных для входа в Music Assistant.",
+        "summary_no_url": "Адрес Music Assistant не задан.",
+        "summary_not_connected": "Данные для входа в Music Assistant сохранены, но мост не подключён.",
+        "title": "Music Assistant требует внимания"
+      },
+      "missing_sink": {
+        "summary": "Колонка подключена, но её Bluetooth-аудиовыход ещё не готов. | Переподключите или проверьте звук для: {devices}. | Переподключите или проверьте звук для: {devices}.",
+        "summary_error": "{error}",
+        "title": "{device}: колонка подключена, но аудиовыход не готов | {count} колонки подключены, но аудиовыход не готов | {count} колонок подключены, но аудиовыход не готов"
+      },
+      "needs_attention": {
+        "summary": "Посмотрите последние события и диагностику.",
+        "summary_daemon_disconnected": "Плеер Sendspin не подключён.",
+        "summary_error": "{error}",
+        "summary_foreign_server": "Подключён к Music Assistant на {host} {name}, а не к Music Assistant этого моста.",
+        "summary_playback_without_audio": "Воспроизведение идёт, но звукового потока нет.",
+        "summary_reconnecting": "Идёт переподключение Bluetooth.",
+        "summary_resyncing": "Идёт пересинхронизация звука.",
+        "summary_sink_muted": "Звук аудиовыхода выключен в системе.",
+        "summary_stopping": "Плеер останавливается.",
+        "title": "{device}: нужно внимание"
+      },
+      "never_paired": {
+        "summary": "Колонка добавлена в мост, но ни разу не появлялась в Bluetooth. Включите на ней режим сопряжения и нажмите «Начать сопряжение». | Эти колонки добавлены, но ни разу не появлялись в Bluetooth: {devices}. Включите на них режим сопряжения и начните сопряжение. | Эти колонки добавлены, но ни разу не появлялись в Bluetooth: {devices}. Включите на них режим сопряжения и начните сопряжение.",
+        "summary_error": "{error}",
+        "title": "{device}: колонка ни разу не была сопряжена | {count} колонки ни разу не были сопряжены | {count} колонок ни разу не были сопряжены"
+      },
+      "output_missing": {
+        "summary": "Аудиовыход {sink} недоступен. {cause} Подключите устройство снова или выберите другой аудиовыход в настройках плеера. Пока этого не сделано, плеер остаётся в группах Music Assistant и молчит.",
+        "title": "{device}: аудиовыход не найден"
+      },
+      "output_muted": {
+        "summary": "Звук выхода {sink} выключен в системном микшере, поэтому ничего не слышно. Громкость Music Assistant не может его включить: включите звук в системных настройках. | То же самое у: {others}. | То же самое у: {others}.",
+        "title": "{device}: звук аудиовыхода выключен | {count} аудиовыхода требуют внимания | {count} аудиовыходов требуют внимания"
+      },
+      "output_port_unavailable": {
+        "summary": "Активный порт {port} выхода {sink} сообщает об отсутствии подключения. Проверьте кабель или колонки. | То же самое у: {others}. | То же самое у: {others}.",
+        "title": "{device}: к аудиовыходу ничего не подключено | {count} аудиовыхода требуют внимания | {count} аудиовыходов требуют внимания"
+      },
+      "output_volume_zero": {
+        "summary": "Выход {sink} выставлен на 0 % в системном микшере. Громкость Music Assistant не может его поднять: поднимите громкость в системных настройках. | То же самое у: {others}. | То же самое у: {others}.",
+        "title": "{device}: громкость аудиовыхода 0 % | {count} аудиовыхода требуют внимания | {count} аудиовыходов требуют внимания"
+      },
+      "pa_socket_missing": {
+        "summary": "Аудиосокет {socket} настроен, но его на хосте ещё нет: сервер PipeWire или PulseAudio его не создал. Обычно так выглядит хост без экрана и без lingering для пользовательской сессии.",
+        "title": "Звуковой сервер недоступен: включите lingering для пользователя"
+      },
+      "pa_socket_refused": {
+        "summary": "Аудиосокет {socket} смонтирован, но сервер PipeWire или PulseAudio на хосте отклонил подключение. Обычно так выглядит хост без экрана и без lingering для пользовательской сессии.",
+        "title": "Звуковой сервер недоступен: включите lingering для пользователя"
+      },
+      "repair_required": {
+        "summary": "Колонка больше не сопряжена, поэтому попытки переподключения не удаются. Включите на ней режим сопряжения и сопрягите заново. | Эти колонки больше не сопряжены. Сопрягите заново: {devices}, включив режим сопряжения. | Эти колонки больше не сопряжены. Сопрягите заново: {devices}, включив режим сопряжения.",
+        "summary_error": "{error}",
+        "title": "{device}: колонку нужно сопрячь заново | {count} колонки нужно сопрячь заново | {count} колонок нужно сопрячь заново"
+      },
+      "runtime_access": {
+        "summary": "Мост не может подключиться к службам D-Bus хоста, которые нужны для управления Bluetooth. Откройте «Диагностику» и проверьте монтирования и права контейнера.",
+        "summary_all_disabled": "Мост сейчас не может подключиться к нужным службам хоста. Восстановите доступ к хосту, прежде чем включать колонку, иначе воспроизведение останется недоступным.",
+        "title": "Мост не достаёт до нужных служб хоста"
+      },
+      "samsung_cod_filter": {
+        "summary": "{adapter} отправил запрос на подключение, колонка отклонила его с ошибкой «Limited Resources». Саундбары Samsung серии Q фильтруют сопряжение по Bluetooth Class of Device инициатора. Задайте device_class 0x00010c для {adapter} в настройках Bluetooth и сопрягите заново.",
+        "summary_no_adapter": "Bluetooth-адаптер отправил запрос на подключение, колонка отклонила его с ошибкой «Limited Resources». Саундбары Samsung серии Q фильтруют сопряжение по Bluetooth Class of Device инициатора. Задайте device_class 0x00010c для адаптера в настройках Bluetooth и сопрягите заново.",
+        "title": "{device}: колонка отклонила сопряжение из-за фильтра Class of Device"
+      },
+      "sendspin_daemon_loop_timeout": {
+        "summary": "Плеер подключается, но его отключают (или он сам отключается) по стабильному таймеру ({interval} с). Проверьте сервер и порт Music Assistant, затем запустите «Проверить подключение».",
+        "title": "{device}: плеер Sendspin завершается каждые {interval} с | {count} колонки: плеер Sendspin завершается через равные промежутки | {count} колонок: плеер Sendspin завершается через равные промежутки"
+      },
+      "sendspin_port_unreachable": {
+        "summary": "{error} Проверьте, что SENDSPIN_PORT в настройках моста совпадает с портом Sendspin в Music Assistant.",
+        "summary_error_only": "{error}",
+        "title": "{device}: нет связи с сервером Sendspin"
+      },
+      "sendspin_url_malformed": {
+        "summary": "Измените сервер Music Assistant в настройках. Нужно указать только имя хоста или IP-адрес, без http://, порта и пути.",
+        "title": "{device}: неверный адрес сервера Music Assistant | Неверный адрес сервера Music Assistant | Неверный адрес сервера Music Assistant"
+      },
+      "setup_audio": {
+        "summary_no_server": "Сервер PulseAudio или PipeWire не найден.",
+        "summary_no_server_env": "Сервер PulseAudio или PipeWire не найден: переменная PULSE_SERVER не задана.",
+        "summary_no_sinks": "Звуковой сервер доступен, но аудиовыходов у него пока нет.",
+        "summary_socket_missing": "Аудиосокет {socket} настроен, но на хосте его нет: звуковой сервер его никогда не создавал.",
+        "summary_socket_refused": "Аудиосокет {socket} смонтирован, но звуковой сервер отклонил подключение ({error}).",
+        "summary_socket_unreachable": "Аудиосокет {socket} смонтирован, но мост не может его открыть ({error}).",
+        "title": "Проверьте звуковую систему"
+      },
+      "setup_bluetooth": {
+        "summary_daemon_down": "Служба Bluetooth (bluetoothd) на хосте не запущена, поэтому мост не видит адаптер, пока она не стартует.",
+        "summary_no_controller": "Мост не нашёл Bluetooth-адаптер.",
+        "summary_no_paired": "Мосту не доступна ни одна сопряжённая Bluetooth-колонка.",
+        "summary_no_paired_disabled": "Нет доступных сопряжённых Bluetooth-колонок, а сохранённая колонка выключена.",
+        "title": "Проверьте доступ к Bluetooth"
+      },
+      "setup_bluetooth_pair": {
+        "summary_no_paired": "Мосту не доступна ни одна сопряжённая Bluetooth-колонка.",
+        "summary_no_paired_disabled": "Нет доступных сопряжённых Bluetooth-колонок, а сохранённая колонка выключена.",
+        "title": "Сопрягите или найдите колонку"
+      },
+      "setup_bridge_control": {
+        "summary_all_disabled": "Все настроенные колонки сейчас выключены.",
+        "summary_all_released": "Все настроенные колонки сейчас освобождены от моста.",
+        "summary_all_released_auto": "Мост автоматически освободил все настроенные колонки после сбоев связи.",
+        "title": "Сделайте колонку доступной"
+      },
+      "setup_latency": {
+        "summary_high_latency": "Компенсация задержки задана, но общая звуковая задержка довольно высокая.",
+        "summary_multi_no_delays": "Колонок несколько, но ни для одной не задана компенсация задержки.",
+        "title": "Проверьте настройку задержки"
+      },
+      "setup_ma_auth": {
+        "summary_no_credentials": "Нет данных для входа в Music Assistant.",
+        "summary_no_url": "Адрес Music Assistant не задан.",
+        "summary_not_connected": "Данные для входа в Music Assistant сохранены, но мост не подключён.",
+        "title": "Подключите Music Assistant"
+      },
+      "setup_runtime_access": {
+        "summary_no_dbus": "Мост не может подключиться к службам D-Bus хоста, которые нужны для управления Bluetooth.",
+        "title": "Проверьте доступ к хосту"
+      },
+      "setup_sink_verification": {
+        "summary_missing_sink": "У некоторых подключённых колонок нет готового Bluetooth-аудиовыхода.",
+        "summary_none_configured": "Плееров пока не настроено.",
+        "summary_none_connected_bluetooth": "Плееры настроены, но ни одна колонка сейчас не подключена по Bluetooth.",
+        "summary_none_connected_mixed": "Плееры настроены, но ни одна колонка не подключена по Bluetooth и ни один аудиовыход не найден.",
+        "summary_none_connected_outputs": "Плееры настроены, но ни одного из их аудиовыходов нет.",
+        "title": "Подключите первую колонку"
+      },
+      "setup_step": {
+        "summary": "В списке настройки остался незавершённый шаг.",
+        "title": "Завершите настройку"
+      },
+      "sink_system_muted": {
+        "summary": "Звук аудиовыхода выключен. Пока его не включить, воспроизведения не будет. Так бывает после сбоя или перезапуска.",
+        "summary_error": "{error}",
+        "title": "{device}: звук аудиовыхода выключен в системе"
+      },
+      "transport_down": {
+        "summary": "Колонка подключена, но её плеер Sendspin не работает. | Переподключите {devices}, чтобы вернуть аудиоканал. | Переподключите {devices}, чтобы вернуть аудиоканал.",
+        "summary_error": "{error}",
+        "title": "{device}: потерян аудиоканал | {count} колонки потеряли аудиоканал | {count} колонок потеряли аудиоканал"
+      }
+    },
+    "problem": {
+      "timing_changed": {
+        "detail": "Тайминг колонок изменён из другого места. Обновите значения и измерьте группу заново перед применением предложения."
+      },
+      "config_conflict": {
+        "detail": "Пока страница была открыта, настройки колонок изменились. Перед сохранением загрузите конфигурацию заново. Текущие компенсации и калибровки сохранены."
+      },
+      "already_in_standby": {
+        "detail": "Колонка уже в режиме ожидания."
+      },
+      "bad_request": {
+        "detail": "Запрос некорректен."
+      },
+      "bluetooth_busy": {
+        "detail": "Bluetooth занят другой операцией. Повторите чуть позже."
+      },
+      "conflict": {
+        "detail": "Это противоречит текущему состоянию."
+      },
+      "forbidden": {
+        "detail": "У вас нет прав на это действие."
+      },
+      "http_error": {
+        "detail": "Запрос не удался."
+      },
+      "internal_error": {
+        "detail": "В мосте произошла внутренняя ошибка."
+      },
+      "invalid_credentials": {
+        "detail": "Данные для входа неверны."
+      },
+      "invalid_mac": {
+        "detail": "Bluetooth-адрес неверен."
+      },
+      "invalid_request": {
+        "detail": "Некоторые значения неверны."
+      },
+      "job_in_progress": {
+        "detail": "Такая же операция уже выполняется."
+      },
+      "login_failed": {
+        "detail": "Не удалось войти."
+      },
+      "ma_not_configured": {
+        "detail": "Music Assistant ещё не настроен."
+      },
+      "ma_unavailable": {
+        "detail": "Music Assistant недоступен."
+      },
+      "ma_unreachable": {
+        "detail": "Мост не может связаться с Music Assistant."
+      },
+      "method_not_allowed": {
+        "detail": "Это действие здесь недоступно."
+      },
+      "network_error": {
+        "detail": "Мост недоступен. Проверьте соединение."
+      },
+      "no_bluetooth": {
+        "detail": "Нет доступного Bluetooth-адаптера."
+      },
+      "not_connected": {
+        "detail": "Колонка не подключена."
+      },
+      "not_found": {
+        "detail": "Не найдено."
+      },
+      "not_in_standby": {
+        "detail": "Колонка не в режиме ожидания."
+      },
+      "not_ready": {
+        "detail": "Ещё не готово. Повторите чуть позже."
+      },
+      "pairing_disabled": {
+        "detail": "Сопряжение отключено."
+      },
+      "pairing_failed": {
+        "detail": "Не удалось сопрячь."
+      },
+      "payload_too_large": {
+        "detail": "Слишком большой объём данных."
+      },
+      "scan_in_progress": {
+        "detail": "Поиск уже идёт."
+      },
+      "session_expired": {
+        "detail": "Сессия истекла. Войдите снова."
+      },
+      "timeout": {
+        "detail": "Операция заняла слишком много времени."
+      },
+      "too_many_requests": {
+        "detail": "Слишком много запросов. Подождите немного и повторите."
+      },
+      "unauthorized": {
+        "detail": "Войдите, чтобы продолжить."
+      },
+      "unavailable": {
+        "detail": "Сейчас недоступно."
+      },
+      "unknown_check": {
+        "detail": "Такой проверки нет."
+      },
+      "unknown_device": {
+        "detail": "Мост не знает такой колонки."
+      },
+      "unknown_job": {
+        "detail": "Такой операции нет (возможно, она устарела)."
+      },
+      "upstream_error": {
+        "detail": "Служба, от которой зависит мост, ответила ошибкой."
+      }
+    },
+    "shared": {
+      "another_server": {
+        "text": "другого сервера"
+      },
+      "attempt": {
+        "open": "Идёт попытка переподключения {attempt}.",
+        "with_limit": "Попытка переподключения {attempt}/{max}. Осталось попыток до автоматического освобождения колонки: {remaining}."
+      },
+      "list": {
+        "more": "{first}, {second} и ещё {count}"
+      },
+      "recovered": {
+        "text": "(восстановлено)"
+      }
+    },
+    "source": {
+      "bridge_startup": {
+        "name": "Запуск моста"
+      }
+    }
+  },
+  "consequence": {
+    "stopsPlayback": "Воспроизведение остановится: {names}.",
+    "disconnects": "Bluetooth отключится: {names}.",
+    "leavesMa": "Плеер пропадёт из Music Assistant: {names}.",
+    "unpairs": "Bluetooth-сопряжение будет снято. Чтобы пользоваться колонкой снова, добавьте её как новую.",
+    "adapterDisconnects": "Все колонки на нём отключатся, воспроизведение остановится, пока они не подключатся снова: {names}.",
+    "restartMinute": "Воспроизведение на всех колонках остановится примерно на минуту, пока мост перезапускается.",
+    "playingNow": "Сейчас играет: {names}.",
+    "replacesConfig": "Все настройки и колонки будут заменены содержимым этого файла.",
+    "noUndo": "Это нельзя отменить.",
+    "rollback": "Чтобы вернуться, установите предыдущую версию.",
+    "noReconnect": "Мост перестанет управлять: {names}. Они не подключатся, пока вы не вернёте их.",
+    "wakeFromMenu": "Разбудить можно из меню колонки.",
+    "downloadFirst": "Сначала скачать текущую конфигурацию",
+    "repairs": "Bluetooth-пара удаляется и создаётся снова; колонку может понадобиться перевести в режим сопряжения."
+  },
+  "longOp": {
+    "elapsed": "{seconds} с",
+    "cancel": "Отмена",
+    "cancelling": "Отмена…",
+    "retry": "Повторить"
+  },
+  "authWarning": {
+    "title": "Веб-интерфейс открыт без пароля",
+    "description": "Авторизация отключена — любой в вашей сети может открыть интерфейс и изменить настройки моста.",
+    "action": "Задать пароль",
+    "dismiss": "Скрыть предупреждение"
+  },
+  "a11y": {
+    "skipToContent": "Перейти к основному содержимому"
+  },
+  "assistant": {
+    "title": "AI-помощник",
+    "subtitle": "Контекстный разбор статуса, возможностей и проблем",
+    "ask": "Спросить AI",
+    "agentLabel": "AI-агент",
+    "newChat": "Новый диалог",
+    "detachEntity": "Убрать сущность из контекста",
+    "viewContext": "Показать контекст",
+    "hideContext": "Скрыть контекст",
+    "loadingContext": "Собираю актуальный контекст сущности…",
+    "copyPrompt": "Скопировать промпт",
+    "copiedBtn": "Скопировано",
+    "promptCopied": "Контекстный промпт скопирован",
+    "promptOnlyTitle": "Живой AI-провайдер не настроен",
+    "promptOnlyHint": "Настройте OpenAI-compatible эндпоинт или агент Home Assistant AI в разделе Настройки → MCP и AI-агенты. Также вы можете в один клик скопировать собранный очищенный промпт выше для любого внешнего AI.",
+    "configureProvider": "Настроить AI-провайдер",
+    "toolCalls": "Проверены read-only инструменты",
+    "quickStart": "Быстрые вопросы",
+    "collectingContext": "Собираю телеметрию сущности…",
+    "thinking": "Жду ответа AI…",
+    "retry": "Повторить",
+    "emptyReply": "AI-агент вернул пустой ответ.",
+    "inputPlaceholder": "Спросите про статус, настройки или проблемы этой сущности…",
+    "promptOnlyPlaceholder": "Скопируйте контекстный промпт выше для внешнего AI",
+    "send": "Отправить",
+    "stop": "Стоп",
+    "quickPromptsByKind": {
+      "bridge": {
+        "inspect": "Здоровье моста и проблемы"
+      },
+      "player": {
+        "inspect": "Состояние колонки и проблемы"
+      },
+      "bt_controller": {
+        "inspect": "Состояние адаптера и колонки на нём"
+      },
+      "bt_device": {
+        "inspect": "Сопряжение и статус устройства"
+      },
+      "audio_card": {
+        "inspect": "Профиль и порты аудиокарты"
+      },
+      "audio_sink": {
+        "inspect": "Состояние аудиовыхода и маршрутизация"
+      },
+      "audio_source": {
+        "inspect": "Захват звука и маршрут входа"
+      },
+      "sync_group": {
+        "inspect": "Статус группы и участников"
+      },
+      "source_mode": {
+        "inspect": "Статус режима источника звука"
+      },
+      "issue": {
+        "inspect": "Разбор проблем и шаги исправления"
+      }
+    },
+    "quickPrompts": {
+      "inspect": "Статус и активные проблемы",
+      "health_root_cause": "Первопричины текущих проблем",
+      "explain_logs": "Недавние ошибки в логах",
+      "player_connection": "Почему не подключается или молчит?",
+      "audio_dropouts": "Bluetooth-канал, кодек и буфер",
+      "sync_delay": "Компенсация задержки и синхронизация",
+      "power_and_bonds": "Питание адаптера и подключённые колонки",
+      "adapter_interference": "Нагрузка и риск помех на адаптере",
+      "pairing_and_link": "Сопряжение, trust и статус A2DP",
+      "promote_to_player": "Как добавить как колонку моста",
+      "bt_device_player_link": "Связь с настроенным плеером",
+      "card_profiles": "Активный профиль и альтернативы",
+      "ports_check": "Проверка разъёмов и портов",
+      "sink_silence": "Почему аудиовыход может молчать?",
+      "format_and_latency": "Формат сэмплов и буфер",
+      "capture_state": "Активен ли захват звука?",
+      "stream_to_ma": "Как поток доходит до Music Assistant",
+      "group_sync_drift": "Стабильность синхронизации участников",
+      "missing_member": "Недоступные или проблемные участники",
+      "source_setup": "Как настроить источник звука",
+      "source_no_audio": "Почему нет звука с источника",
+      "when_to_change": "Когда стоит менять настройку?",
+      "side_effects": "Влияние и нужен ли перезапуск",
+      "remediation_steps": "Пошаговое безопасное устранение"
+    },
+    "quickPromptText": {
+      "health_root_cause": "Назови наиболее вероятные первопричины активных проблем моста на данный момент.",
+      "explain_logs": "Сделай краткую сводку по недавним предупреждениям и ошибкам, связанным с этой сущностью.",
+      "player_connection": "Объясни текущее состояние Bluetooth-соединения, готовность аудиовыхода и почему эта колонка может не воспроизводить звук.",
+      "audio_dropouts": "Проанализируй качество Bluetooth-канала (RSSI), кодек и параметры буфера на предмет заиканий и обрывов.",
+      "sync_delay": "Объясни текущую компенсацию задержки и параметры синхронизации этой колонки в группе.",
+      "power_and_bonds": "Проверь, соответствует ли состояние питания этого Bluetooth-адаптера подключённым к нему колонкам.",
+      "adapter_interference": "Сколько устройств работает через этот адаптер и нет ли риска перегрузки или радиопомех?",
+      "pairing_and_link": "Проверь сопряжение, trust, bond и готовность A2DP для этого Bluetooth-устройства.",
+      "promote_to_player": "Что нужно, чтобы настроить это Bluetooth-устройство как колонку в Sendspin Bridge?",
+      "bt_device_player_link": "Проверь связь этого Bluetooth-устройства с настроенным плеером моста и согласованность их статусов.",
+      "card_profiles": "Оцени активный профиль этой аудиокарты и какие альтернативные профили доступны.",
+      "ports_check": "Проверь состояние портов аудиокарты и не блокирует ли звук неподключённый разъём.",
+      "sink_silence": "Проверь mute, паузу, выбор выхода по умолчанию и маршрутизацию, которые могут вызывать тишину.",
+      "format_and_latency": "Оцени формат сэмплов и параметры задержки этого аудиовыхода.",
+      "capture_state": "Активен ли захват звука на этом аудиовходе и что ему мешает, если нет?",
+      "stream_to_ma": "Покажи, как аудиопоток с этого входа попадает в Music Assistant.",
+      "group_sync_drift": "Что влияет на точность и стабильность синхронизации участников этой группы?",
+      "missing_member": "Есть ли в этой группе отключённые, освобождённые или недоступные участники?",
+      "source_setup": "Объясни текущее состояние режима источника звука и какие шаги нужны для его работы.",
+      "source_no_audio": "Найди причину, почему звук с источника не доходит до Music Assistant.",
+      "when_to_change": "За что отвечает эта настройка и когда её стоит менять относительно значения по умолчанию?",
+      "side_effects": "Требуется ли перезапуск после изменения этой настройки и какие есть побочные эффекты?",
+      "remediation_steps": "Дай короткие безопасные пошаговые рекомендации для устранения активных проблем."
+    }
+  }
+}

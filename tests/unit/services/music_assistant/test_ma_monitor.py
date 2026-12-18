@@ -9,13 +9,12 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
-import sendspin_bridge.bridge.state as state
 import sendspin_bridge.services.music_assistant.ma_monitor as ma_monitor
+import sendspin_bridge.services.music_assistant.ma_runtime_state as state
 from sendspin_bridge.services.bluetooth.device_registry import DeviceRegistrySnapshot
 from sendspin_bridge.services.music_assistant.ma_monitor import (
     MaMonitor,
     _build_now_playing,
-    _find_solo_player_queues,
     _find_syncgroup_queues,
     _hydrate_missing_queue_neighbors,
 )
@@ -37,7 +36,7 @@ def test_build_now_playing_wraps_relative_artwork_in_proxy_url():
     parsed = urlparse(result["image_url"])
     query = parse_qs(parsed.query)
 
-    assert parsed.path == "api/ma/artwork"
+    assert parsed.path == "api/v1/music-assistant/artwork"
     assert query["url"] == ["/api/image/123"]
     assert len(query["sig"][0]) == 64
 
@@ -58,7 +57,7 @@ def test_build_now_playing_wraps_absolute_artwork_in_proxy_url():
     parsed = urlparse(result["image_url"])
     query = parse_qs(parsed.query)
 
-    assert parsed.path == "api/ma/artwork"
+    assert parsed.path == "api/v1/music-assistant/artwork"
     assert query["url"] == ["http://ma:8095/api/image/abc"]
     assert len(query["sig"][0]) == 64
 
@@ -161,57 +160,6 @@ async def test_find_syncgroup_queues_uses_registry_snapshot(monkeypatch):
         state.set_ma_groups({}, [])
 
     assert result == [{"queue_id": "runtime_group_1", "active": True}]
-
-
-def test_find_solo_player_queues_uses_registry_snapshot(monkeypatch):
-    state.set_ma_groups({}, [{"id": "syncgroup_1", "name": "Kitchen", "members": []}])
-    monkeypatch.setattr(
-        ma_monitor,
-        "get_device_registry_snapshot",
-        lambda: DeviceRegistrySnapshot(
-            active_clients=[
-                SimpleNamespace(player_id="sendspin-kitchen"),
-                SimpleNamespace(player_id="syncgroup_1"),
-            ]
-        ),
-    )
-    try:
-        result = _find_solo_player_queues(
-            [
-                {"queue_id": "sendspin-kitchen", "active": True},
-                {"queue_id": "syncgroup_1", "active": True},
-            ]
-        )
-    finally:
-        state.set_ma_groups({}, [])
-
-    assert result == [("sendspin-kitchen", {"queue_id": "sendspin-kitchen", "active": True})]
-
-
-def test_find_solo_player_queues_keeps_legacy_uuid_queue_matching(monkeypatch):
-    state.set_ma_groups({}, [])
-    monkeypatch.setattr(
-        ma_monitor,
-        "get_device_registry_snapshot",
-        lambda: DeviceRegistrySnapshot(
-            active_clients=[SimpleNamespace(player_id="d3002d0d-db47-51e2-b3a2-00f79b7fc683")]
-        ),
-    )
-    try:
-        result = _find_solo_player_queues(
-            [
-                {"queue_id": "upd3002d0ddb4751e2b3a200f79b7fc683", "active": True},
-            ]
-        )
-    finally:
-        state.set_ma_groups({}, [])
-
-    assert result == [
-        (
-            "d3002d0d-db47-51e2-b3a2-00f79b7fc683",
-            {"queue_id": "upd3002d0ddb4751e2b3a200f79b7fc683", "active": True},
-        )
-    ]
 
 
 @pytest.mark.asyncio
@@ -655,7 +603,7 @@ async def test_a_new_token_reconnects_at_once_instead_of_waiting_out_the_backoff
         monitor._running = False
 
     monkeypatch.setattr(monitor, "_connect_and_run", _connect)
-    monkeypatch.setattr(ma_monitor._state, "get_ma_api_credentials", lambda: ("", ""))
+    monkeypatch.setattr(ma_monitor.ma_runtime_state, "get_ma_api_credentials", lambda: ("", ""))
 
     runner = asyncio.create_task(monitor.run())
     while not attempts:
@@ -666,6 +614,59 @@ async def test_a_new_token_reconnects_at_once_instead_of_waiting_out_the_backoff
     await asyncio.wait_for(connected.wait(), timeout=2)
     assert attempts == ["old-token", "new-token"]
     await asyncio.wait_for(runner, timeout=2)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("action", ["play", "pause"])
+async def test_send_queue_cmd_plays_and_pauses_a_sync_group_queue(monkeypatch, action):
+    """A group without speakers on this bridge can only be paused through its MA queue."""
+    monitor = MaMonitor("http://ma:8095", "token")
+    monitor._running = True
+    monitor._ws = object()
+    sent: list[tuple[str, dict]] = []
+
+    async def _fake_execute_cmd(command: str, args: dict) -> dict:
+        sent.append((command, args))
+        return {"result": None}
+
+    monkeypatch.setattr(monitor, "execute_cmd", _fake_execute_cmd)
+    monkeypatch.setattr(ma_monitor, "_monitor_instance", monitor)
+    state.set_ma_groups({}, [])
+    try:
+        result = await ma_monitor.send_queue_cmd(action, None, "syncgroup_beta")
+    finally:
+        ma_monitor._monitor_instance = None
+
+    assert result["accepted"] is True
+    assert sent == [(f"player_queues/{action}", {"queue_id": "syncgroup_beta"})]
+
+
+@pytest.mark.asyncio
+async def test_group_refresh_keeps_each_members_state(monkeypatch):
+    """The Groups page colours each member by its MA state; the live refresh
+    used to keep only id and name, so every member showed as idle."""
+    monitor = MaMonitor("http://ma:8095", "token")
+    players = [
+        {"player_id": "sg", "type": "group", "provider": "sync_group", "name": "Beta", "group_members": ["a", "b"]},
+        {"player_id": "a", "name": "Kitchen", "playback_state": "playing", "volume_level": 30, "available": True},
+        {"player_id": "b", "name": "Office", "playback_state": "idle", "volume_level": 12, "available": False},
+    ]
+
+    async def _fake_request(ws, command, args, flush=True):
+        assert command == "players/all"
+        return {"result": players}
+
+    monkeypatch.setattr(monitor, "_request_command", _fake_request)
+    monkeypatch.setattr(ma_monitor, "_active_bridge_clients", lambda: [])
+    try:
+        await monitor._refresh_groups_via_ws(object())
+        (group,) = state.get_ma_groups()
+        assert group["members"] == [
+            {"id": "a", "name": "Kitchen", "state": "playing", "volume": 30, "available": True},
+            {"id": "b", "name": "Office", "state": "idle", "volume": 12, "available": False},
+        ]
+    finally:
+        state.set_ma_groups({}, [])
 
 
 @pytest.mark.asyncio

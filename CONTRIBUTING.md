@@ -483,6 +483,10 @@ uv run python scripts/lint_changelog.py CHANGELOG.md --fix-footer --dry-run
 
 ---
 
+## Translations
+
+The web interface is translated through JSON files in `ui/src/i18n/locales/`: English is the source, Russian must be complete, and German, Spanish, French, Italian, Japanese, Korean, Turkish and Simplified Chinese are maintained with the community on hosted Weblate. Missing keys fall back to English per key. Fix a translation in its file or on Weblate, add a language by copying `en.json`, then run `npm run check:locales` in `ui/`. Details, the Weblate component settings, plural/tone rules and the Home Assistant language rule: [docs/translations.md](docs/translations.md).
+
 ## Branching Strategy
 
 - `main` — canonical latest stable release (`X.Y.Z`) and Home Assistant add-on repository storefront (`ha-addon/`, `ha-addon-rc/`, `ha-addon-beta/`)

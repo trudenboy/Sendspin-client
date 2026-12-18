@@ -1,0 +1,33 @@
+concept,en,ru,ar,pt,he,hi,si,ta,de,es,fr,it,ja,ko,tr,zh-Hans,notes
+bridge,Bridge,мост,الجسر,Bridge,גשר,ब्रिज,බ්‍රිජ්,பிரிட்ஜ்,Bridge,puente,pont,bridge,köprü,ブリッジ,브리지,桥接器,"The app; keep ""Sendspin Bridge"" as the product name"
+speaker,Speaker,Колонка,السماعة,caixa de som,רמקול,स्पीकर,ස්පීකරය,ஸ்பீக்கர்,Lautsprecher,altavoz,enceinte,altoparlante,スピーカー,스피커,hoparlör,音箱,"A Bluetooth speaker or headset"
+player,Player,Плеер,المشغّل,reprodutor,נגן,प्लेयर,ප්ලේයරය,பிளேயர்,Player,reproductor,lecteur,lettore,プレーヤー,플레이어,oynatıcı,播放器,"The Music Assistant player created for a speaker"
+audio output,Audio output,Аудиовыход,مخرج الصوت,saída de áudio,יציאת שמע,ऑडियो आउटपुट,ශ්‍රව්‍ය ප්‍රතිදානය,ஆடியோ வெளியீடு,Audioausgang,salida de audio,sortie audio,uscita audio,音声出力,오디오 출력,ses çıkışı,音频输出,"Wired or local output; not a Bluetooth speaker"
+audio input,Audio input,Аудиовход,مدخل الصوت,entrada de áudio,כניסת שמע,ऑडियो इनपुट,ශ්‍රව්‍ය ආදානය,ஆடியோ உள்ளீடு,Audioeingang,entrada de audio,entrée audio,ingresso audio,音声入力,오디오 입력,ses girişi,音频输入,"Microphone, line-in, or phone stream"
+pairing,Pairing,Спаривание,الاقتران,pareamento,צימוד,पेयरिंग,යුගල කිරීම,இணைத்தல்,Kopplung,emparejamiento,appairage,associazione,ペアリング,페어링,eşleştirme,配对,"Bluetooth pairing; not the Music Assistant sign-in"
+pairing code,Pairing code,Код спаривания,رمز الاقتران,código de pareamento,קוד צימוד,पेयरिंग कोड,යුගල කේතය,இணைப்பு குறியீடு,Kopplungscode,código de emparejamiento,code d'appairage,codice di associazione,ペアリングコード,페어링 코드,eşleştirme kodu,配对码,"Eight digits for Music Assistant"
+release,Release,Освободить,تحرير,liberar,שחרור,मुक्त करें,මුදා හරින්න,விடுவிக்கவும்,Freigeben,liberar,libérer,rilasciare,解放,해제,serbest bırak,释放,"Stop managing the speaker's Bluetooth"
+reclaim,Reclaim,Вернуть,استعادة,retomar,החזרה,पुनः प्राप्त करें,නැවත ලබාගන්න,மீட்டெடுக்கவும்,Zurückholen,recuperar,récupérer,recuperare,取り戻す,되찾기,geri al,收回,"Undo release"
+standby,Standby,Режим ожидания,وضع الاستعداد,espera,המתנה,स्टैंडबाय,ස්ටෑන්ඩ්බයි,காத்திருப்பு நிலை,Standby,espera,veille,standby,スタンバイ,대기,bekleme,待机,"Disconnect Bluetooth to save battery"
+power save,Power save,Энергосбережение,توفير الطاقة,economia de energia,חיסכון בחשמל,पावर सेव,බලශක්ති ඉතිරිය,மின் சேமிப்பு,Energiesparen,ahorro de energía,économie d'énergie,risparmio energetico,省電力,전원 절약,güç tasarrufu,节能,"Free the audio output while idle"
+resync,Resync,Пересинхронизация,إعادة المزامنة,ressincronização,סנכרון מחדש,पुनः सिंक,නැවත සමමුහුර්ත කරන්න,மீண்டும் ஒத்திசை,Neusynchronisierung,resincronización,resynchronisation,risincronizzazione,再同期,재동기화,yeniden eşitleme,重新同步,"Timing corrected after a glitch"
+latency compensation,Speaker latency compensation,Компенсация задержки колонки,تعويض تأخير السماعة,compensação de latência da caixa de som,פיצוי השהיית רמקול,स्पीकर लेटेंसी क्षतिपूर्ति,ස්පීකර් ප්‍රමාද වන්දිය,ஸ்பீக்கர் தாமத ஈடுசெய்தல்,Latenzkompensation,compensación de latencia,compensation de latence,compensazione della latenza,スピーカーのレイテンシ補正,스피커 지연 보정,hoparlör gecikme telafisi,音箱延迟补偿,"Per-speaker offset; larger = earlier"
+reported latency,Reported latency,Заявленная задержка,التأخير المُبلّغ عنه,latência informada,השהיה מדווחת,रिपोर्ट की गई लेटेंसी,වාර්තා කළ ප්‍රමාදය,தெரிவிக்கப்பட்ட தாமதம்,Gemeldete Latenz,latencia notificada,latence signalée,latenza dichiarata,報告レイテンシ,보고된 지연,bildirilen gecikme,报告的延迟,"A2DP delay report; advisory"
+settling,Settling,Стабилизация,قيد الاستقرار,estabilizando,מתייצב,स्थिर हो रहा है,ස්ථාවර වෙමින්,நிலைப்படுகிறது,Einschwingen,estabilización,stabilisation,stabilizzazione,安定待ち,안정화,oturma,稳定中,"Sync has not held steady after a start or jump"
+air sensor,Air sensor,Датчик эфира,مستشعر الهواء,sensor aéreo,חיישן אוויר,एयर सेंसर,ගුවන් සංවේදකය,காற்று உணரி,Luftsensor,sensor de aire,capteur radio,sensore radio,エアセンサー,공중 센서,hava sensörü,空中传感器,"Experimental SBC-only Bluetooth measurement"
+audio link,Audio link,Аудиоканал,رابط الصوت,link de áudio,קישור שמע,ऑडियो लिंक,ශ්‍රව්‍ය සබැඳිය,ஆடியோ இணைப்பு,Audiostrecke,enlace de audio,lien audio,collegamento audio,音声リンク,오디오 링크,ses bağlantısı,音频链路,"Sendspin stream between this player and Music Assistant"
+adapter,Adapter,Адаптер,المحوّل,adaptador,מתאם,एडेप्टर,ඇඩැප්ටරය,அடாப்டர்,Adapter,adaptador,adaptateur,adattatore,アダプター,어댑터,bağdaştırıcı,适配器,"Bluetooth adapter, e.g. hci0"
+codec,Codec,Кодек,برنامج الترميز,codec,מקודד,कोडेक,කෝඩෙක්,கோடெக்,Codec,códec,codec,codec,コーデック,코덱,kodek,编解码器,"A2DP codec; keep SBC, AAC, LDAC"
+stream,Stream,Поток,البث,fluxo,הזרמה,स्ट्रीम,ප්‍රවාහය,ஸ்ட்ரீம்,Stream,flujo,flux,flusso,ストリーム,스트림,akış,流,"Audio stream"
+group,Group,Группа,المجموعة,grupo,קבוצה,समूह,කණ්ඩායම,குழு,Gruppe,grupo,groupe,gruppo,グループ,그룹,grup,组,"Music Assistant sync group"
+settings,Settings,Настройки,الإعدادات,configurações,הגדרות,सेटिंग्स,සැකසුම්,அமைப்புகள்,Einstellungen,ajustes,paramètres,impostazioni,設定,설정,ayarlar,设置,
+diagnostics,Diagnostics,Диагностика,التشخيص,diagnóstico,אבחון,निदान,රෝග විනිශ්චය,கண்டறிதல்,Diagnose,diagnóstico,diagnostic,diagnostica,診断,진단,tanılama,诊断,
+update,Update,Обновление,التحديث,atualização,עדכון,अपडेट,යාවත්කාලීන කිරීම,புதுப்பிப்பு,Aktualisierung,actualización,mise à jour,aggiornamento,アップデート,업데이트,güncelleme,更新,
+token,Token,Токен,الرمز,token,אסימון,टोकन,ටෝකනය,டோக்கன்,Token,token,jeton,token,トークン,토큰,belirteç,令牌,"API token"
+mute,Mute,Без звука,كتم الصوت,silenciar,השתק,म्यूट,නිහඬ කරන්න,ஒலியடக்கு,Stummschalten,silenciar,muet,disattiva audio,ミュート,음소거,sessize al,静音,
+volume,Volume,Громкость,مستوى الصوت,volume,עוצמת שמע,वॉल्यूम,ශබ්ද පරිමාව,ஒலி அளவு,Lautstärke,volumen,volume,volume,音量,볼륨,ses düzeyi,音量,
+queue,Queue,Очередь,قائمة الانتظار,fila,תור,कतार,පෝලිම,வரிசை,Warteschlange,cola,file d'attente,coda,キュー,대기열,kuyruk,队列,
+source,Source,Источник,المصدر,fonte,מקור,स्रोत,මූලාශ්‍රය,மூலம்,Quelle,fuente,source,sorgente,ソース,소스,kaynak,源,"The Sendspin source of a player"
+phone,Phone,Телефон,الهاتف,telefone,טלפון,फ़ोन,දුරකථනය,தொலைபேசி,Smartphone,teléfono,téléphone,telefono,スマートフォン,스마트폰,telefon,手机,
+add-on,Add-on,Дополнение,الإضافة,complemento,תוסף,ऐड-ऑन,ඇඩෝනය,ஆட்-ஆன்,Add-on,complemento,module complémentaire,componente aggiuntivo,アドオン,애드온,eklenti,附加组件,"Home Assistant add-on"
+technical details,Technical details,Технические подробности,التفاصيل التقنية,detalhes técnicos,פרטים טכניים,तकनीकी विवरण,තාක්ෂණික විස්තර,தொழில்நுட்ப விவரங்கள்,Technische Details,detalles técnicos,détails techniques,dettagli tecnici,技術的な詳細,기술 세부정보,teknik ayrıntılar,技术详情,

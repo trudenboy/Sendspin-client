@@ -1,134 +1,21 @@
 ---
 configuration:
   sendspin_server:
-    name: "Music Assistant 服务器"
-    description: >-
-      仅填主机名或 IP 地址，例如 192.168.1.11 或 ma.local，不要包含协议、端口或路径。建议使用“auto”通过 mDNS 自动发现服务器。
+    name: Music Assistant 服务器
+    description: 仅填主机名或 IP 地址，例如 192.168.1.11 或 ma.local，不要包含协议、端口或路径。建议使用“auto”通过 mDNS 自动发现服务器。
   sendspin_port:
-    name: "Sendspin 端口"
-    description: >-
-      Music Assistant 中 Sendspin 的 WebSocket 端口，默认为 8927。仅在 MA 使用非标准端口时修改。若仍设为旧端口
+    name: Sendspin 端口
+    description: Music Assistant 中 Sendspin 的 WebSocket 端口，默认为 8927。仅在 MA 使用非标准端口时修改。若仍设为旧端口
       9000，桥接器会在启动时自动检测并切换到实际开放的端口。
   base_listen_port:
-    name: "播放器起始监听端口"
-    description: >-
-      自动分配 Sendspin 播放器端口时的起始值。留空使用默认范围。可为每台蓝牙设备单独设置 listen_port。
+    name: 播放器起始监听端口
+    description: 自动分配 Sendspin 播放器端口时的起始值。留空使用默认范围。可为每台蓝牙设备单独设置 listen_port。
   bridge_name:
-    name: "桥接器名称"
-    description: >-
-      用于区分同一网络中的多个桥接器。留空使用默认名称。
+    name: 桥接器名称
+    description: 用于区分同一网络中的多个桥接器。留空使用默认名称。
   tz:
-    name: "时区"
-    description: >-
-      填写 IANA 时区名称，例如 Asia/Shanghai。留空使用 Home Assistant 的系统时区。
-  pulse_latency_msec:
-    name: "PulseAudio 延迟（毫秒）"
-    description: >-
-      缓冲延迟默认为 600 毫秒。在较慢的设备上可增大此值以减少断音，在较快的设备上可减小此值以降低延迟。
-  startup_banner_grace_seconds:
-    name: "启动完成等待时间（秒）"
-    description: >-
-      后端就绪后，重启页面继续显示“正在完成”的时间。如果进度长时间停在 90%，请缩短等待时间。设为 0 可立即进入界面。
-  recovery_banner_grace_seconds:
-    name: "恢复提示延迟（秒）"
-    description: >-
-      重启页面解锁后暂时隐藏恢复提示，让蓝牙设备有时间重新连接。
-  prefer_sbc_codec:
-    name: "优先使用 SBC 编解码器"
-    description: >-
-      每次建立 A2DP 连接后尝试切换到 SBC，降低同时使用多个音箱时的 CPU 负载。已使用 SBC 或 PulseAudio 不支持 send-message（版本低于
-      15）时无效。建议同时在 MA 中选择 PCM 44.1 kHz / 16 位以进一步降低负载。
-  bt_check_interval:
-    name: "蓝牙检查间隔（秒）"
-    description: >-
-      桥接器按此间隔检查每台设备，连接断开时自动重连。默认每 10 秒检查一次。
-  bt_max_reconnect_fails:
-    name: "最大连续重连失败次数"
-    description: >-
-      连续失败达到此次数后停止重试。默认值 0 表示不限次数。
-  auth_enabled:
-    name: "启用身份验证"
-    description: >-
-      启用后需登录才能访问控制面板。请在启用后通过网页设置密码。
+    name: 时区
+    description: 填写 IANA 时区名称，例如 Asia/Shanghai。留空使用 Home Assistant 的系统时区。
   log_level:
-    name: "日志级别"
-    description: >-
-      日常使用请选择“info”，排查问题时请选择“debug”。后者会生成更多日志。
-  ma_api_url:
-    name: "Music Assistant API 地址"
-    description: >-
-      REST API 地址，例如 http://192.168.1.100:8095。通过 MA 控制音量时必填，否则请留空。
-  ma_api_token:
-    name: "Music Assistant API 令牌"
-    description: >-
-      仅在 MA 启用身份验证时需要 REST API 令牌，否则请留空。
-  ma_auto_silent_auth:
-    name: "打开界面时自动获取 MA 令牌"
-    description: >-
-      打开页面时尝试通过当前 Home Assistant 会话创建长期有效的 MA 令牌。仅适用于通过 Ingress 打开的加载项界面。
-  volume_via_ma:
-    name: "通过 Music Assistant 控制音量"
-    description: >-
-      通过 MA API 调节音量，不直接控制 PulseAudio，使 MA 显示的音量与音箱一致。需填写 API 地址。
-  bluetooth_devices:
-    name: "蓝牙设备"
-    description: >-
-      请为每个音箱填写 MAC 地址和要在 Music Assistant 中显示的播放器名称。
-    fields:
-      mac:
-        name: "MAC 地址"
-        description: >-
-          音箱的蓝牙地址，格式为 AA:BB:CC:DD:EE:FF。配对后可在 bluetoothctl 中运行 devices 查看。
-      player_name:
-        name: "播放器名称"
-        description: >-
-          音箱在 Music Assistant 中的显示名称。每台设备的名称必须唯一。
-      adapter:
-        name: "蓝牙适配器"
-        description: >-
-          用于此设备的适配器 MAC 地址。留空使用系统默认适配器。
-      static_delay_ms:
-        name: "固定延迟（毫秒）"
-        description: >-
-          在基于 DAC 的同步上增加 0–5000 毫秒的延迟，默认为 0。仅当声音稍晚时尝试较小的正值，例如 50。
-      listen_host:
-        name: "监听地址"
-        description: >-
-          指定播放器监听的网络地址，仅高级网络配置需要。留空使用默认地址。
-      listen_port:
-        name: "监听端口"
-        description: >-
-          指定播放器监听的端口。留空自动分配。
-      enabled:
-        name: "启用"
-        description: >-
-          停用的设备不会连接，也不会通过桥接器提供服务，直到重新启用。
-      preferred_format:
-        name: "首选音频格式"
-        description: >-
-          输入格式字符串，例如 pcm,44100,16,2。留空使用 Music Assistant 的默认格式。
-      keepalive_silence:
-        name: "发送静音以保持连接"
-        description: >-
-          空闲时发送静音音频以维持蓝牙连接，防止某些音箱自动关机。
-      keepalive_interval:
-        name: "静音发送间隔（秒）"
-        description: >-
-          两个静音数据包之间的时间。仅在启用静音保活时生效。
-  bluetooth_adapters:
-    name: "蓝牙适配器"
-    description: >-
-      为每个适配器填写标识符（hci0、hci1 等），也可填写 MAC 地址。留空自动检测。
-    fields:
-      id:
-        name: "适配器标识符"
-        description: >-
-          例如 hci0 或 hci1，用于设备的 adapter 字段和 Ingress 界面的下拉列表。
-      mac:
-        name: "适配器 MAC 地址"
-        description: >-
-          此适配器的 MAC 地址，可选，仅用于显示。
-      name:
-        name: "适配器名称"
-        description: >-
-          网页中用于区分适配器的显示名称。留空显示适配器标识符。
+    name: 日志级别
+    description: 日常使用请选择“info”，排查问题时请选择“debug”。后者会生成更多日志。

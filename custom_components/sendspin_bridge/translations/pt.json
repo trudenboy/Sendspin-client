@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar ao Sendspin BT Bridge",
+        "description": "Informe o host e a porta da bridge. **Deixe o token em branco para parear automaticamente no HAOS** — a bridge gerará um token via Supervisor de forma automática. Se o pareamento automático não estiver disponível, abra a interface web da bridge e acesse **Configuração → Home Assistant → Tokens de acesso (apenas HACS) → Gerar token**.\n\n_Para conectar várias bridges, execute este fluxo uma vez por bridge — cada uma aparecerá separadamente em Configurações → Dispositivos e serviços._",
+        "data": {
+          "host": "Host",
+          "port": "Porta",
+          "token": "Token Bearer",
+          "use_https": "Usar HTTPS"
+        }
+      },
+      "pair": {
+        "title": "Sendspin BT Bridge descoberta em {host}:{port}",
+        "description": "{ui_url_block}Na interface web da bridge, acesse **Configuração → Home Assistant → Tokens de acesso (apenas HACS) → Gerar token** e cole o token abaixo.\n\n_Encontrou várias bridges? Execute esta etapa para cada uma — o Home Assistant trata cada bridge como uma entrada de configuração separada._",
+        "data": {
+          "token": "Token Bearer",
+          "use_https": "Usar HTTPS"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reautenticar Sendspin BT Bridge",
+        "description": "Seu token Bearer foi rejeitado. {ui_url_block}Na interface web da bridge, acesse **Configuração → Home Assistant → Tokens de acesso (apenas HACS) → Gerar token** para gerar um novo e cole-o abaixo.",
+        "data": {
+          "token": "Token Bearer"
+        }
+      }
+    },
+    "error": {
+      "auth_failed": "Token rejeitado — verifique se ele acabou de ser gerado e não foi revogado.",
+      "auto_pair_failed": "Não foi possível parear automaticamente via Supervisor — cole um token da interface web da bridge (Configuração → Home Assistant → Tokens de acesso (apenas HACS) → Gerar token)."
+    },
+    "abort": {
+      "already_configured": "Esta bridge já está configurada.",
+      "missing_host_id": "O anúncio mDNS da bridge não possui o registro TXT host_id.",
+      "reauth_successful": "Token atualizado com sucesso."
+    }
+  }
+}
