@@ -12,7 +12,7 @@ controller, a paired phone or a sound card is hardware. A device that no player
 points at — a phone that is not streaming, a second adapter with nothing on it —
 is still listed here.
 
-![The Hardware page: the phone source strip, the Bluetooth controllers, the paired devices and the audio devices](/sendspin-bt-bridge/screenshots/screenshot-hardware-overview.png)
+![Bluetooth controllers and paired devices](/sendspin-bt-bridge/screenshots/v3/en-hardware.png)
 
 ## Controllers
 
@@ -72,34 +72,9 @@ panel. Both ask first, because the change is audible: the confirmation names the
 outputs that may go silent. A Bluetooth card's profile is not offered — the
 connection decides it, and the panel says so.
 
-![The audio group: cards with their profiles and ports, outputs with volume and mute, and an input fed by the phone](/sendspin-bt-bridge/screenshots/screenshot-hardware-audio.png)
+![Audio cards and profiles](/sendspin-bt-bridge/screenshots/v3/en-audio.png)
 
-## The phone source
-
-The source makes the bridge a **Sendspin source client** of Music Assistant: a phone
-streams into the bridge over Bluetooth, the bridge captures that audio, and Music
-Assistant receives it as a source it can play on any player — including the speakers
-this bridge drives. The bridge does not play the phone on a speaker itself; that is
-Music Assistant's routing.
-
-There are two pairings, and each lives where it belongs. Pair the phone over Bluetooth
-with the two-minute window on this page. Pair the bridge with Music Assistant in
-**Settings → Music Assistant**: the pairing block shows the eight-digit code, the
-countdown, and "Forget pairing". Enter the same code when the source is added in Music
-Assistant; the pairing survives a restart, so it is asked once.
-
-The source has five states — off, waiting for the code, waiting for the phone,
-streaming, and error — and every error names its cause and next step (`ma_unreachable`,
-`ma_pairing_required`, `ma_source_unsupported`, `capture_unavailable`). The strip also
-shows which audio server captures the phone: PipeWire (`bluez_input.*`, Docker and LXC
-hosts) or PulseAudio (`bluez_source.*`, Home Assistant OS), and the capture node under
-the technical details.
-
-Capturing needs the host's recording tools: `wpctl` on PipeWire, or `pactl` and
-`parecord` on PulseAudio. A host without them refuses to enable the source instead of
-showing a stream that never starts.
-
-![The phone source strip: the Music Assistant connection with a link to its pairing settings, and the phone's Bluetooth pairing window](/sendspin-bt-bridge/screenshots/screenshot-hardware-source.png)
+To stream from a phone, open [Devices → Add source](/sendspin-bt-bridge/devices/).
 
 ## When a section is empty
 
@@ -115,10 +90,3 @@ other:
 
 If a read fails while an earlier one succeeded, the page keeps the last data and
 marks it as possibly stale rather than blanking the screen.
-
-![A host without D-Bus: the page names the reason and the next step instead of showing an empty list](/sendspin-bt-bridge/screenshots/screenshot-hardware-unavailable.png)
-
-## What the page does not do
-
-- It does not create, remove or rename players. That is the speakers dashboard.
-- It does not change how a player routes its audio.

@@ -24,18 +24,21 @@ The LXC container **cannot** run its own `bluetoothd` (AF_BLUETOOTH is not avail
 - `pulseaudio --system` runs inside the container and connects to BlueZ via D-Bus
 - `btctl` wrapper inside the container routes `bluetoothctl` commands through the host's D-Bus
 
-```
-┌── OpenWrt Host ──────────────────┐
-│  bluetoothd ← USB BT adapter    │
-│  D-Bus (/var/run/dbus)           │
-│     ↕ bind-mount                 │
-│  ┌── LXC Container ───────────┐ │
-│  │  /bt-dbus ← host D-Bus     │ │
-│  │  pulseaudio --system        │ │
-│  │  sendspin_client.py         │ │
-│  │  Web UI :8080               │ │
-│  └─────────────────────────────┘ │
-└──────────────────────────────────┘
+```mermaid
+flowchart TB
+  subgraph Host[OpenWrt / TurrisOS]
+    USB[USB Bluetooth adapter] <--> BlueZ[bluetoothd]
+    BlueZ <--> DBus[Host D-Bus]
+    subgraph CT[LXC]
+      API[FastAPI and Vue] --> Bridge[sendspin_bridge]
+      Bridge --> Player[Sendspin player]
+      Player --> Pulse[PulseAudio]
+      Bridge <--> Socket["/bt-dbus"]
+      Pulse <--> Socket
+    end
+    Socket <-->|bind mount| DBus
+  end
+  MA[Music Assistant] -->|Sendspin| Player
 ```
 
 ## Quick Install
@@ -177,11 +180,7 @@ btctl
 > quit
 ```
 
-Add your Bluetooth speaker via the web UI at `http://<container-ip>:8080` and restart:
-
-```sh
-lxc-attach -n sendspin -- systemctl restart sendspin-client
-```
+Open `http://<container-ip>:8080`. Under **Hardware → Bluetooth**, check the pairing and add the speaker as a player. Alternatively use **Devices → Add device** for the entire pairing flow. Test playback and buttons before configuring a group.
 
 ## Updating
 
@@ -211,14 +210,15 @@ lxc-info -n sendspin
 
 ## Known Issues
 
-### `av` package on armv7l
+### ARMv7 runtime
 
-The `sendspin` Python package requires `av>=14.0.0`, but av 14+ fails to compile on armv7l due to a missing `AV_HWDEVICE_TYPE_D3D12VA` constant in Ubuntu 24.04's ffmpeg 6.1.
+Use the [managed Python runtime](../README.md#python-runtime-and-upgrades) and the dependency versions shipped with your release. On armhf, check the installed interpreter and imports from inside the container if playback fails after an upgrade.
 
-**Workaround (handled automatically):**
-- `install.sh` installs `av==12.3.0` instead (last armhf-compatible version)
-- `sendspin` is installed with `--no-deps` to skip the av>=14 requirement
-- `services/daemon_process.py` applies a monkey-patch at startup to replace `FlacDecoder._append_frame_to_pcm` — av 12.x lacks `AudioLayout.nb_channels` which the sendspin FLAC decoder uses; the patch uses `len(frame.layout.channels)` instead. On av 13+ the patch is skipped automatically
+```sh
+/opt/sendspin-client/.venv/bin/python -V
+/opt/sendspin-client/.venv/bin/python -c 'import av, numpy; print(av.__version__, numpy.__version__)'
+journalctl -u sendspin-client -n 80 --no-pager
+```
 
 ### DNS resolution on some OpenWrt devices
 

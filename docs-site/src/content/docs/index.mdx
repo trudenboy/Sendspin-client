@@ -2,7 +2,7 @@
 title: Sendspin Bluetooth Bridge
 description: Turn Bluetooth speakers and headphones into Music Assistant players — Home Assistant addon, Docker, Raspberry Pi, and LXC deployments
 hero:
-  tagline: Turn Bluetooth speakers into Music Assistant players — local, headless, and multiroom-ready
+  tagline: Play Music Assistant on Bluetooth speakers and local outputs, or stream audio from your phone into a group
   image:
     file: ../../assets/logo.svg
   actions:
@@ -19,44 +19,18 @@ hero:
       variant: minimal
 ---
 
-import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-![Sendspin Bluetooth Bridge infographic — features, architecture and deployment options](/sendspin-bt-bridge/screenshots/sbb_infographic_en.png)
+![Player dashboard in demo mode](/sendspin-bt-bridge/screenshots/v3/en-devices.png)
 
-## What is it?
+## What would you like to connect?
 
-**Sendspin Bluetooth Bridge** turns Bluetooth speakers and headphones into native [Music Assistant](https://www.music-assistant.io/) players by bridging them to the MA [Sendspin](https://www.music-assistant.io/player-support/sendspin/) protocol.
+- [Bluetooth speaker or headphones](/sendspin-bt-bridge/devices/) — discover a device and play music in the room.
+- [USB DAC, HDMI or sound card](/sendspin-bt-bridge/audio-outputs/) — turn a local output into a Music Assistant player.
+- [Phone, laptop or line input](/sendspin-bt-bridge/devices/#send-audio-from-a-phone-or-local-input) — enable the experimental audio source to send sound into Music Assistant.
+- [Several rooms](/sendspin-bt-bridge/group-sync-tuning/) — calibrate a group and adjust timing while listening.
 
-Each configured Bluetooth device shows up as its own player in Music Assistant. You can keep playback local, group rooms together, manage Bluetooth from the web UI, and run the bridge on Home Assistant, Docker, Raspberry Pi, Proxmox VE, or OpenWrt.
-
-![Web dashboard showing multiple Bluetooth speakers with real-time playback status, volume controls and sync state](/sendspin-bt-bridge/screenshots/screenshot-dashboard-full.png)
-
-## Why the current release line matters
-
-<CardGrid>
-  <Card title="One subprocess per speaker" icon="seti:play-list">
-    The bridge uses a multi-process runtime: the main app handles Bluetooth, API, and UI, while each speaker runs in its own Sendspin daemon subprocess with dedicated audio routing.
-  </Card>
-  <Card title="Flexible port planning" icon="seti:terminal">
-    Top-level <code>WEB_PORT</code> and <code>BASE_LISTEN_PORT</code> overrides make it easier to run multiple bridge instances or parallel HA addon tracks on one host.
-  </Card>
-  <Card title="Per-device listener overrides" icon="setting">
-    Advanced setups can pin a player to its own <code>listen_port</code> and override the advertised host with <code>listen_host</code> when needed.
-  </Card>
-  <Card title="HA addon tracks" icon="seti:flag">
-    Stable, RC, and beta addons use separate ingress and player-port defaults so they are easier to distinguish and safer to test side by side.
-  </Card>
-  <Card title="Guidance + diagnostics" icon="refresh">
-    Onboarding checklists, recovery guidance, diagnostics, and SSE status updates keep headless deployments manageable.
-  </Card>
-  <Card title="Web UI + API" icon="laptop">
-    Use the dashboard for scan/import, release or reclaim, Music Assistant reconfigure, bug reports, diagnostics, logs, and config backup/restore — or automate it through the REST API.
-  </Card>
-</CardGrid>
-
-<Aside type="caution">
-  You can run multiple bridge instances against the same Music Assistant server, including multiple HA addon tracks on one HAOS host. Do <strong>not</strong> configure the same Bluetooth speaker in more than one running bridge/addon at the same time.
-</Aside>
+Use Music Assistant 2.11 with Sendspin enabled. If you are upgrading from 2.x, read the [configuration migration guide](/sendspin-bt-bridge/configuration/) and [API changes](/sendspin-bt-bridge/api/). Run only one active bridge per speaker.
 
 ## Deployment options
 
@@ -84,7 +58,7 @@ Run multiple bridge instances against the same Music Assistant server to cover e
   <LinkCard title="Install in Proxmox / OpenWrt LXC" href="/sendspin-bt-bridge/installation/lxc/" description="Native LXC deployment using the host Bluetooth stack over D-Bus" />
   <LinkCard title="Configuration" href="/sendspin-bt-bridge/configuration/" description="Bridge settings, device fields, adapters, auth, and update behavior" />
   <LinkCard title="Architecture" href="/sendspin-bt-bridge/architecture/" description="Process model, IPC, audio routing, Bluetooth lifecycle, and HA ingress behavior" />
-  <LinkCard title="API Reference" href="/sendspin-bt-bridge/api/" description="REST endpoints for status, diagnostics, Bluetooth, Music Assistant, and updates" />
+  <LinkCard title="API v1" href="/sendspin-bt-bridge/api/" description="REST endpoints for status, diagnostics, Bluetooth, Music Assistant, and updates" />
   <LinkCard title="Release history" href="https://github.com/trudenboy/sendspin-bt-bridge/blob/main/CHANGELOG.md" description="Current release notes, including recent UI guidance, MA auth, and Bluetooth workflow changes" />
 </CardGrid>
 

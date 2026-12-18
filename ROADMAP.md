@@ -1,5 +1,15 @@
 # Roadmap
 
+## Status after 3.5.0
+
+The stable release includes the Vue interface, FastAPI v1, schema 6 players, local outputs, an experimental audio source, per-path timing, guided diagnostics and optional AI and MCP services. [Release notes](https://github.com/trudenboy/sendspin-bt-bridge/releases/tag/v3.5.0) · [Architecture](https://trudenboy.github.io/sendspin-bt-bridge/architecture/).
+
+Translation completion is planned for 3.5.1 on `bugfix`. The 3.6 RC and 3.7 beta channels opened from 3.5.0. The last 2.x baseline is `archive/v2.77`.
+
+## Historical v3 proposal
+
+The original planning document below records the starting assumptions and proposed phases. Use the release notes above to check what shipped.
+
 ## Related documents
 
 - [`docs/roadmap/todo.md`](docs/roadmap/todo.md) — open items aligned with the v3 phases

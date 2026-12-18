@@ -62,7 +62,7 @@ curl -sSL https://raw.githubusercontent.com/trudenboy/sendspin-bt-bridge/main/de
 
 4. **Создайте `.env`**
 
-   ```env
+   ```bash
    AUDIO_UID=1000
    TZ=Europe/Moscow
    WEB_PORT=8080
@@ -96,8 +96,9 @@ curl -sSL https://raw.githubusercontent.com/trudenboy/sendspin-bt-bridge/main/de
 
 ```json
 {
-  "mac": "AA:BB:CC:DD:EE:FF",
-  "player_name": "Колонка на кухне",
+  "id": "kitchen",
+  "backend": {"type": "bluetooth_a2dp", "mac": "AA:BB:CC:DD:EE:FF"},
+  "name": "Колонка на кухне",
   "listen_port": 8935,
   "listen_host": "192.168.1.50"
 }
@@ -117,7 +118,7 @@ curl -sSL https://raw.githubusercontent.com/trudenboy/sendspin-bt-bridge/main/de
 
 ```bash
 docker logs -f sendspin-client
-curl -s http://localhost:${WEB_PORT:-8080}/api/preflight | python3 -m json.tool
+curl -s http://localhost:${WEB_PORT:-8080}/api/v1/bridge/preflight | python3 -m json.tool
 ```
 
 ## Обновление
@@ -143,4 +144,4 @@ nmcli connection up "<имя-вашей-wifi>"
 
 - `network_mode: host` обязателен для управления Bluetooth и автообнаружения Music Assistant.
 - Raspberry Pi OS Bookworm по умолчанию использует PipeWire с PulseAudio-совместимостью; bridge работает и с PipeWire, и с PulseAudio.
-- Изменения устройств, адаптеров, `WEB_PORT`, `BASE_LISTEN_PORT` и настроек подключения к Music Assistant требуют перезапуска контейнера.
+- Сохраните настройки и перезапустите мост по подсказке. После изменения переменных окружения Compose пересоздайте контейнер.

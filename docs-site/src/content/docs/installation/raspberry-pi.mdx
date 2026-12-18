@@ -62,7 +62,7 @@ After installation, the web UI is available on `http://<raspberry-pi-ip>:8080` u
 
 4. **Create `.env`**
 
-   ```env
+   ```bash
    AUDIO_UID=1000
    TZ=Europe/London
    WEB_PORT=8080
@@ -96,8 +96,9 @@ Example advanced device entry:
 
 ```json
 {
-  "mac": "AA:BB:CC:DD:EE:FF",
-  "player_name": "Kitchen Speaker",
+  "id": "kitchen",
+  "backend": {"type": "bluetooth_a2dp", "mac": "AA:BB:CC:DD:EE:FF"},
+  "name": "Kitchen Speaker",
   "listen_port": 8935,
   "listen_host": "192.168.1.50"
 }
@@ -117,7 +118,7 @@ If you run multiple bridge containers or combine a Raspberry Pi bridge with anot
 
 ```bash
 docker logs -f sendspin-client
-curl -s http://localhost:${WEB_PORT:-8080}/api/preflight | python3 -m json.tool
+curl -s http://localhost:${WEB_PORT:-8080}/api/v1/bridge/preflight | python3 -m json.tool
 ```
 
 ## Updating
@@ -263,10 +264,10 @@ Recreate the container and the onboarding checklist should unblock on the Blueto
   The `user:` override is the intended workaround specifically for rootless Docker, and is also a useful diagnostic on older bridge images that predate the automatic `AUDIO_UID` privilege drop. On a standard rootful Docker install, `AUDIO_UID` in `.env` is enough — you should not need `user:` in compose.
 </Aside>
 
-See also the Docker install guide's [troubleshooting user-scoped PipeWire / PulseAudio](/installation/docker/#troubleshooting-user-scoped-pipewire--pulseaudio) section for a broader checklist.
+See also the Docker install guide's [troubleshooting user-scoped PipeWire / PulseAudio](/sendspin-bt-bridge/installation/docker/#troubleshooting-user-scoped-pipewire--pulseaudio) section for a broader checklist.
 
 ## Notes
 
 - `network_mode: host` is required for Bluetooth control and Music Assistant auto-discovery.
 - Raspberry Pi OS Bookworm uses PipeWire with PulseAudio compatibility by default; the bridge works with both PipeWire and PulseAudio.
-- Changes to devices, adapters, `WEB_PORT`, `BASE_LISTEN_PORT`, and Music Assistant connection settings require a container restart.
+- Save settings and restart when prompted. Recreate the container after changing Compose environment variables.

@@ -16,7 +16,7 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 The published image supports `linux/amd64`, `linux/arm64`, and `linux/arm/v7`.
 
 <Aside type="tip">
-  Installing on a Raspberry Pi? Use the dedicated [Raspberry Pi guide](/installation/raspberry-pi/) for model-specific advice and the one-liner installer.
+  Installing on a Raspberry Pi? Use the dedicated [Raspberry Pi guide](/sendspin-bt-bridge/installation/raspberry-pi/) for model-specific advice and the one-liner installer.
 </Aside>
 
 ### CPU baseline (x86_64)
@@ -35,10 +35,10 @@ Confirmed-working baselines:
 Check your host with:
 
 ```bash
-grep -m1 -E 'sse4_2|popcnt' /proc/cpuinfo
+grep -m1 '^flags' /proc/cpuinfo | grep -w sse4_2 | grep -w popcnt
 ```
 
-A non-empty match means the bridge will run. An empty match means the daemon will crash on every spawn; see [Troubleshooting › CPU-baseline crash](/troubleshooting/#cpu-baseline-crash-sigill--signal4) for the diagnostic and resolution paths.
+A match confirms both flags on the first reported CPU. This is only a preliminary check. If either flag is missing on x86, see [Troubleshooting › CPU-baseline crash](/sendspin-bt-bridge/troubleshooting/#cpu-baseline-crash-sigill--signal4) for the diagnostic and resolution paths.
 
 ## Quick start
 
@@ -57,7 +57,7 @@ A non-empty match means the bridge will run. An empty match means the daemon wil
 
 2. **Create `.env`**
 
-   ```env
+   ```bash
    AUDIO_UID=1000
    AUDIO_GID=1000
    TZ=Europe/London
@@ -91,16 +91,16 @@ A non-empty match means the bridge will run. An empty match means the daemon wil
          - /run/user/${AUDIO_UID:-1000}/pulse:/run/user/${AUDIO_UID:-1000}/pulse
          - /run/user/${AUDIO_UID:-1000}/pipewire-0:/run/user/${AUDIO_UID:-1000}/pipewire-0
          - /etc/docker/Sendspin:/config
-        environment:
-          - SENDSPIN_SERVER=auto
-          - TZ=${TZ:-UTC}
-          - WEB_PORT=${WEB_PORT:-8080}
-          - BASE_LISTEN_PORT=${BASE_LISTEN_PORT:-8928}
-          - CONFIG_DIR=/config
-          - AUDIO_UID=${AUDIO_UID:-1000}
-          - AUDIO_GID=${AUDIO_GID:-1000}
-          - PULSE_SERVER=unix:/run/user/${AUDIO_UID:-1000}/pulse/native
-          - XDG_RUNTIME_DIR=/run/user/${AUDIO_UID:-1000}
+       environment:
+         - SENDSPIN_SERVER=auto
+         - TZ=${TZ:-UTC}
+         - WEB_PORT=${WEB_PORT:-8080}
+         - BASE_LISTEN_PORT=${BASE_LISTEN_PORT:-8928}
+         - CONFIG_DIR=/config
+         - AUDIO_UID=${AUDIO_UID:-1000}
+         - AUDIO_GID=${AUDIO_GID:-1000}
+         - PULSE_SERVER=unix:/run/user/${AUDIO_UID:-1000}/pulse/native
+         - XDG_RUNTIME_DIR=/run/user/${AUDIO_UID:-1000}
        devices:
          - /dev/bus/usb:/dev/bus/usb
        cap_add:
@@ -134,8 +134,9 @@ Example device block in `/config/config.json`:
 
 ```json
 {
-  "mac": "11:22:33:44:55:66",
-  "player_name": "Kitchen Speaker",
+  "id": "kitchen",
+  "backend": {"type": "bluetooth_a2dp", "mac": "11:22:33:44:55:66"},
+  "name": "Kitchen Speaker",
   "listen_port": 8935,
   "listen_host": "192.168.1.50"
 }
@@ -183,7 +184,7 @@ This is already included in the project's `docker-compose.yml`. HAOS and other m
 
 ```bash
 docker logs -f sendspin-client
-curl -s http://localhost:${WEB_PORT:-8080}/api/preflight | python3 -m json.tool
+curl -s http://localhost:${WEB_PORT:-8080}/api/v1/bridge/preflight | python3 -m json.tool
 ```
 
 Recent images also print startup diagnostics for:
@@ -208,7 +209,7 @@ environment:
 
 ## Troubleshooting user-scoped PipeWire / PulseAudio
 
-A UID / session-owner mismatch for the user-scoped audio socket typically surfaces as *"Connection refused"* from `pactl` inside the container, but on some hosts it also shows up as the onboarding stalling on step 2 — **"No Bluetooth controller detected"** — because the same misalignment can sever host D-Bus access for Bluetooth. If both symptoms appear on a Raspberry Pi, see [Preflight blocks on step 2](/installation/raspberry-pi/#preflight-blocks-on-step-2-no-bluetooth-controller-detected) in the Raspberry Pi guide for the concrete fix sequence.
+A UID / session-owner mismatch for the user-scoped audio socket typically surfaces as *"Connection refused"* from `pactl` inside the container, but on some hosts it also shows up as the onboarding stalling on step 2 — **"No Bluetooth controller detected"** — because the same misalignment can sever host D-Bus access for Bluetooth. If both symptoms appear on a Raspberry Pi, see [Preflight blocks on step 2](/sendspin-bt-bridge/installation/raspberry-pi/#preflight-blocks-on-step-2-no-bluetooth-controller-detected) in the Raspberry Pi guide for the concrete fix sequence.
 
 If the host audio stack is healthy but the container still shows `Connection refused` or cannot reach `pactl`, check:
 
@@ -365,4 +366,4 @@ wpctl status
 
 ## Applying configuration changes
 
-Changes to devices, adapters, `WEB_PORT`, `BASE_LISTEN_PORT`, and Music Assistant connection settings require a container restart.
+Use the restart prompt in Settings for bridge changes. Recreate the container with `docker compose up -d` after editing the Compose environment.

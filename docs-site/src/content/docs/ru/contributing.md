@@ -3,76 +3,27 @@ title: Разработка и участие
 description: Руководство разработчика для Sendspin Bluetooth Bridge
 ---
 
-## Запуск локально
+## Локальная разработка
 
-Требуется Docker и Docker Compose. Bluetooth-колонка должна быть **спарена с хостом** до запуска.
-
-```bash
-git clone https://github.com/trudenboy/sendspin-bt-bridge.git
-cd sendspin-bt-bridge
-
-# Собрать и запустить
-docker compose up --build
-
-# Просмотр логов
-docker logs -f sendspin-client
-
-# Веб UI
-open http://localhost:8080
-```
-
-Запуск без Docker (требуются системные пакеты Bluetooth и аудио):
+В корне репозитория используйте Python 3.13+, uv и Node.js 22.12+ с npm. Соберите интерфейс до запуска деморежима. Порт 8080 должен быть свободен.
 
 ```bash
-pip install -r requirements.txt
-python -m sendspin_bridge
+uv sync --frozen --extra dev
+(cd ui && npm ci && npm run build)
+CONFIG_DIR="$(mktemp -d)" WEB_HOST=127.0.0.1 DEMO_MODE=true uv run --frozen python -m sendspin_bridge
 ```
 
-## Структура проекта
+Откройте `http://127.0.0.1:8080/`. Изучите [схему процессов](/sendspin-bt-bridge/ru/architecture/) и [API](/sendspin-bt-bridge/ru/api/). Демоданные подходят для проверки интерфейса. Сопряжение, звук и кнопки проверяйте на реальных устройствах.
 
-```
-src/sendspin_bridge/  # Package entrypoint, bridge runtime, services и web API
-bluetooth_manager.py  # BluetoothManager — BT подключения через bluetoothctl
-config.py             # Конфигурация, shared lock, load_config()
-state.py              # Общее runtime-состояние (список SendspinClient)
-
-services/
-  bridge_daemon.py    # BridgeDaemon — работает внутри subprocess; события потока, маршрутизация
-  daemon_process.py   # Точка входа subprocess: читает args, запускает BridgeDaemon, шлёт JSON-статус
-  bluetooth.py        # Async хелперы BT (D-Bus монитор)
-  pulse.py            # PulseAudio хелперы (pulsectl + pactl): поиск синка, перемещение sink-inputs
-
-routes/
-  api.py              # Основные playback и громкость (6 маршрутов)
-  api_bt.py           # Управление Bluetooth (9 маршрутов)
-  api_ma.py           # Интеграция с Music Assistant (10 маршрутов)
-  api_config.py       # Конфигурация (9 маршрутов)
-  api_status.py       # Статус и диагностика (8 маршрутов)
-  views.py            # Рендер HTML-страниц
-  auth.py             # Опциональная парольная защита веб UI
-
-entrypoint.sh         # Docker entrypoint: D-Bus, аудио инициализация
-ha-addon/             # Home Assistant addon конфигурация
-lxc/                  # LXC установочные скрипты (Proxmox и OpenWrt)
-```
-
-> **Архитектура**: каждая Bluetooth-колонка работает как изолированный asyncio-subprocess. aiosendspin 9 владеет Noise transport и постоянной identity, bridge декодирует FLAC в PCM, а GStreamer направляет звук через явный `pulsesink device=<bt_sink_name>`. PIN-сопряжение Sendspin опционально и по умолчанию выключено; Noise-шифрование остаётся включённым.
-
-## Тестирование
-
-Запустите `pytest` для автоматических юнит-тестов:
+## Проверки
 
 ```bash
-python3 -m pytest tests/ -v
-```
-
-Набор тестов содержит **959+ тестов** в 18 тест-файлах, покрывающих конфигурацию, маршрутизацию громкости, статус устройств, управление состоянием, аутентификацию, Ingress middleware, BT-сервисы, процесс демона, интеграцию с MA и кулдаун сканирования.
-
-### Линтинг
-
-```bash
-ruff check .                    # Быстрый Python линтер
-ruff format --check .           # Проверка форматирования кода
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy --config-file pyproject.toml src/sendspin_bridge/
+uv run python -m pytest tests/ -q
+(cd ui && npm run check:api && npm run check:locales && npm test)
+(cd docs-site && npm ci && npm run build)
 ```
 
 ### Чеклист ручного тестирования
@@ -87,8 +38,8 @@ ruff format --check .           # Проверка форматирования 
 - [ ] Слайдер громкости в веб UI изменяет громкость колонки
 - [ ] Авто-переподключение срабатывает после отключения колонки (~10 с)
 - [ ] Изменения конфигурации через веб UI сохраняются после перезапуска контейнера
-- [ ] `/api/status` возвращает корректный JSON
-- [ ] `/api/config` GET возвращает текущую конфигурацию; POST с корректными данными сохраняет её
+- [ ] `/api/v1/status` возвращает корректный JSON
+- [ ] `/api/v1/config` GET возвращает текущую конфигурацию; PUT с корректными данными сохраняет её
 
 При изменениях HA аддона — дополнительно протестируйте через локальный репозиторий аддонов HA.
 

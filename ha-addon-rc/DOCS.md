@@ -35,8 +35,8 @@ simultaneously.
 |---|---|
 | **HA installation type** | Home Assistant OS or Home Assistant Supervised |
 | **Bluetooth adapter** | Built-in or USB dongle visible to the host |
-| **Bluetooth speaker(s)** | Paired to the host before starting the addon |
-| **Music Assistant** | Version 2.x with the Sendspin provider enabled (MA server ≥ 5.1.3) |
+| **Bluetooth speaker(s)** | Pair in the bridge after starting the add-on |
+| **Music Assistant** | Version 2.11 with the Sendspin provider enabled |
 
 ### Supported architectures
 
@@ -44,7 +44,7 @@ simultaneously.
 |---|---|
 | `aarch64` | Raspberry Pi 4 / 5, Home Assistant Green, Home Assistant Yellow |
 | `amd64` | Intel/AMD x86-64 NUCs, Proxmox VMs |
-| `armv7` | Raspberry Pi 3 (limited RAM—may struggle with multiple speakers) |
+| `armv7` | Stable image only. Limit simultaneous playback on low-memory boards. |
 
 ## Quick Start
 
@@ -56,7 +56,7 @@ simultaneously.
    leave `auto` to discover it via mDNS (recommended).
 4. **Follow the header onboarding checklist** in the sidebar UI; it points to
    the next safe setup step.
-5. **Open Configuration → Music Assistant** to connect or reconfigure MA. In
+5. **Open Settings → Music Assistant** to connect or reconfigure MA. In
    addon mode, "Sign in with Home Assistant" can create or reuse the token for
    you.
 6. The speaker now appears as a player in Music Assistant—stream away!
@@ -103,7 +103,7 @@ Important:
 Audio tuning (PulseAudio latency, codec preference, reconnect interval) and Music Assistant credentials are managed in the bridge's web UI: add-on options set the bridge up before its UI is reachable.
 
 The Music Assistant panel is reconfigurable: you can return to
-**Configuration → Music Assistant** at any time to reconnect the bridge, point
+**Settings → Music Assistant** at any time to reconnect the bridge, point
 it at a different MA instance, or refresh a stale token without rebuilding your
 Bluetooth device list.
 
@@ -156,9 +156,8 @@ its own player in Music Assistant.
 - Give each speaker a distinct player name so they are easy to identify in MA.
 - If speakers are on different Bluetooth adapters, choose the adapter for
   each speaker in the web interface to avoid contention.
-- Use `static_delay_ms` (0–5000) to fine-tune audio timing across speakers
-  when grouping them in Music Assistant multi-room mode. DAC-anchored sync
-  handles most latency automatically; only add a small positive value if needed.
+- Open **Groups → Calibrate in Music Assistant** for acoustic measurements. Use **Tune by ear** for manual adjustments. Review the Timing tab after changing codec, sample rate or adapter.
+
 - On low-power hardware (RPi 3 / armv7), enable **Prefer SBC codec** in the web UI and limit
   the number of simultaneous speakers to avoid CPU saturation.
 
@@ -167,31 +166,13 @@ its own player in Music Assistant.
 The addon includes a built-in web UI accessible from the Home Assistant
 sidebar via **Ingress** (click the addon name in the sidebar).
 
-The web interface provides:
+- **Devices** lists sources and outputs. **Add device** offers Bluetooth speakers, local audio outputs and audio sources. Enable **Settings → Audio source** to send phone or line-in audio into Music Assistant.
+- **Groups** offers calibration and live timing adjustments.
+- **Settings** controls accounts, backups, audio and Home Assistant integration. Sign in through Home Assistant or use a Music Assistant token. The add-on form is for startup settings.
+- **Diagnostics** separates Bluetooth, audio link and account problems. The Guided Troubleshooter works without AI. Enable the assistant or MCP independently in **Settings → MCP & AI agents**.
+- **Hardware** shows adapters, pairings, audio profiles, inputs and outputs.
 
-- **Device status** — real-time connection state for each Bluetooth speaker.
-- **Audio sink info** — detected PulseAudio/PipeWire sink name per device.
-- **Volume control** — adjust speaker volume directly from the UI.
-- **Bluetooth scanning** — discover and pair new Bluetooth devices.
-- **Configuration** — edit settings without restarting (some changes require a
-  restart to take effect).
-- **Music Assistant integration** — connect to MA with one click via
-  "Sign in with Home Assistant" (Configuration → Music Assistant). The status
-  card now owns the **Reconfigure** action, so reconnecting to a new MA server
-  or refreshing the token uses the same surface as the original setup flow. The
-  bridge creates a long-lived MA API token automatically — no manual token
-  setup needed.
-- **Guided onboarding and recovery** — the UI surfaces onboarding checklists,
-  recovery actions, and diagnostics-based hints when adapters, sinks, speakers,
-  or MA auth are not ready yet.
-- **Diagnostics** — system info, adapter status, log viewer, bridge telemetry,
-  and a bug-report flow that downloads masked diagnostics and suggests an issue
-  description from the current runtime state.
-
-In addon mode, Home Assistant / Ingress authentication is always enforced. The
-standalone-only **Auto-get token on UI open** helper is intentionally hidden
-outside the addon/Ingress path because silent token bootstrap depends on a live
-Home Assistant browser session.
+[Illustrated guide](https://trudenboy.github.io/sendspin-bt-bridge/web-ui/) · [Русская документация](https://trudenboy.github.io/sendspin-bt-bridge/ru/web-ui/)
 
 ## Home Assistant integration (v2.65.0+)
 
@@ -199,7 +180,7 @@ Two transports for direct HA control:
 
 - **MQTT discovery** — install the official Mosquitto add-on, then in
   the bridge **Home Assistant** panel click *Auto-detect MQTT add-on*,
-  toggle **Enabled** with `mode: mqtt`. Speakers appear in HA under
+  select **MQTT** and save. Speakers appear in HA under
   *Settings → Devices → MQTT*, automatically merged into the same
   device card Music Assistant already created.
 - **Custom integration via HACS** — add this repository as a HACS
@@ -221,10 +202,10 @@ for the entity catalog and example automations.
   readiness, first-sink verification, Music Assistant auth, and latency review.
 - Recovery guidance highlights safe next actions such as reconnect, re-pair, or
   reclaim Bluetooth management after an auto-release threshold is hit.
-- **Release Bluetooth** temporarily hands the adapter back to the host/HA
-  without deleting the device entry. **Reclaim Bluetooth** resumes bridge
+- **Release** temporarily frees the speaker for another Bluetooth source
+  without deleting the device entry. **Reclaim** resumes bridge
   management, and the released state persists across restarts.
-- **Submit bug report** downloads masked diagnostics and opens GitHub with a
+- **File Bug Report** downloads masked diagnostics and opens GitHub with a
   suggested description prefilled from diagnostics, recovery hints, and recent
   issue logs.
 
@@ -232,28 +213,13 @@ for the entity catalog and example automations.
 
 ### Speaker not connecting
 
-1. Verify the speaker is paired at the host level:
-
-   ```bash
-   docker exec -it addon_local_sendspin_bt_bridge bluetoothctl
-   # then run: devices
-   ```
-
-2. Confirm the MAC address in your config matches exactly (case-insensitive,
-   colon-separated: `AA:BB:CC:DD:EE:FF`).
-3. Check that the Bluetooth adapter is available: `hciconfig` should list your
-   adapter as `UP RUNNING`.
-4. Try removing and re-pairing the speaker if it was previously paired to
-   another host.
+1. Check **Hardware → Bluetooth** for the adapter, pairing and connection.
+2. Disconnect other sources that reconnect automatically. Power on the speaker and retry the connection.
+3. Use **Diagnostics → Troubleshoot** before removing a pairing.
 
 ### No audio
 
-1. Check the addon Log tab for PulseAudio sink detection messages.
-2. Increase **PulseAudio latency** (Settings → Audio) to `400`–`600` if the sink is found but audio
-   is silent or choppy.
-3. Verify the speaker is in **A2DP mode** (not HFP/HSP hands-free mode).
-4. Restart the addon after the speaker is fully connected and showing in
-   `bluetoothctl info <MAC>` as `Connected: yes`.
+Check the Music Assistant player, mute state and volume. Under **Hardware → Audio**, verify the selected output. For Bluetooth check that A2DP is active. After using a headset microphone, stop capture and retry A2DP if needed.
 
 ### High CPU usage
 
@@ -286,7 +252,7 @@ for the entity catalog and example automations.
 
 ## Known Issues & Limitations
 
-- **Privileged mode required.** The addon needs `SYS_ADMIN`, `NET_ADMIN`, and
+- **Bluetooth permissions.** The add-on requests `NET_ADMIN` and
   `NET_RAW` capabilities for Bluetooth stack access.
 - **Host network mode.** Required for mDNS auto-discovery of Music Assistant
   and for correct PulseAudio/PipeWire socket communication.
@@ -294,9 +260,7 @@ for the entity catalog and example automations.
   (~1–3 s) while the Bluetooth A2DP audio channel is established.
 - **armv7 memory constraints.** Raspberry Pi 3 has limited RAM; running more
   than 2–3 speakers simultaneously may cause instability.
-- **Speaker must be paired before starting.** The addon manages connections but
-  does not handle initial Bluetooth pairing—pair speakers at the host level
-  first.
+- **Bluetooth pairing** and **Sendspin pairing** are independent. Confirm both if Music Assistant cannot start playback.
 
 ## Support
 

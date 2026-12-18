@@ -1,0 +1,25 @@
+---
+import spec from '../../../ui/openapi.json';
+
+const { ru = false } = Astro.props;
+const groups = new Map<string, { method: string; path: string; summary: string }[]>();
+for (const [path, methods] of Object.entries(spec.paths)) {
+  const group = path.split('/')[3];
+  if (!groups.has(group)) groups.set(group, []);
+  for (const [method, operation] of Object.entries(methods)) {
+    groups.get(group)!.push({ method: method.toUpperCase(), path, summary: operation.summary });
+  }
+}
+---
+{Array.from(groups, ([group, operations]) => (
+  <details>
+    <summary><code>{group}</code> ({operations.length})</summary>
+    <table>
+      <thead><tr><th>{ru ? 'Метод' : 'Method'}</th><th>{ru ? 'Путь' : 'Path'}</th><th>{ru ? 'Описание из OpenAPI (EN)' : 'OpenAPI summary'}</th></tr></thead>
+      <tbody>{operations.map(({method, path, summary}) => (
+        <tr><td>{method}</td><td><code>{path}</code></td><td>{summary}</td></tr>
+      ))}</tbody>
+    </table>
+  </details>
+))}
+<style>td code { white-space: normal; overflow-wrap: anywhere; }</style>

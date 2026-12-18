@@ -3,21 +3,15 @@ title: Troubleshooting
 description: Solving common Sendspin Bluetooth Bridge problems in the current UI, including guidance banners, Bluetooth scan modal behavior, Music Assistant token flows, and bug reports
 ---
 
-## Onboarding or recovery banners keep appearing
+## Start with a symptom
 
-The bridge now has two top-level guidance surfaces:
+Open **Diagnostics → Troubleshoot** or start from the affected speaker. Select a symptom and review the proposed changes. The checks work with AI disabled. If the fault persists, reproduce it once, record the time and use **File Bug Report**. Review the diagnostic download before sharing it.
 
-- **Setup checklist** for first-run / empty-state onboarding.
-- **Recovery guidance** for operator-facing issues that need action.
+![Guided Troubleshooter](/sendspin-bt-bridge/screenshots/v3/en-help.png)
 
-If you want less guidance noise:
+## Home Assistant accepts MFA but Music Assistant rejects OAuth
 
-1. Use **Hide checklist** to collapse the setup checklist into a compact progress summary.
-2. Use **Don’t show again** if you do not want that onboarding card to return automatically.
-3. Go to **Configuration → General** and turn off **Show empty-state onboarding guidance** or **Show recovery banners**.
-4. If a recovery banner keeps coming back, treat that as a signal that the underlying issue is still present.
-
-![Recovery guidance banner with actionable operator recommendations](/sendspin-bt-bridge/screenshots/screenshot-recovery-guidance.png)
+If you see `Provider does not support OAuth or is not configured`, verify the Music Assistant instance and its Home Assistant login provider. Version 3.5 refreshes the provider list and retries after a stale response. Retry once after Music Assistant finishes starting. If the provider is disabled, use Music Assistant authentication or a Music Assistant long-lived token. Check both the LAN address and the external HTTPS address if you use a proxy.
 
 ## Audio plays from one speaker only after reconnect
 
@@ -125,7 +119,7 @@ The same speaker pairs fine with a phone or another Linux desktop, and the failu
 
 Tracked upstream as [bluez/bluez#1025](https://github.com/bluez/bluez/issues/1025).
 
-**Fix.** Open **Configuration → Bluetooth** after this failure. The diagnostics fingerprint makes the affected adapter's **Class of Device** field visible contextually; an already configured override remains visible too. Pick **0x00010c — Computer / Laptop (Samsung Q-series)**, save and restart the bridge, then re-pair the soundbar.
+**Fix.** Open **Settings → Bluetooth** after this failure. The diagnostics fingerprint makes the affected adapter's **Class of Device** field visible contextually; an already configured override remains visible too. Pick **0x00010c — Computer / Laptop (Samsung Q-series)**, save and restart the bridge, then re-pair the soundbar.
 
 If the laptop preset doesn't fix it, the dropdown also exposes three other documented presets (generic Computer, A/V Loudspeaker, A/V Headset) plus a custom-hex field. See **[Class of Device override — preset reference](#class-of-device-override--preset-reference)** below for a per-value table of which speakers each one was reported to fix.
 
@@ -151,7 +145,7 @@ The bridge will also surface this as a recovery card automatically when it detec
 
 ## Class of Device override — preset reference
 
-The CoD dropdown in **Configuration → Bluetooth** ships four presets plus a custom-hex field. Every preset corresponds to a documented case where that exact value unblocked a Bluetooth audio device that filters incoming connections by the initiator's Class of Device. The table below is the canonical reference — pick the preset that matches the speaker family you are trying to pair, restart the bridge, and re-pair.
+The CoD dropdown in **Settings → Bluetooth** ships four presets plus a custom-hex field. Every preset corresponds to a documented case where that exact value unblocked a Bluetooth audio device that filters incoming connections by the initiator's Class of Device. The table below is the canonical reference — pick the preset that matches the speaker family you are trying to pair, restart the bridge, and re-pair.
 
 If the speaker's vendor / chipset isn't listed and the laptop preset doesn't help, try the rest in the order shown (broader first), then fall back to **Custom hex** with a value derived from the [Bluetooth Core spec, Vol 4 Part E §7.3.26](https://www.bluetooth.com/specifications/assigned-numbers/) plus the [BT Class of Device reference table](https://github.com/CityofToronto/bdit_data-sources/blob/master/bluetooth/BT_ClassOfDevice.csv). Report any new value that helps in [issue #210](https://github.com/trudenboy/sendspin-bt-bridge/issues/210) so we can promote it to a preset.
 
@@ -186,7 +180,7 @@ When you save a non-default CoD value, the bridge:
 
 1. Sends a raw HCI `Write_Class_Of_Device` command (OGF=0x03, OCF=0x0024) on a `BTPROTO_HCI` socket bound to the chosen controller — same capability surface (`CAP_NET_RAW`) the AVRCP HCI monitor and live-RSSI readout already use.
 2. Re-applies the value immediately before each outbound pair attempt, so an intervening adapter power-cycle by `bluetoothd` (or by the BlueZ adapter-recovery ladder) doesn't undo the override right before the speaker's CoD filter inspects the initiator.
-3. Reads the live CoD back via `HCI_Read_Class_Of_Device` so the **Configuration → Bluetooth** adapter row can show the live value next to the configured one — green when they match.
+3. Reads the live CoD back via `HCI_Read_Class_Of_Device` so the **Settings → Bluetooth** adapter row can show the live value next to the configured one — green when they match.
 
 If the controller's firmware rejects the write (`Write_Class_Of_Device returned HCI status=0x0d` in the bridge log) the in-bridge path can't help; persist the value at the host level instead by adding `Class = 0x00010c` (or whichever value you want) under `[General]` in `/etc/bluetooth/main.conf` and restarting `bluetooth.service`. On HAOS the host's `main.conf` is part of the read-only OS image, so the in-bridge override is the only path — adapters that reject the HCI write on HAOS aren't currently fixable without a host-level shell.
 
@@ -200,9 +194,9 @@ If the controller's firmware rejects the write (`Write_Class_Of_Device returned 
 
 If you use multiple adapters, double-check that the device row is bound to the correct adapter ID or MAC.
 
-If the bridge repeatedly fails to reconnect the same speaker, the configured **Auto-disable threshold** can persist that device as disabled. Re-enable it in **Configuration → Devices** after you fix the pairing, signal, or adapter problem.
+If the bridge repeatedly fails to reconnect the same speaker, the configured **Auto-disable threshold** can persist that device as disabled. Re-enable it in **Settings → Devices** after you fix the pairing, signal, or adapter problem.
 
-If the host-level record itself is broken, use the repair/reset tools from **Configuration → Bluetooth → Paired devices** and then import or pair the speaker again.
+If the host-level record itself is broken, use the repair/reset tools from **Settings → Bluetooth → Paired devices** and then import or pair the speaker again.
 
 ## Pairing fails with `br-connection-profile-unavailable` (HFP-default speakers)
 
@@ -368,7 +362,7 @@ Verified by [community testing](https://github.com/trudenboy/sendspin-bt-bridge/
 **Fix.** Release the adapter from Home Assistant before pairing speakers from the bridge:
 
 1. **Settings → Devices & services → Bluetooth → ⋮ → Disable** (or **Delete** if you do not need it at all).
-2. From the bridge UI, run **Configuration → Bluetooth → Scan nearby** again.
+2. From the bridge UI, run **Devices → Add device → Speaker → Search** again.
 3. Pair the speaker as usual.
 
 If you still need HA's Bluetooth integration for unrelated devices (ESPHome BLE proxies, room-presence sensors, energy meters), the cleanest layout is **two adapters**: leave the built-in controller to HA, and add a USB BT dongle dedicated to the bridge. See [Bluetooth adapters](/sendspin-bt-bridge/bluetooth-adapters/) for hardware notes.
@@ -379,7 +373,7 @@ This conflict is most visible on Raspberry Pi setups because the built-in BCM co
 
 If **Scan nearby** returns no useful results:
 
-1. Open **Configuration → Bluetooth** and make sure you are scanning from the correct bridge instance.
+1. Open **Settings → Bluetooth** and make sure you are scanning from the correct bridge instance.
 2. Put the speaker into pairing mode before starting the scan.
 3. Pick the specific adapter that should perform the scan.
 4. Leave **Audio devices only** enabled for normal speaker discovery.
@@ -390,25 +384,7 @@ If **Scan nearby** returns no useful results:
 
 ## Music Assistant token flow fails
 
-If **Get token automatically** or **Get token** does not complete:
-
-1. Open **Configuration → Music Assistant**.
-2. If the bridge already shows **Connected**, click **Reconfigure** first so the auth card reopens.
-3. Confirm the MA URL is correct and reachable.
-4. In HA Ingress, refresh the page from Home Assistant so the browser has a valid HA session/token.
-5. Remember that **Auto-get token on UI open** only works for the **HA addon UI under HA Ingress**. Direct-port sessions and standalone installs should use the visible token flow instead.
-6. Allow popups for the bridge page; the fallback HA auth flow opens a popup or MFA step when silent auth is not enough.
-7. If MA is HA-backed and built-in MA login rejects the credentials, retry and complete the HA MFA step instead of expecting a pure MA-password flow.
-8. Remember that the bridge stores the long-lived MA token, but not the password you entered.
-
-## Empty-state shortcut goes to the wrong place
-
-The current empty states should now jump directly to the correct configuration surface:
-
-- **Scan for devices** → **Configuration → Bluetooth** with the **Scan nearby** modal opened.
-- **Add adapter** → **Configuration → Bluetooth** with a blank adapter row ready.
-
-If this does not happen, verify the web UI is updated to the latest release.
+Open **Settings → Music Assistant**. Check the web URL and reachability from the bridge host. Reopen the add-on through Ingress for a fresh session or use a Music Assistant long-lived token.
 
 ## Authentication problems
 
@@ -422,11 +398,11 @@ When Home Assistant requires MFA, the login page switches to a dedicated verific
 
 ### Local lockout triggered
 
-By default, **5 failed attempts within 1 minute** triggers a **5 minute** lockout. These values are adjustable in **Configuration → Security**.
+By default, **5 failed attempts within 1 minute** triggers a **5 minute** lockout. These values are adjustable in **Settings → Security**.
 
 ### Web UI has no auth
 
-If you see the yellow warning banner, local auth is disabled. Use its shortcut to jump straight to **Configuration → Security** and enable protection.
+If you see the yellow warning banner, local auth is disabled. Use its shortcut to jump straight to **Settings → Security** and enable protection.
 
 Standalone login also depends on restart-applied settings such as auth enablement and session timeout. If you changed those values, use **Save & Restart** before concluding that the setting did not apply.
 
@@ -442,47 +418,22 @@ Standalone login also depends on restart-applied settings such as auth enablemen
 
 **How to verify.**
 
-1. Open **Diagnostics → Advanced → Subprocess and runtime info** (or run `docker logs sendspin-client | grep -i hci_avrcp`).
+1. Open **Diagnostics → Logs** (or run `docker logs sendspin-client | grep -i hci_avrcp`).
 2. Look for `hci_avrcp_monitor: started on hciN` (good) vs. `hci_avrcp_monitor: missing CAP_NET_RAW, falling back to default-client routing` (degraded).
 3. If the monitor never started, add the missing capability:
-   - **Docker**: ensure the `cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]` block is present in `docker-compose.yml`.
+   - **Docker**: ensure the `cap_add: [NET_ADMIN, NET_RAW]` block is present in `docker-compose.yml`.
    - **HA addon**: the addon image already requests these caps; verify in **Supervisor → Addons → Sendspin BT Bridge → Info**.
    - **LXC**: confirm `lxc.cap.drop: cap_net_raw` is **not** set in the container config.
 
 **When you do not need this.** A multi-adapter layout (each speaker on its own `hciN`) avoids the underlying ambiguity entirely — BlueZ then sees one speaker per adapter and the default-client fallback is correct. Hardware-button routing is only ambiguous when two or more speakers share one adapter.
 
-## Mute or volume state does not match Music Assistant
+## Mute or volume differs between devices
 
-Check the **Music Assistant** configuration tab:
+Play a track on one player and move its volume in Music Assistant. Check the same card in Devices, then test the speaker buttons. The bridge uses native Sendspin controls. Check the audio link and the selected volume controller on the player. In **Hardware → Audio**, check whether the host output is muted or set to zero. If only hardware buttons fail, check AVRCP routing above.
 
-- **Route volume through MA** keeps MA sliders aligned with bridge changes.
-- **Route mute through MA** keeps mute state aligned with MA.
+## Settings and reports
 
-If these toggles are off, the bridge uses direct PulseAudio control for faster local response but MA may not immediately reflect the same state.
-
-## Save vs Save & Restart vs Cancel
-
-If configuration changes seem inconsistent:
-
-- Use **Save** for changes that only need to persist.
-- Use **Save & Restart** when runtime components need to reconnect or reinitialize.
-- Use **Cancel** to discard unsaved edits and restore the last stored values in the form.
-
-The header restart banner shows progress through save, stop, reconnect, and Music Assistant recovery phases.
-
-## Diagnostics and bug reports
-
-Use **Diagnostics** when you need a quick answer about:
-
-- adapter detection,
-- sink routing,
-- Music Assistant health,
-- per-device runtime state,
-- subprocess and platform details.
-
-Use **Submit bug report** when you want the bridge to prefill the issue description for you. The dialog now opens with a **diagnostics-generated suggested description**, plus the full auto-attached diagnostics payload in an expandable preview. Edit the summary before submitting if it needs more real-world context.
-
-Use **Download diagnostics** when you want a file without opening the GitHub issue flow.
+Save bridge settings and follow the restart prompt. Changes in the player panel can apply immediately. For an unresolved problem open Diagnostics, check Logs and include the diagnostic download in a GitHub issue after reviewing it.
 
 ## Home Assistant Supervisor shows no internet or update checks fail on HAOS in Proxmox
 
@@ -503,7 +454,7 @@ If Bluetooth connects and the UI shows playback but there is still silence on ar
 **Diagnose.** On the host (not inside the container):
 
 ```bash
-grep -m1 -E 'sse4_2|popcnt' /proc/cpuinfo
+grep -m1 '^flags' /proc/cpuinfo | grep -w sse4_2 | grep -w popcnt
 ```
 
 An empty result means your CPU is below the baseline. Also useful — confirm the exact CPU and reported feature flags:

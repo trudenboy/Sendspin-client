@@ -5,11 +5,11 @@ description: Control Sendspin BT Bridge from Home Assistant dashboards and autom
 
 import { Aside } from '@astrojs/starlight/components';
 
-Available in **v2.65.0+**.
+Choose **Settings → Home Assistant → Connection to Home Assistant** in the bridge. Select **Integration** for the HACS component or **MQTT** for discovery through a broker.
 
 The bridge ships with two parallel transports for direct control from Home
 Assistant dashboards and automations — pick whichever fits your existing
-setup, or use both together.
+setup.
 
 <Aside type="note">
   This integration **does not duplicate** Music Assistant's media surface.
@@ -73,7 +73,7 @@ entity, `restart` and `scan` buttons.
 2. Open the bridge web UI → **Home Assistant** panel.
 3. Click **Auto-detect MQTT add-on** — the broker host / port /
    credentials are filled in automatically via the Supervisor API.
-4. Toggle **Enabled** → **mode: mqtt** → Save.
+4. Choose **MQTT**, test the connection and save.
 5. Within seconds your speakers appear in HA under
    *Settings → Devices → MQTT*, **merged into the same device card MA
    already created**.
@@ -123,8 +123,8 @@ sendspin/bridge/cmd/<command>                                       (subscribed)
    Services*.
 5. **On HAOS** — click *Configure*; the integration mints a token via
    the Supervisor pair endpoint with no further input.
-   **Off HAOS** — open the bridge web UI, *Configuration → Home
-   Assistant → Access tokens (HACS only)*, click **Generate token**,
+   **Off HAOS** — open the bridge web UI, *Settings → Security
+   → API tokens*, click **Create token**,
    copy it once, and paste into HA's confirmation dialog.
 
 ### Multiple bridges on one Home Assistant
@@ -137,7 +137,7 @@ entries under *Settings → Devices & Services*, and their entities
 stay distinct because the bridge prefixes them with the bridge id.
 
 If two bridges advertise the same `BRIDGE_NAME` they collide on
-host_id; rename one (Configuration → General → Bridge name) before
+host_id; rename one (Settings → General → Bridge name) before
 adding the second to HA.
 
 ### What you can automate
@@ -171,7 +171,7 @@ automation:
 
 ## Authentication
 
-`POST /api/auth/tokens` mints PBKDF2-SHA256-hashed long-lived bearer
+`POST /api/v1/auth/tokens` mints PBKDF2-SHA256-hashed long-lived bearer
 tokens used by the custom_component.  The plaintext is returned **once**
 and never persisted — copy it immediately when you generate one in the
 bridge web UI.

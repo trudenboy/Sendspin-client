@@ -3,18 +3,15 @@ title: Устранение неполадок
 description: Решение частых проблем Sendspin Bluetooth Bridge с учётом текущего UI и deployment model
 ---
 
-## Сначала посмотрите operator guidance, а потом уже SSH
+## Начните с симптома
 
-Прежде чем идти в shell и логи, проверьте встроенные operator-facing поверхности:
+Откройте мастер кнопкой **Диагностика** на одноимённой странице или из карточки колонки. Выберите симптом и проверьте предлагаемые изменения. Проверки работают и при выключенном AI. Если ошибка осталась, повторите её один раз, запишите время и нажмите **Сообщить об ошибке**. Перед отправкой проверьте содержимое скачанного отчёта.
 
-- **health/status в шапке** и переключатель checklist
-- **onboarding checklist** для пропущенных шагов настройки
-- **recovery guidance** для actionable runtime-проблем вроде disconnect, missing sink или released devices
-- **Diagnostics**, если нужен более глубокий runtime view за этими подсказками
+![Мастер диагностики](/sendspin-bt-bridge/screenshots/v3/ru-help.png)
 
-Эти поверхности опираются на те же данные, что и `/api/diagnostics`, `/api/onboarding/assistant`, `/api/recovery/assistant` и `/api/operator/guidance`.
+## Home Assistant принимает код MFA, но Music Assistant отклоняет OAuth
 
-![Recovery guidance banner с actionable operator recommendations](/sendspin-bt-bridge/screenshots/screenshot-recovery-guidance.png)
+При сообщении `Provider does not support OAuth or is not configured` проверьте, что выбран нужный сервер Music Assistant и на нём включён вход через Home Assistant. Версия 3.5 обновляет список провайдеров и повторяет запрос при устаревшем ответе. Дождитесь запуска Music Assistant и попробуйте снова. Если провайдер отключён, используйте вход через Music Assistant или его долгосрочный токен. При наличии прокси проверьте отдельно адрес локальной сети и внешний адрес HTTPS.
 
 ## После переподключения звук идёт только на одну колонку
 
@@ -93,7 +90,7 @@ nmcli connection up "<имя-вашей-wifi>"
 
 Если используется несколько адаптеров, отдельно проверьте, что в строке устройства указан правильный adapter ID или MAC.
 
-Если bridge много раз подряд не может переподключить одну и ту же колонку, настроенный **Auto-disable threshold** может сохранить устройство как disabled. После устранения проблемы pairing/signal/adapter включите его снова в **Configuration → Devices**.
+Если bridge много раз подряд не может переподключить одну и ту же колонку, настроенный **Auto-disable threshold** может сохранить устройство как disabled. После устранения проблемы pairing/signal/adapter включите его снова в **Настройки → Devices**.
 
 ## "No sink" или тишина при воспроизведении
 
@@ -208,7 +205,7 @@ monitor.bluez.properties = {
 **Решение.** Освободить адаптер у Home Assistant до пайринга колонок из бриджа:
 
 1. **Settings → Devices & services → Bluetooth → ⋮ → Disable** (или **Delete**, если интеграция вообще не нужна).
-2. В UI бриджа: **Configuration → Bluetooth → Scan nearby**.
+2. В UI бриджа: **Устройства → Добавить устройство → Колонка → Искать**.
 3. Запарить колонку как обычно.
 
 Если HA Bluetooth-интеграция нужна для других устройств (ESPHome BLE-прокси, room-presence сенсоры, счётчики), оптимальная схема — **два адаптера**: встроенный оставить за HA, а к бриджу подключить USB BT-донгл. Подробности — [Bluetooth adapters](/sendspin-bt-bridge/ru/bluetooth-adapters/).
@@ -225,26 +222,9 @@ monitor.bluez.properties = {
 4. Повторяйте попытку только после окончания cooldown.
 5. Используйте **Already paired**, если хост уже знает устройство.
 
-## Не проходит token-flow Music Assistant
+## Ошибка получения токена Music Assistant
 
-Если **Get token automatically** или **Get token** не завершается успешно:
-
-1. Убедитесь, что URL MA указан правильно и доступен.
-2. Если bridge уже подключён, сначала нажмите **Reconfigure** в **Configuration → Music Assistant**, чтобы снова открыть auth-секцию.
-3. В HA Ingress обновите страницу из Home Assistant, чтобы у браузера был актуальный HA session/token.
-4. Помните, что **Get token automatically** доступен только в addon/Ingress flow. Вне него используйте прямой MA login или вставьте token вручную.
-5. Разрешите popup-окна для страницы bridge — fallback HA auth flow открывает popup, когда silent auth недостаточно.
-6. Если MA работает поверх HA и встроенный MA-login отклоняет credentials, повторите попытку и завершите шаг HA MFA, а не ожидайте чистый MA-password flow.
-7. Помните, что bridge сохраняет long-lived MA token, но не сохраняет введённый пароль.
-
-## Empty state ведёт не туда
-
-После редизайна empty-state действия должны работать так:
-
-- **Scan for devices** → **Configuration → Devices → Discovery & import**.
-- **Add adapter** → **Configuration → Bluetooth** с пустой строкой адаптера.
-
-Если этого не происходит, проверьте, что веб-интерфейс обновлён до актуального релиза.
+Откройте **Настройки → Music Assistant**. Проверьте веб-адрес и доступность сервера с хоста моста. Заново откройте аддон через Ingress для обновления сеанса или используйте долгосрочный токен Music Assistant.
 
 ## Проблемы аутентификации
 
@@ -258,11 +238,11 @@ monitor.bluez.properties = {
 
 ### Сработала блокировка локального входа
 
-По умолчанию **5 неудачных попыток за 1 минуту** дают **5 минут** блокировки. Эти значения меняются в **Configuration → Security**.
+По умолчанию **5 неудачных попыток за 1 минуту** дают **5 минут** блокировки. Эти значения меняются в **Настройки → Security**.
 
 ### Веб-интерфейс без auth
 
-Если сверху виден жёлтый warning-banner, локальная auth-защита отключена. Используйте ссылку в баннере для быстрого перехода в **Configuration → Security**.
+Если сверху виден жёлтый warning-banner, локальная auth-защита отключена. Используйте ссылку в баннере для быстрого перехода в **Настройки → Security**.
 
 Для standalone-login важны и restart-applied параметры вроде включения auth и session timeout. Если вы меняли эти значения, используйте **Save & Restart** прежде чем делать вывод, что настройка не подхватилась.
 
@@ -278,47 +258,22 @@ monitor.bluez.properties = {
 
 **Как проверить.**
 
-1. Откройте **Diagnostics → Advanced → Subprocess and runtime info** (или выполните `docker logs sendspin-client | grep -i hci_avrcp`).
+1. Откройте **Диагностика → Логи** (или выполните `docker logs sendspin-client | grep -i hci_avrcp`).
 2. Ищите `hci_avrcp_monitor: started on hciN` (норма) против `hci_avrcp_monitor: missing CAP_NET_RAW, falling back to default-client routing` (деградировано).
 3. Если monitor не стартовал, добавьте недостающие capabilities:
-   - **Docker**: убедитесь, что в `docker-compose.yml` присутствует `cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]`.
+   - **Docker**: убедитесь, что в `docker-compose.yml` присутствует `cap_add: [NET_ADMIN, NET_RAW]`.
    - **HA addon**: addon-образ запрашивает эти caps по умолчанию; проверьте в **Supervisor → Addons → Sendspin BT Bridge → Info**.
    - **LXC**: убедитесь, что в конфиге контейнера **не задано** `lxc.cap.drop: cap_net_raw`.
 
 **Когда это не нужно.** Multi-adapter раскладка (каждая колонка на своём `hciN`) полностью убирает причину неоднозначности — BlueZ видит по одной колонке на адаптер, и default-client fallback оказывается корректным. Маршрутизация аппаратных кнопок становится неоднозначной только когда две или больше колонок делят один адаптер.
 
-## Mute или volume не совпадают с Music Assistant
+## Громкость или отключение звука расходятся с Music Assistant
 
-Проверьте вкладку **Music Assistant**:
+Запустите трек на одном плеере и измените его громкость в Music Assistant. Сверьте значение в карточке устройства, затем проверьте кнопки колонки. Управление идёт через Sendspin. Проверьте аудиоканал и способ управления громкостью в настройках плеера. Откройте **Оборудование → Аудио** и убедитесь, что выход хоста не заглушён и громкость выше нуля. Если не работают только кнопки, проверьте маршрутизацию AVRCP выше.
 
-- **Route volume through MA** синхронизирует bridge с ползунками MA.
-- **Route mute through MA** синхронизирует состояние mute с MA.
+## Настройки и отчёты
 
-Если эти тумблеры выключены, bridge использует direct PulseAudio control для более быстрого локального отклика, но MA может показывать другое состояние.
-
-## Save vs Save & Restart vs Cancel
-
-Если изменение конфигурации ведёт себя непредсказуемо:
-
-- Используйте **Save** для простого сохранения.
-- Используйте **Save & Restart**, если runtime-компоненты должны переподключиться или переинициализироваться.
-- Используйте **Cancel**, чтобы выбросить несохранённые изменения и восстановить последние сохранённые значения формы.
-
-Прогресс перезапуска отображается в шапке и показывает шаги сохранения, остановки, reconnect и восстановления связи с Music Assistant.
-
-## Diagnostics и bug reports
-
-Раздел **Diagnostics** стоит открыть, если нужно быстро понять:
-
-- видит ли bridge адаптеры,
-- правильно ли назначены sinks,
-- жив ли Music Assistant,
-- что происходит с каждым устройством,
-- в каком состоянии subprocess и runtime окружение.
-
-Кнопки **Download diagnostics** и **Submit bug report** помогают собрать актуальные данные перед созданием GitHub issue.
-
-Bug-report dialog теперь заранее подставляет редактируемое suggested description из замаскированной диагностики. Перед отправкой дополните его точными шагами воспроизведения и ожидаемым/фактическим поведением.
+Сохраните настройки моста и следуйте подсказке о перезапуске. Параметры плеера могут применяться сразу. Если ошибка осталась, посмотрите логи в диагностике и приложите проверенный отчёт к обращению на GitHub.
 
 ## В Home Assistant Supervisor нет интернета или не работают update checks на HAOS в Proxmox
 
@@ -339,7 +294,7 @@ Bug-report dialog теперь заранее подставляет редак�
 **Диагностика.** На хосте (не внутри контейнера):
 
 ```bash
-grep -m1 -E 'sse4_2|popcnt' /proc/cpuinfo
+grep -m1 '^flags' /proc/cpuinfo | grep -w sse4_2 | grep -w popcnt
 ```
 
 Пустой результат — ваш CPU ниже baseline'а. Дополнительно — точная модель CPU и список заявленных feature-флагов:

@@ -3,71 +3,27 @@ title: Development & Contributing
 description: Developer guide for Sendspin Bluetooth Bridge
 ---
 
-## Running Locally
+## Local development
 
-Requires Docker and Docker Compose. The speaker must be **paired with the host** before starting.
-
-```bash
-git clone https://github.com/trudenboy/sendspin-bt-bridge.git
-cd sendspin-bt-bridge
-
-docker compose up --build
-docker logs -f sendspin-client
-open http://localhost:8080
-```
-
-Without Docker (requires system Bluetooth and audio packages):
+From the repository root, use Python 3.13+, uv and Node.js 22.12+ with npm. Build the UI before starting the demo on a free port 8080.
 
 ```bash
-pip install -r requirements.txt
-python -m sendspin_bridge
+uv sync --frozen --extra dev
+(cd ui && npm ci && npm run build)
+CONFIG_DIR="$(mktemp -d)" WEB_HOST=127.0.0.1 DEMO_MODE=true uv run --frozen python -m sendspin_bridge
 ```
 
-## Project Structure
+Open `http://127.0.0.1:8080/`. Review the [process diagram](/sendspin-bt-bridge/architecture/) and [API](/sendspin-bt-bridge/api/). Demo data exercises the interface. Use real devices for pairing, audio and button tests.
 
-```
-src/sendspin_bridge/  # Package entry point, bridge runtime, services, and web API
-bluetooth_manager.py  # BluetoothManager — BT connections via bluetoothctl
-config.py             # Configuration, shared lock, load_config()
-state.py              # Shared runtime state (list of SendspinClient instances)
-
-services/
-  bridge_daemon.py    # BridgeDaemon — runs inside each subprocess; stream events, sink routing
-  daemon_process.py   # Subprocess entry point: reads args, runs BridgeDaemon, emits JSON status
-  bluetooth.py        # Async BT helpers (D-Bus monitor)
-  pulse.py            # PulseAudio helpers (pulsectl + pactl): find sink, move sink-inputs
-
-routes/
-  api.py              # Core playback & volume (6 routes)
-  api_bt.py           # Bluetooth management (9 routes)
-  api_ma.py           # Music Assistant integration (10 routes)
-  api_config.py       # Configuration (9 routes)
-  api_status.py       # Status & diagnostics (8 routes)
-  views.py            # HTML page renders
-  auth.py             # Optional web UI password protection
-
-entrypoint.sh         # Docker entrypoint: D-Bus, audio init
-ha-addon/             # Home Assistant addon configuration
-lxc/                  # LXC install scripts (Proxmox & OpenWrt)
-```
-
-> **Architecture note**: each Bluetooth speaker runs as an isolated asyncio subprocess. aiosendspin 9 owns Noise transport and persistent identity, the bridge decodes FLAC to PCM, and GStreamer routes playback with an explicit `pulsesink device=<bt_sink_name>`. Sendspin PIN pairing is optional and off by default; Noise encryption remains enabled.
-
-## Testing
-
-Run `pytest` for automated unit tests:
+## Checks
 
 ```bash
-python3 -m pytest tests/ -v
-```
-
-The test suite has **959+ tests** across 18 test files covering config, volume routing, device status, state management, authentication, Ingress middleware, BT services, daemon process, MA integration, and scan cooldown.
-
-### Linting
-
-```bash
-ruff check .                    # Fast Python linter
-ruff format --check .           # Code formatting check
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy --config-file pyproject.toml src/sendspin_bridge/
+uv run python -m pytest tests/ -q
+(cd ui && npm run check:api && npm run check:locales && npm test)
+(cd docs-site && npm ci && npm run build)
 ```
 
 ### Manual Test Checklist
@@ -82,7 +38,7 @@ Use this checklist when making changes:
 - [ ] Volume slider changes speaker volume
 - [ ] Auto-reconnect triggers after disconnecting (~10 s)
 - [ ] Config changes persist after container restart
-- [ ] `/api/status` returns valid JSON
+- [ ] `/api/v1/status` returns valid JSON
 
 ## Branching Strategy
 

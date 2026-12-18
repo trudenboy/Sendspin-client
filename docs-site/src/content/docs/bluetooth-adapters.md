@@ -3,7 +3,7 @@ title: Bluetooth Adapters
 description: Recommended USB Bluetooth adapters for multi-speaker audio streaming with Sendspin BT Bridge on HAOS, Docker, and LXC
 ---
 
-The [Hardware](/hardware/) page shows each adapter's power state, its class of device and the devices paired to it.
+The [Hardware](/sendspin-bt-bridge/hardware/) page shows each adapter's power state, its class of device and the devices paired to it.
 
 ## Why the adapter matters
 
@@ -169,7 +169,7 @@ sudo rfkill unblock bluetooth
 
 ## Software workarounds for adapter / BlueZ regressions
 
-The bridge ships **advanced compatibility tools** for specific kernel, BlueZ, or PulseAudio failures. They live in **Configuration → Bluetooth → Advanced recovery workarounds** and stay hidden until you turn on **Advanced compatibility tools** on the General tab. The UI disables tools unsupported by the running host and explains why. See the [Web UI page](/sendspin-bt-bridge/web-ui/#advanced-bluetooth-compatibility-tools) for details.
+Enable **Show technical details** and inspect **Settings → Bluetooth**. Change one recovery option at a time and check Diagnostics after each attempt.
 
 | Symptom | Toggle |
 |---|---|

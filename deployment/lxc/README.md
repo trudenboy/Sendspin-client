@@ -58,7 +58,7 @@ The LXC container **cannot** run its own `bluetoothd` due to `AF_BLUETOOTH` kern
 | Bluetooth | Uses host's bluetoothd via D-Bus socket | Uses host's bluetoothd via D-Bus socket (`/bt-dbus`) | Uses host's bluetoothd via D-Bus socket (`/bt-dbus`) |
 | Audio | Uses host's PulseAudio/PipeWire socket | Own `pulseaudio --system` inside container | Own `pulseaudio --system` inside container |
 | mDNS discovery | Uses host's avahi-daemon | Own avahi-daemon inside container | Own avahi-daemon inside container |
-| Config changes | Container restart | `systemctl restart sendspin-client` | `systemctl restart sendspin-client` |
+| Restart when prompted | `docker compose restart` | `systemctl restart sendspin-client` | `systemctl restart sendspin-client` |
 | USB BT adapter | Host passthrough | cgroup passthrough to LXC | cgroup passthrough to LXC |
 | Host init system | systemd/other | systemd (PVE) | procd (OpenWrt) |
 
@@ -148,11 +148,7 @@ connect XX:XX:XX:XX:XX:XX
 exit
 ```
 
-Then add your speaker via the web UI at `http://<host-ip>:8080`, or add it to the `BLUETOOTH_DEVICES` array in `/config/config.json`, and restart the service:
-
-```bash
-systemctl restart sendspin-client
-```
+Open `http://<container-ip>:8080`. Choose **Hardware → Bluetooth** to use an existing pairing, or **Devices → Add device** to scan and pair in the web interface. The bridge stores schema 6 players in `/config/config.json`. Restart only when prompted.
 
 ## Monitoring
 

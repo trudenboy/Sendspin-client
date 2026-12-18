@@ -15,7 +15,7 @@ LXC — нативный non-Docker вариант для appliance-хостов
 | **OpenWrt / TurrisOS** | `bluetoothd` хоста через D-Bus bridge | PulseAudio внутри контейнера | `openwrt/create.sh` |
 
 <Aside type="caution">
-  **Базовый уровень CPU:** аудио-стек требует CPU уровня `x86-64-v2` (SSE4.2 + POPCNT) на AMD64-хостах. На более старых CPU (AMD Bobcat / Jaguar, Intel до Sandy Bridge) демон будет падать с `signal=4` (SIGILL) при каждом запуске. Проверка одной командой через `grep /proc/cpuinfo` и список подтверждённых baseline'ов — в разделе [Docker › Базовый уровень CPU](/ru/installation/docker/#базовый-уровень-cpu-x86_64).
+  **Базовый уровень CPU:** аудио-стек требует CPU уровня `x86-64-v2` (SSE4.2 + POPCNT) на AMD64-хостах. На более старых CPU (AMD Bobcat, Intel до Sandy Bridge) демон будет падать с `signal=4` (SIGILL) при каждом запуске. Проверка одной командой через `grep /proc/cpuinfo` и список подтверждённых baseline'ов — в разделе [Docker › Базовый уровень CPU](/sendspin-bt-bridge/ru/installation/docker/#базовый-уровень-cpu-x86_64).
 </Aside>
 
 ## Proxmox VE
@@ -60,7 +60,7 @@ wget -qO- https://raw.githubusercontent.com/trudenboy/sendspin-bt-bridge/main/de
 
 ## Сопряжение колонки
 
-Сопрягайте изнутри контейнера через `btctl` — это wrapper, который обращается к Bluetooth-демону хоста через D-Bus bridge:
+Выберите **Устройства → Добавить устройство**. Для ручного сопряжения внутри контейнера используйте `btctl`. Эта команда обращается к службе Bluetooth хоста через D-Bus.
 
 ```bash
 btctl
@@ -79,15 +79,7 @@ exit
 ```json
 {
   "WEB_PORT": 8080,
-  "BASE_LISTEN_PORT": 8928,
-  "BLUETOOTH_DEVICES": [
-    {
-      "mac": "AA:BB:CC:DD:EE:FF",
-      "player_name": "Колонка в гостиной",
-      "listen_port": 8935,
-      "listen_host": "192.168.1.50"
-    }
-  ]
+  "BASE_LISTEN_PORT": 8928
 }
 ```
 

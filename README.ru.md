@@ -14,28 +14,15 @@
 
 [История изменений](CHANGELOG.md) · [Дорожная карта](ROADMAP.ru.md) · [Участие в разработке](CONTRIBUTING.md) · [Безопасность](SECURITY.md)
 
-Превратите Bluetooth-колонки и наушники в нативные плееры [Music Assistant](https://www.music-assistant.io/) на протоколе [Sendspin](https://www.music-assistant.io/player-support/sendspin/).
+Слушайте [Music Assistant](https://www.music-assistant.io/) на Bluetooth-колонках, в наушниках, через USB-ЦАП или HDMI. Экспериментальный режим источника работает в обратную сторону. Передавайте звук с телефона или локального входа в Music Assistant и выбирайте комнату или группу для воспроизведения.
 
-Sendspin Bluetooth Bridge — это local-first мост для headless-сценариев на Home Assistant, Docker, Raspberry Pi и LXC. Каждое Bluetooth-устройство появляется в Music Assistant как отдельный плеер, а управление, диагностика и настройка доступны через веб-интерфейс.
-
-## Что делает проект
-
-- Превращает обычные Bluetooth-колонки и наушники в плееры Music Assistant.
-- Подключает несколько устройств одновременно: BridgeOrchestrator координирует отдельный изолированный playback-подпроцесс на каждую колонку.
-- Даёт веб-интерфейс для настройки, Bluetooth pairing flow, диагностики, логов и бэкапа конфигурации.
-- Подсказывает следующие шаги через onboarding checklist, recovery guidance и action-oriented диагностику.
-- Поддерживает развёртывание как Home Assistant addon, Docker, Raspberry Pi, Proxmox VE LXC и OpenWrt LXC.
-- Позволяет масштабироваться на несколько комнат через несколько bridge-экземпляров против одного MA-сервера.
-
-![Инфографика Sendspin Bluetooth Bridge — возможности, архитектура и варианты развёртывания](docs-site/public/screenshots/sbb_infographic_ru.png)
+![Устройства в веб-интерфейсе моста](docs-site/public/screenshots/v3/ru-devices.png)
 
 ## Что потребуется
 
-- Bluetooth-колонка или наушники — подойдёт любое устройство с профилем A2DP.
-- Сервер [Music Assistant](https://www.music-assistant.io/) (v2.3+) с включённым провайдером [Sendspin](https://www.music-assistant.io/player-support/sendspin/).
-- Linux-хост с USB или встроенным Bluetooth-адаптером — Raspberry Pi, NUC, Proxmox VM или Home Assistant OS.
-
-Командная строка не нужна. Веб-интерфейс полностью берёт на себя поиск Bluetooth-устройств, сопряжение и настройку Music Assistant.
+- Music Assistant 2.11 с включённым провайдером [Sendspin](https://www.music-assistant.io/player-support/sendspin/).
+- Linux с PulseAudio или PipeWire. Для Bluetooth нужны адаптер и колонка или гарнитура с A2DP. Для проводного подключения выберите локальный выход.
+- Python 3.13+ при нативной установке. Стабильный образ поддерживает AMD64, ARM64 и ARMv7.
 
 ### Проверено на
 
@@ -46,20 +33,9 @@ Sendspin Bluetooth Bridge — это local-first мост для headless-сце
 | Proxmox VE 8.x LXC | x86_64 | PulseAudio |
 | OpenWrt 23+ LXC | aarch64, armv7 | PulseAudio |
 
-## Режимы работы
+## Знакомство с интерфейсом
 
-У проекта теперь есть два практических режима:
-
-- **Production mode** — реальный Bluetooth, PulseAudio/PipeWire и интеграция с Music Assistant.
-- **Demo mode** — детерминированный UI/test stand для документации, скриншотов и UX-проверок без железа.
-
-Локальный demo запускается из корня репозитория:
-
-```bash
-DEMO_MODE=true python -m sendspin_bridge
-```
-
-После запуска откройте `http://127.0.0.1:8080/`. Demo mode поднимает стабильный стенд с девятью устройствами, преднастроенными diagnostics/logs, group state и данными Music Assistant, поэтому UI можно изучать и документировать без живого Bluetooth-окружения.
+Откройте [онлайн-демо](https://sendspin-demo.onrender.com) или запустите [локальную демоверсию](ui/README.md) с виртуальными плеерами, группами и диагностикой. Для воспроизведения звука выберите способ установки ниже.
 
 ## Быстрый старт: Home Assistant
 
@@ -70,7 +46,7 @@ DEMO_MODE=true python -m sendspin_bridge
 1. Добавьте репозиторий в Home Assistant.
 2. Установите **Sendspin Bluetooth Bridge** через Add-on Store.
 3. Запустите аддон и откройте веб-интерфейс из боковой панели HA.
-4. Добавьте Bluetooth-колонки, затем откройте **Configuration → Music Assistant**, чтобы подключить или перенастроить Music Assistant. Dashboard сам подскажет следующий безопасный шаг через onboarding checklist и recovery guidance.
+4. Откройте **Настройки → Music Assistant**, войдите в аккаунт и выберите **Устройства → Добавить устройство**. Запустите музыку на новом плеере.
 
 Полный гайд по Home Assistant: <https://trudenboy.github.io/sendspin-bt-bridge/ru/installation/ha-addon/>
 
@@ -93,46 +69,24 @@ docker compose up -d
 | **Raspberry Pi** | Установки на Pi | Настройка на базе Docker | [Открыть гайд](https://trudenboy.github.io/sendspin-bt-bridge/ru/installation/raspberry-pi/) |
 | **Proxmox / OpenWrt LXC** | Маршрутизаторы, appliance-сценарии и лёгкие хосты | Bootstrap-скрипт на хосте | [Открыть гайд](https://trudenboy.github.io/sendspin-bt-bridge/ru/installation/lxc/) |
 
-## Ключевые возможности
+## Воспроизведение и управление
 
-- **Синхронизированный стриминг** — использует протокол [Sendspin](https://www.music-assistant.io/player-support/sendspin/) для передачи lossless-аудио с выравниванием по времени, чтобы сгруппированные колонки играли синхронно в разных комнатах.
-- **Современный аудиотракт** — aiosendspin 9 обеспечивает Noise-шифрование и постоянную identity каждой колонки; bridge декодирует FLAC в PCM и передаёт его в GStreamer с явной маршрутизацией `pulsesink device=<sink колонки>`.
-- **Опциональное Sendspin-сопряжение** — PIN-сопряжение по умолчанию выключено для автоматического обнаружения и воспроизведения. Его можно сделать обязательным в Configuration; Noise-шифрование транспорта работает и без него.
-- **Без командной строки** — поиск Bluetooth-устройств, сопряжение и подключение к Music Assistant целиком через веб-интерфейс. Никакого `bluetoothctl`, конфигов вручную или SSH.
-- **Глубокая интеграция с Music Assistant** — текущий трек, обложка, управление воспроизведением, групповая громкость, shuffle и repeat — всё синхронизируется в реальном времени через постоянное соединение с сервером MA.
-- **Автоматизации Home Assistant** — каждая Bluetooth-колонка становится плеером Music Assistant, видимым в HA. Используйте в автоматизациях, скриптах, сценах, дашбордах и с голосовыми ассистентами.
-- **Надёжный Bluetooth** — автоматическое переподключение, детекция отключений и мониторинг состояния устройств поддерживают связь с колонками без ручного вмешательства.
-- **Подсказки по настройке и восстановлению** — встроенные onboarding/recovery-поверхности и bug report с автоподсказкой по диагностике ускоряют настройку и разбор проблем.
-- **Стабильный demo-стенд** — публичное live demo и `DEMO_MODE=true python -m sendspin_bridge` дают повторяемую среду для UI-проверок, скриншотов и демонстраций без Bluetooth-железа.
-- **Мультирум** — один bridge на комнату или один bridge на несколько колонок. Несколько bridge-экземпляров работают с одним сервером Music Assistant для озвучки всего дома.
-- **Пять вариантов развёртывания** — Home Assistant addon, Docker, Raspberry Pi, Proxmox VE LXC и OpenWrt LXC — один и тот же bridge, один веб-интерфейс, одни и те же функции везде.
-- **REST API и live-обновления** — 60+ эндпоинтов для автоматизации и поток статусов в реальном времени через SSE для кастомных дашбордов и интеграций.
+- [Устройства](https://trudenboy.github.io/sendspin-bt-bridge/ru/devices/) показывают выходы и источники. Выберите для каждого плеера режим ожидания, удержание выхода или отключение в простое. Чтобы подключить телефон к колонке, освободите её.
+- [Оборудование](https://trudenboy.github.io/sendspin-bt-bridge/ru/hardware/) показывает сопряжения Bluetooth, питание адаптеров, профили звуковых карт, порты и входы.
+- [Группы](https://trudenboy.github.io/sendspin-bt-bridge/ru/group-sync-tuning/) позволяют открыть калибровку Music Assistant и подстроить задержку на слух. Компенсация сохраняется с учётом адаптера, кодека и частоты дискретизации.
+- [Диагностика](https://trudenboy.github.io/sendspin-bt-bridge/ru/troubleshooting/) различает Bluetooth-соединение, аудиоканал и вход в аккаунт. Мастер проверок работает без AI. Сервисы AI и MCP по умолчанию выключены.
 
-## Коротко о roadmap
+![Подстройка группы во время воспроизведения](docs-site/public/screenshots/v3/ru-tune.png)
 
-Дорожная карта теперь синхронизирована с **v3-волной**, которая стартует от уже shipped `v2.46.x` runtime, а не от старого списка рефакторингов.
+## Обновление с 2.x
 
-- **Уже приземлено как baseline:** operator guidance/recovery polish, который сделал mature installs спокойнее, а bulk actions — более осознанными.
-- **Сейчас:** положить foundation в виде backend abstraction плюс config schema v2.
-- **Следующий крупный продуктовый шаг:** выпустить USB DAC и wired audio players как первый adjacent backend, а затем добавить custom PulseAudio sink tooling там, где он реально расширяет room layout.
-- **Потом:** добавить audio health visibility, signal path clarity и guided delay tuning, чтобы Bluetooth и wired players имели одну общую observability story.
-- **После этого:** развивать AI-assisted diagnostics и planning развёртывания, а уже потом — централизованное управление несколькими bridge.
+Создайте резервную копию каталога конфигурации. Схема 6 переносит колонки в `players` и хранит состояние в `PLAYER_STATE`. Настраивайте плееры в интерфейсе моста. В форме аддона Home Assistant остались только параметры запуска. [Порядок обновления](https://trudenboy.github.io/sendspin-bt-bridge/ru/configuration/).
 
-Полная англоязычная версия находится в [`ROADMAP.md`](ROADMAP.md), а краткая русская - в [`ROADMAP.ru.md`](ROADMAP.ru.md).
+## Архитектура и автоматизация
 
-## Контракты runtime
+Интерфейс Vue работает с FastAPI через `/api/v1`. Снимок состояния доступен по `/api/v1/status`, поток событий SSE — по `/api/v1/events`. Для обновления автоматизаций используйте [справочник API](https://trudenboy.github.io/sendspin-bt-bridge/ru/api/). Каждый плеер запускается в отдельном процессе Sendspin. Клиент источника передаёт захваченный звук в Music Assistant для маршрутизации. [Схемы процессов и звукового тракта](https://trudenboy.github.io/sendspin-bt-bridge/ru/architecture/).
 
-Bridge уже рассматривает несколько runtime-поверхностей как операторские контракты:
-
-- **Lifecycle publication** — startup и shutdown проходят через явные события `bridge.startup.started`, `bridge.startup.failed`, `bridge.startup.completed`, `bridge.shutdown.started` и `bridge.shutdown.completed`. Те же фазы отражаются в `startup_progress` и `runtime_info`.
-- **Diagnostics и telemetry** — `/api/diagnostics` и `/api/bridge/telemetry` являются каноническими endpoint'ами для runtime inspection. Они публикуют `startup_progress`, `runtime_info`, состояние hook delivery и `contract_versions` для config schema и subprocess IPC protocol.
-- **Runtime hooks** — `/api/hooks` отдает те же bridge/device events, что питают diagnostics, поэтому автоматики могут подписываться на стабильный event stream, а не парсить логи.
-
-## Операторский UX
-
-- **Onboarding и recovery** — header guidance показывает пятишаговый setup checklist, recovery notices и безопасные действия вроде reconnect speaker или reclaim Bluetooth management после release.
-- **Повторная настройка Music Assistant** — раздел **Configuration → Music Assistant** можно открыть в любой момент, чтобы переподключиться к MA или перевести bridge на другой MA-инстанс. В Home Assistant addon кнопка **Sign in with Home Assistant** умеет по возможности тихо получить или переиспользовать MA token через Ingress, а при необходимости откатывается к обычному HA login flow.
-- **Диагностика для support-flow** — **Submit bug report** скачивает masked diagnostics и открывает GitHub issue с предложенным описанием, уже собранным из текущей диагностики, recovery guidance и свежих issue logs.
+Стабильная версия и патчи разрабатываются в `main` и `bugfix`. Ветки `rc` и `beta` ведут две следующие версии. [Дорожная карта](ROADMAP.ru.md).
 
 ## Карта документации
 

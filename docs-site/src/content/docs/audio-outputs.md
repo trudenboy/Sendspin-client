@@ -5,13 +5,15 @@ description: Playing to a local audio output (USB DAC, sound card, HDMI) as a Mu
 
 Besides Bluetooth speakers, the bridge can play to an **audio output of the machine it runs on** — a USB DAC, a sound card or an HDMI output. Each output becomes its own player in Music Assistant, with its own volume, delay and room.
 
-To inspect the outputs themselves — their state, volume, ports and which one is the host's default — open the [Hardware](/hardware/) page.
+To inspect the outputs themselves — their state, volume, ports and which one is the host's default — open the [Hardware](/sendspin-bt-bridge/hardware/) page.
 
 ## Adding an output
 
-1. Open **Speakers → Add speaker** and switch to the **Audio output** tab.
+1. Open **Devices → Add device** and switch to the **Audio output** tab.
 2. Pick an output from the list and press **Add**. Outputs already used by another player are marked.
 3. Choose a name (and optionally a room) and press **Add to bridge**.
+
+![Selecting a local audio output](/sendspin-bt-bridge/screenshots/v3/en-output.png)
 
 Bluetooth outputs and the bridge's own internal sinks are never listed.
 

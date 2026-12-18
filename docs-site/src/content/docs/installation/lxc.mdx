@@ -15,7 +15,7 @@ LXC is the native non-Docker option for appliance-style hosts such as Proxmox VE
 | **OpenWrt / TurrisOS** | Host `bluetoothd` via D-Bus bridge | PulseAudio inside the container | `openwrt/create.sh` |
 
 <Aside type="caution">
-  **CPU baseline:** the bridge's audio path requires an `x86-64-v2` CPU (SSE4.2 + POPCNT) on AMD64 hosts. Older CPUs (AMD Bobcat / Jaguar, pre-Sandy-Bridge Intel) hit a `signal=4` (SIGILL) crash on every daemon spawn. See [Docker › CPU baseline](/installation/docker/#cpu-baseline-x86_64) for the one-line `grep /proc/cpuinfo` check and the list of confirmed-working baselines.
+  **CPU baseline:** the bridge's audio path requires an `x86-64-v2` CPU (SSE4.2 + POPCNT) on AMD64 hosts. Older CPUs (AMD Bobcat, pre-Sandy-Bridge Intel) hit a `signal=4` (SIGILL) crash on every daemon spawn. See [Docker › CPU baseline](/sendspin-bt-bridge/installation/docker/#cpu-baseline-x86_64) for the one-line `grep /proc/cpuinfo` check and the list of confirmed-working baselines.
 </Aside>
 
 ## Proxmox VE
@@ -60,7 +60,7 @@ The full OpenWrt-specific guide remains in [`deployment/lxc/openwrt/README.md`](
 
 ## Pairing a speaker
 
-Pair from inside the container with `btctl` (a wrapper that talks to the host Bluetooth daemon through the D-Bus bridge):
+Use **Devices → Add device**. For manual pairing inside the container, `btctl` talks to the host Bluetooth service over D-Bus.
 
 ```bash
 btctl
@@ -79,15 +79,7 @@ After the first boot, configure ports in `/config/config.json` (or in the web UI
 ```json
 {
   "WEB_PORT": 8080,
-  "BASE_LISTEN_PORT": 8928,
-  "BLUETOOTH_DEVICES": [
-    {
-      "mac": "AA:BB:CC:DD:EE:FF",
-      "player_name": "Living Room Speaker",
-      "listen_port": 8935,
-      "listen_host": "192.168.1.50"
-    }
-  ]
+  "BASE_LISTEN_PORT": 8928
 }
 ```
 

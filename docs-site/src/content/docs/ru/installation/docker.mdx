@@ -16,7 +16,7 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 Публикуемый образ поддерживает `linux/amd64`, `linux/arm64` и `linux/arm/v7`.
 
 <Aside type="tip">
-  Устанавливаете на Raspberry Pi? Используйте отдельное [руководство по Raspberry Pi](/ru/installation/raspberry-pi/) с рекомендациями по моделям и one-liner installer.
+  Устанавливаете на Raspberry Pi? Используйте отдельное [руководство по Raspberry Pi](/sendspin-bt-bridge/ru/installation/raspberry-pi/) с рекомендациями по моделям и one-liner installer.
 </Aside>
 
 ### Базовый уровень CPU (x86_64)
@@ -35,10 +35,10 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 Проверка на хосте:
 
 ```bash
-grep -m1 -E 'sse4_2|popcnt' /proc/cpuinfo
+grep -m1 '^flags' /proc/cpuinfo | grep -w sse4_2 | grep -w popcnt
 ```
 
-Непустой результат — мост запустится. Пустой — демон будет падать на каждом запуске; см. [Troubleshooting › CPU-baseline crash](/ru/troubleshooting/#сбой-по-базовому-уровню-cpu-sigill--signal4) для диагностики и путей решения.
+Непустой результат подтверждает наличие обоих флагов у первого процессора. Это предварительная проверка. Если на x86 отсутствует хотя бы один флаг, см. [Troubleshooting › CPU-baseline crash](/sendspin-bt-bridge/ru/troubleshooting/#сбой-по-базовому-уровню-cpu-sigill--signal4) для диагностики и путей решения.
 
 ## Быстрый старт
 
@@ -57,7 +57,7 @@ grep -m1 -E 'sse4_2|popcnt' /proc/cpuinfo
 
 2. **Создайте `.env`**
 
-   ```env
+   ```bash
    AUDIO_UID=1000
    AUDIO_GID=1000
    TZ=Europe/Moscow
@@ -91,16 +91,16 @@ grep -m1 -E 'sse4_2|popcnt' /proc/cpuinfo
          - /run/user/${AUDIO_UID:-1000}/pulse:/run/user/${AUDIO_UID:-1000}/pulse
          - /run/user/${AUDIO_UID:-1000}/pipewire-0:/run/user/${AUDIO_UID:-1000}/pipewire-0
          - /etc/docker/Sendspin:/config
-        environment:
-          - SENDSPIN_SERVER=auto
-          - TZ=${TZ:-UTC}
-          - WEB_PORT=${WEB_PORT:-8080}
-          - BASE_LISTEN_PORT=${BASE_LISTEN_PORT:-8928}
-          - CONFIG_DIR=/config
-          - AUDIO_UID=${AUDIO_UID:-1000}
-          - AUDIO_GID=${AUDIO_GID:-1000}
-          - PULSE_SERVER=unix:/run/user/${AUDIO_UID:-1000}/pulse/native
-          - XDG_RUNTIME_DIR=/run/user/${AUDIO_UID:-1000}
+       environment:
+         - SENDSPIN_SERVER=auto
+         - TZ=${TZ:-UTC}
+         - WEB_PORT=${WEB_PORT:-8080}
+         - BASE_LISTEN_PORT=${BASE_LISTEN_PORT:-8928}
+         - CONFIG_DIR=/config
+         - AUDIO_UID=${AUDIO_UID:-1000}
+         - AUDIO_GID=${AUDIO_GID:-1000}
+         - PULSE_SERVER=unix:/run/user/${AUDIO_UID:-1000}/pulse/native
+         - XDG_RUNTIME_DIR=/run/user/${AUDIO_UID:-1000}
        devices:
          - /dev/bus/usb:/dev/bus/usb
        cap_add:
@@ -134,8 +134,9 @@ grep -m1 -E 'sse4_2|popcnt' /proc/cpuinfo
 
 ```json
 {
-  "mac": "11:22:33:44:55:66",
-  "player_name": "Колонка на кухне",
+  "id": "kitchen",
+  "backend": {"type": "bluetooth_a2dp", "mac": "11:22:33:44:55:66"},
+  "name": "Колонка на кухне",
   "listen_port": 8935,
   "listen_host": "192.168.1.50"
 }
@@ -173,7 +174,7 @@ grep -m1 -E 'sse4_2|popcnt' /proc/cpuinfo
 
 ```bash
 docker logs -f sendspin-client
-curl -s http://localhost:${WEB_PORT:-8080}/api/preflight | python3 -m json.tool
+curl -s http://localhost:${WEB_PORT:-8080}/api/v1/bridge/preflight | python3 -m json.tool
 ```
 
 В новых образах startup diagnostics также показывают:
@@ -246,4 +247,4 @@ services:
 
 ## Применение изменений конфигурации
 
-Изменения устройств, адаптеров, `WEB_PORT`, `BASE_LISTEN_PORT` и настроек подключения к Music Assistant требуют перезапуска контейнера.
+Следуйте подсказкам о перезапуске в настройках моста. После изменения окружения Compose пересоздайте контейнер командой `docker compose up -d`.

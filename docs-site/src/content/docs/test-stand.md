@@ -3,6 +3,8 @@ title: Test Stand
 description: Reference deployment topology with hardware specifications, software versions, and network layout
 ---
 
+> Historical lab setup. The addresses, versions and ports below describe the original measurements. For new installations use Sendspin port `8927` and the [current configuration guide](/sendspin-bt-bridge/configuration/).
+
 This page documents the physical reference deployment used for regression checks and real-hardware validation.
 
 For documentation screenshots and deterministic UI review, prefer the built-in **demo mode** instead of the physical stand:

@@ -33,7 +33,7 @@ from Home Assistant. Pick one:
   [add-on repository](https://github.com/trudenboy/sendspin-bt-bridge).
   HACS auto-discovers and pairs the bridge with no manual token.
 - **Docker / Proxmox LXC** standalone — see the
-  [README](https://github.com/trudenboy/sendspin-bt-bridge#deployment)
+  [README](https://github.com/trudenboy/sendspin-bt-bridge#choose-your-deployment)
   for the supported deployment topologies.
 
 ## Setup
@@ -43,7 +43,7 @@ from Home Assistant. Pick one:
 3. **Settings → Devices & services → Add integration → "Sendspin BT
    Bridge"**.
 4. On HAOS the bridge is auto-discovered. Otherwise paste the bridge
-   URL and a bearer token from *Settings → Home Assistant → Generate
+   URL and a bearer token from *Settings → Security → API tokens → Create
    token* in the bridge web UI.
 
 The bridge ships an MQTT path too — that's installed independently

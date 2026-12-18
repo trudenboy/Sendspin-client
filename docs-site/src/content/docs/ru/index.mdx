@@ -2,12 +2,12 @@
 title: Sendspin Bluetooth Bridge
 description: Превратите Bluetooth-колонки и наушники в плееры Music Assistant — аддон Home Assistant, Docker, Raspberry Pi и LXC
 hero:
-  tagline: Превратите Bluetooth-колонки в плееры Music Assistant — локально, headless и с поддержкой мультирума
+  tagline: Слушайте Music Assistant на Bluetooth-колонках и локальных выходах или передавайте музыку с телефона на группу плееров
   image:
     file: ../../../assets/logo.svg
   actions:
     - text: Установить
-      link: /sendspin-bt-bridge/installation/ha-addon/
+      link: /sendspin-bt-bridge/ru/installation/ha-addon/
       icon: right-arrow
       variant: primary
     - text: Сравнить развёртывания
@@ -19,44 +19,18 @@ hero:
       variant: minimal
 ---
 
-import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-![Инфографика Sendspin Bluetooth Bridge — возможности, архитектура и варианты развёртывания](/sendspin-bt-bridge/screenshots/sbb_infographic_ru.png)
+![Плееры моста в деморежиме](/sendspin-bt-bridge/screenshots/v3/ru-devices.png)
 
-## Что это такое
+## Что вы хотите подключить?
 
-**Sendspin Bluetooth Bridge** превращает Bluetooth-колонки и наушники в нативные плееры [Music Assistant](https://www.music-assistant.io/), подключая их к протоколу [Sendspin](https://www.music-assistant.io/player-support/sendspin/) в MA.
+- [Bluetooth-колонку или наушники](/sendspin-bt-bridge/ru/devices/) — найдите устройство и включите музыку в комнате.
+- [USB-ЦАП, HDMI или звуковую карту](/sendspin-bt-bridge/ru/audio-outputs/) — превратите локальный выход в плеер Music Assistant.
+- [Телефон, ноутбук или линейный вход](/sendspin-bt-bridge/ru/devices/) — включите экспериментальный источник для передачи звука в Music Assistant.
+- [Несколько комнат](/sendspin-bt-bridge/ru/group-sync-tuning/) — откалибруйте группу и подстройте задержку на слух.
 
-Каждое настроенное Bluetooth-устройство появляется в Music Assistant как отдельный плеер. Можно оставить всё внутри локальной сети, объединять комнаты в группы, управлять Bluetooth через веб-интерфейс и запускать мост в Home Assistant, Docker, на Raspberry Pi, Proxmox VE или OpenWrt.
-
-![Веб-панель управления с несколькими Bluetooth-колонками и живыми статусами воспроизведения](/sendspin-bt-bridge/screenshots/screenshot-dashboard-full.png)
-
-## Что важно в текущей релизной линии
-
-<CardGrid>
-  <Card title="Один subprocess на колонку" icon="seti:play-list">
-    Bridge использует многопроцессный рантайм: главный процесс ведёт Bluetooth, API и UI, а каждая колонка работает в собственном Sendspin-daemon subprocess с отдельной аудио-маршрутизацией.
-  </Card>
-  <Card title="Гибкое планирование портов" icon="seti:terminal">
-    Глобальные override-параметры <code>WEB_PORT</code> и <code>BASE_LISTEN_PORT</code> упрощают запуск нескольких bridge-инстансов или параллельных треков аддона HA на одном хосте.
-  </Card>
-  <Card title="Переопределения на уровне устройства" icon="setting">
-    Для сложных сетевых схем можно закрепить плеер за собственным <code>listen_port</code> и задать рекламируемый адрес через <code>listen_host</code>.
-  </Card>
-  <Card title="Треки аддона HA" icon="seti:flag">
-    Stable, RC и beta аддоны используют разные ingress-порты и диапазоны player-port, поэтому их проще различать и безопаснее тестировать параллельно.
-  </Card>
-  <Card title="Переподключение и диагностика" icon="refresh">
-    D-Bus-детекция отключений, резервный polling, runtime diagnostics и SSE-обновления упрощают headless-развёртывания.
-  </Card>
-  <Card title="Веб-интерфейс и API" icon="laptop">
-    Через панель можно выполнять pairing, смотреть диагностику и логи, проверять обновления, делать backup/restore конфига и связывать bridge с Music Assistant; всё это доступно и через REST API.
-  </Card>
-</CardGrid>
-
-<Aside type="caution">
-  Можно запускать несколько bridge-инстансов против одного сервера Music Assistant, включая несколько треков аддона HA на одном HAOS-хосте. Но <strong>не</strong> назначайте одну и ту же Bluetooth-колонку в несколько работающих bridge/addon одновременно.
-</Aside>
+Используйте Music Assistant 2.11 с включённым Sendspin. При обновлении с 2.x прочтите о [миграции настроек](/sendspin-bt-bridge/ru/configuration/) и [изменениях API](/sendspin-bt-bridge/ru/api/). Одну колонку подключайте только к одному активному мосту.
 
 ## Варианты развёртывания
 
@@ -78,14 +52,14 @@ import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 ## С чего начать
 
 <CardGrid>
-  <LinkCard title="Установить в Home Assistant" href="/sendspin-bt-bridge/installation/ha-addon/" description="Stable, RC и beta tracks, поведение ingress и direct listener" />
-  <LinkCard title="Установить через Docker" href="/sendspin-bt-bridge/installation/docker/" description="Универсальная установка на Linux-хост с override-параметрами WEB_PORT и BASE_LISTEN_PORT" />
-  <LinkCard title="Установить на Raspberry Pi" href="/sendspin-bt-bridge/installation/raspberry-pi/" description="Docker-гайд для Pi, pre-flight check и one-liner installer" />
-  <LinkCard title="Установить в Proxmox / OpenWrt LXC" href="/sendspin-bt-bridge/installation/lxc/" description="Нативное LXC-развёртывание с использованием Bluetooth-стека хоста через D-Bus" />
-  <LinkCard title="Конфигурация" href="/sendspin-bt-bridge/configuration/" description="Настройки bridge, поля устройств, адаптеры, auth и логика обновлений" />
-  <LinkCard title="Архитектура" href="/sendspin-bt-bridge/architecture/" description="Модель процессов, IPC, маршрутизация аудио, lifecycle Bluetooth и HA ingress" />
-  <LinkCard title="API Reference" href="/sendspin-bt-bridge/api/" description="REST-эндпоинты для статуса, диагностики, Bluetooth, Music Assistant и обновлений" />
-  <LinkCard title="История релизов" href="https://github.com/trudenboy/sendspin-bt-bridge/blob/main/CHANGELOG.md" description="Актуальные release notes, включая изменения v2.40.5 по портам и HA-track" />
+  <LinkCard title="Установить в Home Assistant" href="/sendspin-bt-bridge/ru/installation/ha-addon/" description="Stable, RC и beta tracks, поведение ingress и direct listener" />
+  <LinkCard title="Установить через Docker" href="/sendspin-bt-bridge/ru/installation/docker/" description="Универсальная установка на Linux-хост с override-параметрами WEB_PORT и BASE_LISTEN_PORT" />
+  <LinkCard title="Установить на Raspberry Pi" href="/sendspin-bt-bridge/ru/installation/raspberry-pi/" description="Docker-гайд для Pi, pre-flight check и one-liner installer" />
+  <LinkCard title="Установить в Proxmox / OpenWrt LXC" href="/sendspin-bt-bridge/ru/installation/lxc/" description="Нативное LXC-развёртывание с использованием Bluetooth-стека хоста через D-Bus" />
+  <LinkCard title="Конфигурация" href="/sendspin-bt-bridge/ru/configuration/" description="Настройки bridge, поля устройств, адаптеры, auth и логика обновлений" />
+  <LinkCard title="Архитектура" href="/sendspin-bt-bridge/ru/architecture/" description="Модель процессов, IPC, маршрутизация аудио, lifecycle Bluetooth и HA ingress" />
+  <LinkCard title="API v1" href="/sendspin-bt-bridge/ru/api/" description="REST-эндпоинты для статуса, диагностики, Bluetooth, Music Assistant и обновлений" />
+  <LinkCard title="История релизов" href="https://github.com/trudenboy/sendspin-bt-bridge/blob/main/CHANGELOG.md" description="Изменения по версиям" />
 </CardGrid>
 
 ## Сообщество

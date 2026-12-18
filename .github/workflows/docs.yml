@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "docs-site/**"
+      - "ui/openapi.json"
   workflow_dispatch:
 
 permissions:
