@@ -308,6 +308,19 @@ def build_demo_config() -> dict[str, Any]:
         # connection attempt to the intentionally fake demo-ma.local host.
         "MA_WEBSOCKET_MONITOR": False,
         "DUPLICATE_DEVICE_CHECK": False,
+        # Show the experimental controls on the simulated stand only.
+        # Without an AI backend, auto mode falls back to prompt export.
+        "AI_ENABLED": True,
+        "MCP_ENABLED": True,
+        "PLAYOUT_SYNC": "loop",
+        "EXPERIMENTAL_AIR_SENSOR": True,
+        "PLAYOUT_RATE": True,
+        "PLAYOUT_DIAG": True,
+        "SENDSPIN_PLAYOUT_DEBUG": True,
+        "SENDSPIN_AIR_DEBUG": True,
+        "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE": True,
+        "EXPERIMENTAL_PA_MODULE_RELOAD": True,
+        "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY": True,
         # The phone source is part of the stand: the Hardware page's source
         # strip must be present, and the orchestrator's start call is served
         # by the demo manager below.
