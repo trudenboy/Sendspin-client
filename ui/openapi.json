@@ -4931,6 +4931,17 @@
       },
       "DeviceTiming": {
         "properties": {
+          "a2dp_prewarm_state": {
+            "default": "idle",
+            "enum": [
+              "idle",
+              "warming",
+              "ready",
+              "failed"
+            ],
+            "title": "A2Dp Prewarm State",
+            "type": "string"
+          },
           "air_sensor": {
             "anyOf": [
               {
@@ -5188,6 +5199,7 @@
           "last_sync_error_ms",
           "last_reanchor_at",
           "delay_profiles",
+          "a2dp_prewarm_state",
           "latency_suggestion"
         ],
         "title": "DeviceTiming",
@@ -6348,6 +6360,11 @@
             ],
             "title": "Field",
             "type": "string"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
           },
           "recommendation_revision": {
             "anyOf": [

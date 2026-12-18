@@ -307,17 +307,33 @@ class SpeakerTiming:
             if field == "static_delay_ms" and observed == self._server_generation:
                 self.invalidate_pending_writes()
 
-    async def change(self, field: str, value: object, *, source: str = "manual", codec: str | None = None) -> int:
+    async def change(
+        self,
+        field: str,
+        value: object,
+        *,
+        source: str = "manual",
+        codec: str | None = None,
+        preview: bool = False,
+    ) -> int:
         try:
             number = validate_timing(field, value)
         except ValueError as exc:
             raise UseCaseError(400, "out_of_range", str(exc)) from exc
         async with self._lock:
-            return await self._change(field, number, source, codec)
+            return await self._change(field, number, source, codec, preview=preview)
 
-    async def _change(self, field: str, number: float, source: str, codec: str | None) -> int:
+    async def _change(
+        self,
+        field: str,
+        number: float,
+        source: str,
+        codec: str | None,
+        *,
+        preview: bool = False,
+    ) -> int:
         self._check()
-        if source == "recommendation":
+        if not preview and source == "recommendation":
             from sendspin_bridge.services.audio.latency_recommendation import build_latency_recommendation
 
             policy = build_latency_recommendation(
@@ -327,6 +343,10 @@ class SpeakerTiming:
                 raise UseCaseError(409, "stale_recommendation", "This speaker is already tuned; refresh its timing")
         observed = self._server_generation
         await self._apply(field, number)
+        if preview:
+            if field == "static_delay_ms":
+                self.invalidate_pending_writes()
+            return round(number)
         if field == "static_delay_ms" and observed != self._server_generation:
             if self.host.status.get(field) != round(number):
                 raise UseCaseError(409, "timing_changed", "Music Assistant changed the delay during this operation")

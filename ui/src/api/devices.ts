@@ -79,7 +79,12 @@ export function clearDelayProfiles(deviceId: string) {
 export function setLatency(
   deviceId: string,
   value: number,
-  opts: { field?: 'static_delay_ms' | 'required_lead_time_ms' | 'min_buffer_ms'; source?: 'manual' | 'recommendation' | 'manual_calibration' | 'microphone_calibration'; revision?: string } = {},
+  opts: {
+    field?: 'static_delay_ms' | 'required_lead_time_ms' | 'min_buffer_ms'
+    source?: 'manual' | 'recommendation' | 'manual_calibration' | 'microphone_calibration'
+    revision?: string
+    preview?: boolean
+  } = {},
 ) {
   return unwrap(
     api().PUT('/api/v1/devices/{device_id}/latency', {
@@ -89,6 +94,7 @@ export function setLatency(
         value,
         source: opts.source ?? 'manual',
         recommendation_revision: opts.revision ?? null,
+        ...(opts.preview ? { preview: true } : {}),
       },
     }),
   )

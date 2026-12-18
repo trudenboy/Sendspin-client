@@ -4407,6 +4407,12 @@ export interface components {
         };
         /** DeviceTiming */
         DeviceTiming: {
+            /**
+             * A2Dp Prewarm State
+             * @default idle
+             * @enum {string}
+             */
+            a2dp_prewarm_state: "idle" | "warming" | "ready" | "failed";
             air_sensor: components["schemas"]["AirSensorTiming"] | null;
             /**
              * Available
@@ -4998,6 +5004,11 @@ export interface components {
              * @enum {string}
              */
             field?: "static_delay_ms" | "required_lead_time_ms" | "min_buffer_ms";
+            /**
+             * Preview
+             * @default false
+             */
+            preview?: boolean;
             /** Recommendation Revision */
             recommendation_revision?: string | null;
             /**

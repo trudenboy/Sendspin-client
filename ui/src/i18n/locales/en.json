@@ -386,7 +386,15 @@
       "empty": "No Sync Groups",
       "emptyDesc": "No Music Assistant sync groups found. Discover groups to get started.",
       "discover": "Discover Groups",
-      "create": "Create a group in Music Assistant"
+      "create": "Create a group in Music Assistant",
+      "tuneByEar": "Tune by ear",
+      "tuneDrawer": {
+        "title": "Tune group sync by ear",
+        "legend": "Play rhythmic music in this group and adjust each Bluetooth speaker until beats align. Sounds later → +, earlier → −.",
+        "mute": "Mute",
+        "unmute": "Unmute",
+        "revertAll": "Revert all changes"
+      }
     },
     "nowPlaying": {
       "artwork": "Album artwork",
@@ -1950,6 +1958,37 @@
       "title": "Saved Bluetooth path profiles",
       "clear": "Clear profiles",
       "cleared": "Saved Bluetooth path profiles cleared"
+    },
+    "liveTuner": {
+      "title": "Live tune by ear (±250 ms zoom)",
+      "sliderLabel": "Fine latency compensation slider",
+      "revert": "Revert ({ms} ms)",
+      "directionHint": "Speaker sounds later than group → drag/press +; earlier → −.",
+      "playMusicHint": "Start rhythmic music in a Music Assistant group to fine-tune delay by ear."
+    },
+    "readiness": {
+      "label": "Calibration path readiness",
+      "status": {
+        "success": "Ready",
+        "warning": "Check warnings",
+        "error": "Not ready"
+      },
+      "prewarm": {
+        "idle": "Idle",
+        "warming": "Pre-warming A2DP…",
+        "ready": "A2DP warm",
+        "failed": "Pre-warm failed"
+      },
+      "issues": {
+        "disconnected": "Bluetooth speaker is disconnected.",
+        "standby": "Bluetooth speaker is in standby.",
+        "no_sink": "Bluetooth audio sink is not ready yet.",
+        "silent": "Speaker is muted or volume is 0% — raise volume so the test tone is audible.",
+        "warming": "Pre-warming A2DP audio path — wait a couple seconds before running the sweep.",
+        "settling": "Playout engine is still settling.",
+        "weak_signal": "Weak Bluetooth signal ({dbm} dBm) may cause jitter during measurement.",
+        "unstable_stream": "Recent buffer underruns or resyncs detected — consider re-measuring if sync shifts."
+      }
     }
   },
   "system": {

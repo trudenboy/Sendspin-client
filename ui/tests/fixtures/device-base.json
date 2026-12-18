@@ -96,6 +96,7 @@
     "last_sync_error_ms": null,
     "last_reanchor_at": null,
     "calibration_metronome_active": false,
+    "a2dp_prewarm_state": "idle",
     "latency_suggestion": {
       "suggested_static_delay_ms": null,
       "source": "unavailable",

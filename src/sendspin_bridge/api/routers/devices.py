@@ -78,6 +78,7 @@ class LatencyIn(BaseModel):
     value: float
     source: Literal["manual", "recommendation", "manual_calibration", "microphone_calibration"] = "manual"
     recommendation_revision: str | None = None
+    preview: bool = False
 
 
 class LatencyOut(BaseModel):
@@ -291,6 +292,7 @@ def put_latency(device_id: str, body: LatencyIn) -> LatencyOut:
             body.value,
             source=body.source,
             recommendation_revision=body.recommendation_revision,
+            preview=body.preview,
         )
     )
 
