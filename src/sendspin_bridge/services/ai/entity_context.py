@@ -90,7 +90,7 @@ _SECTION_KEYS: Final[dict[str, tuple[str, ...]]] = {
         "EXPERIMENTAL_PA_MODULE_RELOAD",
         "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY",
     ),
-    "homeAssistant": ("HA_INTEGRATION.mode", "HA_AREA_NAME_ASSIST_ENABLED", "HA_CORE_URL"),
+    "homeAssistant": ("HA_INTEGRATION", "HA_AREA_NAME_ASSIST_ENABLED", "HA_CORE_URL"),
     "mcp": (
         "AI_ENABLED",
         "AI_PROVIDER",
@@ -861,6 +861,9 @@ def _collect_source_mode(
 
 
 def _sanitized_setting_value(key: str, value: Any) -> Any:
+    if key == "HA_INTEGRATION":
+        # Never include the nested broker credentials in a section or setting prompt.
+        return {"mode": value.get("mode")} if isinstance(value, dict) else None
     if key in _SECRET_KEYS or "password" in key.lower() or "token" in key.lower() or "secret" in key.lower():
         return "<redacted>" if value else None
     return value

@@ -26,8 +26,9 @@ def test_load_defaults_when_no_file():
     from sendspin_bridge.config import CONFIG_SCHEMA_VERSION, DEFAULT_CONFIG, load_config
 
     cfg = load_config()
-    for key, default in DEFAULT_CONFIG.items():
-        assert cfg[key] == default
+    expected = {**DEFAULT_CONFIG, "AI_ENABLED": True, "MCP_ENABLED": True}
+    for key, default in expected.items():
+        assert cfg[key] == default, key
     assert cfg["CONFIG_SCHEMA_VERSION"] == CONFIG_SCHEMA_VERSION
 
 

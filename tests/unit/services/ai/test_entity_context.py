@@ -303,5 +303,5 @@ def test_home_assistant_section_exposes_mode_without_mqtt_credentials():
         source_status=None,
         schema_properties={},
     )
-    assert bundle.state["fields"]["HA_INTEGRATION.mode"]["value"] == "mqtt"
+    assert bundle.state["fields"]["HA_INTEGRATION"]["value"] == {"mode": "mqtt"}
     assert "private-password" not in str(bundle.state)
