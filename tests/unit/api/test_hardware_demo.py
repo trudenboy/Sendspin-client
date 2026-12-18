@@ -130,6 +130,33 @@ def test_demo_mode_shows_audio_and_a_command_round_trips():
     assert stored["state"] == "suspended"
 
 
+def test_demo_enables_experimental_features_without_changing_install_defaults():
+    from demo import build_demo_config
+    from sendspin_bridge.config.model import default_config_dict
+
+    defaults = default_config_dict()
+    config = build_demo_config()
+    assert config.get("PLAYOUT_SYNC") == "loop"
+    for key in (
+        "AI_ENABLED",
+        "MCP_ENABLED",
+        "SENDSPIN_SOURCE",
+        "PLAYOUT_DIAG",
+        "PLAYOUT_RATE",
+        "SENDSPIN_PLAYOUT_DEBUG",
+        "SENDSPIN_AIR_DEBUG",
+        "EXPERIMENTAL_AIR_SENSOR",
+        "EXPERIMENTAL_A2DP_SINK_RECOVERY_DANCE",
+        "EXPERIMENTAL_PA_MODULE_RELOAD",
+        "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY",
+    ):
+        assert config.get(key) is True, key
+    assert default_config_dict() == defaults
+    assert defaults["PLAYOUT_SYNC"] == "off"
+    assert not defaults["AI_ENABLED"]
+    assert not defaults["MCP_ENABLED"]
+
+
 def test_demo_install_seeds_the_current_tree_and_its_source(tmp_path):
     """The canonical stand installs without the deleted Flask tree.
 
