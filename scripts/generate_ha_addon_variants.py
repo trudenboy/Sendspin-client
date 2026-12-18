@@ -478,18 +478,19 @@ def _major_version(version: str | None) -> int | None:
 
 def _matches_tagged_document(root: Path, channel: str, version: str | None, filename: str) -> bool:
     """addon-sync sources published documents from the channel tag, not the stable changelog."""
-    if filename not in ("CHANGELOG.md", "DOCS.md") or not version:
+    renderers = {"CHANGELOG.md": render_changelog_md, "DOCS.md": render_docs_md, "README.md": render_readme_md}
+    if filename not in renderers or not version:
         return False
     if not re.fullmatch(rf"\d+\.\d+\.\d+-{channel}\.\d+", version):
         return False
-    source = "CHANGELOG.md" if filename == "CHANGELOG.md" else "ha-addon/DOCS.md"
+    source = filename if filename == "CHANGELOG.md" else f"ha-addon/{filename}"
     result = subprocess.run(
         ["git", "show", f"refs/tags/v{version}:{source}"], cwd=root, capture_output=True, text=True, check=False
     )
     if result.returncode:
         return False
     variant = HaAddonVariant(channel=channel, version=version, strategy="suffix_slug", stage="experimental")
-    render = render_changelog_md if filename == "CHANGELOG.md" else render_docs_md
+    render = renderers[filename]
     return (root / variant.addon_dir / filename).read_text() == render(variant, base_text=result.stdout)
 
 
