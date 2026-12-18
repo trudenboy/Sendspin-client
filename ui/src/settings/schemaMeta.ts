@@ -138,6 +138,7 @@ export const PLAYER_FIELD_META: Readonly<Record<string, FieldSchemaMeta>> = {
   "name": {"reconfigScope":"warm","default":""},
   "playout_sync_enabled": {"reconfigScope":"warm"},
   "power_save_delay_minutes": {"reconfigScope":"hot","min":0,"max":60,"default":1},
+  "prefer_sbc": {"reconfigScope":"warm"},
   "preferred_format": {"reconfigScope":"warm"},
   "required_lead_time_ms": {"reconfigScope":"hot","min":0,"max":30000},
   "room_id": {"reconfigScope":"hot"},

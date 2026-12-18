@@ -559,12 +559,14 @@ def activate_device(
         rssi_callback = _on_rssi_update if context.enable_rssi_badge else None
 
         adapter_device_class_hex = _resolve_adapter_device_class(adapter, context.bluetooth_adapters)
+        raw_prefer_sbc = device.get("prefer_sbc")
+        effective_prefer_sbc = raw_prefer_sbc if isinstance(raw_prefer_sbc, bool) else context.prefer_sbc
         bt_mgr = context.bt_manager_factory(
             mac,
             adapter=adapter,
             device_name=player_name,
             host=client,
-            prefer_sbc=context.prefer_sbc,
+            prefer_sbc=effective_prefer_sbc,
             check_interval=context.bt_check_interval,
             max_reconnect_fails=context.bt_max_reconnect_fails,
             on_sink_found=_on_sink_found,

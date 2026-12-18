@@ -1185,6 +1185,18 @@
           "default": null,
           "title": "Allow Call Mode"
         },
+        "prefer_sbc": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prefer Sbc"
+        },
         "backend": {
           "discriminator": {
             "mapping": {

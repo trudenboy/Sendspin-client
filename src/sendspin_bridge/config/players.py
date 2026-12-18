@@ -161,6 +161,7 @@ class Player(BaseModel):
     # microphone or for an external call. None means "decide from the device
     # class": headsets yes, speakers with a microphone no.
     allow_call_mode: StrictBool | None = Field(None, json_schema_extra={"x-reconfig-scope": "hot"})
+    prefer_sbc: StrictBool | None = Field(None, json_schema_extra={"x-reconfig-scope": "warm"})
     backend: Backend
 
     @field_validator("keepalive_interval")

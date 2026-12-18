@@ -116,6 +116,7 @@ class PlayerSettingsPatch(BaseModel):
     room_name: str | None = None
     playout_sync_enabled: StrictBool | None = None
     allow_call_mode: StrictBool | None = None
+    prefer_sbc: StrictBool | None = None
 
 
 class DevicePatchIn(BaseModel):
@@ -383,6 +384,20 @@ def post_pairing_window(device_id: str) -> Response:
 def delete_pairing_window(device_id: str) -> Response:
     playback.close_pairing_window(device_id)
     return Response(status_code=204)
+
+
+class DelayProfilesClearOut(BaseModel):
+    cleared: bool
+    delay_profiles: dict[str, Any] = Field(default_factory=dict)
+
+
+@router.delete(
+    "/devices/{device_id}/delay-profiles",
+    response_model=DelayProfilesClearOut,
+    summary="Clear saved Bluetooth delay profiles for this speaker",
+)
+def delete_delay_profiles(device_id: str) -> DelayProfilesClearOut:
+    return DelayProfilesClearOut(**dev.clear_delay_profiles(device_id))
 
 
 @router.put("/groups/{group_id}/volume", response_model=VolumeOut, summary="Set volume for every member")

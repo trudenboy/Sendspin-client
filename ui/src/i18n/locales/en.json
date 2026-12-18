@@ -1602,6 +1602,18 @@
       "warm_hold_seconds": {
         "label": "Warm hold after stop",
         "help": "Seconds to keep the audio sink open between tracks or sweeps so the next stream starts seamlessly."
+      },
+      "prefer_sbc": {
+        "label": "Prefer SBC codec",
+        "help": "Force SBC instead of AAC or aptX for this speaker (on restart). Useful for a single speaker that stutters or when using the SBC air sensor."
+      },
+      "preferred_format": {
+        "label": "Preferred Sendspin audio format",
+        "help": "Optional format hint advertised to Music Assistant (for example flac:44100:16:2 or pcm:48000:16:2). Leave empty for default."
+      },
+      "listen_host": {
+        "label": "Bind address override",
+        "help": "Explicit IP address advertised for this player's Sendspin listener on multi-interface hosts. Leave empty to auto-detect."
       }
     },
     "deviceGroups": {
@@ -1719,7 +1731,12 @@
       "open": "Calibrate in Music Assistant"
     },
     "calibrationActive": "Music Assistant calibration or room correction is running — automatic sync adjustments are paused and manual delay edits are locked.",
-    "calibrationSilentHint": "This speaker is currently muted or at 0% volume. Unmute it and raise its volume before starting Music Assistant calibration."
+    "calibrationSilentHint": "This speaker is currently muted or at 0% volume. Unmute it and raise its volume before starting Music Assistant calibration.",
+    "delayProfiles": {
+      "title": "Saved Bluetooth path profiles",
+      "clear": "Clear profiles",
+      "cleared": "Saved Bluetooth path profiles cleared"
+    }
   },
   "system": {
     "bridge": "Bridge",

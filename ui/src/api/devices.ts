@@ -72,6 +72,10 @@ export function unmuteSink(deviceId: string) {
   return unwrap(api().POST('/api/v1/devices/{device_id}/unmute-sink', path(deviceId)))
 }
 
+export function clearDelayProfiles(deviceId: string) {
+  return unwrap(api().DELETE('/api/v1/devices/{device_id}/delay-profiles', path(deviceId)))
+}
+
 export function setLatency(
   deviceId: string,
   value: number,
