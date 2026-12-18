@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.13] - 2026-12-18
+
+### Added
+
+- Added automatic silent A2DP pre-warming when a connected Bluetooth speaker enters Music Assistant calibration or room correction mode so the audio path settles before measurements start.
+- Added a pre-flight and live Bluetooth calibration readiness indicator inside speaker timing details showing active codec, adapter, RSSI, PulseAudio latency, pre-warm progress, and warnings for weak signal, silence, or unstable playback.
+- Added a live zoom delay slider (±250 ms at 1 ms resolution with non-persisting drag preview and save-on-release), quick step nudge buttons, direction hint, and one-click revert to speaker timing.
+- Added a group tune-by-ear drawer on sync group cards to adjust delay and mute/unmute all bridge speakers in a group from one screen, with a one-click revert-all option.
+
 ## [3.5.0-beta.12] - 2026-12-18
 
 ### Added
