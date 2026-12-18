@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0-beta.12] - 2026-12-18
+
+### Added
+
+- Added formatted Markdown rendering (headings, lists, code blocks, bold/italic, and safe links) to AI Assistant chat responses.
+- Added a direct Settings shortcut inside the AI Assistant drawer when no AI provider is configured.
+
+### Changed
+
+- Redesigned the MCP Connect Wizard to be more compact: streamlined profile selection, moved the connection check next to the endpoint URL, added a dedicated masked token field with Show/Copy controls, and revealed client format snippets on demand.
+- Moved AI Assistant entry buttons from Settings sections/fields directly onto speaker, audio source, Bluetooth adapter, Bluetooth device, and audio hardware cards, and tailored quick prompts to each entity type.
+
+### Fixed
+
+- Verified actual Bluetooth link disconnection when releasing a speaker from its adapter and surfaced operation-scoped release status instead of masking failures with a generic error ([#630](https://github.com/trudenboy/sendspin-bt-bridge/issues/630)).
+- Fixed MCP endpoint requests returning HTTP 405 Method Not Allowed when accessed through Home Assistant Ingress.
+- Fixed OpenAI-compatible connection testing to check the full returned model list when verifying whether the configured model is available.
+
 ## [3.5.0-beta.11] - 2026-12-18
 
 ### Added
