@@ -386,7 +386,15 @@
       "empty": "无同步组",
       "emptyDesc": "未找到 Music Assistant 同步组。发现组即可开始。",
       "discover": "发现组",
-      "create": "在 Music Assistant 中创建组"
+      "create": "在 Music Assistant 中创建组",
+      "tuneByEar": "听音微调",
+      "tuneDrawer": {
+        "title": "通过耳朵调整组同步",
+        "legend": "在此组中播放节奏鲜明的音乐，逐个调整 Bluetooth 音箱，直到节拍对齐。声音偏晚按 +，偏早按 −。",
+        "mute": "静音",
+        "unmute": "取消静音",
+        "revertAll": "恢复所有更改"
+      }
     },
     "nowPlaying": {
       "artwork": "专辑封面",
@@ -603,7 +611,8 @@
       "refusedCount": "{n} 次尝试"
     },
     "troubleshoot": {
-      "label": "故障排查"
+      "label": "故障排查",
+      "guided": "指导性故障排除..."
     },
     "overview": {
       "audioPath": "音频路径",
@@ -645,7 +654,10 @@
     "close": "关闭",
     "search": "搜索",
     "noResults": "无结果",
-    "no": "否"
+    "no": "否",
+    "back": "返回",
+    "on": "开启",
+    "off": "关闭"
   },
   "update": {
     "title": "软件更新",
@@ -1001,7 +1013,103 @@
     "submitted": "问题报告已提交",
     "submitFailed": "提交问题报告失败",
     "copied": "报告已复制到剪贴板",
-    "copyFailed": "复制到剪贴板失败"
+    "copyFailed": "复制到剪贴板失败",
+    "likelyCausesTitle": "首先尝试这个",
+    "tryThisFirst": "去修复",
+    "aiAttached": "故障排除详细信息和 AI 分析将附在本报告中。"
+  },
+  "troubleshoot": {
+    "openButton": "故障排除",
+    "title": "引导式故障排除程序",
+    "targetLabel": "我们在检查什么？",
+    "targetBridge": "全桥",
+    "loadFailed": "无法加载疑难解答上下文",
+    "pickSymptom": "你注意到什么？",
+    "fixAvailable": "建议修复",
+    "suggestedSettings": "建议设置",
+    "restartBadge": "需要重新启动",
+    "applySelected": "应用选定的设置",
+    "appliedSuccess": "已应用设置",
+    "stillNotWorking": "还没有工作吗？报告错误",
+    "describeCard": {
+      "title": "用你自己的话描述一下",
+      "desc": "为 ChatGPT、 Claude 或本地 LLM 生成隐私安全提示。"
+    },
+    "privacyNote": "在构建提示之前，会自动删除发言者姓名、MAC 地址、IP、URL 和令牌。",
+    "describeLabel": "怎么了？",
+    "describePlaceholder": "示例：恢复播放后，扬声器上的音频每 10 秒就会中断一次...",
+    "copyPrompt": "复制已清理的提示",
+    "promptCopied": "已清理的提示已复制到剪贴板",
+    "promptCopiedMeta": "复制的 {chars} 字符（{redacted} 个人/敏感项目已编辑）。",
+    "ai": {
+      "cardTitle": "使用 Home Assistant AI 进行故障排除",
+      "cardDesc": "用自己的话描述问题并询问您配置的 Home Assistant AI Task。",
+      "entityLabel": "AI Task实体",
+      "privacyNote": "问题描述、已脱敏的固定设置值和最多 5 条脱敏错误将发送至 Home Assistant（{entity}）。名称、MAC 地址、IP 地址、URL 和令牌会被移除。",
+      "unavailableHint": "在 Home Assistant (2025.8+) 中配置 AI Task 集成，以在此处启用直接 AI 诊断。",
+      "disabledHint": "Built-in AI diagnosis is disabled.在“设置”→“MCP 和 AI 代理”中启用它，或复制下面经过清理的提示。",
+      "copyInstead": "而是复制提示",
+      "askButton": "询问Home Assistant AI",
+      "thinking": "询问{entity}...",
+      "errorNextStep": "您可以重试，复制另一个 LLM 的经过清理的提示，或在下面提交错误报告。",
+      "skippedNote": "{count} 建议的更改被忽略，因为它们不受支持或已处于活动状态。",
+      "helped": "这有帮助"
+    },
+    "symptoms": {
+      "dropouts": {
+        "title": "音频断断续续或断断续续",
+        "desc": "爆裂声、短暂停顿或播放中途停止。",
+        "tip": "您的编解码器和缓冲区设置已使用保守值。尝试将扬声器移近或减少 2.4 GHz Wi-Fi 拥塞。"
+      },
+      "out_of_sync": {
+        "title": "与其他扬声器或电视不同步",
+        "desc": "与其他播放器相比，音频到达得太早或太晚。",
+        "tip": "在扬声器的“计时”选项卡上调整静态输出延迟，或在 Music Assistant Sendspin 同步中进行校准。"
+      },
+      "silent": {
+        "title": "已连接但没有声音",
+        "desc": "扬声器显示已连接，但产生静音。",
+        "tip": "检查 Music Assistant 中的播放是否处于活动状态，并且扬声器本身没有暂停或切换到另一个输入。"
+      },
+      "disconnects": {
+        "title": "一直断开连接或无法连接",
+        "desc": "Bluetooth 频繁掉线或重新连接环路。",
+        "tip": "确保扬声器未主动连接到手机或平板电脑，并检查附近的 Bluetooth 干扰。"
+      },
+      "not_found": {
+        "title": "扬声器未出现在桥或 MA 中",
+        "desc": "扫描期间丢失或在 Music Assistant 中不可见。",
+        "tip": "将扬声器置于配对模式，验证 Bluetooth 适配器可用性，并检查 Music Assistant 连接状态。"
+      },
+      "volume": {
+        "title": "音量跳动或没有反应",
+        "desc": "音量滑块重置或不起作用。",
+        "tip": "在扬声器的“设置”选项卡中比较 PulseAudio 接收器音量与 Sendspin 软件音量。"
+      }
+    },
+    "findings": {
+      "weak_rssi": "检测到微弱的 Bluetooth 信号 ({rssi_dbm} dBm)。将扬声器或适配器移近可以防止丢失。",
+      "delay_profile_mismatch": "保存的延迟配置与当前编解码器或适配器路径不匹配。请检查时间设置或重新校准。",
+      "sendspin_sync_available": "Music Assistant 已连接 — 您可以直接在 Music Assistant 内部运行 Sendspin 同步校准。",
+      "speaker_muted": "该扬声器或其 PulseAudio 接收器当前处于静音状态。",
+      "zero_volume": "扬声器音量当前为 0%。",
+      "a2dp_unavailable": "Bluetooth 在没有 A2DP 音乐配置文件的情况下连接（HFP/呼叫配置文件处于活动或拒绝状态）。",
+      "missing_sink": "Bluetooth 链接处于活动状态，但没有出现 PulseAudio/PipeWire 音频接收器。重新连接扬声器或重启PipeWire/PulseAudio。",
+      "never_paired": "该音箱从未完成过Bluetooth配对。",
+      "no_bluetooth_adapter": "桥接器当前未检测到 Bluetooth 适配器。",
+      "ma_not_connected": "Music Assistant 集成已配置但当前已断开连接。"
+    },
+    "actions": {
+      "open_device_timing": "打开计时选项卡",
+      "open_latency_settings": "打开音频设置",
+      "unmute_sink": "取消扬声器静音",
+      "reconnect_device": "重新连接扬声器",
+      "enable_device": "启用扬声器",
+      "pair_device": "开始配对",
+      "open_bluetooth_adapters": "检查 Bluetooth 适配器",
+      "open_ma_settings": "打开Music Assistant设置",
+      "rerun_safe_check": "运行Bluetooth检查"
+    }
   },
   "settings": {
     "title": "设置",
@@ -1048,6 +1156,10 @@
       "homeAssistant": {
         "title": "Home Assistant",
         "description": "Home Assistant 中的实体，以及由其区域得出的房间名称。"
+      },
+      "mcp": {
+        "title": "MCP 和 AI 代理",
+        "description": "实验性 AI 助手、Home Assistant AI 故障排除和内置模型上下文协议服务器。"
       },
       "security": {
         "title": "安全",
@@ -1344,6 +1456,49 @@
         "label": "覆盖 Home Assistant Core URL",
         "help": "用于认证的 Home Assistant Core 显式 URL（留空则通过 Supervisor 或 http://homeassistant:8123 自动解析）。环境变量 HA_CORE_URL 会覆盖此设置。"
       },
+      "MCP_ENABLED": {
+        "label": "内置MCP服务器",
+        "help": "实验性的。在 /mcp 上为 Home Assistant Assist 和 AI 代理公开模型上下文协议 (MCP) Streamable HTTP 端点。"
+      },
+      "MCP_HA_DISCOVERY_PROFILE": {
+        "label": "Home Assistant MCP 接入配置文件",
+        "help": "当通过 Supervisor 发现 MCP 时，自动授予 Home Assistant 能力级别。",
+        "options": {
+          "read_only": "只读（状态、日志、诊断）",
+          "control": "控制（+扬声器音量、重新连接、待机）",
+          "troubleshoot": "故障排除（+白名单诊断修复）"
+        }
+      },
+      "AI_ENABLED": {
+        "label": "AI助手和故障排除",
+        "help": "实验功能。在各页面显示“询问人工智能”按钮，并启用 AI 辅助故障排查。"
+      },
+      "AI_PROVIDER": {
+        "label": "AI助理提供商",
+        "help": "哪个后端为内置人工智能助手抽屉提供动力。",
+        "options": {
+          "auto": "自动（如果配置了 OpenAI 兼容端点，则为 Home Assistant AI，否则提示导出）",
+          "ha": "Home Assistant AI（对话/AI Task）",
+          "openai_compatible": "OpenAI 兼容的 HTTP 端点",
+          "prompt_only": "仅提示导出（无 LLM 调用）"
+        }
+      },
+      "AI_BASE_URL": {
+        "label": "OpenAI 兼容端点 URL",
+        "help": "对于任何标准 OpenAI 兼容的 HTTP API，以 /v1 结尾的基本 URL。"
+      },
+      "AI_MODEL": {
+        "label": "型号编号",
+        "help": "聊天完成请求中传递的模型标识符。"
+      },
+      "AI_API_KEY": {
+        "label": "API钥匙",
+        "help": "发送到 OpenAI 兼容端点的可选承载令牌（对于本地未经身份验证的端点留空）。"
+      },
+      "AI_REDACT_NETWORK": {
+        "label": "在 AI 环境中屏蔽 MAC、IP 和 URL",
+        "help": "在将遥测数据发送到 AI 模型之前，将硬件地址、IP 地址和主机 URL 替换为占位符（API 机密始终会被剥离）。"
+      },
       "SENDSPIN_STRICT_SSRF": {
         "label": "严格 SSRF 防护",
         "help": "禁止服务器向回环及私有局域网 (RFC1918) 地址发起出站请求（HA Supervisor 代理路径除外）。仅建议暴露在不可信网络时开启；环境变量 SENDSPIN_STRICT_SSRF 会覆盖此设置。"
@@ -1363,6 +1518,16 @@
         "run": "测试",
         "ok": "正常",
         "failed": "失败"
+      },
+      "aiProviderTest": {
+        "label": "AI端点连接",
+        "help": "检查网桥是否到达上面配置的 OpenAI 兼容端点和型号。",
+        "run": "测试AI端点",
+        "ok": "好的",
+        "failed": "失败",
+        "okConnected": "端点应答。",
+        "okModels": "端点已应答（列出了 {count} 型号）。",
+        "okModelFound": "找到端点应答并配置的型号（列出了 {count} 型号）。"
       },
       "adapters": {
         "label": "适配器",
@@ -1435,6 +1600,67 @@
         "revokeConfirm": "撤销此令牌？所有使用它的功能将停止工作。",
         "newLabel": "令牌名称",
         "create": "创建令牌"
+      },
+      "mcpConnect": {
+        "title": "AI代理连接",
+        "help": "通过 Streamable HTTP 将任何 MCP 兼容客户端或 AI 代理连接到此桥。",
+        "tokensHeading": "活跃的 MCP 代币",
+        "tokensHelp": "更改 Home Assistant 和外部 AI 代理使用的功能配置文件或撤销令牌。",
+        "mcpProfile": "MCP 访问配置文件",
+        "profileUpdated": "代币 MCP 配置文件已更新",
+        "mcpProfiles": {
+          "disabled": "没有 MCP 访问权限",
+          "read_only": "只读（10 个工具）",
+          "control": "控制（16 个工具）",
+          "troubleshoot": "故障排除（17 个工具）"
+        },
+        "saveFirst": "保存设置以激活 MCP 服务器并生成 AI 代理的连接配置。",
+        "activeBadge": "活跃于 /mcp",
+        "haAnnounced": "HA Discovery：宣布",
+        "haNotAnnounced": "HA Discovery：待定",
+        "tokensCount": "{count} 个 MCP 令牌 | {count} 个 MCP 令牌",
+        "connectBtn": "连接AI代理",
+        "directUrlLabel": "直销 MCP URL",
+        "urlCopied": "MCP URL 已复制",
+        "haDynamicPortHint": "在没有固定 Web UI 端口的 Home Assistant 附加模式下，Supervisor 分配端口 {port} 用于直接 LAN/Docker 访问（外部 MCP 客户端无法直接使用 HA 入口 URL）。",
+        "haDirectUrlHint": "使用来自 LAN 或 Docker 网络的直接桥接 URL — Home Assistant Ingress 面板需要浏览器 cookie，并且无法验证外部 MCP 客户端。",
+        "dialog": {
+          "title": "连接到 MCP 服务器",
+          "formatLabel": "生成配置或提示",
+          "formats": {
+            "prompt": "通用提示",
+            "json": "JSON（mcp服务器）",
+            "http": "Streamable HTTP"
+          },
+          "profileLabel": "能力简介",
+          "profileShort": {
+            "read_only": "只读",
+            "control": "控制",
+            "troubleshoot": "故障排除"
+          },
+          "profileDesc": {
+            "read_only": "状态、遥测、日志、恢复时间表和安全检查。",
+            "control": "只读工具以及音量、静音、待机、重新连接和启用控件。",
+            "troubleshoot": "完全控制以及经过验证的故障排除设置更改。"
+          },
+          "urlLabel": "MCP 端点 URL",
+          "tokenNameLabel": "代币名称",
+          "tokenValueLabel": "不记名令牌",
+          "tokenPlaceholder": "单击“创建令牌”或粘贴现有令牌",
+          "showToken": "显示令牌",
+          "hideToken": "隐藏令牌",
+          "tokenCopied": "不记名令牌已复制",
+          "createToken": "创建代币",
+          "regenerateToken": "新代币",
+          "tokenReady": "令牌已创建 – 使用下面的字段或打开格式片段",
+          "copyBtn": "复制",
+          "copiedBtn": "已复制",
+          "copied": "已复制 MCP 连接片段",
+          "copyFallback": "此处剪贴板不可用；手动选择并复制文本。",
+          "testBtn": "测试连接",
+          "testSuccess": "连接干净 — 提供 {count} 工具。",
+          "testFailed": "连接测试失败：{detail}"
+        }
       },
       "updates": {
         "label": "版本 {version}",
@@ -1736,6 +1962,37 @@
       "title": "已保存的 Bluetooth 路径配置文件",
       "clear": "清除配置文件",
       "cleared": "已清除保存的 Bluetooth 路径配置文件"
+    },
+    "liveTuner": {
+      "title": "耳朵现场调音（±250 ms 变焦）",
+      "sliderLabel": "精细延迟补偿滑块",
+      "revert": "恢复 ({ms} ms)",
+      "directionHint": "扬声器发声晚于群组→拖动/按+；较早→-。",
+      "playMusicHint": "在 Music Assistant 组中启动有节奏的音乐，通过耳朵微调延迟。"
+    },
+    "readiness": {
+      "label": "校准路径准备就绪",
+      "status": {
+        "success": "准备好",
+        "warning": "检查警告",
+        "error": "还没准备好"
+      },
+      "prewarm": {
+        "idle": "空闲",
+        "warming": "预热 A2DP...",
+        "ready": "A2DP温暖",
+        "failed": "预热失败"
+      },
+      "issues": {
+        "disconnected": "Bluetooth 扬声器已断开。",
+        "standby": "Bluetooth音箱处于待机状态。",
+        "no_sink": "Bluetooth 音频接收器尚未准备好。",
+        "silent": "扬声器已静音或音量为 0% — 提高音量以便可以听到测试音。",
+        "warming": "预热 A2DP 音频路径 – 在运行扫描之前等待几秒钟。",
+        "settling": "播出引擎仍在稳定中。",
+        "weak_signal": "弱的 Bluetooth 信号 ({dbm} dBm) 可能会导致测量过程中出现抖动。",
+        "unstable_stream": "最近检测到缓冲区欠载或重新同步 – 如果同步发生变化，请考虑重新测量。"
+      }
     }
   },
   "system": {
@@ -2716,5 +2973,115 @@
   },
   "a11y": {
     "skipToContent": "跳到主要内容"
+  },
+  "assistant": {
+    "title": "人工智能助手",
+    "subtitle": "对状态、能力和问题的上下文检查",
+    "ask": "询问人工智能",
+    "agentLabel": "人工智能代理",
+    "newChat": "新对话",
+    "detachEntity": "从上下文中删除实体",
+    "viewContext": "查看上下文",
+    "hideContext": "隐藏上下文",
+    "loadingContext": "收集实时实体上下文...",
+    "copyPrompt": "复制提示",
+    "copiedBtn": "已复制",
+    "promptCopied": "已复制上下文提示",
+    "promptOnlyTitle": "未配置实时 AI 提供商",
+    "promptOnlyHint": "在设置 → MCP 和 AI 代理下配置 OpenAI 兼容端点或 Home Assistant AI 代理。您还可以复制上面完整的经过编辑的上下文提示并将其粘贴到任何外部 AI 中。",
+    "configureProvider": "配置AI提供商",
+    "toolCalls": "检查只读工具",
+    "quickStart": "快速提问",
+    "collectingContext": "收集实时实体遥测数据...",
+    "thinking": "等待AI回复...",
+    "retry": "重试",
+    "emptyReply": "AI代理返回了一个空回复。",
+    "inputPlaceholder": "询问该实体的状态、设置或问题...",
+    "promptOnlyPlaceholder": "复制上面的上下文提示以获取外部 AI",
+    "send": "发送",
+    "stop": "停止",
+    "quickPromptsByKind": {
+      "bridge": {
+        "inspect": "桥梁健康和活跃问题"
+      },
+      "player": {
+        "inspect": "演讲者状态和问题"
+      },
+      "bt_controller": {
+        "inspect": "适配器状态和连接的扬声器"
+      },
+      "bt_device": {
+        "inspect": "设备配对和链接状态"
+      },
+      "audio_card": {
+        "inspect": "卡配置文件和端口状态"
+      },
+      "audio_sink": {
+        "inspect": "音频输出状态和路由"
+      },
+      "audio_source": {
+        "inspect": "音频输入捕获和路由"
+      },
+      "sync_group": {
+        "inspect": "群组同步和成员健康状况"
+      },
+      "source_mode": {
+        "inspect": "源模式状态和设置"
+      },
+      "issue": {
+        "inspect": "活跃问题和补救措施"
+      }
+    },
+    "quickPrompts": {
+      "inspect": "状态和活跃问题",
+      "health_root_cause": "最可能的根本原因",
+      "explain_logs": "日志中最近的警告",
+      "player_connection": "为什么无法连接或播放？",
+      "audio_dropouts": "Bluetooth 链接、编解码器和缓冲区",
+      "sync_delay": "延迟补偿和同步",
+      "power_and_bonds": "适配器功率与扬声器状态",
+      "adapter_interference": "负载和干扰风险",
+      "pairing_and_link": "配对、信任和 A2DP 状态",
+      "promote_to_player": "如何添加为桥接扬声器",
+      "bt_device_player_link": "链接到已配置的扬声器",
+      "card_profiles": "有效配置文件和替代方案",
+      "ports_check": "检查端口和插孔可用性",
+      "sink_silence": "为什么输出可能是无声的？",
+      "format_and_latency": "样本格式和延迟",
+      "capture_state": "捕获现在处于活动状态吗？",
+      "stream_to_ma": "音频如何到达 Music Assistant",
+      "group_sync_drift": "跨成员同步稳定性",
+      "missing_member": "检查离线或失踪的成员",
+      "source_setup": "如何配置音频源",
+      "source_no_audio": "为什么源音频未达到 MA",
+      "when_to_change": "我什么时候应该改变这个？",
+      "side_effects": "重启影响和副作用",
+      "remediation_steps": "逐步安全修复"
+    },
+    "quickPromptText": {
+      "health_root_cause": "目前活跃网桥问题最可能的根本原因是什么？",
+      "explain_logs": "总结与此实体相关的最近警告和错误。",
+      "player_connection": "解释 Bluetooth 链路状态、音频接收器准备情况以及该扬声器无法播放的原因。",
+      "audio_dropouts": "分析 Bluetooth RSSI /链路质量、活动编解码器和丢失的缓冲区设置。",
+      "sync_delay": "解释一下该扬声器当前的延迟补偿和多房间同步设置。",
+      "power_and_bonds": "检查此 Bluetooth 适配器的电源状态是否与其绑定的扬声器相匹配。",
+      "adapter_interference": "有多少设备共享此 Bluetooth 适配器？是否存在过载或干扰风险？",
+      "pairing_and_link": "检查此 Bluetooth 设备的配对、绑定、信任和 A2DP 连接状态。",
+      "promote_to_player": "需要什么条件才能将此 Bluetooth 设备配置为 Sendspin 扬声器？",
+      "bt_device_player_link": "验证此 Bluetooth 设备如何映射到其配置的扬声器以及所有状态是否匹配。",
+      "card_profiles": "检查此声卡的活动配置文件和可用的替代方案。",
+      "ports_check": "检查此声卡的端口以及拔出的端口是否会阻塞声音。",
+      "sink_silence": "检查静音、暂停状态、默认接收器路由和活动流以解释静音。",
+      "format_and_latency": "评估此音频输出的样本规格和延迟设置。",
+      "capture_state": "此音频输入上的捕获是否处于活动状态？如果没有，是什么阻止了它？",
+      "stream_to_ma": "跟踪从此输入捕获的音频如何到达 Music Assistant。",
+      "group_sync_drift": "分析影响该组成员之间同步的因素。",
+      "missing_member": "此同步组中是否有任何扬声器离线、被释放或未对齐？",
+      "source_setup": "解释当前音频源模式状态以及接下来必须配对或选择的内容。",
+      "source_no_audio": "诊断为什么来自源设备的传入音频未在 Music Assistant 中播放。",
+      "when_to_change": "解释此设置控制什么以及何时应更改默认设置。",
+      "side_effects": "更改此设置是否需要重新启动？我应该预期什么副作用？",
+      "remediation_steps": "提供简洁、安全的分步操作来解决活跃问题。"
+    }
   }
 }

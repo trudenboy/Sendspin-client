@@ -1047,7 +1047,7 @@
       "entityLabel": "Сущность AI Task",
       "privacyNote": "Описание проблемы, обезличенные настройки и до 5 последних ошибок будут отправлены в Home Assistant ({entity}). Имена, MAC, IP, URL и токены удаляются.",
       "unavailableHint": "Чтобы запускать AI-анализ прямо здесь, настройте интеграцию AI Task в Home Assistant (2025.8+).",
-      "disabledHint": "Встроенная AI-диагностика экспериментальна и выключена по умолчанию. Включите её в Настройки → MCP и AI-агенты или скопируйте очищенный промпт ниже.",
+      "disabledHint": "Встроенная AI-диагностика выключена. Включите её в Настройки → MCP и AI-агенты или скопируйте очищенный промпт ниже.",
       "copyInstead": "Скопировать промпт",
       "askButton": "Спросить Home Assistant AI",
       "thinking": "Запрос к {entity}…",
@@ -1159,7 +1159,7 @@
       },
       "mcp": {
         "title": "MCP и AI-агенты",
-        "description": "Экспериментальный AI-помощник, AI-диагностика через Home Assistant и встроенный сервер Model Context Protocol. По умолчанию выключено."
+        "description": "Экспериментальный AI-помощник, AI-диагностика через Home Assistant и встроенный сервер Model Context Protocol."
       },
       "security": {
         "title": "Безопасность",
@@ -1458,7 +1458,7 @@
       },
       "MCP_ENABLED": {
         "label": "Встроенный MCP-сервер",
-        "help": "Экспериментально. Открыть эндпоинт Model Context Protocol (Streamable HTTP) по адресу /mcp для Home Assistant Assist и AI-агентов. По умолчанию выключено."
+        "help": "Экспериментально. Открыть эндпоинт Model Context Protocol (Streamable HTTP) по адресу /mcp для Home Assistant Assist и AI-агентов."
       },
       "MCP_HA_DISCOVERY_PROFILE": {
         "label": "Профиль доступа MCP для Home Assistant",
@@ -1471,7 +1471,7 @@
       },
       "AI_ENABLED": {
         "label": "AI-помощник и AI-диагностика",
-        "help": "Экспериментально. Показывать кнопки «Спросить AI» в интерфейсе и включить AI-диагностику. По умолчанию выключено."
+        "help": "Экспериментально. Показывать кнопки «Спросить AI» в интерфейсе и включить AI-диагностику."
       },
       "AI_PROVIDER": {
         "label": "Провайдер AI-помощника",
