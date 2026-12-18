@@ -52,8 +52,8 @@ html
     "license": "https://opensource.org/licenses/MIT",
     "isAccessibleForFree": true,
     "downloadUrl": "https://github.com/trudenboy/sendspin-bt-bridge",
-    "screenshot": "https://trudenboy.github.io/sendspin-bt-bridge/screenshots/screenshot-dashboard-full.png",
-    "softwareVersion": "2.52.1",
+    "screenshot": "https://trudenboy.github.io/sendspin-bt-bridge/screenshots/v3/ru-devices.png",
+    "softwareVersion": "3.5.0",
     "author": {
         "@type": "Person",
         "name": "Mikhail Nevskiy",
@@ -977,23 +977,23 @@ html
 <div class="features-grid">
 <div class="feature-card fade-in">
 <div class="feature-icon">🔊</div>
-<h3>Мгновенное превращение в смарт-устройство</h3>
-<p>Эта запылившаяся Bluetooth-колонка? Эти забытые наушники? Эта простая звуковая панель? Теперь это умные устройства — ими можно управлять со смартфона, настроить автоматизацию и включить в multiroom-систему.</p>
+<h3>Bluetooth и локальные выходы</h3>
+<p>Создайте плеер Music Assistant для колонки A2DP, USB-ЦАП или HDMI. У каждого плеера свои громкость, комната и задержка.</p>
 </div>
 <div class="feature-card fade-in">
 <div class="feature-icon">🏠</div>
-<h3>Синхронизация Multiroom</h3>
-<p>Семпл-точная синхронизация Sendspin обеспечивает идеальное выравнивание всех устройств во всех комнатах. Кухня, спальня, кабинет, сад — одна песня, ноль задержки.</p>
+<h3>Синхронизация группы</h3>
+<p>Выполните калибровку в Music Assistant и подстройте задержку каждой колонки на слух во время воспроизведения.</p>
 </div>
 <div class="feature-card fade-in">
 <div class="feature-icon">🤖</div>
-<h3>AI-автоматизация</h3>
-<p>Home Assistant превращает колонки, наушники и саундбары в умные устройства. <em>«Утренняя рутина → включаю свет → проверяю погоду → включаю джаз на динамике на кухне»</em> — полностью автоматизировано.</p>
+<h3>Звук с телефона</h3>
+<p>Включите экспериментальный источник и передавайте звук по Bluetooth или с линейного входа на плеер или группу Music Assistant.</p>
 </div>
 <div class="feature-card fade-in">
 <div class="feature-icon">🖥️</div>
-<h3>Панель управления веб-интерфейса</h3>
-<p>Сканируйте, подключайте, настраивайте и контролируйте каждое устройство через удобный веб-интерфейс. Поддерживается тёмный режим. Терминал не требуется.</p>
+<h3>Мастер диагностики</h3>
+<p>Выберите симптом, проверьте предложенные исправления и выгрузите обезличенный отчёт. AI и MCP по умолчанию выключены.</p>
 </div>
 <div class="feature-card fade-in">
 <div class="feature-icon">🗣️</div>
@@ -1207,23 +1207,23 @@ html
 <h2 class="section-title fade-in">Панель управления, которая просто работает</h2>
 <p class="section-subtitle fade-in">Мониторинг устройств, управление воспроизведением, просмотр диагностических данных — всё это прямо в браузере.</p>
 <div aria-label="Screenshot gallery" class="showcase-tabs" role="tablist" style="margin-top: 48px;">
-<button class="showcase-tab active" onclick="switchScreenshot(this, 'screenshot-dashboard-full.png', 'Dashboard showing connected speakers, headphones, and soundbars')" role="tab">
-          Панель управления
+<button class="showcase-tab active" onclick="switchScreenshot(this, 'v3/ru-devices.png', 'Устройства')" role="tab">
+          Устройства
         </button>
-<button class="showcase-tab" onclick="switchScreenshot(this, 'screenshot-list-expand-playing.png', 'List view with expanded device card showing now-playing and transport controls')" role="tab">
-          Сейчас играет
+<button class="showcase-tab" onclick="switchScreenshot(this, 'v3/ru-source.png', 'Источник звука')" role="tab">
+          Источник звука
         </button>
-<button class="showcase-tab" onclick="switchScreenshot(this, 'screenshot-theme-dark.jpg', 'Full dashboard with onboarding checklist and device list')" role="tab">
-          Темный режим
+<button class="showcase-tab" onclick="switchScreenshot(this, 'v3/ru-tune.png', 'Настройка на слух')" role="tab">
+          Настройка на слух
         </button>
-<button class="showcase-tab" onclick="switchScreenshot(this, 'screenshot-config.png', 'Configuration page with device settings')" role="tab">
+<button class="showcase-tab" onclick="switchScreenshot(this, 'v3/ru-settings.png', 'Настройки')" role="tab">
           Настройки
         </button>
-<button class="showcase-tab" onclick="switchScreenshot(this, 'screenshot-diagnostics.png', 'Diagnostics page with health checks')" role="tab">
+<button class="showcase-tab" onclick="switchScreenshot(this, 'v3/ru-diagnostics.png', 'Диагностика')" role="tab">
           Диагностика
         </button>
-<button class="showcase-tab" onclick="switchScreenshot(this, 'screenshot-onboarding-checklist-expanded.png', 'Guided onboarding checklist')" role="tab">
-          Начало работы
+<button class="showcase-tab" onclick="switchScreenshot(this, 'v3/ru-hardware.png', 'Оборудование')" role="tab">
+          Оборудование
         </button>
 </div>
 <div class="showcase-frame fade-in" style="margin-top: 16px;">
@@ -1232,7 +1232,7 @@ html
 <span class="showcase-dot"></span>
 <span class="showcase-dot"></span>
 </div>
-<img alt="Sendspin Bluetooth Bridge dashboard showing connected speakers, headphones, and soundbars with volume controls and playback status" height="800" id="showcaseImg" loading="lazy" src="https://trudenboy.github.io/sendspin-bt-bridge/screenshots/screenshot-dashboard-full.png" width="1200"/>
+<img alt="Устройства · Sendspin Bluetooth Bridge" height="800" id="showcaseImg" loading="lazy" src="/sendspin-bt-bridge/screenshots/v3/ru-devices.png" width="1200"/>
 </div>
 </div>
 </section>
@@ -1337,7 +1337,7 @@ html
 <div aria-hidden="true" class="showcase-bar">
 <span class="showcase-dot"></span><span class="showcase-dot"></span><span class="showcase-dot"></span>
 </div>
-<img alt="Music Assistant Settings showing Sendspin BT Bridge players alongside DLNA and sync group players" height="400" loading="lazy" src="https://trudenboy.github.io/sendspin-bt-bridge/screenshots/screenshot-ma-players.png" width="600"/>
+<img alt="Music Assistant Settings showing Sendspin BT Bridge players alongside DLNA and sync group players" height="400" loading="lazy" src="/sendspin-bt-bridge/screenshots/screenshot-ma-players.png" width="600"/>
 </div>
 </div>
 </div>
@@ -1432,7 +1432,7 @@ html
       const rect = tabs.getBoundingClientRect();
       const offset = rect.top;
       const img = document.getElementById('showcaseImg');
-      img.src = 'https://trudenboy.github.io/sendspin-bt-bridge/screenshots/' + file;
+      img.src = '/sendspin-bt-bridge/screenshots/' + file;
       img.alt = alt;
       document.querySelectorAll('.showcase-tab').forEach(t => t.classList.remove('active'));
       btn.classList.add('active');
