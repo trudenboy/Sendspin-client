@@ -309,12 +309,24 @@ def test_check_accepts_published_channel_notes_but_rejects_drift(tmp_path):
     git("init")
     notes = "# Changelog\n\n## [Unreleased]\n\n## [3.5.0-rc.1] - 2026-12-18\n\n### Added\n\n- RC only.\n"
     (tmp_path / "CHANGELOG.md").write_text(notes)
-    git("add", "CHANGELOG.md")
+    (tmp_path / "ha-addon").mkdir()
+    readme = "# Sendspin Bluetooth Bridge\n\n## About\n\nTagged channel documentation.\n"
+    (tmp_path / "ha-addon" / "README.md").write_text(readme)
+    git("add", "CHANGELOG.md", "ha-addon/README.md")
     git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-m", "RC")
     git("tag", "v3.5.0-rc.1")
     write_multi_addon_repo(tmp_path, stable_version="3.5.0", rc_version="3.5.0-rc.1")
     channel = tmp_path / "ha-addon-rc" / "CHANGELOG.md"
     channel.write_text(notes)
+    variant = addon_variants.HaAddonVariant(
+        channel="rc", version="3.5.0-rc.1", strategy="suffix_slug", stage="experimental"
+    )
+    channel_readme = channel.with_name("README.md")
+    channel_readme.write_text(addon_variants.render_readme_md(variant, base_text=readme))
+    assert addon_variants.check_current_repo(tmp_path) == 0
+    channel_readme.write_text(readme)
+    assert addon_variants.check_current_repo(tmp_path) == 1
+    channel_readme.write_text(addon_variants.render_readme_md(variant, base_text=readme))
     assert addon_variants.check_current_repo(tmp_path) == 0
     channel.write_text(notes + "unpublished change\n")
     assert addon_variants.check_current_repo(tmp_path) == 1
