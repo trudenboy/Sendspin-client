@@ -386,7 +386,15 @@
       "empty": "Eşitleme grubu yok",
       "emptyDesc": "Music Assistant eşitleme grubu bulunamadı. Başlamak için grupları bul.",
       "discover": "Grupları bul",
-      "create": "Music Assistant’ta grup oluştur"
+      "create": "Music Assistant’ta grup oluştur",
+      "tuneByEar": "Dinleyerek ayarla",
+      "tuneDrawer": {
+        "title": "Grup senkronizasyonunu kulağa göre ayarlayın",
+        "legend": "Bu grupta ritmik müzik çalın ve her Bluetooth hoparlörü, ritimler hizalanana kadar ayarlayın. Daha sonra geliyor → +, daha erken → −.",
+        "mute": "Sessiz",
+        "unmute": "Sesi aç",
+        "revertAll": "Tüm değişiklikleri geri al"
+      }
     },
     "nowPlaying": {
       "artwork": "Albüm kapağı",
@@ -603,7 +611,8 @@
       "refusedCount": "{n} deneme"
     },
     "troubleshoot": {
-      "label": "Sorun gider"
+      "label": "Sorun gider",
+      "guided": "Rehberli sorun giderme…"
     },
     "overview": {
       "audioPath": "Ses yolu",
@@ -645,7 +654,10 @@
     "close": "Kapat",
     "search": "Ara",
     "noResults": "Sonuç yok",
-    "no": "Hayır"
+    "no": "Hayır",
+    "back": "Geri",
+    "on": "Açık",
+    "off": "Kapalı"
   },
   "update": {
     "title": "Yazılım güncellemesi",
@@ -1001,7 +1013,103 @@
     "submitted": "Hata bildirimi başarıyla gönderildi",
     "submitFailed": "Hata bildirimi gönderilemedi",
     "copied": "Rapor panoya kopyalandı",
-    "copyFailed": "Panoya kopyalanamadı"
+    "copyFailed": "Panoya kopyalanamadı",
+    "likelyCausesTitle": "İlk önce bunu dene",
+    "tryThisFirst": "Düzeltmeye git",
+    "aiAttached": "Sorun giderme ayrıntıları ve AI analizi bu rapora eklenecektir."
+  },
+  "troubleshoot": {
+    "openButton": "Sorun giderme",
+    "title": "Kılavuzlu Sorun Giderici",
+    "targetLabel": "Neyi kontrol ediyoruz?",
+    "targetBridge": "Bütün köprü",
+    "loadFailed": "Sorun giderici bağlamı yüklenemedi",
+    "pickSymptom": "Ne fark ettin?",
+    "fixAvailable": "Önerilen düzeltme",
+    "suggestedSettings": "Önerilen ayarlar",
+    "restartBadge": "Yeniden başlatma gerektirir",
+    "applySelected": "Seçilen ayarları uygula",
+    "appliedSuccess": "Ayarlar uygulandı",
+    "stillNotWorking": "Hala çalışmıyor musun? Hata bildir",
+    "describeCard": {
+      "title": "Kendi kelimelerinizle anlatın",
+      "desc": "ChatGPT, Claude veya yerel bir LLM için gizlilik açısından güvenli bir istem oluşturun."
+    },
+    "privacyNote": "Konuşmacı adları, MAC adresleri, IP'ler, URL'ler ve belirteçler, istem oluşturulmadan önce otomatik olarak çıkarılır.",
+    "describeLabel": "Neler oluyor?",
+    "describePlaceholder": "Örnek: Çalma işlemi devam ettirildikten sonra her 10 saniyede bir hoparlörümde ses kesiliyor...",
+    "copyPrompt": "Temizlenmiş istemi kopyala",
+    "promptCopied": "Temizlenmiş istem panoya kopyalandı",
+    "promptCopiedMeta": "Kopyalanan {chars} karakterleri ({redacted} kişisel/hassas öğeler düzeltildi).",
+    "ai": {
+      "cardTitle": "Home Assistant AI ile sorun giderme",
+      "cardDesc": "Sorunu kendi kelimelerinizle açıklayın ve yapılandırılmış Home Assistant AI Task cihazınıza sorun.",
+      "entityLabel": "AI Task varlığı",
+      "privacyNote": "Açıklamanız, arındırılmış sabit değer ayarlarınız ve düzeltilen en fazla 5 hata Home Assistant'ye ({entity}) gönderilecektir. Adlar, MAC'ler, IP'ler, URL'ler ve belirteçler çıkarılır.",
+      "unavailableHint": "Burada doğrudan yapay zeka teşhisini etkinleştirmek için Home Assistant (2025.8+) içinde bir AI Task entegrasyonunu yapılandırın.",
+      "disabledHint": "Yerleşik AI teşhisi devre dışı bırakıldı. Bunu Ayarlar → MCP ve AI aracıları bölümünden etkinleştirin veya aşağıdaki arındırılmış istemi kopyalayın.",
+      "copyInstead": "Bunun yerine istemi kopyala",
+      "askButton": "Home Assistant AI'ye sorun",
+      "thinking": "{entity}'ye soruluyor…",
+      "errorNextStep": "Yeniden deneyebilir, başka bir LLM için arındırılmış istemi kopyalayabilir veya aşağıdan bir hata raporu gönderebilirsiniz.",
+      "skippedNote": "{count}, desteklenmedikleri veya zaten etkin oldukları için değişiklik(ler)in atlanmasını önerdi.",
+      "helped": "Bu yardımcı oldu"
+    },
+    "symptoms": {
+      "dropouts": {
+        "title": "Ses kesiliyor veya kesiliyor",
+        "desc": "Çatırtı, kısa duraklamalar veya parçanın ortasında oynatmanın durması.",
+        "tip": "Codec ve arabellek ayarlarınız zaten muhafazakar değerleri kullanıyor. Hoparlörü yaklaştırmayı veya 2,4 GHz Wi-Fi tıkanıklığını azaltmayı deneyin."
+      },
+      "out_of_sync": {
+        "title": "Diğer hoparlörler veya TV ile senkronize değil",
+        "desc": "Ses diğer oynatıcılara göre çok erken veya çok geç geliyor.",
+        "tip": "Hoparlörün Zamanlama sekmesinde Statik Çıkış Gecikmesini ayarlayın veya Music Assistant Sendspin Sync'te kalibre edin."
+      },
+      "silent": {
+        "title": "Bağlandı ancak ses yok",
+        "desc": "Hoparlör bağlı görünüyor ancak sessizlik üretiyor.",
+        "tip": "Music Assistant'de oynatmanın etkin olup olmadığını ve hoparlörün kendisinin duraklatılmadığını veya başka bir girişe geçirilmediğini kontrol edin."
+      },
+      "disconnects": {
+        "title": "Bağlantıyı kesiyor veya bağlanmıyor",
+        "desc": "Sık sık Bluetooth kesintileri veya yeniden bağlanma döngüleri.",
+        "tip": "Hoparlörün bir telefona veya tablete aktif olarak bağlı olmadığından emin olun ve yakındaki Bluetooth parazitini kontrol edin."
+      },
+      "not_found": {
+        "title": "Hoparlör köprüde veya MA'da görünmüyor",
+        "desc": "Tarama sırasında eksik veya Music Assistant'de görünmüyor.",
+        "tip": "Hoparlörü eşleştirme moduna getirin, Bluetooth adaptörünün kullanılabilirliğini doğrulayın ve Music Assistant bağlantı durumunu kontrol edin."
+      },
+      "volume": {
+        "title": "Ses düzeyi atlıyor veya yanıt vermiyor",
+        "desc": "Ses düzeyi kaydırıcısı sıfırlanıyor veya hiçbir etkisi olmuyor.",
+        "tip": "Hoparlörün Ayarlar sekmesinde PulseAudio lavabo ses seviyesini Sendspin yazılım ses seviyesiyle karşılaştırın."
+      }
+    },
+    "findings": {
+      "weak_rssi": "Zayıf Bluetooth sinyali algılandı ({rssi_dbm} dBm). Hoparlörü veya adaptörü yaklaştırarak kesintileri önleyebilirsiniz.",
+      "delay_profile_mismatch": "Kaydedilen gecikme profili mevcut codec bileşeninden veya bağdaştırıcı yolundan farklı. Zamanlamayı yeniden kontrol edin veya yeniden kalibre edin.",
+      "sendspin_sync_available": "Music Assistant bağlı — Sendspin Senkronizasyon kalibrasyonunu doğrudan Music Assistant içerisinde çalıştırabilirsiniz.",
+      "speaker_muted": "Bu hoparlör veya PulseAudio havuzunun sesi şu anda kapalı.",
+      "zero_volume": "Hoparlör sesi şu anda %0'da.",
+      "a2dp_unavailable": "Bluetooth, A2DP müzik profili olmadan bağlandı (HFP/çağrı profili etkin veya reddedildi).",
+      "missing_sink": "Bluetooth bağlantısı etkin ancak PulseAudio/PipeWire ses havuzu görünmedi. Hoparlörü yeniden bağlayın veya PipeWire/PulseAudio'yi yeniden başlatın.",
+      "never_paired": "Bu hoparlör Bluetooth eşleştirmesini hiçbir zaman tamamlamadı.",
+      "no_bluetooth_adapter": "Şu anda köprü tarafından hiçbir Bluetooth adaptörü algılanmadı.",
+      "ma_not_connected": "Music Assistant entegrasyonu yapılandırılmış ancak şu anda bağlantısı kesilmiş."
+    },
+    "actions": {
+      "open_device_timing": "Zamanlama sekmesini aç",
+      "open_latency_settings": "Ses ayarlarını aç",
+      "unmute_sink": "Hoparlörün sesini aç",
+      "reconnect_device": "Hoparlörü yeniden bağlayın",
+      "enable_device": "Hoparlörü etkinleştir",
+      "pair_device": "Eşleştirmeyi başlat",
+      "open_bluetooth_adapters": "Bluetooth adaptörlerini kontrol edin",
+      "open_ma_settings": "Music Assistant ayarlarını aç",
+      "rerun_safe_check": "Bluetooth kontrolünü çalıştırın"
+    }
   },
   "settings": {
     "title": "Ayarlar",
@@ -1048,6 +1156,10 @@
       "homeAssistant": {
         "title": "Home Assistant",
         "description": "Home Assistant’taki varlıklar ve alanlarından gelen oda adları."
+      },
+      "mcp": {
+        "title": "MCP ve AI aracıları",
+        "description": "Deneysel yapay zeka asistanı, Home Assistant yapay zeka sorunlarını giderme ve yerleşik Model Bağlam Protokolü sunucusu."
       },
       "security": {
         "title": "Güvenlik",
@@ -1344,6 +1456,49 @@
         "label": "Home Assistant Core URL geçersiz kılma",
         "help": "Kimlik doğrulama için açık Home Assistant Core URL’si (boş bırakılırsa Supervisor veya http://homeassistant:8123 üzerinden otomatik çözülür). HA_CORE_URL önceliklidir."
       },
+      "MCP_ENABLED": {
+        "label": "Dahili MCP sunucusu",
+        "help": "Deneysel. Home Assistant Assist ve AI aracıları için /mcp'de bir Model Bağlam Protokolü (MCP) Streamable HTTP uç noktasını ortaya çıkarın."
+      },
+      "MCP_HA_DISCOVERY_PROFILE": {
+        "label": "Home Assistant MCP erişim profili",
+        "help": "MCP, Süpervizör aracılığıyla keşfedildiğinde Home Assistant'ye otomatik olarak verilen yetenek düzeyi.",
+        "options": {
+          "read_only": "Salt okunur (durum, günlükler, tanılama)",
+          "control": "Kontrol (+ hoparlör sesi, yeniden bağlanma, bekleme)",
+          "troubleshoot": "Sorun giderme (+ beyaz listeye alınmış tanılama düzeltmeleri)"
+        }
+      },
+      "AI_ENABLED": {
+        "label": "Yapay zeka asistanı ve sorun giderme",
+        "help": "Deneysel. Kontrol panelinde bağlamsal Ask AI kontrollerini gösterin ve yapay zeka destekli sorun gidermeyi etkinleştirin."
+      },
+      "AI_PROVIDER": {
+        "label": "Yapay zeka asistanı sağlayıcısı",
+        "help": "Yerleşik AI asistan çekmecesine hangi arka uç güç verir?",
+        "options": {
+          "auto": "Otomatik (yapılandırılmışsa OpenAI uyumlu uç nokta, aksi takdirde Home Assistant AI, aksi takdirde dışa aktarmayı ister)",
+          "ha": "Home Assistant AI (konuşma/AI Task)",
+          "openai_compatible": "OpenAI uyumlu HTTP uç noktası",
+          "prompt_only": "Yalnızca dışa aktarma istemi (LLM çağrısı yok)"
+        }
+      },
+      "AI_BASE_URL": {
+        "label": "OpenAI uyumlu uç nokta URL'si",
+        "help": "Herhangi bir standart OpenAI uyumlu HTTP API'si için /v1 ile biten temel URL."
+      },
+      "AI_MODEL": {
+        "label": "Model Kimliği",
+        "help": "Sohbet tamamlama isteklerinde iletilen model tanımlayıcı."
+      },
+      "AI_API_KEY": {
+        "label": "API anahtarı",
+        "help": "OpenAI uyumlu uç noktaya gönderilen isteğe bağlı Taşıyıcı belirteci (yerel kimliği doğrulanmamış uç noktalar için boş bırakın)."
+      },
+      "AI_REDACT_NETWORK": {
+        "label": "Yapay zeka bağlamında MAC'leri, IP'leri ve URL'leri maskeleme",
+        "help": "Bir yapay zeka modeline telemetri göndermeden önce donanım adreslerini, IP adreslerini ve ana bilgisayar URL'lerini yer tutucularla değiştirin (API sırları her zaman çıkarılır)."
+      },
       "SENDSPIN_STRICT_SSRF": {
         "label": "Sıkı SSRF koruması",
         "help": "HA Supervisor vekil yolları dışında loopback ve özel LAN (RFC1918) adreslerine giden sunucu isteklerini engeller. Yalnızca güvenilmeyen ağlarda önerilir; SENDSPIN_STRICT_SSRF önceliklidir."
@@ -1363,6 +1518,16 @@
         "run": "Test et",
         "ok": "Tamam",
         "failed": "Başarısız"
+      },
+      "aiProviderTest": {
+        "label": "Yapay zeka uç nokta bağlantısı",
+        "help": "Köprünün OpenAI uyumlu uç noktaya ve yukarıda yapılandırılan modele ulaştığını kontrol edin.",
+        "run": "AI uç noktasını test edin",
+        "ok": "tamam",
+        "failed": "Başarısız",
+        "okConnected": "Uç nokta yanıtladı.",
+        "okModels": "Uç nokta yanıtlandı ({count} modelleri listelenmiştir).",
+        "okModelFound": "Uç nokta tarafından yanıtlanan ve yapılandırılan model bulundu ({count} modelleri listelenmiştir)."
       },
       "adapters": {
         "label": "Bağdaştırıcılar",
@@ -1435,6 +1600,67 @@
         "revokeConfirm": "Bu belirteç iptal edilsin mi? Onu kullanan her şey çalışmayı durdurur.",
         "newLabel": "Belirteç adı",
         "create": "Belirteç oluştur"
+      },
+      "mcpConnect": {
+        "title": "AI aracısı bağlantısı",
+        "help": "Herhangi bir MCP uyumlu istemciyi veya AI aracısını Streamable HTTP üzerinden bu köprüye bağlayın.",
+        "tokensHeading": "Aktif MCP tokenleri",
+        "tokensHelp": "Yetenek profilini değiştirin veya Home Assistant ve harici AI aracıları tarafından kullanılan belirteçleri iptal edin.",
+        "mcpProfile": "MCP erişim profili",
+        "profileUpdated": "Token MCP profili güncellendi",
+        "mcpProfiles": {
+          "disabled": "MCP erişimi yok",
+          "read_only": "Salt okunur (10 araç)",
+          "control": "Kontrol (16 araç)",
+          "troubleshoot": "Sorun giderme (17 araç)"
+        },
+        "saveFirst": "MCP sunucusunu etkinleştirmek ve AI aracıları için bağlantı yapılandırmaları oluşturmak için ayarları kaydedin.",
+        "activeBadge": "/mcp'da aktif",
+        "haAnnounced": "HA Discovery: duyuruldu",
+        "haNotAnnounced": "HA Keşfi: beklemede",
+        "tokensCount": "{count} MCP belirteci | {count} MCP belirteci",
+        "connectBtn": "AI aracısını bağlayın",
+        "directUrlLabel": "Doğrudan MCP URL'si",
+        "urlCopied": "MCP URL'si kopyalandı",
+        "haDynamicPortHint": "Sabit Web UI bağlantı noktası olmayan Home Assistant eklenti modunda, Süpervizör doğrudan LAN/Docker erişimi için {port} bağlantı noktasını atadı (HA Giriş URL'leri doğrudan harici MCP istemcileri tarafından kullanılamaz).",
+        "haDirectUrlHint": "LAN veya Docker ağınızdaki doğrudan köprü URL'sini kullanın — Home Assistant Giriş panelleri, tarayıcı çerezleri gerektirir ve harici MCP istemcilerinin kimliğini doğrulayamaz.",
+        "dialog": {
+          "title": "MCP sunucusuna bağlanın",
+          "formatLabel": "Yapılandırma veya bilgi istemi oluştur",
+          "formats": {
+            "prompt": "Evrensel istem",
+            "json": "JSON (mcpSunucuları)",
+            "http": "Streamable HTTP"
+          },
+          "profileLabel": "Yetenek profili",
+          "profileShort": {
+            "read_only": "Salt okunur",
+            "control": "Kontrol",
+            "troubleshoot": "Sorun giderme"
+          },
+          "profileDesc": {
+            "read_only": "Durum, telemetri, günlükler, kurtarma zaman çizelgesi ve güvenli kontroller.",
+            "control": "Salt okunur araçların yanı sıra ses seviyesi, sessize alma, bekleme, yeniden bağlanma ve etkinleştirme kontrolleri.",
+            "troubleshoot": "Tam kontrol ve doğrulanmış sorun giderme ayarı değişiklikleri."
+          },
+          "urlLabel": "MCP uç noktası URL'si",
+          "tokenNameLabel": "Belirteç adı",
+          "tokenValueLabel": "Hamiline ait jeton",
+          "tokenPlaceholder": "Belirteç oluştur'a tıklayın veya mevcut bir belirteci yapıştırın",
+          "showToken": "Jetonu göster",
+          "hideToken": "Jetonu gizle",
+          "tokenCopied": "Hamiline jeton kopyalandı",
+          "createToken": "Jeton oluştur",
+          "regenerateToken": "Yeni jeton",
+          "tokenReady": "Belirteç oluşturuldu — aşağıdaki alanı kullanın veya bir biçim pasajı açın",
+          "copyBtn": "Kopyala",
+          "copiedBtn": "Kopyalandı",
+          "copied": "MCP bağlantı pasajı kopyalandı",
+          "copyFallback": "Pano burada mevcut değil; metni manuel olarak seçin ve kopyalayın.",
+          "testBtn": "Bağlantıyı test edin",
+          "testSuccess": "Temiz bir şekilde bağlandı — {count} araçları mevcuttur.",
+          "testFailed": "Bağlantı testi başarısız oldu: {detail}"
+        }
       },
       "updates": {
         "label": "Sürüm {version}",
@@ -1736,6 +1962,37 @@
       "title": "Kayıtlı Bluetooth yol profilleri",
       "clear": "Profilleri temizle",
       "cleared": "Kayıtlı Bluetooth yol profilleri temizlendi"
+    },
+    "liveTuner": {
+      "title": "Kulaktan canlı ayarlama (±250 ms yakınlaştırma)",
+      "sliderLabel": "İnce gecikme telafisi kaydırıcısı",
+      "revert": "Geri al ({ms} ms)",
+      "directionHint": "Hoparlör gruptan daha geç ses çıkarır → sürükleyin/basın +; daha erken → −.",
+      "playMusicHint": "Gecikmeye kulak yoluyla ince ayar yapmak için Music Assistant grubunda ritmik müziği başlatın."
+    },
+    "readiness": {
+      "label": "Kalibrasyon yolunun hazırlığı",
+      "status": {
+        "success": "Hazır",
+        "warning": "Uyarıları kontrol edin",
+        "error": "Hazır değil"
+      },
+      "prewarm": {
+        "idle": "Boşta",
+        "warming": "A2DP ön ısınması…",
+        "ready": "A2DP sıcak",
+        "failed": "Ön ısıtma başarısız oldu"
+      },
+      "issues": {
+        "disconnected": "Bluetooth hoparlörün bağlantısı kesildi.",
+        "standby": "Bluetooth hoparlör beklemede.",
+        "no_sink": "Bluetooth ses havuzu henüz hazır değil.",
+        "silent": "Hoparlörün sesi kapalı veya ses seviyesi %0; test tonunun duyulabilmesi için sesi yükseltin.",
+        "warming": "A2DP ses yolunun ön ısıtılması — taramayı çalıştırmadan önce birkaç saniye bekleyin.",
+        "settling": "Playout motoru hâlâ yerleşmeye devam ediyor.",
+        "weak_signal": "Zayıf Bluetooth sinyali ({dbm} dBm) ölçüm sırasında titreşime neden olabilir.",
+        "unstable_stream": "Yakın zamanda ara bellekte yetersiz çalışma veya yeniden senkronizasyon algılandı; senkronizasyon değişirse yeniden ölçmeyi düşünün."
+      }
     }
   },
   "system": {
@@ -2716,5 +2973,115 @@
   },
   "a11y": {
     "skipToContent": "Ana içeriğe geç"
+  },
+  "assistant": {
+    "title": "Yapay Zeka Asistanı",
+    "subtitle": "Durum, yetenekler ve sorunların bağlamsal incelemesi",
+    "ask": "Yapay zekaya sor",
+    "agentLabel": "Yapay zeka ajanı",
+    "newChat": "Yeni görüşme",
+    "detachEntity": "Varlığı bağlamdan kaldır",
+    "viewContext": "İçeriği görüntüle",
+    "hideContext": "İçeriği gizle",
+    "loadingContext": "Canlı varlık bağlamı toplanıyor…",
+    "copyPrompt": "İstemi kopyala",
+    "copiedBtn": "Kopyalandı",
+    "promptCopied": "Bağlamsal istem kopyalandı",
+    "promptOnlyTitle": "Yapılandırılmış canlı yapay zeka sağlayıcısı yok",
+    "promptOnlyHint": "Ayarlar → MCP ve AI aracıları altında OpenAI uyumlu bir uç nokta veya Home Assistant AI aracısını yapılandırın. Ayrıca yukarıdaki düzenlenmiş içerik isteminin tamamını kopyalayıp herhangi bir harici yapay zekaya yapıştırabilirsiniz.",
+    "configureProvider": "AI sağlayıcısını yapılandırın",
+    "toolCalls": "İşaretli salt okunur araçlar",
+    "quickStart": "Hızlı sorular",
+    "collectingContext": "Canlı varlık telemetrisi toplanıyor…",
+    "thinking": "Yapay zekanın yanıtı bekleniyor…",
+    "retry": "Yeniden dene",
+    "emptyReply": "AI temsilcisi boş bir yanıt verdi.",
+    "inputPlaceholder": "Bu varlığın durumunu, ayarlarını veya sorunlarını sorun…",
+    "promptOnlyPlaceholder": "Harici bir yapay zeka için yukarıdaki bağlamsal istemi kopyalayın",
+    "send": "Gönder",
+    "stop": "Durdur",
+    "quickPromptsByKind": {
+      "bridge": {
+        "inspect": "Köprü sağlığı ve aktif sorunlar"
+      },
+      "player": {
+        "inspect": "Konuşmacı durumu ve sorunlar"
+      },
+      "bt_controller": {
+        "inspect": "Adaptör durumu ve bağlı hoparlörler"
+      },
+      "bt_device": {
+        "inspect": "Cihaz eşleştirme ve bağlantı durumu"
+      },
+      "audio_card": {
+        "inspect": "Kart profili ve bağlantı noktası durumu"
+      },
+      "audio_sink": {
+        "inspect": "Ses çıkışı durumu ve yönlendirme"
+      },
+      "audio_source": {
+        "inspect": "Ses girişi yakalama ve yönlendirme"
+      },
+      "sync_group": {
+        "inspect": "Grup senkronizasyonu ve üye sağlığı"
+      },
+      "source_mode": {
+        "inspect": "Kaynak modu durumu ve kurulumu"
+      },
+      "issue": {
+        "inspect": "Aktif sorunlar ve düzeltme"
+      }
+    },
+    "quickPrompts": {
+      "inspect": "Durum ve aktif sorunlar",
+      "health_root_cause": "Büyük olasılıkla temel nedenler",
+      "explain_logs": "Günlüklerdeki son uyarılar",
+      "player_connection": "Neden bağlanmıyor veya oynatılmıyor?",
+      "audio_dropouts": "Bluetooth bağlantısı, codec ve arabellek",
+      "sync_delay": "Gecikme telafisi ve senkronizasyon",
+      "power_and_bonds": "Adaptör gücü ve hoparlör durumu",
+      "adapter_interference": "Yük ve müdahale riski",
+      "pairing_and_link": "Eşleştirme, güven ve A2DP durumu",
+      "promote_to_player": "Köprü hoparlörü olarak nasıl eklenir",
+      "bt_device_player_link": "Yapılandırılmış hoparlöre bağlantı",
+      "card_profiles": "Aktif profil ve alternatifler",
+      "ports_check": "Bağlantı noktalarını ve jak kullanılabilirliğini kontrol edin",
+      "sink_silence": "Çıkış neden sessiz olabilir?",
+      "format_and_latency": "Örnek format ve gecikme",
+      "capture_state": "Yakalama şu anda etkin mi?",
+      "stream_to_ma": "Ses Music Assistant'ye nasıl ulaşır?",
+      "group_sync_drift": "Üyeler arasında kararlılığı senkronize edin",
+      "missing_member": "Çevrimdışı veya eksik üyeleri kontrol edin",
+      "source_setup": "Ses kaynağı nasıl yapılandırılır",
+      "source_no_audio": "Kaynak ses neden MA'ya ulaşmıyor?",
+      "when_to_change": "Bunu ne zaman değiştirmeliyim?",
+      "side_effects": "Etkiyi ve yan etkileri yeniden başlatın",
+      "remediation_steps": "Adım adım güvenli iyileştirme"
+    },
+    "quickPromptText": {
+      "health_root_cause": "Şu anda aktif köprü sorunlarının en olası temel nedenleri nelerdir?",
+      "explain_logs": "Bu varlıkla ilgili son uyarıları ve hataları özetleyin.",
+      "player_connection": "Bluetooth bağlantı durumunu, ses havuzunun hazır olup olmadığını ve bu hoparlörün neden oynatılamadığını açıklayın.",
+      "audio_dropouts": "Eksiklikler için Bluetooth RSSI/bağlantı kalitesini, aktif kodlayıcıyı ve arabellek ayarlarını analiz edin.",
+      "sync_delay": "Bu konuşmacının mevcut gecikme telafisini ve çoklu oda senkronizasyon kurulumunu açıklayın.",
+      "power_and_bonds": "Bu Bluetooth adaptörünün güç durumunun bağlı hoparlörlerle eşleşip eşleşmediğini kontrol edin.",
+      "adapter_interference": "Bu Bluetooth adaptörünü kaç cihaz paylaşıyor ve aşırı yük veya parazit riski var mı?",
+      "pairing_and_link": "Bu Bluetooth cihazı için eşleştirmeyi, bağı, güveni ve A2DP bağlantı durumunu kontrol edin.",
+      "promote_to_player": "Bu Bluetooth cihazını Sendspin hoparlör olarak yapılandırmak için ne gerekiyor?",
+      "bt_device_player_link": "Bu Bluetooth cihazının yapılandırılmış hoparlörüyle nasıl eşleştiğini ve tüm durumların eşleşip eşleşmediğini doğrulayın.",
+      "card_profiles": "Bu ses kartının etkin profilini ve mevcut alternatifleri inceleyin.",
+      "ports_check": "Bu ses kartının bağlantı noktalarını ve takılı olmayan bir bağlantı noktasının sesi engelleyip engellemediğini kontrol edin.",
+      "sink_silence": "Sessizliği açıklamak için sessize alma, duraklatılmış durumu, varsayılan havuz yönlendirmesini ve etkin akışları kontrol edin.",
+      "format_and_latency": "Bu ses çıkışının örnek özelliklerini ve gecikme ayarlarını değerlendirin.",
+      "capture_state": "Bu ses girişinde yakalama etkin mi ve değilse onu engelleyen nedir?",
+      "stream_to_ma": "Bu girişten yakalanan sesin Music Assistant'ye nasıl ulaştığını izleyin.",
+      "group_sync_drift": "Bu grubun üyeleri arasındaki senkronizasyonu neyin etkilediğini analiz edin.",
+      "missing_member": "Bu senkronizasyon grubunda çevrimdışı, serbest bırakılmış veya yanlış hizalanmış hoparlör var mı?",
+      "source_setup": "Geçerli ses kaynağı modu durumunu ve daha sonra neyin eşleştirilmesi veya seçilmesi gerektiğini açıklayın.",
+      "source_no_audio": "Kaynak cihazdan gelen sesin neden Music Assistant'de çalınmadığını teşhis edin.",
+      "when_to_change": "Bu ayarın neyi kontrol ettiğini ve varsayılandan ne zaman değiştirilmesi gerektiğini açıklayın.",
+      "side_effects": "Bu ayarın değiştirilmesi yeniden başlatma gerektirir mi ve hangi yan etkileri beklemeliyim?",
+      "remediation_steps": "Etkin sorunları çözmek için kısa ve güvenli adım adım eylemler sağlayın."
+    }
   }
 }

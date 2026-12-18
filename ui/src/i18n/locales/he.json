@@ -386,7 +386,15 @@
       "empty": "אין קבוצות סנכרון",
       "emptyDesc": "לא נמצאו קבוצות סנכרון של Music Assistant. אתרו קבוצות כדי להתחיל.",
       "discover": "איתור קבוצות",
-      "create": "יצירת קבוצה ב-Music Assistant"
+      "create": "יצירת קבוצה ב-Music Assistant",
+      "tuneByEar": "כוונון לפי שמיעה",
+      "tuneDrawer": {
+        "title": "כוונן סנכרון קבוצתי לפי אוזן",
+        "legend": "נגן מוזיקה קצבית בקבוצה זו והתאם כל רמקול Bluetooth עד שהפעימות יתיישרו. נשמע מאוחר יותר → +, מוקדם יותר → −.",
+        "mute": "השתק",
+        "unmute": "בטל השתקה",
+        "revertAll": "בטל את כל השינויים"
+      }
     },
     "nowPlaying": {
       "artwork": "עטיפת אלבום",
@@ -603,7 +611,8 @@
       "refusedCount": "{n} ניסיונות"
     },
     "troubleshoot": {
-      "label": "פתרון תקלות"
+      "label": "פתרון תקלות",
+      "guided": "פתרון בעיות מודרך..."
     },
     "overview": {
       "audioPath": "נתיב שמע",
@@ -645,7 +654,10 @@
     "close": "סגור",
     "search": "חיפוש",
     "noResults": "אין תוצאות",
-    "no": "לא"
+    "no": "לא",
+    "back": "חזרה",
+    "on": "פעיל",
+    "off": "כבוי"
   },
   "update": {
     "title": "עדכון תוכנה",
@@ -1001,7 +1013,103 @@
     "submitted": "הדיווח על הבאג נשלח בהצלחה",
     "submitFailed": "שליחת הדיווח על הבאג נכשלה",
     "copied": "הדיווח הועתק ללוח",
-    "copyFailed": "ההעתקה ללוח נכשלה"
+    "copyFailed": "ההעתקה ללוח נכשלה",
+    "likelyCausesTitle": "נסה את זה קודם",
+    "tryThisFirst": "לך לתקן",
+    "aiAttached": "פרטי פתרון בעיות וניתוח AI יצורפו לדוח זה."
+  },
+  "troubleshoot": {
+    "openButton": "פתרון בעיות",
+    "title": "פותר בעיות מודרך",
+    "targetLabel": "מה אנחנו בודקים?",
+    "targetBridge": "גשר שלם",
+    "loadFailed": "טעינת ההקשר של פותר הבעיות נכשלה",
+    "pickSymptom": "מה אתה שם לב?",
+    "fixAvailable": "הצעה לתיקון",
+    "suggestedSettings": "הגדרות מוצעות",
+    "restartBadge": "דורש הפעלה מחדש",
+    "applySelected": "החל את ההגדרות שנבחרו",
+    "appliedSuccess": "ההגדרות הוחלו",
+    "stillNotWorking": "עדיין לא עובד? דווח על באג",
+    "describeCard": {
+      "title": "תאר במילים שלך",
+      "desc": "צור הנחיה בטוחה בפרטיות עבור ChatGPT, Claude או LLM מקומי."
+    },
+    "privacyNote": "שמות רמקולים, כתובות MAC, כתובות IP, כתובות URL ואסימונים נמחקים אוטומטית לפני בניית ההנחיה.",
+    "describeLabel": "מה קורה?",
+    "describePlaceholder": "דוגמה: האודיו נושר כל 10 שניות ברמקול שלי לאחר חידוש ההשמעה...",
+    "copyPrompt": "העתק בקשת חיטוי",
+    "promptCopied": "הודעת חיטוי הועתקה ללוח",
+    "promptCopiedMeta": "תווי {chars} מועתקים (פריטים אישיים/רגישים של {redacted} הועתקו).",
+    "ai": {
+      "cardTitle": "פתרון בעיות עם Home Assistant AI",
+      "cardDesc": "תאר את הבעיה במילים שלך ושאל את ה-Home Assistant AI Task המוגדר.",
+      "entityLabel": "ישות AI Task",
+      "privacyNote": "התיאור שלך, הגדרות מחוטאות של ערך קבוע ועד 5 שגיאות שנמחקו יישלחו אל Home Assistant ({entity}). שמות, MAC, כתובות IP, כתובות URL ואסימונים מופשטים.",
+      "unavailableHint": "הגדר שילוב AI Task ב-Home Assistant (2025.8+) כדי לאפשר כאן אבחון AI ישיר.",
+      "disabledHint": "אבחון AI מובנה מושבת. הפעל את זה בהגדרות ← סוכני MCP ו-AI, או העתק את ההנחיה המחוברת למטה.",
+      "copyInstead": "העתק הודעה במקום זאת",
+      "askButton": "תשאל את Home Assistant AI",
+      "thinking": "שואל את {entity}…",
+      "errorNextStep": "אתה יכול לנסות שוב, להעתיק את בקשת החיטוי עבור LLM אחר, או להגיש דוח באג למטה.",
+      "skippedNote": "השינויים המוצעים של {count} הושמטו מכיוון שהם אינם נתמכים או שכבר פעילים.",
+      "helped": "זה עזר"
+    },
+    "symptoms": {
+      "dropouts": {
+        "title": "אודיו מגמגם או נושר",
+        "desc": "פיצוח, הפסקות קצרות או עצירת השמעה באמצע הרצועה.",
+        "tip": "הגדרות ה-codec והמאגר שלך כבר משתמשות בערכים שמרניים. נסה לקרב את הרמקול או להפחית את עומס ה-Wi-Fi של 2.4 GHz."
+      },
+      "out_of_sync": {
+        "title": "לא מסונכרן עם רמקולים אחרים או טלוויזיה",
+        "desc": "אודיו מגיע מוקדם מדי או מאוחר מדי בהשוואה לנגנים אחרים.",
+        "tip": "התאם את השהיית פלט סטטי בלשונית התזמון של הרמקול, או כייל בסינכרון Music Assistant Sendspin."
+      },
+      "silent": {
+        "title": "מחובר, אבל אין קול",
+        "desc": "הרמקול מראה מחובר אבל מייצר שקט.",
+        "tip": "בדוק שההשמעה פעילה ב-Music Assistant ושהרמקול עצמו אינו מושהה או מועבר לכניסה אחרת."
+      },
+      "disconnects": {
+        "title": "ממשיך להתנתק או לא מתחבר",
+        "desc": "נשירה תכופה של Bluetooth או חיבור מחדש של לולאות.",
+        "tip": "ודא שהרמקול אינו מחובר באופן פעיל לטלפון או טאבלט, ובדוק הפרעות Bluetooth בקרבת מקום."
+      },
+      "not_found": {
+        "title": "דובר לא מופיע בברידג' או במ.א",
+        "desc": "חסר במהלך סריקה או בלתי נראה ב-Music Assistant.",
+        "tip": "הכנס את הרמקול למצב צימוד, ודא זמינות מתאם Bluetooth ובדוק את מצב החיבור של Music Assistant."
+      },
+      "volume": {
+        "title": "עוצמת הקול קופצת או לא מגיבה",
+        "desc": "מחוון עוצמת הקול מתאפס או שאין לו השפעה.",
+        "tip": "השווה את עוצמת הקול של כיור PulseAudio לעומת עוצמת הקול של תוכנת Sendspin בלשונית ההגדרות של הרמקול."
+      }
+    },
+    "findings": {
+      "weak_rssi": "זוהה אות Bluetooth חלש ({rssi_dbm} dBm). העברת הרמקול או המתאם קרוב יותר יכולה לעצור נשירה.",
+      "delay_profile_mismatch": "פרופיל השהיה שנשמר שונה מנתיב ה-Codec או המתאם הנוכחי. בדוק שוב תזמון או כיול מחדש.",
+      "sendspin_sync_available": "Music Assistant מחובר – אתה יכול להפעיל כיול Sendspin Sync ישירות בתוך Music Assistant.",
+      "speaker_muted": "רמקול זה או כיור PulseAudio שלו מושתק כעת.",
+      "zero_volume": "עוצמת הקול של הרמקול עומדת כעת על 0%.",
+      "a2dp_unavailable": "Bluetooth מחובר ללא פרופיל המוזיקה A2DP (פרופיל HFP/שיחה פעיל או נדחה).",
+      "missing_sink": "קישור Bluetooth פעיל, אך לא הופיע כיור שמע PulseAudio/PipeWire. חבר מחדש את הרמקול או הפעל מחדש את PipeWire/PulseAudio.",
+      "never_paired": "רמקול זה מעולם לא השלים צימוד Bluetooth.",
+      "no_bluetooth_adapter": "לא זוהה כעת מתאם Bluetooth על ידי הגשר.",
+      "ma_not_connected": "שילוב Music Assistant מוגדר אך מנותק כעת."
+    },
+    "actions": {
+      "open_device_timing": "פתח את הכרטיסייה תזמון",
+      "open_latency_settings": "פתח את הגדרות אודיו",
+      "unmute_sink": "בטל השתקת הרמקול",
+      "reconnect_device": "חבר מחדש את הרמקול",
+      "enable_device": "אפשר רמקול",
+      "pair_device": "התחל להתאים",
+      "open_bluetooth_adapters": "בדוק מתאמי Bluetooth",
+      "open_ma_settings": "פתח את הגדרות Music Assistant",
+      "rerun_safe_check": "הפעל את בדיקת Bluetooth"
+    }
   },
   "settings": {
     "title": "הגדרות",
@@ -1048,6 +1156,10 @@
       "homeAssistant": {
         "title": "Home Assistant",
         "description": "ישויות ב-Home Assistant ושמות חדרים מהאזורים שלו."
+      },
+      "mcp": {
+        "title": "סוכני MCP ו-AI",
+        "description": "עוזר AI ניסיוני, פתרון בעיות בינה מלאכותית Home Assistant ושרת פרוטוקול Context Model מובנה."
       },
       "security": {
         "title": "אבטחה",
@@ -1344,6 +1456,49 @@
         "label": "עקיפת כתובת Home Assistant Core",
         "help": "כתובת URL מפורשת ל-Home Assistant Core לצורך אימות (ריק פותר אוטומטית דרך Supervisor או http://homeassistant:8123). HA_CORE_URL גובר עליו."
       },
+      "MCP_ENABLED": {
+        "label": "שרת MCP מובנה",
+        "help": "נִסיוֹנִי. חשוף את נקודת הקצה של Model Context Protocol (MCP) Streamable HTTP ב-/mcp עבור סוכני Home Assistant Assist ו-AI."
+      },
+      "MCP_HA_DISCOVERY_PROFILE": {
+        "label": "פרופיל גישה Home Assistant MCP",
+        "help": "רמת יכולת מוענקת אוטומטית ל-Home Assistant כאשר MCP מתגלה דרך Supervisor.",
+        "options": {
+          "read_only": "לקריאה בלבד (סטטוס, יומנים, אבחון)",
+          "control": "שליטה (+ עוצמת הקול של הרמקול, חיבור מחדש, המתנה)",
+          "troubleshoot": "פתרון בעיות (+ תיקוני אבחון ברשימת ההיתרים)"
+        }
+      },
+      "AI_ENABLED": {
+        "label": "עוזר AI ופתרון בעיות",
+        "help": "ניסיוני. הצג בקרות בינה מלאכותית של Ask על פני כל לוח המחוונים ואפשר פתרון בעיות בעזרת AI."
+      },
+      "AI_PROVIDER": {
+        "label": "ספק עוזר בינה מלאכותית",
+        "help": "איזה קצה אחורי מפעיל את מגירת עוזרת הבינה המלאכותית המובנית.",
+        "options": {
+          "auto": "אוטומטי (OpenAI – נקודת קצה תואמת אם מוגדרת, אחרת Home Assistant AI, אחרת ייצוא הנחה)",
+          "ha": "Home Assistant AI (שיחה/AI Task)",
+          "openai_compatible": "OpenAI – נקודת קצה HTTP תואמת",
+          "prompt_only": "ייצוא מהירה בלבד (ללא שיחות LLM)"
+        }
+      },
+      "AI_BASE_URL": {
+        "label": "OpenAI -כתובת URL תואמת לנקודת קצה",
+        "help": "בסיס URL המסתיים ב-/v1 עבור כל OpenAI תואם HTTP API סטנדרטי."
+      },
+      "AI_MODEL": {
+        "label": "מזהה דגם",
+        "help": "מזהה דגם הועבר בבקשות להשלמת צ'אט."
+      },
+      "AI_API_KEY": {
+        "label": "מפתח API",
+        "help": "אסימון נושא אופציונלי שנשלח לנקודת הקצה התואמת OpenAI (השאירו ריק עבור נקודות קצה מקומיות לא מאומתות)."
+      },
+      "AI_REDACT_NETWORK": {
+        "label": "מסכה כתובות MAC, כתובות IP וכתובות URL בהקשר של AI",
+        "help": "החלף כתובות חומרה, כתובות IP וכתובות URL של מארח במצייני מיקום לפני שליחת טלמטריה למודל AI (סודות ה-API תמיד נמחקים)."
+      },
       "SENDSPIN_STRICT_SSRF": {
         "label": "הגנת SSRF מחמירה",
         "help": "חסום בקשות שרת יוצאות לכתובות loopback ורשתות פרטיות (RFC1918), למעט נתיבי פרוקסי של HA Supervisor. מומלץ רק ברשתות לא מהימנות; SENDSPIN_STRICT_SSRF גובר עליו."
@@ -1363,6 +1518,16 @@
         "run": "בדיקה",
         "ok": "תקין",
         "failed": "נכשל"
+      },
+      "aiProviderTest": {
+        "label": "חיבור נקודת קצה של AI",
+        "help": "בדוק שהגשר מגיע לנקודת הקצה התואמת OpenAI ולדגם שהוגדר לעיל.",
+        "run": "בדיקת נקודת קצה של AI",
+        "ok": "בסדר",
+        "failed": "נכשל",
+        "okConnected": "נקודת הקצה נענתה.",
+        "okModels": "נקודת הקצה נענתה (רשומים דגמי {count}).",
+        "okModelFound": "נמצא דגם שנענה על נקודת קצה ונמצא (רשומים דגמי {count})."
       },
       "adapters": {
         "label": "מתאמים",
@@ -1435,6 +1600,67 @@
         "revokeConfirm": "לבטל אסימון זה? כל מה שמשתמש בו יפסיק לפעול.",
         "newLabel": "שם האסימון",
         "create": "צור אסימון"
+      },
+      "mcpConnect": {
+        "title": "חיבור לסוכן AI",
+        "help": "חבר כל לקוח תואם MCP או סוכן AI לגשר זה דרך Streamable HTTP.",
+        "tokensHeading": "אסימוני MCP פעילים",
+        "tokensHelp": "שנה את פרופיל היכולת או שלל אסימונים המשמשים את Home Assistant וסוכני AI חיצוניים.",
+        "mcpProfile": "פרופיל גישה ל-MCP",
+        "profileUpdated": "פרופיל Token MCP עודכן",
+        "mcpProfiles": {
+          "disabled": "אין גישת MCP",
+          "read_only": "קריאה בלבד (10 כלים)",
+          "control": "שליטה (16 כלים)",
+          "troubleshoot": "פתרון בעיות (17 כלים)"
+        },
+        "saveFirst": "שמור הגדרות כדי להפעיל את שרת MCP ויצירת תצורות חיבור עבור סוכני AI.",
+        "activeBadge": "פעיל ב-/mcp",
+        "haAnnounced": "HA Discovery: הוכרז",
+        "haNotAnnounced": "HA Discovery: בהמתנה",
+        "tokensCount": "{count} אסימון MCP | {count} אסימוני MCP",
+        "connectBtn": "חבר סוכן AI",
+        "directUrlLabel": "כתובת URL ישירה של MCP",
+        "urlCopied": "MCP URL הועתק",
+        "haDynamicPortHint": "במצב תוסף Home Assistant ללא יציאת ממשק אינטרנט קבועה, המפקח הקצה את היציאה {port} עבור גישה ישירה ל-LAN/Docker (לא ניתן להשתמש בכתובות HA Ingress ישירות על ידי לקוחות MCP חיצוניים).",
+        "haDirectUrlHint": "השתמש בכתובת ה-URL של הגשר הישיר מרשת ה-LAN או Docker שלך – לוחות Home Assistant Ingress דורשים קובצי Cookie של דפדפן ואינם יכולים לאמת לקוחות MCP חיצוניים.",
+        "dialog": {
+          "title": "התחבר לשרת MCP",
+          "formatLabel": "צור תצורה או הנחיה",
+          "formats": {
+            "prompt": "הנחיה אוניברסלית",
+            "json": "JSON (mcpServers)",
+            "http": "Streamable HTTP"
+          },
+          "profileLabel": "פרופיל יכולת",
+          "profileShort": {
+            "read_only": "קריאה בלבד",
+            "control": "שליטה",
+            "troubleshoot": "פתרון בעיות"
+          },
+          "profileDesc": {
+            "read_only": "מצב, טלמטריה, יומנים, ציר זמן התאוששות ובדיקות בטוחות.",
+            "control": "כלים לקריאה בלבד בתוספת עוצמת קול, השתקה, המתנה, התחבר מחדש ואפשר פקדים.",
+            "troubleshoot": "שליטה מלאה בתוספת שינויים מאומתים בהגדרות של פתרון בעיות."
+          },
+          "urlLabel": "כתובת URL של נקודת קצה של MCP",
+          "tokenNameLabel": "שם אסימון",
+          "tokenValueLabel": "אסימון נושא",
+          "tokenPlaceholder": "לחץ על צור אסימון או הדבק אסימון קיים",
+          "showToken": "הצג אסימון",
+          "hideToken": "הסתר אסימון",
+          "tokenCopied": "אסימון הנושא הועתק",
+          "createToken": "צור אסימון",
+          "regenerateToken": "אסימון חדש",
+          "tokenReady": "אסימון נוצר – השתמש בשדה למטה או פתח קטע פורמט",
+          "copyBtn": "העתק",
+          "copiedBtn": "הועתק",
+          "copied": "הועתק קטע החיבור של MCP",
+          "copyFallback": "הלוח אינו זמין כאן; בחר והעתק את הטקסט באופן ידני.",
+          "testBtn": "בדיקת חיבור",
+          "testSuccess": "מחובר בצורה נקייה – כלי {count} זמינים.",
+          "testFailed": "בדיקת החיבור נכשלה: {detail}"
+        }
       },
       "updates": {
         "label": "גרסה {version}",
@@ -1736,6 +1962,37 @@
       "title": "פרופילי נתיב Bluetooth שמורים",
       "clear": "נקה פרופילים",
       "cleared": "פרופילי נתיב ה-Bluetooth השמורים נוקו"
+    },
+    "liveTuner": {
+      "title": "ניגון חי לפי אוזן (±250 ms זום)",
+      "sliderLabel": "מחוון פיצוי חביון עדין",
+      "revert": "חזור ({ms} ms)",
+      "directionHint": "הרמקול נשמע מאוחר מהקבוצה ← גרור/לחץ על +; מוקדם יותר → −.",
+      "playMusicHint": "התחל מוזיקה קצבית בקבוצת Music Assistant כדי לכוונן את ההשהיה לפי אוזן."
+    },
+    "readiness": {
+      "label": "מוכנות לנתיב כיול",
+      "status": {
+        "success": "מוכן",
+        "warning": "בדוק אזהרות",
+        "error": "לא מוכן"
+      },
+      "prewarm": {
+        "idle": "בטלה",
+        "warming": "A2DP חימום מוקדם...",
+        "ready": "A2DP חם",
+        "failed": "טרום חימום נכשל"
+      },
+      "issues": {
+        "disconnected": "רמקול Bluetooth מנותק.",
+        "standby": "רמקול Bluetooth נמצא במצב המתנה.",
+        "no_sink": "כיור השמע Bluetooth עדיין לא מוכן.",
+        "silent": "הרמקול מושתק או עוצמת הקול היא 0% – הגבירו את עוצמת הקול כדי שצליל הבדיקה יישמע.",
+        "warming": "נתיב שמע A2DP לחימום מראש – המתן כמה שניות לפני הפעלת הסוויפ.",
+        "settling": "מנוע הפלייאוט עדיין מסתדר.",
+        "weak_signal": "אות Bluetooth חלש ({dbm} dBm) עלול לגרום לריצוד במהלך המדידה.",
+        "unstable_stream": "זוהו חוסר ריצה אחרון במאגר או סנכרון מחדש – שקול למדוד מחדש אם הסנכרון משתנה."
+      }
     }
   },
   "system": {
@@ -2716,5 +2973,115 @@
   },
   "a11y": {
     "skipToContent": "דילוג לתוכן הראשי"
+  },
+  "assistant": {
+    "title": "עוזר AI",
+    "subtitle": "בדיקת הקשר של מצב, יכולות ובעיות",
+    "ask": "תשאל AI",
+    "agentLabel": "סוכן AI",
+    "newChat": "שיחה חדשה",
+    "detachEntity": "הסר ישות מהקשר",
+    "viewContext": "הצג את ההקשר",
+    "hideContext": "הסתר הקשר",
+    "loadingContext": "אוסף הקשר חי של ישות...",
+    "copyPrompt": "העתק הנחיה",
+    "copiedBtn": "הועתק",
+    "promptCopied": "הועתקה ההנחיה ההקשרית",
+    "promptOnlyTitle": "לא הוגדר ספק AI חי",
+    "promptOnlyHint": "הגדר נקודת קצה תואמת OpenAI או סוכן בינה מלאכותית של Home Assistant תחת הגדרות ← סוכני MCP ו-AI. אתה יכול גם להעתיק את הוראת ההקשר המלאה שלמעלה ולהדביק אותה בכל AI חיצוני.",
+    "configureProvider": "הגדר ספק AI",
+    "toolCalls": "בדק כלים לקריאה בלבד",
+    "quickStart": "שאלות מהירות",
+    "collectingContext": "אוסף טלמטריה חיה של ישויות...",
+    "thinking": "ממתין לתגובת AI...",
+    "retry": "נסה שוב",
+    "emptyReply": "סוכן הבינה המלאכותית החזיר תשובה ריקה.",
+    "inputPlaceholder": "שאל על הסטטוס, ההגדרות או הבעיות של ישות זו...",
+    "promptOnlyPlaceholder": "העתק את ההנחיה ההקשרית למעלה עבור AI חיצוני",
+    "send": "שלח",
+    "stop": "עצור",
+    "quickPromptsByKind": {
+      "bridge": {
+        "inspect": "בריאות הגשר ובעיות פעילות"
+      },
+      "player": {
+        "inspect": "מצב דובר ובעיות"
+      },
+      "bt_controller": {
+        "inspect": "מצב מתאם ורמקולים מחוברים"
+      },
+      "bt_device": {
+        "inspect": "מצב התאמה וקישור של מכשיר"
+      },
+      "audio_card": {
+        "inspect": "פרופיל הכרטיס ומצב היציאה"
+      },
+      "audio_sink": {
+        "inspect": "מצב פלט אודיו וניתוב"
+      },
+      "audio_source": {
+        "inspect": "לכידת כניסת שמע וניתוב"
+      },
+      "sync_group": {
+        "inspect": "סנכרון קבוצתי ובריאות חברים"
+      },
+      "source_mode": {
+        "inspect": "מצב והגדרה של מצב מקור"
+      },
+      "issue": {
+        "inspect": "בעיות פעילות ותיקון"
+      }
+    },
+    "quickPrompts": {
+      "inspect": "מצב ובעיות פעילות",
+      "health_root_cause": "סביר להניח שגורמים שורשיים",
+      "explain_logs": "אזהרות אחרונות ביומנים",
+      "player_connection": "למה זה לא מתחבר או משחק?",
+      "audio_dropouts": "קישור Bluetooth, codec ומאגר",
+      "sync_delay": "פיצוי וסנכרון",
+      "power_and_bonds": "כוח המתאם לעומת מצב הרמקול",
+      "adapter_interference": "סיכון עומס והפרעות",
+      "pairing_and_link": "התאמה, אמון ומצב A2DP",
+      "promote_to_player": "כיצד להוסיף כרמקול גשר",
+      "bt_device_player_link": "קישור לרמקול מוגדר",
+      "card_profiles": "פרופיל פעיל וחלופות",
+      "ports_check": "בדוק את זמינות היציאות והשקעים",
+      "sink_silence": "מדוע הפלט עשוי להיות שקט?",
+      "format_and_latency": "פורמט וחביון לדוגמה",
+      "capture_state": "האם לכידה פעילה כרגע?",
+      "stream_to_ma": "איך האודיו מגיע ל-Music Assistant",
+      "group_sync_drift": "סנכרון יציבות בין חברים",
+      "missing_member": "בדוק לא מקוון או חברים חסרים",
+      "source_setup": "כיצד להגדיר את מקור השמע",
+      "source_no_audio": "מדוע אודיו מקור לא מגיע ל-MA",
+      "when_to_change": "מתי עלי לשנות זאת?",
+      "side_effects": "הפעל מחדש השפעה ותופעות לוואי",
+      "remediation_steps": "תיקון בטוח שלב אחר שלב"
+    },
+    "quickPromptText": {
+      "health_root_cause": "מהן הסיבות העיקריות לבעיות הגשר הפעילות כרגע?",
+      "explain_logs": "סכם אזהרות ושגיאות אחרונות הקשורות לישות זו.",
+      "player_connection": "הסבר את מצב הקישור Bluetooth, מוכנות כיור השמע, ומדוע ייתכן שהרמקול הזה לא מתנגן.",
+      "audio_dropouts": "נתח את איכות ה-RSSI/קישור של Bluetooth, הגדרות Codec פעיל ומאגר עבור נשירה.",
+      "sync_delay": "הסבירו את פיצוי ההשהיה הנוכחי של רמקול זה ואת הגדרת הסנכרון של מספר חדרים.",
+      "power_and_bonds": "בדוק אם מצב המתח של מתאם Bluetooth זה תואם את הרמקולים המחוברים שלו.",
+      "adapter_interference": "כמה מכשירים חולקים מתאם Bluetooth זה והאם יש סיכון לעומס יתר או הפרעות?",
+      "pairing_and_link": "בדוק התאמה, קשר, אמון ומצב חיבור A2DP עבור התקן Bluetooth זה.",
+      "promote_to_player": "מה דרוש כדי להגדיר את התקן Bluetooth זה כרמקול Sendspin?",
+      "bt_device_player_link": "ודא כיצד מכשיר Bluetooth זה ממפה לרמקול המוגדר שלו והאם כל המצבים תואמים.",
+      "card_profiles": "בדוק את הפרופיל הפעיל של כרטיס השמע הזה ואת החלופות הזמינות.",
+      "ports_check": "בדוק את היציאות של כרטיס השמע הזה והאם יציאה מנותקת חוסמת קול.",
+      "sink_silence": "בדוק את ההשתקה, את המצב מושהה, את ניתוב הכיור המוגדר כברירת מחדל וזרמים פעילים כדי להסביר את השתיקה.",
+      "format_and_latency": "הערך את מפרט הדוגמא והגדרות האחזור של פלט אודיו זה.",
+      "capture_state": "האם לכידה פעילה בכניסת אודיו זו ומה חוסם אותה אם לא?",
+      "stream_to_ma": "עקוב אחר האופן שבו אודיו שנלכד מקלט זה מגיע ל-Music Assistant.",
+      "group_sync_drift": "נתח מה משפיע על הסנכרון בין חברי הקבוצה הזו.",
+      "missing_member": "האם יש רמקולים במצב לא מקוון, משוחררים או לא מיושרים בקבוצת הסנכרון הזו?",
+      "source_setup": "הסבר את המצב הנוכחי של מצב מקור השמע ומה יש לשייך או לבחור לאחר מכן.",
+      "source_no_audio": "אבחן מדוע שמע נכנס מהתקן המקור אינו מושמע ב-Music Assistant.",
+      "when_to_change": "הסבר מה שולטת בהגדרה זו ומתי יש לשנות אותה מברירת המחדל.",
+      "side_effects": "האם שינוי הגדרה זו דורש הפעלה מחדש ולאילו תופעות לוואי עלי לצפות?",
+      "remediation_steps": "ספק פעולות תמציתית ובטוחה צעד אחר צעד כדי לפתור את הבעיות הפעילות."
+    }
   }
 }

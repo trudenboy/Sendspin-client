@@ -382,13 +382,13 @@ class BridgeConfig(BaseModel):
     )
     """Long-lived API bearer tokens used by the HA custom_component. Plaintext tokens are returned only at issuance — the persisted form stores PBKDF2-SHA256 hashes."""
     MCP_ENABLED: bool | None = Field(False, json_schema_extra={"x-reconfig-scope": "ignored"})
-    """Experimental (off by default): expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents."""
+    """Experimental: expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents."""
     MCP_HA_DISCOVERY_PROFILE: MCPHAPROFILE | None = Field(
         MCPHAPROFILE.control, json_schema_extra={"x-reconfig-scope": "ignored"}
     )
     """Capability profile granted to Home Assistant when MCP is announced via Supervisor discovery."""
     AI_ENABLED: bool | None = Field(False, json_schema_extra={"x-reconfig-scope": "ignored"})
-    """Enable experimental built-in AI assistant and Home Assistant AI troubleshooting (off by default)."""
+    """Enable experimental built-in AI assistant and Home Assistant AI troubleshooting."""
     AI_PROVIDER: AIPROVIDER | None = Field(AIPROVIDER.auto, json_schema_extra={"x-reconfig-scope": "ignored"})
     """Provider mode for the contextual AI assistant (auto prefers configured external endpoint, then Home Assistant AI, then prompt export)."""
     AI_BASE_URL: str | None = Field("", json_schema_extra={"x-reconfig-scope": "ignored"})
@@ -414,6 +414,11 @@ class ConfigFile(BridgeConfig):
     SENDSPIN_SOURCE_INPUT_STATE: dict[str, SourceInputState] = Field(
         default_factory=dict, json_schema_extra={"x-reconfig-scope": "ignored"}
     )
+
+
+def new_install_settings() -> dict[str, bool]:
+    """Seed only absent files. Existing configurations can omit these opt-in keys."""
+    return {"AI_ENABLED": True, "MCP_ENABLED": True}
 
 
 def default_config_dict(*, update_channel: str = "stable", schema_version: int = 6) -> dict[str, Any]:

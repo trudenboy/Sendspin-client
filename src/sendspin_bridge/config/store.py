@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, Any
 
 from sendspin_bridge.config import DEFAULT_CONFIG, config_lock, migrate_config_payload
 from sendspin_bridge.config.migration import _normalize_loaded_config
+from sendspin_bridge.config.model import new_install_settings
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -57,7 +58,9 @@ class ConfigStore:
         config = copy.deepcopy(DEFAULT_CONFIG)
         with config_lock:
             raw = self._read_raw()
-            if raw is not None:
+            if raw is None:
+                config.update(new_install_settings())
+            else:
                 stored = self._parse(raw)
                 if stored is None:
                     self._backup_corrupt()
@@ -96,7 +99,7 @@ class ConfigStore:
         """Read, modify and write as one operation under the lock."""
         with config_lock:
             raw = self._read_raw()
-            config: dict[str, Any] = {}
+            config: dict[str, Any] = new_install_settings() if raw is None else {}
             if raw is not None:
                 parsed = self._parse(raw)
                 if parsed is not None:

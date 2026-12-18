@@ -21,7 +21,7 @@ Back up the configuration directory before upgrading. The bridge converts schema
 - **Audio source** enables capture and pairing with Music Assistant. Choose a destination or let Music Assistant route the stream.
 - **Audio** controls playback defaults. Configure idle behaviour, standby, warm hold, format and delay on a player's card. Use **Bridge sync** only for experimental timing checks. [Calibration guide](/sendspin-bt-bridge/group-sync-tuning/).
 - **Home Assistant** configures the integration and area mapping. **Security** manages standalone login, sessions, trusted proxies and bridge tokens. Restrict network access when using the direct web listener.
-- **MCP & AI agents** contains two independent switches. Both are off by default. The assistant can use Home Assistant AI or an OpenAI-compatible endpoint. Review what the selected provider will receive. Prompt export works without contacting a model. The MCP wizard uses `/mcp` and scoped tokens. Start with read-only access for status and logs. Revoke unused tokens here.
+- **MCP & AI agents** contains two independent switches. Both are on for new installations from 3.5.1. Upgrades preserve existing settings. With authentication disabled, MCP permits read-only access without a token. The assistant can use Home Assistant AI or an OpenAI-compatible endpoint. Review what the selected provider will receive. Prompt export works without contacting a model. The MCP wizard uses `/mcp` and scoped tokens. Start with read-only access for status and logs. Revoke unused tokens here.
 
 ![Optional MCP and AI settings](/sendspin-bt-bridge/screenshots/v3/en-mcp.png)
 
@@ -114,8 +114,8 @@ Use the real sink name from Hardware. `PLAYER_STATE` stores changing values by c
 | `MA_USERNAME` | string | Username last used for a successful MA connection flow |
 | `MA_AUTO_SILENT_AUTH` | boolean | Allow addon/Ingress pages to try silent HA-backed MA token creation on open |
 | `MA_ADDON_SLUG` | string | Slug of a Music Assistant add-on from a custom repository the bridge may sign in through (official and local add-ons need none) |
-| `AI_ENABLED` | boolean | Experimental AI assistant, off by default |
-| `MCP_ENABLED` | boolean | Experimental MCP server, off by default |
+| `AI_ENABLED` | boolean | Experimental AI assistant, on for new installations |
+| `MCP_ENABLED` | boolean | Experimental MCP server, on for new installations |
 | `UPDATE_CHANNEL` | string | Update channel: `stable`, `rc`, or `beta` |
 | `AUTO_UPDATE` | boolean | Allow bridge-managed auto-update where supported |
 | `CHECK_UPDATES` | boolean | Enable update checks |

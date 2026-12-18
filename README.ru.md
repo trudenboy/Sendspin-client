@@ -74,7 +74,7 @@ docker compose up -d
 - [Устройства](https://trudenboy.github.io/sendspin-bt-bridge/ru/devices/) показывают выходы и источники. Выберите для каждого плеера режим ожидания, удержание выхода или отключение в простое. Чтобы подключить телефон к колонке, освободите её.
 - [Оборудование](https://trudenboy.github.io/sendspin-bt-bridge/ru/hardware/) показывает сопряжения Bluetooth, питание адаптеров, профили звуковых карт, порты и входы.
 - [Группы](https://trudenboy.github.io/sendspin-bt-bridge/ru/group-sync-tuning/) позволяют открыть калибровку Music Assistant и подстроить задержку на слух. Компенсация сохраняется с учётом адаптера, кодека и частоты дискретизации.
-- [Диагностика](https://trudenboy.github.io/sendspin-bt-bridge/ru/troubleshooting/) различает Bluetooth-соединение, аудиоканал и вход в аккаунт. Мастер проверок работает без AI. Сервисы AI и MCP по умолчанию выключены.
+- [Диагностика](https://trudenboy.github.io/sendspin-bt-bridge/ru/troubleshooting/) различает Bluetooth-соединение, аудиоканал и вход в аккаунт. Мастер проверок работает без AI. В новых установках AI и MCP включены. Обновление сохраняет ваши настройки.
 
 ![Подстройка группы во время воспроизведения](docs-site/public/screenshots/v3/ru-tune.png)
 

@@ -124,6 +124,7 @@ _SECTION_CAPABILITIES: Final[dict[str, list[str]]] = {
     "security": ["configure_password", "manage_api_tokens", "configure_trusted_proxies"],
     "updates": ["check_for_updates", "select_update_channel"],
     "guidance": ["configure_guidance_verbosity"],
+    "backup": ["export_configuration", "restore_configuration"],
 }
 
 _QUICK_PROMPTS_BY_KIND: Final[dict[str, tuple[str, ...]]] = {
@@ -860,6 +861,9 @@ def _collect_source_mode(
 
 
 def _sanitized_setting_value(key: str, value: Any) -> Any:
+    if key == "HA_INTEGRATION":
+        # Never include the nested broker credentials in a section or setting prompt.
+        return {"mode": value.get("mode")} if isinstance(value, dict) else None
     if key in _SECRET_KEYS or "password" in key.lower() or "token" in key.lower() or "secret" in key.lower():
         return "<redacted>" if value else None
     return value

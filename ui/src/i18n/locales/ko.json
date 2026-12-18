@@ -386,7 +386,15 @@
       "empty": "동기화 그룹 없음",
       "emptyDesc": "Music Assistant 동기화 그룹을 찾지 못했습니다. 그룹 검색으로 시작하세요.",
       "discover": "그룹 검색",
-      "create": "Music Assistant에서 그룹 만들기"
+      "create": "Music Assistant에서 그룹 만들기",
+      "tuneByEar": "귀로 듣고 동기화 조정",
+      "tuneDrawer": {
+        "title": "귀로 그룹 동기화 조정",
+        "legend": "이 그룹에서 리드미컬한 음악을 재생하고 비트가 정렬될 때까지 각 Bluetooth 스피커를 조정합니다. 나중에 → +, 더 일찍 → −로 들립니다.",
+        "mute": "음소거",
+        "unmute": "음소거 해제",
+        "revertAll": "모든 변경사항 되돌리기"
+      }
     },
     "nowPlaying": {
       "artwork": "앨범 아트워크",
@@ -603,7 +611,8 @@
       "refusedCount": "{n}회 시도"
     },
     "troubleshoot": {
-      "label": "문제 해결"
+      "label": "문제 해결",
+      "guided": "안내된 문제 해결…"
     },
     "overview": {
       "audioPath": "오디오 경로",
@@ -645,7 +654,10 @@
     "close": "닫기",
     "search": "검색",
     "noResults": "결과 없음",
-    "no": "아니요"
+    "no": "아니요",
+    "back": "뒤로",
+    "on": "켜짐",
+    "off": "꺼짐"
   },
   "update": {
     "title": "소프트웨어 업데이트",
@@ -1001,7 +1013,103 @@
     "submitted": "버그 신고를 제출했습니다",
     "submitFailed": "버그 신고를 제출하지 못했습니다",
     "copied": "신고를 클립보드에 복사했습니다",
-    "copyFailed": "클립보드에 복사하지 못했습니다"
+    "copyFailed": "클립보드에 복사하지 못했습니다",
+    "likelyCausesTitle": "먼저 시도해 보세요.",
+    "tryThisFirst": "수정하러 가기",
+    "aiAttached": "문제 해결 세부정보 및 AI 분석이 이 보고서에 첨부됩니다."
+  },
+  "troubleshoot": {
+    "openButton": "문제 해결",
+    "title": "안내식 문제 해결사",
+    "targetLabel": "우리는 무엇을 확인하고 있습니까?",
+    "targetBridge": "다리 전체",
+    "loadFailed": "문제 해결사 컨텍스트를 로드하지 못했습니다.",
+    "pickSymptom": "무엇을 알아차렸나요?",
+    "fixAvailable": "제안된 수정 사항",
+    "suggestedSettings": "권장 설정",
+    "restartBadge": "다시 시작해야 함",
+    "applySelected": "선택한 설정 적용",
+    "appliedSuccess": "설정이 적용되었습니다.",
+    "stillNotWorking": "아직도 작동하지 않나요? 버그 신고",
+    "describeCard": {
+      "title": "자신의 말로 설명하기",
+      "desc": "ChatGPT, Claude 또는 로컬 LLM 에 대한 개인 정보 보호 프롬프트를 생성합니다."
+    },
+    "privacyNote": "스피커 이름, MAC 주소, IP, URL 및 토큰은 프롬프트를 작성하기 전에 자동으로 제거됩니다.",
+    "describeLabel": "무슨 일이 일어나고 있나요?",
+    "describePlaceholder": "예: 재생을 다시 시작한 후 스피커에서 오디오가 10초마다 끊깁니다.",
+    "copyPrompt": "삭제된 프롬프트 복사",
+    "promptCopied": "삭제된 프롬프트가 클립보드에 복사되었습니다.",
+    "promptCopiedMeta": "{chars} 문자를 복사했습니다({redacted} 개인/민감한 항목은 수정됨).",
+    "ai": {
+      "cardTitle": "Home Assistant AI로 문제 해결",
+      "cardDesc": "자신의 말로 문제를 설명하고 구성된 Home Assistant AI Task 에 문의하세요.",
+      "entityLabel": "AI Task 엔터티",
+      "privacyNote": "귀하의 설명, 삭제된 고정 값 설정 및 최대 5개의 수정된 오류가 Home Assistant({entity})로 전송됩니다. 이름, MAC, IP, URL 및 토큰이 제거됩니다.",
+      "unavailableHint": "여기서 직접 AI 진단을 활성화하려면 Home Assistant(2025.8+)에서 AI Task 통합을 구성하세요.",
+      "disabledHint": "내장 AI 진단이 비활성화됩니다. 설정 → MCP 및 AI 에이전트에서 활성화하거나 아래의 정리된 프롬프트를 복사하세요.",
+      "copyInstead": "대신 프롬프트 복사",
+      "askButton": "Home Assistant AI에게 물어보세요",
+      "thinking": "{entity}에 문의하기…",
+      "errorNextStep": "다시 시도하거나, 다른 LLM에 대해 삭제된 프롬프트를 복사하거나, 아래에서 버그 보고서를 제출할 수 있습니다.",
+      "skippedNote": "{count} 제안 변경 사항은 지원되지 않거나 이미 활성화되어 있으므로 생략되었습니다.",
+      "helped": "도움이 됐어요"
+    },
+    "symptoms": {
+      "dropouts": {
+        "title": "오디오가 끊기거나 끊김",
+        "desc": "딱딱거리는 소리, 짧은 일시 정지 또는 트랙 중간에 재생이 중단됩니다.",
+        "tip": "코덱 및 버퍼 설정이 이미 보수적인 값을 사용하고 있습니다. 스피커를 더 가까이 이동하거나 2.4GHz Wi-Fi 혼잡을 줄여보세요."
+      },
+      "out_of_sync": {
+        "title": "다른 스피커나 TV와 동기화되지 않음",
+        "desc": "오디오가 다른 플레이어에 비해 너무 일찍 또는 너무 늦게 도착합니다.",
+        "tip": "스피커의 타이밍 탭에서 정적 출력 지연을 조정하거나 Music Assistant Sendspin Sync에서 보정합니다."
+      },
+      "silent": {
+        "title": "연결은 되었는데 소리가 안나요",
+        "desc": "스피커는 연결된 것으로 표시되지만 소리가 나지 않습니다.",
+        "tip": "Music Assistant에서 재생이 활성화되어 있는지, 스피커 자체가 일시 중지되거나 다른 입력으로 전환되지 않았는지 확인하십시오."
+      },
+      "disconnects": {
+        "title": "계속 연결이 끊어지거나 연결이 되지 않습니다",
+        "desc": "Bluetooth 드롭아웃이 자주 발생하거나 루프를 다시 연결합니다.",
+        "tip": "스피커가 휴대폰이나 태블릿에 활발하게 연결되어 있지 않은지 확인하고 근처의 Bluetooth 간섭을 확인하세요."
+      },
+      "not_found": {
+        "title": "브리지 또는 MA에 스피커가 나타나지 않음",
+        "desc": "Music Assistant에서는 스캔 중에 누락되거나 보이지 않습니다.",
+        "tip": "스피커를 페어링 모드로 전환하고, Bluetooth 어댑터 가용성을 확인하고, Music Assistant 연결 상태를 확인하세요."
+      },
+      "volume": {
+        "title": "볼륨이 커지거나 응답하지 않습니다",
+        "desc": "볼륨 슬라이더가 재설정되거나 아무런 효과가 없습니다.",
+        "tip": "스피커의 설정 탭에서 PulseAudio 싱크 볼륨과 Sendspin 소프트웨어 볼륨을 비교하세요."
+      }
+    },
+    "findings": {
+      "weak_rssi": "약한 Bluetooth 신호가 감지되었습니다({rssi_dbm} dBm). 스피커나 어댑터를 더 가까이 이동하면 끊김 현상이 방지될 수 있습니다.",
+      "delay_profile_mismatch": "저장된 지연 프로필이 현재 코덱 또는 어댑터 경로와 다릅니다. 타이밍을 다시 확인하거나 다시 보정하십시오.",
+      "sendspin_sync_available": "Music Assistant가 연결되었습니다. Music Assistant 내에서 직접 Sendspin 동기화 교정을 실행할 수 있습니다.",
+      "speaker_muted": "이 스피커 또는 PulseAudio 싱크가 현재 음소거되어 있습니다.",
+      "zero_volume": "현재 스피커 볼륨이 0%입니다.",
+      "a2dp_unavailable": "A2DP 음악 프로필 없이 연결된 Bluetooth(HFP/통화 프로필 활성화 또는 거부됨)",
+      "missing_sink": "Bluetooth 링크가 활성화되었지만 PulseAudio/PipeWire 오디오 싱크가 나타나지 않았습니다. 스피커를 다시 연결하거나 PipeWire/PulseAudio를 다시 시작하세요.",
+      "never_paired": "이 스피커는 Bluetooth 페어링을 완료한 적이 없습니다.",
+      "no_bluetooth_adapter": "현재 브리지에서 Bluetooth 어댑터가 감지되지 않습니다.",
+      "ma_not_connected": "Music Assistant 통합이 구성되었지만 현재 연결이 끊어졌습니다."
+    },
+    "actions": {
+      "open_device_timing": "타이밍 탭 열기",
+      "open_latency_settings": "오디오 설정 열기",
+      "unmute_sink": "스피커 음소거 해제",
+      "reconnect_device": "스피커 다시 연결",
+      "enable_device": "스피커 활성화",
+      "pair_device": "페어링 시작",
+      "open_bluetooth_adapters": "Bluetooth 어댑터 확인",
+      "open_ma_settings": "Music Assistant 설정 열기",
+      "rerun_safe_check": "Bluetooth 검사 실행"
+    }
   },
   "settings": {
     "title": "설정",
@@ -1048,6 +1156,10 @@
       "homeAssistant": {
         "title": "Home Assistant",
         "description": "Home Assistant의 엔티티와 영역에서 가져온 룸 이름."
+      },
+      "mcp": {
+        "title": "MCP 및 AI 에이전트",
+        "description": "실험적인 AI 도우미, Home Assistant AI 문제 해결 및 내장된 모델 컨텍스트 프로토콜 서버."
       },
       "security": {
         "title": "보안",
@@ -1344,6 +1456,49 @@
         "label": "Home Assistant Core URL 재정의",
         "help": "인증에 사용할 Home Assistant Core의 명시적 URL(비어 있으면 Supervisor 또는 http://homeassistant:8123으로 자동 확인). HA_CORE_URL 환경 변수가 우선합니다."
       },
+      "MCP_ENABLED": {
+        "label": "내장 MCP 서버",
+        "help": "실험적입니다. Home Assistant Assist 및 AI 에이전트에 대해 /mcp에서 Model Context Protocol(MCP) Streamable HTTP 엔드포인트를 노출합니다."
+      },
+      "MCP_HA_DISCOVERY_PROFILE": {
+        "label": "Home Assistant MCP 액세스 프로필",
+        "help": "Supervisor를 통해 MCP가 발견되면 Home Assistant에 자동으로 기능 수준이 부여됩니다.",
+        "options": {
+          "read_only": "읽기 전용(상태, 로그, 진단)",
+          "control": "제어(+스피커 볼륨, 재연결, 대기)",
+          "troubleshoot": "문제 해결(+ 화이트리스트에 포함된 진단 수정 사항)"
+        }
+      },
+      "AI_ENABLED": {
+        "label": "AI 비서 및 문제 해결",
+        "help": "실험적입니다. 대시보드 전체에 상황별 Ask AI 컨트롤을 표시하고 AI 지원 문제 해결을 활성화합니다."
+      },
+      "AI_PROVIDER": {
+        "label": "AI 보조 제공자",
+        "help": "내장된 AI 보조 서랍을 구동하는 백엔드.",
+        "options": {
+          "auto": "자동(구성된 경우 OpenAI 호환 엔드포인트, 그렇지 않으면 Home Assistant AI, 그렇지 않으면 내보내기 프롬프트)",
+          "ha": "Home Assistant AI (대화/AI Task)",
+          "openai_compatible": "OpenAI 호환 HTTP 엔드포인트",
+          "prompt_only": "프롬프트 내보내기 전용(LLM 호출 없음)"
+        }
+      },
+      "AI_BASE_URL": {
+        "label": "OpenAI 호환 엔드포인트 URL",
+        "help": "표준 OpenAI 호환 HTTP API의 경우 /v1로 끝나는 기본 URL입니다."
+      },
+      "AI_MODEL": {
+        "label": "모델 ID",
+        "help": "채팅 완료 요청에 전달된 모델 식별자입니다."
+      },
+      "AI_API_KEY": {
+        "label": "API 키",
+        "help": "OpenAI 호환 엔드포인트로 전송되는 선택적 Bearer 토큰(로컬 인증되지 않은 엔드포인트의 경우 비워 두세요)"
+      },
+      "AI_REDACT_NETWORK": {
+        "label": "AI 컨텍스트에서 MAC, IP 및 URL을 마스킹합니다.",
+        "help": "AI 모델에 원격 분석을 보내기 전에 하드웨어 주소, IP 주소 및 호스트 URL을 자리 표시자로 바꿉니다(API 비밀은 항상 제거됩니다)."
+      },
       "SENDSPIN_STRICT_SSRF": {
         "label": "엄격한 SSRF 보호",
         "help": "HA Supervisor 프록시 경로를 제외한 루프백 및 사설 LAN(RFC1918) 주소로의 아웃바운드 서버 요청을 차단합니다. 신뢰할 수 없는 네트워크에 노출된 경우에만 권장하며 SENDSPIN_STRICT_SSRF가 우선합니다."
@@ -1363,6 +1518,16 @@
         "run": "테스트",
         "ok": "정상",
         "failed": "실패"
+      },
+      "aiProviderTest": {
+        "label": "AI 엔드포인트 연결",
+        "help": "브리지가 위에 구성된 OpenAI 호환 엔드포인트 및 모델에 도달하는지 확인하세요.",
+        "run": "AI 엔드포인트 테스트",
+        "ok": "알았어",
+        "failed": "실패",
+        "okConnected": "엔드포인트가 응답했습니다.",
+        "okModels": "엔드포인트가 응답했습니다({count} 모델 목록).",
+        "okModelFound": "엔드포인트가 응답하고 구성된 모델을 찾았습니다({count} 모델이 나열됨)."
       },
       "adapters": {
         "label": "어댑터",
@@ -1435,6 +1600,67 @@
         "revokeConfirm": "이 토큰을 폐기할까요? 이를 사용하는 모든 것이 작동을 멈춥니다.",
         "newLabel": "토큰 이름",
         "create": "토큰 만들기"
+      },
+      "mcpConnect": {
+        "title": "AI 에이전트 연결",
+        "help": "MCP 호환 클라이언트 또는 AI 에이전트를 Streamable HTTP를 통해 이 브리지에 연결합니다.",
+        "tokensHeading": "활성 MCP 토큰",
+        "tokensHelp": "Home Assistant 및 외부 AI 에이전트에서 사용하는 기능 프로필을 변경하거나 토큰을 취소합니다.",
+        "mcpProfile": "MCP 액세스 프로필",
+        "profileUpdated": "토큰 MCP 프로필이 업데이트되었습니다.",
+        "mcpProfiles": {
+          "disabled": "MCP 액세스 없음",
+          "read_only": "읽기 전용(10개 도구)",
+          "control": "제어(16개 도구)",
+          "troubleshoot": "문제 해결(17개 도구)"
+        },
+        "saveFirst": "MCP 서버를 활성화하고 AI 에이전트에 대한 연결 구성을 생성하기 위한 설정을 저장합니다.",
+        "activeBadge": "/mcp에서 활동 중",
+        "haAnnounced": "HA 검색: 발표됨",
+        "haNotAnnounced": "HA 검색: 보류 중",
+        "tokensCount": "{count} 개의 MCP 토큰 | {count} 개의 MCP 토큰",
+        "connectBtn": "AI 에이전트 연결",
+        "directUrlLabel": "직접 MCP URL",
+        "urlCopied": "MCP URL 복사됨",
+        "haDynamicPortHint": "고정 웹 UI 포트가 없는 Home Assistant 추가 기능 모드에서 감독자는 직접 LAN/Docker 액세스를 위해 포트 {port}를 할당했습니다(HA 수신 URL은 외부 MCP 클라이언트에서 직접 사용할 수 없음).",
+        "haDirectUrlHint": "LAN 또는 Docker 네트워크에서 직접 브리지 URL를 사용합니다. — Home Assistant 수신 패널에는 브라우저 쿠키가 필요하며 외부 MCP 클라이언트를 인증할 수 없습니다.",
+        "dialog": {
+          "title": "MCP 서버에 연결",
+          "formatLabel": "구성 또는 프롬프트 생성",
+          "formats": {
+            "prompt": "범용 프롬프트",
+            "json": "JSON(mcp서버)",
+            "http": "Streamable HTTP"
+          },
+          "profileLabel": "기능 프로필",
+          "profileShort": {
+            "read_only": "읽기 전용",
+            "control": "제어",
+            "troubleshoot": "문제 해결"
+          },
+          "profileDesc": {
+            "read_only": "상태, 원격 측정, 로그, 복구 타임라인 및 안전 검사.",
+            "control": "읽기 전용 도구와 볼륨, 음소거, 대기, 재연결 및 활성화 제어 기능.",
+            "troubleshoot": "모든 권한과 검증된 문제 해결 설정 변경이 가능합니다."
+          },
+          "urlLabel": "MCP 엔드포인트 URL",
+          "tokenNameLabel": "토큰 이름",
+          "tokenValueLabel": "무기명 토큰",
+          "tokenPlaceholder": "토큰 생성을 클릭하거나 기존 토큰을 붙여넣습니다.",
+          "showToken": "토큰 표시",
+          "hideToken": "토큰 숨기기",
+          "tokenCopied": "전달자 토큰이 복사되었습니다.",
+          "createToken": "토큰 생성",
+          "regenerateToken": "새 토큰",
+          "tokenReady": "토큰 생성됨 – 아래 필드를 사용하거나 형식 스니펫을 엽니다.",
+          "copyBtn": "복사",
+          "copiedBtn": "복사됨",
+          "copied": "MCP 연결 조각이 복사되었습니다.",
+          "copyFallback": "여기서는 클립보드를 사용할 수 없습니다. 텍스트를 수동으로 선택하고 복사합니다.",
+          "testBtn": "테스트 연결",
+          "testSuccess": "깔끔하게 연결됨 — {count} 도구 사용 가능.",
+          "testFailed": "연결 테스트 실패: {detail}"
+        }
       },
       "updates": {
         "label": "버전 {version}",
@@ -1736,6 +1962,37 @@
       "title": "저장된 Bluetooth 경로 프로필",
       "clear": "프로필 지우기",
       "cleared": "저장된 Bluetooth 경로 프로필을 지웠습니다"
+    },
+    "liveTuner": {
+      "title": "귀로 라이브 튜닝(±250 ms 줌)",
+      "sliderLabel": "미세한 대기 시간 보상 슬라이더",
+      "revert": "되돌리기({ms} ms)",
+      "directionHint": "그룹보다 늦은 스피커 소리 → 드래그/+ 누르기; 이전 → -.",
+      "playMusicHint": "Music Assistant 그룹에서 리드미컬한 음악을 시작하여 딜레이를 귀로 미세 조정하세요."
+    },
+    "readiness": {
+      "label": "교정 경로 준비",
+      "status": {
+        "success": "준비",
+        "warning": "경고 확인",
+        "error": "준비되지 않음"
+      },
+      "prewarm": {
+        "idle": "유휴",
+        "warming": "A2DP 예열 중…",
+        "ready": "A2DP 따뜻한",
+        "failed": "예열 실패"
+      },
+      "issues": {
+        "disconnected": "Bluetooth 스피커 연결이 끊어졌습니다.",
+        "standby": "Bluetooth 스피커가 대기 상태입니다.",
+        "no_sink": "Bluetooth 오디오 싱크가 아직 준비되지 않았습니다.",
+        "silent": "스피커가 음소거되었거나 볼륨이 0%입니다. 테스트 톤이 들리도록 볼륨을 높이십시오.",
+        "warming": "A2DP 오디오 경로 예열 — 스윕을 실행하기 전에 몇 초 정도 기다립니다.",
+        "settling": "플레이아웃 엔진이 아직 정착 중입니다.",
+        "weak_signal": "약한 Bluetooth 신호({dbm} dBm)는 측정 중에 지터를 유발할 수 있습니다.",
+        "unstable_stream": "최근 버퍼 언더런 또는 재동기화가 감지되었습니다. 동기화가 변경되면 다시 측정하는 것이 좋습니다."
+      }
     }
   },
   "system": {
@@ -2716,5 +2973,115 @@
   },
   "a11y": {
     "skipToContent": "본문으로 건너뛰기"
+  },
+  "assistant": {
+    "title": "AI 어시스턴트",
+    "subtitle": "상태, 역량, 문제에 대한 상황별 검사",
+    "ask": "AI에게 물어보세요",
+    "agentLabel": "AI 에이전트",
+    "newChat": "새로운 대화",
+    "detachEntity": "컨텍스트에서 엔터티 제거",
+    "viewContext": "컨텍스트 보기",
+    "hideContext": "컨텍스트 숨기기",
+    "loadingContext": "실시간 엔터티 컨텍스트 수집 중…",
+    "copyPrompt": "프롬프트 복사",
+    "copiedBtn": "복사됨",
+    "promptCopied": "상황별 프롬프트가 복사되었습니다.",
+    "promptOnlyTitle": "라이브 AI 제공업체가 구성되지 않았습니다.",
+    "promptOnlyHint": "설정 → MCP 및 AI 에이전트에서 OpenAI 호환 엔드포인트 또는 Home Assistant AI 에이전트를 구성합니다. 위의 수정된 전체 컨텍스트 프롬프트를 복사하여 외부 AI에 붙여넣을 수도 있습니다.",
+    "configureProvider": "AI 공급자 구성",
+    "toolCalls": "읽기 전용 도구를 확인했습니다.",
+    "quickStart": "빠른 질문",
+    "collectingContext": "실시간 엔터티 원격 분석 수집 중…",
+    "thinking": "AI 응답을 기다리는 중…",
+    "retry": "재시도",
+    "emptyReply": "AI 에이전트가 빈 응답을 반환했습니다.",
+    "inputPlaceholder": "이 엔터티의 상태, 설정, 문제에 대해 물어보세요...",
+    "promptOnlyPlaceholder": "외부 AI에 대한 위의 상황별 프롬프트를 복사하세요.",
+    "send": "보내기",
+    "stop": "중지",
+    "quickPromptsByKind": {
+      "bridge": {
+        "inspect": "브리지 상태 및 활성 문제"
+      },
+      "player": {
+        "inspect": "발표자 상태 및 문제"
+      },
+      "bt_controller": {
+        "inspect": "어댑터 상태 및 연결된 스피커"
+      },
+      "bt_device": {
+        "inspect": "장치 페어링 및 링크 상태"
+      },
+      "audio_card": {
+        "inspect": "카드 프로필 및 포트 상태"
+      },
+      "audio_sink": {
+        "inspect": "오디오 출력 상태 및 라우팅"
+      },
+      "audio_source": {
+        "inspect": "오디오 입력 캡처 및 라우팅"
+      },
+      "sync_group": {
+        "inspect": "그룹 동기화 및 회원 상태"
+      },
+      "source_mode": {
+        "inspect": "소스 모드 상태 및 설정"
+      },
+      "issue": {
+        "inspect": "활성 문제 및 해결"
+      }
+    },
+    "quickPrompts": {
+      "inspect": "상태 및 활성 문제",
+      "health_root_cause": "근본 원인일 가능성이 가장 높음",
+      "explain_logs": "로그의 최근 경고",
+      "player_connection": "왜 연결되지 않거나 재생되지 않나요?",
+      "audio_dropouts": "Bluetooth 링크, 코덱 및 버퍼",
+      "sync_delay": "지연 시간 보상 및 동기화",
+      "power_and_bonds": "어댑터 전원과 스피커 상태",
+      "adapter_interference": "부하 및 간섭 위험",
+      "pairing_and_link": "페어링, 신뢰 및 A2DP 상태",
+      "promote_to_player": "브리지 스피커로 추가하는 방법",
+      "bt_device_player_link": "구성된 스피커에 대한 링크",
+      "card_profiles": "활성 프로필 및 대안",
+      "ports_check": "포트 및 잭 가용성 확인",
+      "sink_silence": "출력이 조용할 수 있는 이유는 무엇입니까?",
+      "format_and_latency": "샘플 형식 및 대기 시간",
+      "capture_state": "지금 캡처가 활성화되어 있나요?",
+      "stream_to_ma": "오디오가 Music Assistant에 도달하는 방법",
+      "group_sync_drift": "구성원 간 동기화 안정성",
+      "missing_member": "오프라인 또는 누락된 회원 확인",
+      "source_setup": "오디오 소스를 구성하는 방법",
+      "source_no_audio": "소스 오디오가 MA에 도달하지 못하는 이유",
+      "when_to_change": "이것을 언제 바꿔야 할까요?",
+      "side_effects": "재시작 영향 및 부작용",
+      "remediation_steps": "단계별 안전한 교정"
+    },
+    "quickPromptText": {
+      "health_root_cause": "현재 활성 브리지 문제의 가장 가능성 있는 근본 원인은 무엇입니까?",
+      "explain_logs": "이 엔터티와 관련된 최근 경고 및 오류를 요약합니다.",
+      "player_connection": "Bluetooth 링크 상태, 오디오 싱크 준비 상태, 이 스피커가 재생되지 않는 이유를 설명하세요.",
+      "audio_dropouts": "Bluetooth RSSI/링크 품질, 활성 코덱, 드롭아웃에 대한 버퍼 설정을 분석합니다.",
+      "sync_delay": "이 스피커의 현재 대기 시간 보상 및 멀티룸 동기화 설정에 대해 설명하십시오.",
+      "power_and_bonds": "이 Bluetooth 어댑터의 전원 상태가 본딩된 스피커와 일치하는지 확인하세요.",
+      "adapter_interference": "이 Bluetooth 어댑터를 공유하는 장치는 몇 개이며 과부하 또는 간섭 위험이 있습니까?",
+      "pairing_and_link": "이 Bluetooth 장치의 페어링, 결합, 신뢰 및 A2DP 연결 상태를 확인하세요.",
+      "promote_to_player": "이 Bluetooth 장치를 Sendspin 스피커로 구성하려면 무엇이 필요합니까?",
+      "bt_device_player_link": "이 Bluetooth 장치가 구성된 스피커에 어떻게 매핑되는지 그리고 모든 상태가 일치하는지 확인하세요.",
+      "card_profiles": "이 오디오 카드의 활성 프로필과 사용 가능한 대안을 검사하세요.",
+      "ports_check": "이 오디오 카드의 포트를 확인하고 플러그가 뽑힌 포트에서 소리가 차단되는지 확인하세요.",
+      "sink_silence": "음소거, 일시 중지 상태, 기본 싱크 라우팅, 활성 스트림을 확인하여 무음을 설명하세요.",
+      "format_and_latency": "이 오디오 출력의 샘플 사양과 대기 시간 설정을 평가하세요.",
+      "capture_state": "이 오디오 입력에서 캡처가 활성화되어 있으며 그렇지 않은 경우 무엇이 이를 차단하고 있습니까?",
+      "stream_to_ma": "이 입력에서 캡처된 오디오가 어떻게 Music Assistant에 도달하는지 추적합니다.",
+      "group_sync_drift": "이 그룹 구성원 전체의 동기화에 영향을 미치는 요소를 분석합니다.",
+      "missing_member": "이 동기화 그룹에 오프라인, 해제 또는 잘못 정렬된 스피커가 있습니까?",
+      "source_setup": "현재 오디오 소스 모드 상태와 다음에 무엇을 페어링하거나 선택해야 하는지 설명하세요.",
+      "source_no_audio": "소스 장치에서 들어오는 오디오가 Music Assistant에서 재생되지 않는 이유를 진단합니다.",
+      "when_to_change": "이 설정이 무엇을 제어하는지, 언제 기본값에서 변경해야 하는지 설명하세요.",
+      "side_effects": "이 설정을 변경하려면 다시 시작해야 하며 어떤 부작용이 예상됩니까?",
+      "remediation_steps": "활성 문제를 해결하기 위해 간결하고 안전한 단계별 조치를 제공합니다."
+    }
   }
 }

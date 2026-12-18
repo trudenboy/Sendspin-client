@@ -1047,7 +1047,7 @@
       "entityLabel": "AI Task entity",
       "privacyNote": "Your description, sanitized fixed-value settings, and up to 5 redacted errors will be sent to Home Assistant ({entity}). Names, MACs, IPs, URLs, and tokens are stripped.",
       "unavailableHint": "Configure an AI Task integration in Home Assistant (2025.8+) to enable direct AI diagnosis here.",
-      "disabledHint": "Built-in AI diagnosis is experimental and off by default. Enable it in Settings → MCP & AI agents, or copy the sanitized prompt below.",
+      "disabledHint": "Built-in AI diagnosis is disabled. Enable it in Settings → MCP & AI agents, or copy the sanitized prompt below.",
       "copyInstead": "Copy prompt instead",
       "askButton": "Ask Home Assistant AI",
       "thinking": "Asking {entity}…",
@@ -1159,7 +1159,7 @@
       },
       "mcp": {
         "title": "MCP & AI agents",
-        "description": "Experimental AI assistant, Home Assistant AI troubleshooting, and built-in Model Context Protocol server. Off by default."
+        "description": "Experimental AI assistant, Home Assistant AI troubleshooting, and built-in Model Context Protocol server."
       },
       "security": {
         "title": "Security",
@@ -1458,7 +1458,7 @@
       },
       "MCP_ENABLED": {
         "label": "Built-in MCP server",
-        "help": "Experimental. Expose a Model Context Protocol (MCP) Streamable HTTP endpoint at /mcp for Home Assistant Assist and AI agents. Off by default."
+        "help": "Experimental. Expose a Model Context Protocol (MCP) Streamable HTTP endpoint at /mcp for Home Assistant Assist and AI agents."
       },
       "MCP_HA_DISCOVERY_PROFILE": {
         "label": "Home Assistant MCP access profile",
@@ -1471,7 +1471,7 @@
       },
       "AI_ENABLED": {
         "label": "AI assistant and troubleshooting",
-        "help": "Experimental. Show contextual Ask AI controls across the dashboard and enable AI-assisted troubleshooting. Off by default."
+        "help": "Experimental. Show contextual Ask AI controls across the dashboard and enable AI-assisted troubleshooting."
       },
       "AI_PROVIDER": {
         "label": "AI assistant provider",

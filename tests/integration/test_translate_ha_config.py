@@ -1084,3 +1084,15 @@ def test_source_input_gain_survives_addon_restart(tmp_path):
     assert _read_json(tmp_path / "config.json")["SENDSPIN_SOURCE_INPUT_STATE"] == {
         "local:alsa_input.line": {"volume": 35, "muted": True}
     }
+
+
+def test_ai_and_mcp_seeded_only_for_new_addon(tmp_path):
+    _write_json(tmp_path / "options.json", _minimal_options())
+    path = tmp_path / "config.json"
+    with patch("scripts.translate_ha_config._detect_adapters", return_value=[]):
+        main()
+        assert _read_json(path)["AI_ENABLED"] and _read_json(path)["MCP_ENABLED"]
+        _write_json(path, {"AI_ENABLED": False})
+        main()
+        assert _read_json(path)["AI_ENABLED"] is False
+        assert "MCP_ENABLED" not in _read_json(path)

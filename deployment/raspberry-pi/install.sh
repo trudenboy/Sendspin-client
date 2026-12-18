@@ -419,6 +419,8 @@ if [ ! -f "$CONFIG_FILE" ]; then
   if [ -n "$BT_MAC" ]; then
     cat > "$CONFIG_FILE" <<EOF
 {
+  "AI_ENABLED": true,
+  "MCP_ENABLED": true,
   "SENDSPIN_SERVER": "auto",
   "BLUETOOTH_DEVICES": [
     {"mac": "$BT_MAC", "adapter": "", "player_name": ""}
@@ -430,6 +432,8 @@ EOF
   else
     cat > "$CONFIG_FILE" <<EOF
 {
+  "AI_ENABLED": true,
+  "MCP_ENABLED": true,
   "SENDSPIN_SERVER": "auto",
   "BLUETOOTH_DEVICES": [],
   "TZ": "$TZ_CURRENT"

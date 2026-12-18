@@ -75,7 +75,7 @@ Open `http://<host-ip>:8080/` and follow the onboarding checklist. Full Docker g
 - [Devices](https://trudenboy.github.io/sendspin-bt-bridge/devices/) lists outputs and sources. Choose standby, warm hold or automatic disconnection per player. Use Release to let a phone connect to a speaker.
 - [Hardware](https://trudenboy.github.io/sendspin-bt-bridge/hardware/) shows Bluetooth bonds, controller power, audio profiles, ports and input levels.
 - [Groups](https://trudenboy.github.io/sendspin-bt-bridge/group-sync-tuning/) links to Music Assistant calibration. Fine-tune by ear during playback and save compensation by adapter, codec and sample rate.
-- [Diagnostics](https://trudenboy.github.io/sendspin-bt-bridge/troubleshooting/) separates Bluetooth, the audio link and account sign-in. The guided checks work offline. Optional AI and MCP integrations are disabled by default.
+- [Diagnostics](https://trudenboy.github.io/sendspin-bt-bridge/troubleshooting/) separates Bluetooth, the audio link and account sign-in. The guided checks work offline. New installations enable AI and MCP. Upgrades preserve your settings.
 
 ![Group tuning during playback](docs-site/public/screenshots/v3/en-tune.png)
 

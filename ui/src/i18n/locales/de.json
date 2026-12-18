@@ -386,7 +386,15 @@
       "empty": "Keine Sync-Gruppen",
       "emptyDesc": "Keine Music Assistant-Sync-Gruppen gefunden. Suche nach Gruppen, um zu starten.",
       "discover": "Gruppen suchen",
-      "create": "Gruppe in Music Assistant erstellen"
+      "create": "Gruppe in Music Assistant erstellen",
+      "tuneByEar": "Nach Gehör abstimmen",
+      "tuneDrawer": {
+        "title": "Gruppensynchronisation nach Gehör anpassen",
+        "legend": "Spiele rhythmische Musik in dieser Gruppe und passe jeden Bluetooth-Lautsprecher an, bis die Beats übereinstimmen. Klingt später → +, früher → −.",
+        "mute": "Stumm",
+        "unmute": "Stummschaltung aufheben",
+        "revertAll": "Alle Änderungen rückgängig machen"
+      }
     },
     "nowPlaying": {
       "artwork": "Albumcover",
@@ -603,7 +611,8 @@
       "refusedCount": "{n} Versuche"
     },
     "troubleshoot": {
-      "label": "Fehlerbehebung"
+      "label": "Fehlerbehebung",
+      "guided": "Geführte Fehlerbehebung…"
     },
     "overview": {
       "audioPath": "Audiopfad",
@@ -645,7 +654,10 @@
     "close": "Schließen",
     "search": "Suchen",
     "noResults": "Keine Ergebnisse",
-    "no": "Nein"
+    "no": "Nein",
+    "back": "Zurück",
+    "on": "Ein",
+    "off": "Aus"
   },
   "update": {
     "title": "Software-Aktualisierung",
@@ -1001,7 +1013,103 @@
     "submitted": "Fehlerbericht erfolgreich gesendet",
     "submitFailed": "Fehlerbericht konnte nicht gesendet werden",
     "copied": "Bericht in die Zwischenablage kopiert",
-    "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen"
+    "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
+    "likelyCausesTitle": "Zuerst ausprobieren",
+    "tryThisFirst": "Zur Fehlerbehebung",
+    "aiAttached": "Einzelheiten zur Fehlerbehebung und KI-Analyse werden diesem Bericht beigefügt."
+  },
+  "troubleshoot": {
+    "openButton": "Fehlerbehebung",
+    "title": "Geführte Fehlerbehebung",
+    "targetLabel": "Was überprüfen wir?",
+    "targetBridge": "Ganze Brücke",
+    "loadFailed": "Der Fehlerbehebungskontext konnte nicht geladen werden",
+    "pickSymptom": "Was fällt dir auf?",
+    "fixAvailable": "Vorgeschlagene Lösung",
+    "suggestedSettings": "Empfohlene Einstellungen",
+    "restartBadge": "Erfordert einen Neustart",
+    "applySelected": "Ausgewählte Einstellungen anwenden",
+    "appliedSuccess": "Einstellungen angewendet",
+    "stillNotWorking": "Funktioniert es immer noch nicht? Melde einen Fehler",
+    "describeCard": {
+      "title": "Beschreibe es mit Deinen eigenen Worten",
+      "desc": "Generiere einen anonymisierten Prompt für ChatGPT, Claude oder ein lokales LLM."
+    },
+    "privacyNote": "Sprechernamen, MAC-Adressen, IPs, URLs und Token werden vor dem Erstellen der Eingabeaufforderung automatisch entfernt.",
+    "describeLabel": "Was passiert?",
+    "describePlaceholder": "Beispiel: Der Ton auf meinem Lautsprecher bricht alle 10 Sekunden ab, nachdem die Wiedergabe fortgesetzt wurde...",
+    "copyPrompt": "Kopiere die bereinigte Eingabeaufforderung",
+    "promptCopied": "Bereinigte Eingabeaufforderung in die Zwischenablage kopiert",
+    "promptCopiedMeta": "Kopierte {chars}-Zeichen (persönliche/sensible Elemente {redacted} geschwärzt).",
+    "ai": {
+      "cardTitle": "Fehlerbehebung mit Home Assistant AI",
+      "cardDesc": "Beschreibe das Problem mit Deinen eigenen Worten und frage Deinen konfigurierten Home Assistant AI Task.",
+      "entityLabel": "AI Task-Entität",
+      "privacyNote": "Deine Beschreibung, bereinigte Festwerteinstellungen und bis zu 5 geschwärzte Fehler werden an Home Assistant ({entity}) gesendet. Namen, MACs, IPs, URLs und Token werden entfernt.",
+      "unavailableHint": "Konfiguriere hier eine AI Task-Integration in Home Assistant (2025.8+), um eine direkte KI-Diagnose zu ermöglichen.",
+      "disabledHint": "Die integrierte KI-Diagnose ist deaktiviert. Aktiviere es unter Einstellungen → MCP- und KI-Agenten oder kopiere die bereinigte Eingabeaufforderung unten.",
+      "copyInstead": "Kopiere stattdessen die Eingabeaufforderung",
+      "askButton": "Home Assistant AI fragen",
+      "thinking": "Ich frage {entity} …",
+      "errorNextStep": "Du kannst es erneut versuchen, die bereinigte Eingabeaufforderung für ein anderes LLM kopieren oder unten einen Fehlerbericht einreichen.",
+      "skippedNote": "Die von {count} vorgeschlagenen Änderungen wurden weggelassen, da sie nicht unterstützt werden oder bereits aktiv sind.",
+      "helped": "Das hat geholfen"
+    },
+    "symptoms": {
+      "dropouts": {
+        "title": "Der Ton stottert oder fällt aus",
+        "desc": "Knistern, kurze Pausen oder Wiedergabestopp mitten im Titel.",
+        "tip": "Deine Codec- und Puffereinstellungen verwenden bereits konservative Werte. Versuche, den Lautsprecher näher zu platzieren oder die Überlastung des 2,4-GHz-WLANs zu reduzieren."
+      },
+      "out_of_sync": {
+        "title": "Nicht synchron mit anderen Lautsprechern oder Fernseher",
+        "desc": "Im Vergleich zu anderen Playern kommt der Ton zu früh oder zu spät an.",
+        "tip": "Passe die statische Ausgabeverzögerung auf der Registerkarte „Timing“ des Lautsprechers an oder kalibriere in Music Assistant Sendspin Sync."
+      },
+      "silent": {
+        "title": "Verbunden, aber kein Ton",
+        "desc": "Der Lautsprecher scheint verbunden zu sein, erzeugt aber Stille.",
+        "tip": "Stelle sicher, dass die Wiedergabe im Music Assistant aktiv ist und dass der Lautsprecher selbst nicht pausiert oder auf einen anderen Eingang umgeschaltet ist."
+      },
+      "disconnects": {
+        "title": "Die Verbindung wird ständig getrennt oder es stellt keine Verbindung her",
+        "desc": "Häufige Bluetooth-Aussetzer oder Wiederverbindungsschleifen.",
+        "tip": "Stelle sicher, dass der Lautsprecher nicht aktiv mit einem Telefon oder Tablet verbunden ist, und prüfe, ob in der Nähe Bluetooth-Störungen auftreten."
+      },
+      "not_found": {
+        "title": "Lautsprecher erscheint nicht in Bridge oder MA",
+        "desc": "Fehlt beim Scannen oder ist in Music Assistant nicht sichtbar.",
+        "tip": "Versetze den Lautsprecher in den Pairing-Modus, überprüfe die Verfügbarkeit des Bluetooth-Adapters und überprüfe den Music Assistant-Verbindungsstatus."
+      },
+      "volume": {
+        "title": "Die Lautstärke springt oder reagiert nicht",
+        "desc": "Der Lautstärkeregler wird zurückgesetzt oder hat keine Wirkung.",
+        "tip": "Vergleiche die PulseAudio-Senkenlautstärke mit der Sendspin-Softwarelautstärke auf der Registerkarte „Einstellungen“ des Lautsprechers."
+      }
+    },
+    "findings": {
+      "weak_rssi": "Schwaches Bluetooth-Signal erkannt ({rssi_dbm} dBm). Wenn du den Lautsprecher oder den Adapter näher heranrücken, können Aussetzer vermieden werden.",
+      "delay_profile_mismatch": "Das gespeicherte Verzögerungsprofil unterscheidet sich vom aktuellen Codec oder Adapterpfad. Überprüfe das Timing erneut oder kalibriere es neu.",
+      "sendspin_sync_available": "Music Assistant ist angeschlossen – Du kannst die Sendspin-Synchronisierungskalibrierung direkt in Music Assistant durchführen.",
+      "speaker_muted": "Dieser Lautsprecher oder sein PulseAudio-Sink ist derzeit stummgeschaltet.",
+      "zero_volume": "Die Lautsprecherlautstärke liegt derzeit bei 0 %.",
+      "a2dp_unavailable": "Bluetooth ohne A2DP-Musikprofil verbunden (HFP/Anrufprofil aktiv oder abgelehnt).",
+      "missing_sink": "Die Bluetooth-Verbindung ist aktiv, aber es wurde keine PulseAudio/PipeWire-Audiosenke angezeigt. Schließe den Lautsprecher erneut an oder starte den PipeWire/PulseAudio neu.",
+      "never_paired": "Dieser Lautsprecher hat die Bluetooth-Kopplung noch nie abgeschlossen.",
+      "no_bluetooth_adapter": "Derzeit wird von der Bridge kein Bluetooth-Adapter erkannt.",
+      "ma_not_connected": "Die Music Assistant-Integration ist konfiguriert, aber derzeit nicht verbunden."
+    },
+    "actions": {
+      "open_device_timing": "Öffne die Registerkarte „Timing“.",
+      "open_latency_settings": "Öffne die Audioeinstellungen",
+      "unmute_sink": "Stummschaltung des Lautsprechers aufheben",
+      "reconnect_device": "Lautsprecher wieder anschließen",
+      "enable_device": "Lautsprecher aktivieren",
+      "pair_device": "Beginne mit dem Pairing",
+      "open_bluetooth_adapters": "Überprüfe die Bluetooth-Adapter",
+      "open_ma_settings": "Öffne die Music Assistant-Einstellungen",
+      "rerun_safe_check": "Führe die Bluetooth-Prüfung durch"
+    }
   },
   "settings": {
     "title": "Einstellungen",
@@ -1048,6 +1156,10 @@
       "homeAssistant": {
         "title": "Home Assistant",
         "description": "Entitäten in Home Assistant und Raumnamen aus dessen Bereichen."
+      },
+      "mcp": {
+        "title": "MCP- und KI-Agenten",
+        "description": "Experimenteller KI-Assistent, Home Assistant KI-Fehlerbehebung und integrierter Model Context Protocol-Server."
       },
       "security": {
         "title": "Sicherheit",
@@ -1344,6 +1456,49 @@
         "label": "Home Assistant Core URL-Überschreibung",
         "help": "Explizite URL zu Home Assistant Core für die Authentifizierung (leer = automatisch über Supervisor oder http://homeassistant:8123). Überschrieben durch HA_CORE_URL."
       },
+      "MCP_ENABLED": {
+        "label": "Integrierter MCP-Server",
+        "help": "Experimentell. Stelle einen Model Context Protocol (MCP) Streamable HTTP-Endpunkt bei /mcp für Home Assistant Assist- und KI-Agenten bereit."
+      },
+      "MCP_HA_DISCOVERY_PROFILE": {
+        "label": "Home Assistant MCP-Zugriffsprofil",
+        "help": "Die Fähigkeitsstufe wird Home Assistant automatisch gewährt, wenn MCP durch Supervisor erkannt wird.",
+        "options": {
+          "read_only": "Schreibgeschützt (Status, Protokolle, Diagnose)",
+          "control": "Steuerung (+ Lautsprecherlautstärke, erneut verbinden, Standby)",
+          "troubleshoot": "Fehlerbehebung (+ Diagnosekorrekturen auf der Whitelist)"
+        }
+      },
+      "AI_ENABLED": {
+        "label": "KI-Assistent und Fehlerbehebung",
+        "help": "Experimentell. Zeige kontextbezogene Ask AI-Steuerelemente im gesamten Dashboard an und ermögliche eine KI-gestützte Fehlerbehebung."
+      },
+      "AI_PROVIDER": {
+        "label": "Anbieter von KI-Assistenten",
+        "help": "Welches Backend betreibt die integrierte KI-Assistenten-Schublade?",
+        "options": {
+          "auto": "Automatisch (OpenAI-kompatibler Endpunkt, falls konfiguriert, sonst Home Assistant AI, sonst prompter Export)",
+          "ha": "Home Assistant AI (Gespräch/AI Task)",
+          "openai_compatible": "OpenAI-kompatibler HTTP-Endpunkt",
+          "prompt_only": "Nur prompter Export (keine LLM-Aufrufe)"
+        }
+      },
+      "AI_BASE_URL": {
+        "label": "OpenAI-kompatible Endpunkt-URL",
+        "help": "Basis-URL mit der Endung /v1 für jede standardmäßige OpenAI-kompatible HTTP-API."
+      },
+      "AI_MODEL": {
+        "label": "Modell-ID",
+        "help": "Modell-ID, die in Chat-Abschlussanfragen übergeben wird."
+      },
+      "AI_API_KEY": {
+        "label": "API-Schlüssel",
+        "help": "Optionaler Bearer-Token, der an den OpenAI-kompatiblen Endpunkt gesendet wird (leer lassen für lokale, nicht authentifizierte Endpunkte)."
+      },
+      "AI_REDACT_NETWORK": {
+        "label": "Maskiere MACs, IPs und URLs im KI-Kontext",
+        "help": "Ersetze Hardwareadressen, IP-Adressen und Host-URLs durch Platzhalter, bevor du Telemetriedaten an ein KI-Modell senden (API-Geheimnisse werden immer entfernt)."
+      },
       "SENDSPIN_STRICT_SSRF": {
         "label": "Strikter SSRF-Schutz",
         "help": "Blockiert ausgehende Server-Abrufe an Loopback- und private LAN-Adressen (RFC1918), außer HA-Supervisor-Proxy-Pfaden. Nur für nicht vertrauenswürdige Netze empfohlen; überschrieben durch SENDSPIN_STRICT_SSRF."
@@ -1363,6 +1518,16 @@
         "run": "Testen",
         "ok": "OK",
         "failed": "Fehlgeschlagen"
+      },
+      "aiProviderTest": {
+        "label": "KI-Endpunktverbindung",
+        "help": "Überprüfe, ob die Bridge den oben konfigurierten OpenAI-kompatiblen Endpunkt und das oben konfigurierte Modell erreicht.",
+        "run": "Teste den KI-Endpunkt",
+        "ok": "Okay",
+        "failed": "Fehlgeschlagen",
+        "okConnected": "Endpunkt beantwortet.",
+        "okModels": "Endpunkt beantwortet ({count}-Modelle aufgeführt).",
+        "okModelFound": "Der Endpunkt hat geantwortet und das konfigurierte Modell wurde gefunden ({count}-Modelle aufgelistet)."
       },
       "adapters": {
         "label": "Adapter",
@@ -1435,6 +1600,67 @@
         "revokeConfirm": "Diesen Token widerrufen? Alles, was ihn verwendet, funktioniert danach nicht mehr.",
         "newLabel": "Token-Name",
         "create": "Token erstellen"
+      },
+      "mcpConnect": {
+        "title": "AI-Agent-Verbindung",
+        "help": "Verbinde jeden MCP-kompatiblen Client oder KI-Agenten über Streamable HTTP mit dieser Bridge.",
+        "tokensHeading": "Aktive MCP-Token",
+        "tokensHelp": "Ändere das Fähigkeitsprofil oder widerrufe Token, die von Home Assistant und externen KI-Agenten verwendet werden.",
+        "mcpProfile": "MCP-Zugriffsprofil",
+        "profileUpdated": "Token-MCP-Profil aktualisiert",
+        "mcpProfiles": {
+          "disabled": "Kein MCP-Zugriff",
+          "read_only": "Nur lesen (10 Tools)",
+          "control": "Steuerung (16 Werkzeuge)",
+          "troubleshoot": "Fehlerbehebung (17 Tools)"
+        },
+        "saveFirst": "Speichere die Einstellungen, um den MCP-Server zu aktivieren und Verbindungsdaten für KI-Agenten zu erstellen.",
+        "activeBadge": "Aktiv bei /mcp",
+        "haAnnounced": "HA Discovery: angekündigt",
+        "haNotAnnounced": "HA Discovery: ausstehend",
+        "tokensCount": "{count} MCP-Token | {count} MCP-Token",
+        "connectBtn": "KI-Agent verbinden",
+        "directUrlLabel": "Direkte MCP-URL",
+        "urlCopied": "MCP-URL kopiert",
+        "haDynamicPortHint": "Im Home Assistant-Zusatzmodus ohne festen Web-UI-Port hat der Supervisor den Port {port} für den direkten LAN-/Docker-Zugriff zugewiesen (HA-Ingress-URLs können nicht direkt von externen MCP-Clients verwendet werden).",
+        "haDirectUrlHint": "Verwende die direkte Bridge-URL von Deinem LAN oder Docker-Netzwerk – Home Assistant-Ingress-Panels erfordern Browser-Cookies und können keine externen MCP-Clients authentifizieren.",
+        "dialog": {
+          "title": "Stelle eine Verbindung zum MCP-Server her",
+          "formatLabel": "Konfiguration oder Eingabeaufforderung generieren",
+          "formats": {
+            "prompt": "Universelle Eingabeaufforderung",
+            "json": "JSON (mcpServer)",
+            "http": "Streamable HTTP"
+          },
+          "profileLabel": "Fähigkeitsprofil",
+          "profileShort": {
+            "read_only": "Nur lesen",
+            "control": "Kontrolle",
+            "troubleshoot": "Fehlerbehebung"
+          },
+          "profileDesc": {
+            "read_only": "Status, Telemetrie, Protokolle, Wiederherstellungszeitplan und sichere Überprüfungen.",
+            "control": "Schreibgeschützte Tools sowie Steuerelemente für Lautstärke, Stummschaltung, Standby, Wiederverbindung und Aktivierung.",
+            "troubleshoot": "Vollständige Kontrolle plus validierte Änderungen der Fehlerbehebungseinstellungen."
+          },
+          "urlLabel": "MCP-Endpunkt-URL",
+          "tokenNameLabel": "Tokenname",
+          "tokenValueLabel": "Bearer-Token",
+          "tokenPlaceholder": "Klicke auf Token erstellen oder füge ein vorhandenes Token ein",
+          "showToken": "Token anzeigen",
+          "hideToken": "Token ausblenden",
+          "tokenCopied": "Bearer-Token kopiert",
+          "createToken": "Token erstellen",
+          "regenerateToken": "Neuer Token",
+          "tokenReady": "Token erstellt – verwende das Feld unten oder öffne ein Format-Snippet",
+          "copyBtn": "Kopieren",
+          "copiedBtn": "Kopiert",
+          "copied": "MCP-Verbindungsausschnitt kopiert",
+          "copyFallback": "Die Zwischenablage ist hier nicht verfügbar; Wähle den Text manuell aus und kopiere ihn.",
+          "testBtn": "Testverbindung",
+          "testSuccess": "Sauber verbunden – {count}-Werkzeuge verfügbar.",
+          "testFailed": "Verbindungstest fehlgeschlagen: {detail}"
+        }
       },
       "updates": {
         "label": "Version {version}",
@@ -1736,6 +1962,37 @@
       "title": "Gespeicherte Bluetooth-Pfadprofile",
       "clear": "Profile löschen",
       "cleared": "Gespeicherte Bluetooth-Pfadprofile gelöscht"
+    },
+    "liveTuner": {
+      "title": "Live-Song nach Gehör (±250 ms Zoom)",
+      "sliderLabel": "Feiner Schieberegler für die Latenzkompensation",
+      "revert": "Zurücksetzen ({ms} ms)",
+      "directionHint": "Der Lautsprecher ertönt später als die Gruppe → ziehen/drücke +; früher → −.",
+      "playMusicHint": "Starte rhythmische Musik in einer Music Assistant-Gruppe, um die Verzögerung nach Gehör zu optimieren."
+    },
+    "readiness": {
+      "label": "Bereitschaft für den Kalibrierungspfad",
+      "status": {
+        "success": "Bereit",
+        "warning": "Überprüfe die Warnungen",
+        "error": "Nicht bereit"
+      },
+      "prewarm": {
+        "idle": "Leerlauf",
+        "warming": "A2DP vorwärmen…",
+        "ready": "A2DP warm",
+        "failed": "Vorwärmen fehlgeschlagen"
+      },
+      "issues": {
+        "disconnected": "Bluetooth-Lautsprecher ist nicht angeschlossen.",
+        "standby": "Der Bluetooth-Lautsprecher befindet sich im Standby-Modus.",
+        "no_sink": "Die Bluetooth-Audiosenke ist noch nicht fertig.",
+        "silent": "Der Lautsprecher ist stummgeschaltet oder die Lautstärke beträgt 0 % – erhöhe die Lautstärke, damit der Testton hörbar ist.",
+        "warming": "Vorwärmen des A2DP-Audiopfads – warte ein paar Sekunden, bevor du den Sweep ausführen.",
+        "settling": "Die Playout-Engine beruhigt sich noch.",
+        "weak_signal": "Ein schwaches Bluetooth-Signal ({dbm} dBm) kann während der Messung zu Jitter führen.",
+        "unstable_stream": "Kürzlich wurden Pufferunterläufe oder erneute Synchronisierungen festgestellt. Erwäge eine erneute Messung, wenn sich die Synchronisierung verschiebt."
+      }
     }
   },
   "system": {
@@ -2716,5 +2973,115 @@
   },
   "a11y": {
     "skipToContent": "Zum Hauptinhalt springen"
+  },
+  "assistant": {
+    "title": "KI-Assistent",
+    "subtitle": "Kontextbezogene Überprüfung von Status, Fähigkeiten und Problemen",
+    "ask": "KI fragen",
+    "agentLabel": "KI-Agent",
+    "newChat": "Neues Gespräch",
+    "detachEntity": "Entität aus Kontext entfernen",
+    "viewContext": "Kontext anzeigen",
+    "hideContext": "Kontext ausblenden",
+    "loadingContext": "Live-Entitätskontext erfassen…",
+    "copyPrompt": "Eingabeaufforderung kopieren",
+    "copiedBtn": "Kopiert",
+    "promptCopied": "Kontextbezogene Eingabeaufforderung kopiert",
+    "promptOnlyTitle": "Kein Live-KI-Anbieter konfiguriert",
+    "promptOnlyHint": "Konfiguriere einen OpenAI-kompatiblen Endpunkt oder einen Home Assistant-KI-Agenten unter Einstellungen → MCP & KI-Agenten. Du kannst auch die vollständige redigierte Kontextaufforderung oben kopieren und in eine beliebige externe KI einfügen.",
+    "configureProvider": "KI-Anbieter konfigurieren",
+    "toolCalls": "Überprüfte schreibgeschützte Tools",
+    "quickStart": "Kurze Fragen",
+    "collectingContext": "Live-Telemetriedaten von Entitäten sammeln…",
+    "thinking": "Warten auf KI-Antwort…",
+    "retry": "Versuche es noch einmal",
+    "emptyReply": "Der KI-Agent hat eine leere Antwort zurückgegeben.",
+    "inputPlaceholder": "Frage nach dem Status, den Einstellungen oder Problemen dieser Entität...",
+    "promptOnlyPlaceholder": "Kopiere die Kontextaufforderung oben für eine externe KI",
+    "send": "Senden",
+    "stop": "Stopp",
+    "quickPromptsByKind": {
+      "bridge": {
+        "inspect": "Überbrücke gesundheitliche und aktive Themen"
+      },
+      "player": {
+        "inspect": "Sprecherstatus und Probleme"
+      },
+      "bt_controller": {
+        "inspect": "Adapterstatus und angeschlossene Lautsprecher"
+      },
+      "bt_device": {
+        "inspect": "Gerätekopplung und Verbindungsstatus"
+      },
+      "audio_card": {
+        "inspect": "Kartenprofil und Portstatus"
+      },
+      "audio_sink": {
+        "inspect": "Status und Routing der Audioausgabe"
+      },
+      "audio_source": {
+        "inspect": "Erfassung und Weiterleitung von Audioeingängen"
+      },
+      "sync_group": {
+        "inspect": "Gruppensynchronisierung und Mitgliedergesundheit"
+      },
+      "source_mode": {
+        "inspect": "Status und Einrichtung des Quellmodus"
+      },
+      "issue": {
+        "inspect": "Aktive Probleme und Behebung"
+      }
+    },
+    "quickPrompts": {
+      "inspect": "Status und aktive Probleme",
+      "health_root_cause": "Höchstwahrscheinlich die Grundursachen",
+      "explain_logs": "Aktuelle Warnungen in Protokollen",
+      "player_connection": "Warum wird keine Verbindung hergestellt oder abgespielt?",
+      "audio_dropouts": "Bluetooth-Link, Codec und Puffer",
+      "sync_delay": "Latenzkompensation und Synchronisierung",
+      "power_and_bonds": "Adapterleistung vs. Lautsprecherstatus",
+      "adapter_interference": "Belastungs- und Interferenzrisiko",
+      "pairing_and_link": "Kopplung, Vertrauen und A2DP-Status",
+      "promote_to_player": "So füge ihn als Bridge-Lautsprecher hinzu",
+      "bt_device_player_link": "Link zum konfigurierten Lautsprecher",
+      "card_profiles": "Aktives Profil & Alternativen",
+      "ports_check": "Überprüfe die Verfügbarkeit von Anschlüssen und Buchsen",
+      "sink_silence": "Warum ist die Ausgabe möglicherweise stumm?",
+      "format_and_latency": "Beispielformat und Latenz",
+      "capture_state": "Ist die Erfassung gerade aktiv?",
+      "stream_to_ma": "Wie Audio Music Assistant erreicht",
+      "group_sync_drift": "Synchronisiere die Stabilität zwischen den Mitgliedern",
+      "missing_member": "Überprüfe offline oder fehlende Mitglieder",
+      "source_setup": "So konfiguriere die Audioquelle",
+      "source_no_audio": "Warum Quellaudio MA nicht erreicht",
+      "when_to_change": "Wann sollte ich das ändern?",
+      "side_effects": "Auswirkungen und Nebenwirkungen neu starten",
+      "remediation_steps": "Schrittweise sichere Sanierung"
+    },
+    "quickPromptText": {
+      "health_root_cause": "Was sind derzeit die wahrscheinlichsten Ursachen für die Probleme mit der aktiven Bridge?",
+      "explain_logs": "Fasse aktuelle Warnungen und Fehler im Zusammenhang mit dieser Entität zusammen.",
+      "player_connection": "Erkläre den Verbindungsstatus des Bluetooth, die Bereitschaft der Audiosenke und warum dieser Lautsprecher möglicherweise nicht abspielt.",
+      "audio_dropouts": "Analysiere die Bluetooth RSSI /Link-Qualität, den aktiven Codec und die Puffereinstellungen auf Aussetzer.",
+      "sync_delay": "Erkläre die aktuelle Einrichtung des Latenzausgleichs und der Synchronisation in mehreren Räumen dieses Lautsprechers.",
+      "power_and_bonds": "Überprüfe, ob der Energiestatus dieses Bluetooth-Adapters mit den angeschlossenen Lautsprechern übereinstimmt.",
+      "adapter_interference": "Wie viele Geräte teilen sich diesen Bluetooth-Adapter und besteht die Gefahr einer Überlastung oder Interferenzen?",
+      "pairing_and_link": "Überprüfe Kopplung, Bindung, Vertrauen und A2DP-Verbindungsstatus für dieses Bluetooth-Gerät.",
+      "promote_to_player": "Was ist erforderlich, um dieses Bluetooth-Gerät als Sendspin-Lautsprecher zu konfigurieren?",
+      "bt_device_player_link": "Überprüfe, wie dieses Bluetooth-Gerät seinem konfigurierten Lautsprecher zugeordnet ist und ob alle Zustände übereinstimmen.",
+      "card_profiles": "Überprüfe das aktive Profil dieser Audiokarte und die verfügbaren Alternativen.",
+      "ports_check": "Überprüfe die Anschlüsse dieser Audiokarte und ob ein nicht angeschlossener Anschluss den Ton blockiert.",
+      "sink_silence": "Überprüfe Stummschaltung, Pausenstatus, Standard-Senken-Routing und aktive Streams, um die Stille zu erklären.",
+      "format_and_latency": "Bewerte die Sample-Spezifikation und Latenzeinstellungen dieser Audioausgabe.",
+      "capture_state": "Ist die Aufnahme an diesem Audioeingang aktiv und was blockiert sie, wenn nicht?",
+      "stream_to_ma": "Verfolge, wie von diesem Eingang aufgenommene Audiodaten Music Assistant erreichen.",
+      "group_sync_drift": "Analysiere, welche Auswirkungen die Synchronisierung zwischen den Mitgliedern dieser Gruppe hat.",
+      "missing_member": "Sind in dieser Synchronisierungsgruppe Lautsprecher offline, freigegeben oder falsch ausgerichtet?",
+      "source_setup": "Erkläre den aktuellen Status des Audioquellenmodus und was als Nächstes gekoppelt oder ausgewählt werden muss.",
+      "source_no_audio": "Ermittle, warum Music Assistant die Audiodaten der Quelle nicht wiedergibt.",
+      "when_to_change": "Erkläre, was diese Einstellung steuert und wann sie vom Standardwert geändert werden sollte.",
+      "side_effects": "Erfordert das Ändern dieser Einstellung einen Neustart und mit welchen Nebenwirkungen muss ich rechnen?",
+      "remediation_steps": "Biete präzise und sichere Schritt-für-Schritt-Maßnahmen zur Lösung der aktiven Probleme."
+    }
   }
 }

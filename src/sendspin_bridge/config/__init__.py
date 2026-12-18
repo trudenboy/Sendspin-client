@@ -32,7 +32,7 @@ from sendspin_bridge.config.migration import (
     normalize_update_channel,
     resolve_device_room_context,
 )
-from sendspin_bridge.config.model import default_config_dict
+from sendspin_bridge.config.model import default_config_dict, new_install_settings
 from sendspin_bridge.config.network import (  # noqa: F401
     DEFAULT_LISTEN_PORT_BASE,
     DEFAULT_WEB_HOST,
@@ -245,7 +245,7 @@ def update_config(mutator) -> None:
     """
     with config_lock:
         raw = CONFIG_FILE.read_bytes() if CONFIG_FILE.exists() else None
-        existing: dict = {}
+        existing: dict = new_install_settings() if raw is None else {}
         if raw is not None:
             existing = json.loads(raw)
             if not isinstance(existing, dict):
@@ -785,6 +785,7 @@ def load_config() -> dict:
                 except (OSError, json.JSONDecodeError) as exc:
                     logger.warning("Could not persist config migration: %s", exc)
     else:
+        result.update(new_install_settings())
         _log_config_load("Config file not found at %s, using defaults", CONFIG_FILE)
 
     if is_ha_addon_runtime() and not has_explicit_ha_area_name_assist:
