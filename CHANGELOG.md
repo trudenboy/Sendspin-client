@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.6.0-rc.1] - 2026-12-18
+
+### Changed
+
+- Opened the 3.6.0 release candidate channel based on stable 3.5.0.
+
 ## [3.5.0] - 2026-12-18
 
 ### Added
