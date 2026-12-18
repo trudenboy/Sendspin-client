@@ -38,6 +38,32 @@ class UPDATECHANNEL(StrEnum):
     beta = "beta"
 
 
+class MCPPROFILE(StrEnum):
+    """Capability profile bound to a bearer token for MCP requests."""
+
+    disabled = "disabled"
+    read_only = "read_only"
+    control = "control"
+    troubleshoot = "troubleshoot"
+
+
+class MCPHAPROFILE(StrEnum):
+    """Capability profile granted to Home Assistant Supervisor discovery for /mcp."""
+
+    read_only = "read_only"
+    control = "control"
+    troubleshoot = "troubleshoot"
+
+
+class AIPROVIDER(StrEnum):
+    """AI backend selection for the contextual assistant."""
+
+    auto = "auto"
+    ha = "ha"
+    openai_compatible = "openai_compatible"
+    prompt_only = "prompt_only"
+
+
 class Mode(StrEnum):
     """Transport selector — pick exactly one.
 
@@ -118,6 +144,7 @@ class AUTHTOKEN(BaseModel):
     token_hash: str | None = None
     created: str | None = None
     last_used: str | None = None
+    mcp_profile: str | None = None
 
 
 class BluetoothAdapter(BaseModel):
@@ -354,6 +381,24 @@ class BridgeConfig(BaseModel):
         default_factory=list, validate_default=True, json_schema_extra={"x-reconfig-scope": "ignored"}
     )
     """Long-lived API bearer tokens used by the HA custom_component. Plaintext tokens are returned only at issuance — the persisted form stores PBKDF2-SHA256 hashes."""
+    MCP_ENABLED: bool | None = Field(False, json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Experimental (off by default): expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents."""
+    MCP_HA_DISCOVERY_PROFILE: MCPHAPROFILE | None = Field(
+        MCPHAPROFILE.control, json_schema_extra={"x-reconfig-scope": "ignored"}
+    )
+    """Capability profile granted to Home Assistant when MCP is announced via Supervisor discovery."""
+    AI_ENABLED: bool | None = Field(False, json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Enable experimental built-in AI assistant and Home Assistant AI troubleshooting (off by default)."""
+    AI_PROVIDER: AIPROVIDER | None = Field(AIPROVIDER.auto, json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Provider mode for the contextual AI assistant (auto prefers configured external endpoint, then Home Assistant AI, then prompt export)."""
+    AI_BASE_URL: str | None = Field("", json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Base URL of an OpenAI-compatible HTTP chat completions API (for example http://localhost:11434/v1)."""
+    AI_API_KEY: str | None = Field("", json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Optional Bearer API key for the external OpenAI-compatible endpoint (stored privately and redacted on read)."""
+    AI_MODEL: str | None = Field("", json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Model identifier requested from the OpenAI-compatible API."""
+    AI_REDACT_NETWORK: bool | None = Field(True, json_schema_extra={"x-reconfig-scope": "ignored"})
+    """Mask MAC addresses, IPs, and URLs before sending entity context to an AI provider."""
 
 
 class ConfigFile(BridgeConfig):

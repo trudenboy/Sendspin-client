@@ -48,6 +48,15 @@ _TOKEN_BYTES = 32  # 256 bits of secret
 # Only rewrite ``last_used`` when the recorded value is older than this, so
 # a polling HA integration doesn't rewrite config.json on every request.
 _LAST_USED_THROTTLE_S = 600
+VALID_MCP_PROFILES: frozenset[str] = frozenset({"disabled", "read_only", "control", "troubleshoot"})
+
+
+def normalize_mcp_profile(profile: object, *, default: str = "disabled") -> str:
+    """Return a valid MCP profile string, failing closed to *default* when unset or unknown."""
+    raw = str(profile or "").strip().lower()
+    if raw in VALID_MCP_PROFILES:
+        return raw
+    return default
 
 
 # ---------------------------------------------------------------------------
@@ -105,6 +114,7 @@ class TokenRecord:
     created: str
     last_used: str | None = None
     token_hash: str = ""
+    mcp_profile: str = "disabled"
 
     def to_public_dict(self) -> dict[str, Any]:
         """Public representation — ``token_hash`` and plaintext NEVER leak."""
@@ -113,7 +123,19 @@ class TokenRecord:
             "label": self.label,
             "created": self.created,
             "last_used": self.last_used,
+            "mcp_profile": self.mcp_profile,
         }
+
+
+def _record_from_dict(tok: dict[str, Any]) -> TokenRecord:
+    return TokenRecord(
+        id=str(tok.get("id") or ""),
+        label=str(tok.get("label") or ""),
+        created=str(tok.get("created") or ""),
+        last_used=tok.get("last_used"),
+        token_hash="",  # never expose
+        mcp_profile=normalize_mcp_profile(tok.get("mcp_profile")),
+    )
 
 
 def _is_current_format(tok: Any) -> bool:
@@ -151,12 +173,15 @@ def _now_iso() -> str:
 # ---------------------------------------------------------------------------
 
 
-def issue_token(label: str) -> tuple[str, TokenRecord]:
+def issue_token(label: str, *, mcp_profile: str = "disabled") -> tuple[str, TokenRecord]:
     """Mint a new token and persist its hash.
 
     Returns ``(plain_token, record)``.  The plaintext is the caller's only
     chance to see this token — the bridge keeps only the hash.
     """
+    normalized_profile = str(mcp_profile or "").strip().lower()
+    if normalized_profile not in VALID_MCP_PROFILES:
+        raise ValueError(f"Unsupported MCP profile: {mcp_profile!r}")
     label = (label or "unnamed").strip()[:64]
     plain, token_id = mint_token()
     record = TokenRecord(
@@ -165,6 +190,7 @@ def issue_token(label: str) -> tuple[str, TokenRecord]:
         created=_now_iso(),
         last_used=None,
         token_hash=hash_token(plain),
+        mcp_profile=normalized_profile,
     )
     # Prune any invalidated legacy (v1) records on this write.
     tokens = [t for t in _load_tokens() if _is_current_format(t)]
@@ -175,6 +201,7 @@ def issue_token(label: str) -> tuple[str, TokenRecord]:
             "created": record.created,
             "last_used": record.last_used,
             "token_hash": record.token_hash,
+            "mcp_profile": record.mcp_profile,
         }
     )
     _save_tokens(tokens)
@@ -187,16 +214,70 @@ def list_tokens() -> list[TokenRecord]:
     for tok in _load_tokens():
         if not _is_current_format(tok):
             continue  # legacy/invalidated tokens are not shown
-        out.append(
-            TokenRecord(
-                id=str(tok.get("id") or ""),
-                label=str(tok.get("label") or ""),
-                created=str(tok.get("created") or ""),
-                last_used=tok.get("last_used"),
-                token_hash="",  # never expose
-            )
-        )
+        out.append(_record_from_dict(tok))
     return out
+
+
+def update_token_mcp_profile(token_id: str, mcp_profile: str) -> TokenRecord | None:
+    """Update ``mcp_profile`` on an existing v2 token, returning the updated record or None."""
+    normalized_profile = str(mcp_profile or "").strip().lower()
+    if normalized_profile not in VALID_MCP_PROFILES:
+        raise ValueError(f"Unsupported MCP profile: {mcp_profile!r}")
+    target = (token_id or "").strip()
+    if not target:
+        return None
+    tokens = _load_tokens()
+    for idx, tok in enumerate(tokens):
+        if _is_current_format(tok) and str(tok.get("id") or "") == target:
+            updated = dict(tok)
+            updated["mcp_profile"] = normalized_profile
+            tokens[idx] = updated
+            _save_tokens(tokens)
+            return _record_from_dict(updated)
+    return None
+
+
+def revoke_tokens_by_label(label: str) -> int:
+    """Delete all tokens matching *label* exactly. Returns the number of removed tokens."""
+    target = (label or "").strip()
+    if not target:
+        return 0
+    tokens = _load_tokens()
+    kept = [t for t in tokens if not (isinstance(t, dict) and str(t.get("label") or "") == target)]
+    removed = len(tokens) - len(kept)
+    if removed > 0:
+        _save_tokens(kept)
+    return removed
+
+
+def rotate_labeled_token(label: str, *, mcp_profile: str) -> tuple[str, TokenRecord]:
+    """Atomically replace any existing tokens with *label* and issue a fresh token."""
+    normalized_profile = str(mcp_profile or "").strip().lower()
+    if normalized_profile not in VALID_MCP_PROFILES:
+        raise ValueError(f"Unsupported MCP profile: {mcp_profile!r}")
+    clean_label = (label or "unnamed").strip()[:64]
+    plain, token_id = mint_token()
+    record = TokenRecord(
+        id=token_id,
+        label=clean_label,
+        created=_now_iso(),
+        last_used=None,
+        token_hash=hash_token(plain),
+        mcp_profile=normalized_profile,
+    )
+    tokens = [t for t in _load_tokens() if _is_current_format(t) and str(t.get("label") or "") != clean_label]
+    tokens.append(
+        {
+            "id": record.id,
+            "label": record.label,
+            "created": record.created,
+            "last_used": record.last_used,
+            "token_hash": record.token_hash,
+            "mcp_profile": record.mcp_profile,
+        }
+    )
+    _save_tokens(tokens)
+    return plain, record
 
 
 def revoke_token(token_id: str) -> bool:
@@ -236,13 +317,7 @@ def find_matching_token(plain: str) -> TokenRecord | None:
             continue
         if verify_token(candidate, str(tok.get("token_hash") or "")):
             matched_index = idx
-            matched_record = TokenRecord(
-                id=str(tok.get("id") or ""),
-                label=str(tok.get("label") or ""),
-                created=str(tok.get("created") or ""),
-                last_used=tok.get("last_used"),
-                token_hash="",
-            )
+            matched_record = _record_from_dict(tok)
         break
 
     if matched_record is None or matched_index is None:
@@ -288,12 +363,17 @@ def extract_bearer(headers) -> str | None:
 
 
 __all__ = [
+    "VALID_MCP_PROFILES",
     "TokenRecord",
     "extract_bearer",
     "find_matching_token",
     "hash_token",
     "issue_token",
     "list_tokens",
+    "normalize_mcp_profile",
     "revoke_token",
+    "revoke_tokens_by_label",
+    "rotate_labeled_token",
+    "update_token_mcp_profile",
     "verify_token",
 ]

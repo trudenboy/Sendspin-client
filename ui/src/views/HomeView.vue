@@ -136,9 +136,9 @@ function readViewMode(): ViewMode {
 const viewMode = ref<ViewMode>(readViewMode())
 function readDensity(): CardDensity {
   try {
-    return localStorage.getItem(DENSITY_KEY) === 'compact' ? 'compact' : 'comfortable'
+    return localStorage.getItem(DENSITY_KEY) === 'comfortable' ? 'comfortable' : 'compact'
   } catch {
-    return 'comfortable'
+    return 'compact'
   }
 }
 const cardDensity = ref<CardDensity>(readDensity())

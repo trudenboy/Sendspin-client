@@ -12,6 +12,8 @@ from sendspin_bridge.api.auth import auth_settings, client_id, require_principal
 from sendspin_bridge.api.errors import PROBLEM_RESPONSES
 from sendspin_bridge.application import calibration as cal
 from sendspin_bridge.application import diagnostics as diag
+from sendspin_bridge.application import mcp as mcp_uc
+from sendspin_bridge.application import troubleshoot as ts
 from sendspin_bridge.application.jobs import Job
 
 router = APIRouter(dependencies=[Depends(require_principal)], responses=PROBLEM_RESPONSES)
@@ -94,6 +96,16 @@ def version() -> dict[str, Any]:
 
 
 @router.get(
+    "/diagnostics/mcp",
+    response_model=dict[str, Any],
+    tags=["diagnostics"],
+    summary="Built-in MCP server status and HA discovery",
+)
+def mcp_status() -> dict[str, Any]:
+    return mcp_uc.mcp_status()
+
+
+@router.get(
     "/diagnostics/bug-report", response_model=dict[str, Any], tags=["diagnostics"], summary="A prefilled bug report"
 )
 def bug_report(request: Request) -> dict[str, Any]:
@@ -141,6 +153,99 @@ def submit_bug_report(body: BugReportIn, request: Request) -> BugReportOut:
             email=body.email,
             diagnostics_text=body.diagnostics_text,
             client_ip=client_id(request),
+        )
+    )
+
+
+# -- troubleshoot -------------------------------------------------------------
+
+
+class TroubleshootPromptIn(BaseModel):
+    description: str = Field(min_length=1, max_length=1000)
+    device_id: str | None = None
+
+
+class TroubleshootPromptOut(BaseModel):
+    prompt: str
+    char_count: int
+    redacted_count: int
+
+
+class TroubleshootChangeIn(BaseModel):
+    scope: Literal["bridge", "device"]
+    key: str = Field(min_length=1, max_length=64)
+    value: bool | int | str
+
+
+class TroubleshootApplyIn(BaseModel):
+    device_id: str | None = None
+    changes: list[TroubleshootChangeIn] = Field(min_length=1, max_length=10)
+
+
+class TroubleshootApplyOut(BaseModel):
+    applied: list[dict[str, Any]]
+    restart_needed: bool
+
+
+@router.get(
+    "/diagnostics/troubleshoot",
+    response_model=dict[str, Any],
+    tags=["diagnostics"],
+    summary="Symptom-based troubleshooter context",
+)
+def troubleshoot_context(request: Request, device_id: str | None = None) -> dict[str, Any]:
+    return ts.get_troubleshoot_context(device_id=device_id, auth_enabled=auth_settings(request).enabled)
+
+
+@router.post(
+    "/diagnostics/troubleshoot/prompt",
+    response_model=TroubleshootPromptOut,
+    tags=["diagnostics"],
+    summary="Build a sanitized prompt for external LLM troubleshooting",
+)
+def troubleshoot_prompt(body: TroubleshootPromptIn, request: Request) -> TroubleshootPromptOut:
+    return TroubleshootPromptOut(
+        **ts.build_troubleshoot_prompt(
+            description=body.description,
+            device_id=body.device_id,
+            auth_enabled=auth_settings(request).enabled,
+        )
+    )
+
+
+class AiTroubleshootIn(BaseModel):
+    description: str = Field(min_length=3, max_length=1000)
+    device_id: str | None = None
+    entity_id: str | None = None
+
+
+@router.post(
+    "/diagnostics/troubleshoot/ai",
+    status_code=202,
+    response_model=Job,
+    tags=["diagnostics"],
+    summary="Run Home Assistant AI Task troubleshooting asynchronously",
+)
+def troubleshoot_ai(body: AiTroubleshootIn, request: Request) -> Job:
+    return ts.start_ai_troubleshoot(
+        description=body.description,
+        device_id=body.device_id,
+        entity_id=body.entity_id,
+        auth_enabled=auth_settings(request).enabled,
+    )
+
+
+@router.post(
+    "/diagnostics/troubleshoot/apply",
+    response_model=TroubleshootApplyOut,
+    tags=["diagnostics"],
+    summary="Apply validated troubleshooter setting changes",
+)
+def troubleshoot_apply(body: TroubleshootApplyIn) -> TroubleshootApplyOut:
+    return TroubleshootApplyOut(
+        **ts.apply_troubleshoot_changes(
+            changes=[c.model_dump() for c in body.changes],
+            device_id=body.device_id,
         )
     )
 

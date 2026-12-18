@@ -24,6 +24,7 @@ from sendspin_bridge.application import auth as auth_uc
 router = APIRouter(prefix="/auth", tags=["auth"], responses=PROBLEM_RESPONSES)
 
 AuthMethodName = Literal["ha", "ha_via_ma", "ma", "password"]
+McpProfileName = Literal["disabled", "read_only", "control", "troubleshoot"]
 
 
 class SessionState(BaseModel):
@@ -59,6 +60,7 @@ class TokenRecord(BaseModel):
     label: str
     created: str | None = None
     last_used: str | None = None
+    mcp_profile: McpProfileName = "disabled"
 
 
 class TokenList(BaseModel):
@@ -67,6 +69,11 @@ class TokenList(BaseModel):
 
 class NewToken(BaseModel):
     label: str = Field(default="ha-custom-component", max_length=64)
+    mcp_profile: McpProfileName = "disabled"
+
+
+class TokenProfilePatch(BaseModel):
+    mcp_profile: McpProfileName
 
 
 class IssuedToken(BaseModel):
@@ -218,8 +225,22 @@ def issue_token(body: NewToken, _principal: Principal = Depends(_require_ui_prin
     label = body.label.strip()
     if not label:
         raise ApiError(400, "label_required", "label required")
-    plain, record = _issue(label)
+    plain, record = _issue(label, mcp_profile=body.mcp_profile)
     return IssuedToken(token=plain, record=TokenRecord(**record.to_public_dict()))
+
+
+@router.patch("/tokens/{token_id}", response_model=TokenRecord, summary="Update token MCP profile")
+def update_token_profile(
+    token_id: str,
+    body: TokenProfilePatch,
+    _principal: Principal = Depends(_require_ui_principal),
+) -> TokenRecord:
+    from sendspin_bridge.services.diagnostics.auth_tokens import update_token_mcp_profile as _update
+
+    record = _update(token_id, body.mcp_profile)
+    if record is None:
+        raise ApiError(404, "unknown_token", "Unknown token id")
+    return TokenRecord(**record.to_public_dict())
 
 
 @router.delete("/tokens/{token_id}", status_code=204, summary="Revoke a bearer token")

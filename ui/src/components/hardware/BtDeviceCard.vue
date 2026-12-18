@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { SbBadge, SbButton } from '@/kit'
 import DeviceCardShell from '@/components/devices/card/DeviceCardShell.vue'
 import HardwareCardMenu from './HardwareCardMenu.vue'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import { hardwareCardView } from '@/components/devices/card/viewModels'
 import type { BtDeviceSummary } from '@/api/types'
 
@@ -49,14 +50,17 @@ function action(id: string) {
 <template>
   <DeviceCardShell :view="view" @open-card="emit('open', $event)" @action="action">
     <template #menu>
-      <HardwareCardMenu
-        :device="device"
-        :source-device="sourceDevice"
-        :can-add="canAdd"
-        @add="emit('add', $event)"
-        @forget="emit('forget', $event)"
-        @disconnect="emit('disconnect', $event)"
-      />
+      <div class="flex items-center gap-0.5">
+        <AskAiButton :entity="{ kind: 'bt_device', id: device.mac, label: device.alias || device.name || device.mac }" size="xs" />
+        <HardwareCardMenu
+          :device="device"
+          :source-device="sourceDevice"
+          :can-add="canAdd"
+          @add="emit('add', $event)"
+          @forget="emit('forget', $event)"
+          @disconnect="emit('disconnect', $event)"
+        />
+      </div>
     </template>
 
     <template #badges>

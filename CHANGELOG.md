@@ -7,24 +7,120 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.4.0-rc.5] - 2026-12-18
+## [3.5.0-rc.1] - 2026-12-18
 
 ### Added
 
-- Saved per-path Bluetooth delay profiles by codec, sample rate, and adapter, and added a diagnostic notice when the active Bluetooth transport path or air sensor state diverges from the calibrated delay.
-- Added a saved Bluetooth path delay profiles view with one-click reset inside each speaker's timing details, plus advanced per-speaker overrides for forcing SBC, preferred Sendspin audio format, and bind IP address.
+- Use the Guided Troubleshooter from Diagnostics or a speaker card to check symptoms, review suggested fixes and export a redacted prompt.
+- Fine-tune a speaker by ear in 1 ms steps within a ±250 ms window. From the group card, adjust several speakers, mute individual players or revert all changes.
+- The bridge now prepares the Bluetooth audio path automatically for Music Assistant calibration and shows when it is ready for measurement.
+- The experimental AI Assistant and built-in MCP server are both off by default. Enable either in Settings to ask contextual questions or connect an agent with a chosen access profile.
+
+### Changed
+
+- Speaker cards now start in compact view. The interface offers 16 languages. Some new labels still appear in English outside the English and Russian interfaces.
+
+### Fixed
+
+- The bridge checks that the Bluetooth link has disconnected before reporting a successful speaker release (#630).
+- Home Assistant Ingress now forwards MCP requests correctly. Wide settings such as trusted proxies have more room for editing.
+
+## [3.5.0-beta.13] - 2026-12-18
+
+### Added
+
+- Added automatic silent A2DP pre-warming when a connected Bluetooth speaker enters Music Assistant calibration or room correction mode so the audio path settles before measurements start.
+- Added a pre-flight and live Bluetooth calibration readiness indicator inside speaker timing details showing active codec, adapter, RSSI, PulseAudio latency, pre-warm progress, and warnings for weak signal, silence, or unstable playback.
+- Added a live zoom delay slider (±250 ms at 1 ms resolution with non-persisting drag preview and save-on-release), quick step nudge buttons, direction hint, and one-click revert to speaker timing.
+- Added a group tune-by-ear drawer on sync group cards to adjust delay and mute/unmute all bridge speakers in a group from one screen, with a one-click revert-all option.
+
+## [3.5.0-beta.12] - 2026-12-18
+
+### Added
+
+- Added formatted Markdown rendering (headings, lists, code blocks, bold/italic, and safe links) to AI Assistant chat responses.
+- Added a direct Settings shortcut inside the AI Assistant drawer when no AI provider is configured.
+
+### Changed
+
+- Redesigned the MCP Connect Wizard to be more compact: streamlined profile selection, moved the connection check next to the endpoint URL, added a dedicated masked token field with Show/Copy controls, and revealed client format snippets on demand.
+- Moved AI Assistant entry buttons from Settings sections/fields directly onto speaker, audio source, Bluetooth adapter, Bluetooth device, and audio hardware cards, and tailored quick prompts to each entity type.
 
 ### Fixed
 
 - Verified actual Bluetooth link disconnection when releasing a speaker from its adapter and surfaced operation-scoped release status instead of masking failures with a generic error ([#630](https://github.com/trudenboy/sendspin-bt-bridge/issues/630)).
-- Stabilized the source audio line-sense protocol integration test.
+- Fixed MCP endpoint requests returning HTTP 405 Method Not Allowed when accessed through Home Assistant Ingress.
+- Fixed OpenAI-compatible connection testing to check the full returned model list when verifying whether the configured model is available.
 
-## [3.4.0-rc.4] - 2026-12-17
+## [3.5.0-beta.11] - 2026-12-18
+
+### Added
+
+- Added direct OpenAI-compatible provider support for the contextual AI Assistant with live token streaming, automatic read-only local diagnostic tool calls, and a provider connection test action in Settings.
+- Added configuration fields for selecting the AI provider backend, base URL, API key (with redaction on read), model name, and optional network address redaction in AI context payloads.
+
+### Fixed
+
+- Fixed UI glossary wording for source audio pause and Music Assistant stream terminology, and stabilized the source audio line-sense protocol integration test.
+
+## [3.5.0-beta.10] - 2026-12-18
+
+### Added
+
+- Added an embedded contextual AI Assistant drawer accessible from the header, speaker drawers, Bluetooth and audio hardware drawers, sync groups, diagnostics, and settings sections or complex fields, with live entity context preview, multi-turn Home Assistant conversation support, quick status/capability/issue prompts, and one-click redacted prompt copy when no AI agent is configured.
+- Added three read-only built-in MCP tools for inspecting Bluetooth/audio hardware entities, Music Assistant sync groups, and redacted bridge setting metadata (bringing profile sizes to 10, 16, and 17 tools).
+
+## [3.5.0-beta.9] - 2026-12-17
+
+### Added
+
+- Enriched the Guided Troubleshooter AI prompt with live Bluetooth adapter states, audio sinks, anonymized multi-speaker overview, per-speaker issue attribution, deduplicated recent warning/error logs, and read-only MCP tool guidance for Home Assistant conversation agents.
+- Exposed live Bluetooth adapter states and audio hardware summaries in the built-in MCP server status and diagnostics tools.
+- Added active MCP token management (profile switching and revocation) directly inside the MCP settings section so it remains accessible inside Home Assistant Ingress.
+
+### Changed
+
+- Moved all MCP settings, connection controls, and active MCP token management into a dedicated "MCP & AI agents" settings section instead of Home Assistant and Security settings.
+- Simplified the MCP connection wizard to use universal, standards-based Streamable HTTP output formats (Universal prompt, standard `mcpServers` JSON, and raw Streamable HTTP parameters) without vendor-specific client presets.
+
+## [3.5.0-beta.8] - 2026-12-17
+
+### Added
+
+- Added support for Home Assistant LLM conversation agents (`conversation.*`, excluding the built-in non-LLM `conversation.home_assistant`) in the Guided Troubleshooter alongside `ai_task.generate_data` entities, enabling providers such as LiteLLM and llama.cpp (DeepSeek) out of the box.
+
+## [3.5.0-beta.7] - 2026-12-17
+
+### Added
+
+- Added a one-click MCP Connect Wizard under Home Assistant settings with ready-to-copy presets for any AI agent (self-connecting prompt), Claude Code CLI, Claude Desktop / Cursor, VS Code, and Home Assistant, inline token generation, direct LAN URL display, and a live connection test.
+- Added per-token MCP capability profile selectors (`disabled`, `read_only`, `control`, `troubleshoot`) in the API tokens list and creation form so token permissions can be configured or updated live without restarting.
+
+### Fixed
+
+- Surfaced provider error messages returned by Home Assistant AI Task (such as billing or quota errors) directly in the Guided Troubleshooter instead of showing only a generic HTTP status code.
+
+## [3.5.0-beta.6] - 2026-12-17
+
+### Fixed
+
+- Recognized Home Assistant AI Task entities (`ai_task.*`) whose state is `unknown` before their first run or after a Home Assistant restart, so configured providers like OpenAI AI Task appear in the Guided Troubleshooter immediately.
+
+## [3.5.0-beta.5] - 2026-12-17
+
+### Added
+
+- Added a two-stage Guided Troubleshooter in the Diagnostics view and per-speaker detail drawer with symptom-based checks, safe one-click setting suggestions, redacted prompt export for external AI assistants, and optional Home Assistant AI Task (`ai_task.generate_data`) analysis attached to diagnostics and bug reports.
+- Added a built-in Streamable HTTP Model Context Protocol (MCP) server at `/mcp` (disabled by default, toggleable live under Home Assistant settings) with per-token capability profiles (`disabled`, `read_only`, `control`, `troubleshoot`), curated bridge and speaker tools, diagnostic resources and prompts, cross-site origin protection, and audit logging.
+- Added Home Assistant Supervisor discovery (`mcp`) for the add-on so Home Assistant can automatically discover the bridge MCP server using a dedicated rotated bearer token and configurable capability profile.
+
+## [3.5.0-beta.4] - 2026-12-17
 
 ### Added
 
 - Added Portuguese, Hebrew (RTL), Hindi, Sinhala, and Tamil translations for the web interface, Home Assistant integration, and add-on options.
 - Added advanced Web UI settings for diagnostics and deployment overrides previously configurable only through environment variables (audio sink retry count, strict SSRF protection, Home Assistant Core URL override, PipeWire capture node override, playout debug logs, air-sensor debug logs, and dynamic sink rate control).
+- Added a saved Bluetooth path delay profiles view with one-click reset inside each speaker's timing details, plus advanced per-speaker overrides for forcing SBC, preferred Sendspin audio format, and bind IP address.
 
 ### Changed
 
@@ -41,17 +137,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Aligned the per-speaker headset profile (call mode) switch default in the Web UI with the backend behavior so the switch accurately shows enabled when unset.
 - Resolved Home Assistant Core's configured port and TLS scheme from Supervisor so Web UI login and Music Assistant authentication keep working when Home Assistant uses a custom port or HTTPS ([#624](https://github.com/trudenboy/sendspin-bt-bridge/issues/624)).
 
-## [3.4.0-rc.3] - 2026-12-17
+## [3.5.0-beta.3] - 2026-12-17
 
 ### Added
 
 - Added Arabic (RTL) translation for the web interface.
+- Saved per-path Bluetooth delay profiles by codec, sample rate, and adapter, and added a diagnostic notice when the active Bluetooth transport path or air sensor state diverges from the calibrated delay.
 
 ### Fixed
 
 - Kept the air-offset bias frozen across lock losses and intermediate adjustments during an active Music Assistant Sendspin calibration session, and synced calibration mode when players are newly added.
 
-## [3.4.0-rc.2] - 2026-12-17
+## [3.5.0-beta.2] - 2026-12-17
 
 ### Fixed
 
@@ -59,6 +156,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Short audio clips and TTS announcements now flush trailing decoder frames and finish draining buffered audio on natural stream end instead of cutting off the final word, while mid-track pause and stop remain immediate ([#616](https://github.com/trudenboy/sendspin-bt-bridge/issues/616)).
 - Cached the Home Assistant Supervisor ingress port after startup so Web UI requests no longer repeatedly query Supervisor or stall worker threads.
 - Deferred Music Assistant startup and reconnect unmute synchronization until the speaker connects and its Music Assistant player ID is accepted, preventing rejected commands on newly paired speakers in Music Assistant 2.11.
+
+## [3.5.0-beta.1] - 2026-12-17
+
+### Changed
+
+- Opened the 3.5 experimental beta series tracking upcoming Music Assistant beta releases; the 3.4 series now advances on the RC channel for stable Music Assistant 2.11.
 
 ## [3.4.0-rc.1] - 2026-12-17
 
@@ -7298,10 +7401,15 @@ Stable rollup of the rc.1 → rc.5 series. Headline theme: **multi-adapter corre
 - mDNS auto-discovery for Music Assistant server (`SENDSPIN_SERVER=auto`)
 - Config persistence via `/config/config.json`
 
-[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.4.0-rc.4...HEAD
-[3.4.0-rc.4]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.4.0-rc.3...v3.4.0-rc.4
-[3.4.0-rc.3]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.4.0-rc.2...v3.4.0-rc.3
-[3.4.0-rc.2]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.4.0-rc.1...v3.4.0-rc.2
+[Unreleased]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.8...HEAD
+[3.5.0-beta.8]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.7...v3.5.0-beta.8
+[3.5.0-beta.7]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.6...v3.5.0-beta.7
+[3.5.0-beta.6]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.5...v3.5.0-beta.6
+[3.5.0-beta.5]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.4...v3.5.0-beta.5
+[3.5.0-beta.4]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.3...v3.5.0-beta.4
+[3.5.0-beta.3]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.2...v3.5.0-beta.3
+[3.5.0-beta.2]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.5.0-beta.1...v3.5.0-beta.2
+[3.5.0-beta.1]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.4.0-rc.1...v3.5.0-beta.1
 [3.4.0-rc.1]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.7...v3.4.0-rc.1
 [3.3.1-beta.7]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.6...v3.3.1-beta.7
 [3.3.1-beta.6]: https://github.com/trudenboy/sendspin-bt-bridge/compare/v3.3.1-beta.5...v3.3.1-beta.6

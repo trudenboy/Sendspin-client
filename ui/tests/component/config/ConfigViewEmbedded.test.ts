@@ -11,7 +11,30 @@ vi.mock('@/api/config', () => ({
   getConfig: vi.fn(), saveConfig: vi.fn(), validateConfig: vi.fn(), downloadConfig: vi.fn(), uploadConfig: vi.fn(), testSendspin: vi.fn(),
 }))
 vi.mock('@/components/settings/LatencyAssistantSection.vue', () => ({ default: { template: '<div />' } }))
-vi.mock('@/api/auth', () => ({ listTokens: vi.fn().mockResolvedValue({ tokens: [] }), issueToken: vi.fn(), revokeToken: vi.fn(), setPassword: vi.fn() }))
+vi.mock('@/api/auth', () => ({
+  listTokens: vi.fn().mockResolvedValue({ tokens: [] }),
+  issueToken: vi.fn(),
+  updateTokenMcpProfile: vi.fn(),
+  revokeToken: vi.fn(),
+  setPassword: vi.fn(),
+}))
+vi.mock('@/api/diagnostics', () => ({
+  getMcpStatus: vi.fn().mockResolvedValue({
+    enabled: false,
+    endpoint: '/mcp',
+    port: 8080,
+    direct_url: 'http://192.168.1.10:8080/mcp',
+    internal_url: null,
+    is_ha_addon: true,
+    ingress_port_dynamic: false,
+    auth_required: true,
+    ha_discovery_profile: 'control',
+    ha_discovery: { announced: false, uuid: null, url: null, reason: 'disabled', last_error: null },
+    profiles: ['read_only', 'control', 'troubleshoot'],
+    tool_counts: { read_only: 7, control: 13, troubleshoot: 14 },
+    active_tokens_count: 0,
+  }),
+}))
 vi.mock('@/api/haIntegration', () => ({
   getMqttStatus: vi.fn().mockResolvedValue({}), getMosquitto: vi.fn().mockResolvedValue({ available: false }),
   getCustomComponent: vi.fn().mockResolvedValue({ installed: false }), getMdns: vi.fn().mockResolvedValue({}), probeMqtt: vi.fn(), testMqtt: vi.fn(),
@@ -58,5 +81,11 @@ describe('Settings inside Home Assistant', () => {
     const w = await mountView(false)
     expect(section(w, 'security').text()).not.toContain('Signed in through Home Assistant')
     expect(section(w, 'updates').find('select').exists()).toBe(true)
+  })
+
+  it('keeps the MCP section editable inside Home Assistant', async () => {
+    const w = await mountView(true)
+    const mcp = section(w, 'mcp')
+    expect(mcp.find('[role="switch"]').exists()).toBe(true)
   })
 })

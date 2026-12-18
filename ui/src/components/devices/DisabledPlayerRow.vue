@@ -8,6 +8,7 @@ import { speakerName } from '@/utils/speakerName'
 import { Bluetooth, Speaker } from 'lucide-vue-next'
 import DeviceStatusBadge from './DeviceStatusBadge.vue'
 import DisabledPlayerMenu from './DisabledPlayerMenu.vue'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import LinkChip from './chips/LinkChip.vue'
 import type { DisabledPlayer } from '@/stores/devices'
 
@@ -80,6 +81,11 @@ const backendLabel = computed(() => t(props.player.output ? 'device.chips.backen
     <td class="w-48 px-2" :class="compact ? 'py-1' : 'py-2'"><span class="text-xs text-text-secondary">—</span></td>
     <td class="px-2" :class="compact ? 'py-1' : 'py-2'" />
     <td class="hidden px-2 text-xs text-text-secondary md:table-cell" :class="compact ? 'py-1' : 'py-2'"><LinkChip v-if="chip" :chip="chip" /></td>
-    <td class="pl-2 pr-3 text-right" :class="compact ? 'py-1' : 'py-2'"><DisabledPlayerMenu :player="player" @open-detail="emit('openDetail', $event)" /></td>
+    <td class="pl-2 pr-3 text-right" :class="compact ? 'py-1' : 'py-2'">
+      <div class="inline-flex items-center justify-end gap-0.5">
+        <AskAiButton :entity="{ kind: 'player', id: player.id, label: player.name || player.id }" size="xs" />
+        <DisabledPlayerMenu :player="player" @open-detail="emit('openDetail', $event)" />
+      </div>
+    </td>
   </tr>
 </template>

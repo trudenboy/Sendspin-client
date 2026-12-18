@@ -217,14 +217,17 @@ def set_latency(
     *,
     source: str = "manual",
     recommendation_revision: str | None = None,
+    preview: bool = False,
 ) -> dict[str, Any]:
     """Hot-apply and persist one per-device latency setting."""
     max_value = 5000 if field == "static_delay_ms" else 30000
     if not 0 <= value <= max_value:
         raise UseCaseError(400, "out_of_range", f"{field} must be between 0 and {max_value}")
     client = find_client(device_id)
-    if recommendation_revision is not None and recommendation_revision != client.status.get(
-        "latency_suggestion_revision"
+    if (
+        not preview
+        and recommendation_revision is not None
+        and recommendation_revision != client.status.get("latency_suggestion_revision")
     ):
         raise UseCaseError(409, "stale_recommendation", "Latency recommendation changed; refresh and retry")
     from sendspin_bridge.bridge.exceptions import IPCError
@@ -233,7 +236,7 @@ def set_latency(
     codec = client.status.get("bt_codec_name")
     try:
         result = run_on_loop(
-            timing_for(client).change(field, value, source=source, codec=codec),
+            timing_for(client).change(field, value, source=source, codec=codec, preview=preview),
             timeout=2.0,
             description="Latency hot-apply",
         )

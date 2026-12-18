@@ -55,6 +55,8 @@ class AuthSettings:
 class Principal:
     kind: PrincipalKind
     user: str | None = None
+    token_id: str | None = None
+    mcp_profile: str = "disabled"
 
     @property
     def needs_csrf(self) -> bool:
@@ -143,7 +145,12 @@ def resolve_principal(request: HTTPConnection) -> Principal | None:
     if presented:
         record = find_matching_token(presented)
         if record is not None:
-            return Principal("bearer", f"bearer:{record.label}")
+            return Principal(
+                "bearer",
+                f"bearer:{record.label}",
+                token_id=record.id,
+                mcp_profile=record.mcp_profile,
+            )
     return None
 
 

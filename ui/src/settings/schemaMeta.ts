@@ -34,6 +34,12 @@ export const RESTART_REQUIRED_FIELDS: ReadonlySet<string> = new Set([
 ])
 
 export const BRIDGE_FIELD_META: Readonly<Record<string, FieldSchemaMeta>> = {
+  "AI_API_KEY": {"reconfigScope":"ignored","default":""},
+  "AI_BASE_URL": {"reconfigScope":"ignored","default":""},
+  "AI_ENABLED": {"reconfigScope":"ignored","default":false},
+  "AI_MODEL": {"reconfigScope":"ignored","default":""},
+  "AI_PROVIDER": {"reconfigScope":"ignored","options":["auto","ha","openai_compatible","prompt_only"],"default":"auto"},
+  "AI_REDACT_NETWORK": {"reconfigScope":"ignored","default":true},
   "AUTH_ENABLED": {"reconfigScope":"restart_required","default":false},
   "AUTH_PASSWORD_HASH": {"reconfigScope":"restart_required","default":""},
   "AUTH_TOKENS": {"reconfigScope":"ignored"},
@@ -88,6 +94,8 @@ export const BRIDGE_FIELD_META: Readonly<Record<string, FieldSchemaMeta>> = {
   "MA_TOKEN_INSTANCE_HOSTNAME": {"reconfigScope":"ignored","default":""},
   "MA_TOKEN_LABEL": {"reconfigScope":"ignored","default":""},
   "MA_USERNAME": {"reconfigScope":"ignored","default":""},
+  "MCP_ENABLED": {"reconfigScope":"ignored","default":false},
+  "MCP_HA_DISCOVERY_PROFILE": {"reconfigScope":"ignored","options":["read_only","control","troubleshoot"],"default":"control"},
   "PLAYOUT_DIAG": {"reconfigScope":"global_restart","default":false},
   "PLAYOUT_RATE": {"reconfigScope":"global_restart","default":false},
   "PLAYOUT_SYNC": {"reconfigScope":"global_restart","options":["off","measure","loop"],"default":"off"},

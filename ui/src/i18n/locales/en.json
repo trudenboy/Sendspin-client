@@ -386,7 +386,15 @@
       "empty": "No Sync Groups",
       "emptyDesc": "No Music Assistant sync groups found. Discover groups to get started.",
       "discover": "Discover Groups",
-      "create": "Create a group in Music Assistant"
+      "create": "Create a group in Music Assistant",
+      "tuneByEar": "Tune by ear",
+      "tuneDrawer": {
+        "title": "Tune group sync by ear",
+        "legend": "Play rhythmic music in this group and adjust each Bluetooth speaker until beats align. Sounds later → +, earlier → −.",
+        "mute": "Mute",
+        "unmute": "Unmute",
+        "revertAll": "Revert all changes"
+      }
     },
     "nowPlaying": {
       "artwork": "Album artwork",
@@ -603,7 +611,8 @@
       "refusedCount": "{n} attempts"
     },
     "troubleshoot": {
-      "label": "Troubleshoot"
+      "label": "Troubleshoot",
+      "guided": "Guided troubleshoot…"
     },
     "overview": {
       "audioPath": "Audio path",
@@ -645,7 +654,10 @@
     "close": "Close",
     "search": "Search",
     "noResults": "No results",
-    "no": "No"
+    "no": "No",
+    "back": "Back",
+    "on": "On",
+    "off": "Off"
   },
   "update": {
     "title": "Software Update",
@@ -1001,7 +1013,103 @@
     "submitted": "Bug report submitted successfully",
     "submitFailed": "Failed to submit bug report",
     "copied": "Report copied to clipboard",
-    "copyFailed": "Failed to copy to clipboard"
+    "copyFailed": "Failed to copy to clipboard",
+    "likelyCausesTitle": "Try this first",
+    "tryThisFirst": "Go to fix",
+    "aiAttached": "Troubleshooting details and AI analysis will be attached to this report."
+  },
+  "troubleshoot": {
+    "openButton": "Troubleshoot",
+    "title": "Guided Troubleshooter",
+    "targetLabel": "What are we checking?",
+    "targetBridge": "Whole bridge",
+    "loadFailed": "Failed to load troubleshooter context",
+    "pickSymptom": "What do you notice?",
+    "fixAvailable": "Suggested fix",
+    "suggestedSettings": "Suggested settings",
+    "restartBadge": "Requires restart",
+    "applySelected": "Apply selected settings",
+    "appliedSuccess": "Settings applied",
+    "stillNotWorking": "Still not working? Report a bug",
+    "describeCard": {
+      "title": "Describe in your own words",
+      "desc": "Generate a privacy-safe prompt for ChatGPT, Claude, or a local LLM."
+    },
+    "privacyNote": "Speaker names, MAC addresses, IPs, URLs, and tokens are automatically stripped before building the prompt.",
+    "describeLabel": "What is happening?",
+    "describePlaceholder": "Example: Audio drops out every 10 seconds on my speaker after resuming playback...",
+    "copyPrompt": "Copy sanitized prompt",
+    "promptCopied": "Sanitized prompt copied to clipboard",
+    "promptCopiedMeta": "Copied {chars} characters ({redacted} personal/sensitive item(s) redacted).",
+    "ai": {
+      "cardTitle": "Troubleshoot with Home Assistant AI",
+      "cardDesc": "Describe the issue in your own words and ask your configured Home Assistant AI Task.",
+      "entityLabel": "AI Task entity",
+      "privacyNote": "Your description, sanitized fixed-value settings, and up to 5 redacted errors will be sent to Home Assistant ({entity}). Names, MACs, IPs, URLs, and tokens are stripped.",
+      "unavailableHint": "Configure an AI Task integration in Home Assistant (2025.8+) to enable direct AI diagnosis here.",
+      "disabledHint": "Built-in AI diagnosis is experimental and off by default. Enable it in Settings → MCP & AI agents, or copy the sanitized prompt below.",
+      "copyInstead": "Copy prompt instead",
+      "askButton": "Ask Home Assistant AI",
+      "thinking": "Asking {entity}…",
+      "errorNextStep": "You can retry, copy the sanitized prompt for another LLM, or file a bug report below.",
+      "skippedNote": "{count} suggested change(s) were omitted because they are unsupported or already active.",
+      "helped": "That helped"
+    },
+    "symptoms": {
+      "dropouts": {
+        "title": "Audio stutters or drops out",
+        "desc": "Crackling, brief pauses, or playback stopping mid-track.",
+        "tip": "Your codec and buffer settings already use conservative values. Try moving the speaker closer or reducing 2.4 GHz Wi-Fi congestion."
+      },
+      "out_of_sync": {
+        "title": "Out of sync with other speakers or TV",
+        "desc": "Audio arrives too early or too late compared to other players.",
+        "tip": "Adjust Static Output Delay on the speaker's Timing tab, or calibrate in Music Assistant Sendspin Sync."
+      },
+      "silent": {
+        "title": "Connected, but no sound",
+        "desc": "The speaker shows connected but produces silence.",
+        "tip": "Check that playback is active in Music Assistant and that the speaker itself is not paused or switched to another input."
+      },
+      "disconnects": {
+        "title": "Keeps disconnecting or won't connect",
+        "desc": "Frequent Bluetooth dropouts or reconnect loops.",
+        "tip": "Ensure the speaker is not actively connected to a phone or tablet, and check Bluetooth interference nearby."
+      },
+      "not_found": {
+        "title": "Speaker not appearing in bridge or MA",
+        "desc": "Missing during scan or invisible in Music Assistant.",
+        "tip": "Put the speaker into pairing mode, verify Bluetooth adapter availability, and check Music Assistant connection status."
+      },
+      "volume": {
+        "title": "Volume jumps or doesn't respond",
+        "desc": "Volume slider resets or has no effect.",
+        "tip": "Compare PulseAudio sink volume vs Sendspin software volume in the speaker's Settings tab."
+      }
+    },
+    "findings": {
+      "weak_rssi": "Weak Bluetooth signal detected ({rssi_dbm} dBm). Moving the speaker or adapter closer can stop dropouts.",
+      "delay_profile_mismatch": "Saved delay profile differs from the current codec or adapter path. Re-check Timing or re-calibrate.",
+      "sendspin_sync_available": "Music Assistant is connected — you can run Sendspin Sync calibration directly inside Music Assistant.",
+      "speaker_muted": "This speaker or its PulseAudio sink is currently muted.",
+      "zero_volume": "Speaker volume is currently at 0%.",
+      "a2dp_unavailable": "Bluetooth connected without the A2DP music profile (HFP/call profile active or refused).",
+      "missing_sink": "Bluetooth link is active, but no PulseAudio/PipeWire audio sink appeared. Reconnect the speaker or restart PipeWire/PulseAudio.",
+      "never_paired": "This speaker has never completed Bluetooth pairing.",
+      "no_bluetooth_adapter": "No Bluetooth adapter is currently detected by the bridge.",
+      "ma_not_connected": "Music Assistant integration is configured but currently disconnected."
+    },
+    "actions": {
+      "open_device_timing": "Open Timing tab",
+      "open_latency_settings": "Open Audio settings",
+      "unmute_sink": "Unmute speaker",
+      "reconnect_device": "Reconnect speaker",
+      "enable_device": "Enable speaker",
+      "pair_device": "Start pairing",
+      "open_bluetooth_adapters": "Check Bluetooth adapters",
+      "open_ma_settings": "Open Music Assistant settings",
+      "rerun_safe_check": "Run Bluetooth check"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -1048,6 +1156,10 @@
       "homeAssistant": {
         "title": "Home Assistant",
         "description": "Entities in Home Assistant and room names from its areas."
+      },
+      "mcp": {
+        "title": "MCP & AI agents",
+        "description": "Experimental AI assistant, Home Assistant AI troubleshooting, and built-in Model Context Protocol server. Off by default."
       },
       "security": {
         "title": "Security",
@@ -1344,6 +1456,49 @@
         "label": "Home Assistant Core URL override",
         "help": "Explicit URL to Home Assistant Core for authentication (empty resolves automatically via Supervisor or default http://homeassistant:8123). Overridden by HA_CORE_URL."
       },
+      "MCP_ENABLED": {
+        "label": "Built-in MCP server",
+        "help": "Experimental. Expose a Model Context Protocol (MCP) Streamable HTTP endpoint at /mcp for Home Assistant Assist and AI agents. Off by default."
+      },
+      "MCP_HA_DISCOVERY_PROFILE": {
+        "label": "Home Assistant MCP access profile",
+        "help": "Capability level granted automatically to Home Assistant when MCP is discovered through Supervisor.",
+        "options": {
+          "read_only": "Read-only (status, logs, diagnostics)",
+          "control": "Control (+ speaker volume, reconnect, standby)",
+          "troubleshoot": "Troubleshoot (+ whitelisted diagnostic fixes)"
+        }
+      },
+      "AI_ENABLED": {
+        "label": "AI assistant and troubleshooting",
+        "help": "Experimental. Show contextual Ask AI controls across the dashboard and enable AI-assisted troubleshooting. Off by default."
+      },
+      "AI_PROVIDER": {
+        "label": "AI assistant provider",
+        "help": "Which backend powers the built-in AI assistant drawer.",
+        "options": {
+          "auto": "Automatic (OpenAI-compatible endpoint if configured, else Home Assistant AI, else prompt export)",
+          "ha": "Home Assistant AI (conversation / AI Task)",
+          "openai_compatible": "OpenAI-compatible HTTP endpoint",
+          "prompt_only": "Prompt export only (no LLM calls)"
+        }
+      },
+      "AI_BASE_URL": {
+        "label": "OpenAI-compatible endpoint URL",
+        "help": "Base URL ending in /v1 for any standard OpenAI-compatible HTTP API."
+      },
+      "AI_MODEL": {
+        "label": "Model ID",
+        "help": "Model identifier passed in chat completions requests."
+      },
+      "AI_API_KEY": {
+        "label": "API key",
+        "help": "Optional Bearer token sent to the OpenAI-compatible endpoint (leave empty for local unauthenticated endpoints)."
+      },
+      "AI_REDACT_NETWORK": {
+        "label": "Mask MACs, IPs, and URLs in AI context",
+        "help": "Replace hardware addresses, IP addresses, and host URLs with placeholders before sending telemetry to an AI model (API secrets are always stripped)."
+      },
       "SENDSPIN_STRICT_SSRF": {
         "label": "Strict SSRF protection",
         "help": "Block outbound server fetches to loopback and private LAN (RFC1918) addresses, except HA Supervisor proxy paths. Recommended only if exposed to untrusted networks; overridden by SENDSPIN_STRICT_SSRF."
@@ -1363,6 +1518,16 @@
         "run": "Test",
         "ok": "OK",
         "failed": "Failed"
+      },
+      "aiProviderTest": {
+        "label": "AI endpoint connection",
+        "help": "Check that the bridge reaches the OpenAI-compatible endpoint and model configured above.",
+        "run": "Test AI endpoint",
+        "ok": "OK",
+        "failed": "Failed",
+        "okConnected": "Endpoint answered.",
+        "okModels": "Endpoint answered ({count} models listed).",
+        "okModelFound": "Endpoint answered and configured model was found ({count} models listed)."
       },
       "adapters": {
         "label": "Adapters",
@@ -1435,6 +1600,67 @@
         "revokeConfirm": "Revoke this token? Anything using it stops working.",
         "newLabel": "Token name",
         "create": "Create token"
+      },
+      "mcpConnect": {
+        "title": "AI agent connection",
+        "help": "Connect any MCP-compatible client or AI agent to this bridge over Streamable HTTP.",
+        "tokensHeading": "Active MCP tokens",
+        "tokensHelp": "Change the capability profile or revoke tokens used by Home Assistant and external AI agents.",
+        "mcpProfile": "MCP access profile",
+        "profileUpdated": "Token MCP profile updated",
+        "mcpProfiles": {
+          "disabled": "No MCP access",
+          "read_only": "Read only (10 tools)",
+          "control": "Control (16 tools)",
+          "troubleshoot": "Troubleshoot (17 tools)"
+        },
+        "saveFirst": "Save settings to activate the MCP server and generate connection configs for AI agents.",
+        "activeBadge": "Active at /mcp",
+        "haAnnounced": "HA Discovery: announced",
+        "haNotAnnounced": "HA Discovery: pending",
+        "tokensCount": "{count} MCP token | {count} MCP tokens",
+        "connectBtn": "Connect AI agent",
+        "directUrlLabel": "Direct MCP URL",
+        "urlCopied": "MCP URL copied",
+        "haDynamicPortHint": "In Home Assistant add-on mode without a fixed Web UI port, Supervisor assigned port {port} for direct LAN/Docker access (HA Ingress URLs cannot be used directly by external MCP clients).",
+        "haDirectUrlHint": "Use the direct bridge URL from your LAN or Docker network — Home Assistant Ingress panels require browser cookies and cannot authenticate external MCP clients.",
+        "dialog": {
+          "title": "Connect to MCP server",
+          "formatLabel": "Generate config or prompt",
+          "formats": {
+            "prompt": "Universal prompt",
+            "json": "JSON (mcpServers)",
+            "http": "Streamable HTTP"
+          },
+          "profileLabel": "Capability profile",
+          "profileShort": {
+            "read_only": "Read only",
+            "control": "Control",
+            "troubleshoot": "Troubleshoot"
+          },
+          "profileDesc": {
+            "read_only": "Status, telemetry, logs, recovery timeline, and safe checks.",
+            "control": "Read-only tools plus volume, mute, standby, reconnect, and enable controls.",
+            "troubleshoot": "Full control plus validated troubleshooting setting changes."
+          },
+          "urlLabel": "MCP endpoint URL",
+          "tokenNameLabel": "Token name",
+          "tokenValueLabel": "Bearer token",
+          "tokenPlaceholder": "Click Create token or paste an existing token",
+          "showToken": "Show token",
+          "hideToken": "Hide token",
+          "tokenCopied": "Bearer token copied",
+          "createToken": "Create token",
+          "regenerateToken": "New token",
+          "tokenReady": "Token created — use the field below or open a format snippet",
+          "copyBtn": "Copy",
+          "copiedBtn": "Copied",
+          "copied": "MCP connection snippet copied",
+          "copyFallback": "Clipboard is unavailable here; select and copy the text manually.",
+          "testBtn": "Test connection",
+          "testSuccess": "Connected cleanly — {count} tools available.",
+          "testFailed": "Connection test failed: {detail}"
+        }
       },
       "updates": {
         "label": "Version {version}",
@@ -1736,6 +1962,37 @@
       "title": "Saved Bluetooth path profiles",
       "clear": "Clear profiles",
       "cleared": "Saved Bluetooth path profiles cleared"
+    },
+    "liveTuner": {
+      "title": "Live tune by ear (±250 ms zoom)",
+      "sliderLabel": "Fine latency compensation slider",
+      "revert": "Revert ({ms} ms)",
+      "directionHint": "Speaker sounds later than group → drag/press +; earlier → −.",
+      "playMusicHint": "Start rhythmic music in a Music Assistant group to fine-tune delay by ear."
+    },
+    "readiness": {
+      "label": "Calibration path readiness",
+      "status": {
+        "success": "Ready",
+        "warning": "Check warnings",
+        "error": "Not ready"
+      },
+      "prewarm": {
+        "idle": "Idle",
+        "warming": "Pre-warming A2DP…",
+        "ready": "A2DP warm",
+        "failed": "Pre-warm failed"
+      },
+      "issues": {
+        "disconnected": "Bluetooth speaker is disconnected.",
+        "standby": "Bluetooth speaker is in standby.",
+        "no_sink": "Bluetooth audio sink is not ready yet.",
+        "silent": "Speaker is muted or volume is 0% — raise volume so the test tone is audible.",
+        "warming": "Pre-warming A2DP audio path — wait a couple seconds before running the sweep.",
+        "settling": "Playout engine is still settling.",
+        "weak_signal": "Weak Bluetooth signal ({dbm} dBm) may cause jitter during measurement.",
+        "unstable_stream": "Recent buffer underruns or resyncs detected — consider re-measuring if sync shifts."
+      }
     }
   },
   "system": {
@@ -2716,5 +2973,115 @@
   },
   "a11y": {
     "skipToContent": "Skip to main content"
+  },
+  "assistant": {
+    "title": "AI Assistant",
+    "subtitle": "Contextual inspection of status, capabilities, and issues",
+    "ask": "Ask AI",
+    "agentLabel": "AI agent",
+    "newChat": "New conversation",
+    "detachEntity": "Remove entity from context",
+    "viewContext": "View context",
+    "hideContext": "Hide context",
+    "loadingContext": "Collecting live entity context…",
+    "copyPrompt": "Copy prompt",
+    "copiedBtn": "Copied",
+    "promptCopied": "Contextual prompt copied",
+    "promptOnlyTitle": "No live AI provider configured",
+    "promptOnlyHint": "Configure an OpenAI-compatible endpoint or Home Assistant AI agent under Settings → MCP & AI agents. You can also copy the complete redacted context prompt above and paste it into any external AI.",
+    "configureProvider": "Configure AI provider",
+    "toolCalls": "Checked read-only tools",
+    "quickStart": "Quick questions",
+    "collectingContext": "Collecting live entity telemetry…",
+    "thinking": "Waiting for AI response…",
+    "retry": "Retry",
+    "emptyReply": "The AI agent returned an empty reply.",
+    "inputPlaceholder": "Ask about this entity's status, settings, or issues…",
+    "promptOnlyPlaceholder": "Copy the contextual prompt above for an external AI",
+    "send": "Send",
+    "stop": "Stop",
+    "quickPromptsByKind": {
+      "bridge": {
+        "inspect": "Bridge health & active issues"
+      },
+      "player": {
+        "inspect": "Speaker status & issues"
+      },
+      "bt_controller": {
+        "inspect": "Adapter state & attached speakers"
+      },
+      "bt_device": {
+        "inspect": "Device pairing & link state"
+      },
+      "audio_card": {
+        "inspect": "Card profile & port status"
+      },
+      "audio_sink": {
+        "inspect": "Audio output state & routing"
+      },
+      "audio_source": {
+        "inspect": "Audio input capture & routing"
+      },
+      "sync_group": {
+        "inspect": "Group sync & member health"
+      },
+      "source_mode": {
+        "inspect": "Source mode status & setup"
+      },
+      "issue": {
+        "inspect": "Active issues & remediation"
+      }
+    },
+    "quickPrompts": {
+      "inspect": "Status & active issues",
+      "health_root_cause": "Most likely root causes",
+      "explain_logs": "Recent warnings in logs",
+      "player_connection": "Why isn't it connecting or playing?",
+      "audio_dropouts": "Bluetooth link, codec & buffer",
+      "sync_delay": "Latency compensation & sync",
+      "power_and_bonds": "Adapter power vs speaker state",
+      "adapter_interference": "Load & interference risk",
+      "pairing_and_link": "Pairing, trust & A2DP status",
+      "promote_to_player": "How to add as a bridge speaker",
+      "bt_device_player_link": "Link to configured speaker",
+      "card_profiles": "Active profile & alternatives",
+      "ports_check": "Check ports & jack availability",
+      "sink_silence": "Why might output be silent?",
+      "format_and_latency": "Sample format & latency",
+      "capture_state": "Is capture active right now?",
+      "stream_to_ma": "How audio reaches Music Assistant",
+      "group_sync_drift": "Sync stability across members",
+      "missing_member": "Check offline or missing members",
+      "source_setup": "How to configure audio source",
+      "source_no_audio": "Why source audio isn't reaching MA",
+      "when_to_change": "When should I change this?",
+      "side_effects": "Restart impact & side effects",
+      "remediation_steps": "Step-by-step safe remediation"
+    },
+    "quickPromptText": {
+      "health_root_cause": "What are the most likely root causes of the active bridge issues right now?",
+      "explain_logs": "Summarize recent warnings and errors related to this entity.",
+      "player_connection": "Explain the Bluetooth link state, audio sink readiness, and why this speaker may not be playing.",
+      "audio_dropouts": "Analyze Bluetooth RSSI/link quality, active codec, and buffer settings for dropouts.",
+      "sync_delay": "Explain this speaker's current latency compensation and multi-room synchronization setup.",
+      "power_and_bonds": "Check whether this Bluetooth adapter's power state matches its bonded speakers.",
+      "adapter_interference": "How many devices share this Bluetooth adapter and is there an overload or interference risk?",
+      "pairing_and_link": "Check pairing, bond, trust, and A2DP connection state for this Bluetooth device.",
+      "promote_to_player": "What is needed to configure this Bluetooth device as a Sendspin speaker?",
+      "bt_device_player_link": "Verify how this Bluetooth device maps to its configured speaker and whether all states match.",
+      "card_profiles": "Inspect this audio card's active profile and available alternatives.",
+      "ports_check": "Check this audio card's ports and whether an unplugged port blocks sound.",
+      "sink_silence": "Check mute, paused state, default sink routing, and active streams to explain silence.",
+      "format_and_latency": "Evaluate this audio output's sample specification and latency settings.",
+      "capture_state": "Is capture active on this audio input and what is blocking it if not?",
+      "stream_to_ma": "Trace how audio captured from this input reaches Music Assistant.",
+      "group_sync_drift": "Analyze what affects synchronization across the members of this group.",
+      "missing_member": "Are any speakers offline, released, or misaligned in this sync group?",
+      "source_setup": "Explain the current audio source mode status and what must be paired or selected next.",
+      "source_no_audio": "Diagnose why incoming audio from the source device is not playing in Music Assistant.",
+      "when_to_change": "Explain what this setting controls and when it should be changed from default.",
+      "side_effects": "Does changing this setting require a restart and what side effects should I expect?",
+      "remediation_steps": "Provide concise, safe step-by-step actions to resolve the active issues."
+    }
   }
 }

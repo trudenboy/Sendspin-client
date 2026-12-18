@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useNotificationStore } from '@/stores/notifications'
 import { issueToken, listTokens, revokeToken } from '@/api/auth'
 import { ApiError } from '@/api/client'
-import { SbButton } from '@/kit'
+import { SbBadge, SbButton } from '@/kit'
 import { Copy, Trash2 } from 'lucide-vue-next'
 import type { Schemas } from '@/api/client'
 
@@ -84,9 +84,12 @@ function when(value?: string | null) {
     </div>
 
     <ul v-if="tokens.length" class="mt-3 divide-y divide-border rounded-(--radius-card) border border-border">
-      <li v-for="tok in tokens" :key="tok.id ?? ''" class="flex items-center justify-between gap-3 px-3 py-2.5">
-        <div class="min-w-0">
-          <p class="truncate text-sm font-medium text-text-primary">{{ tok.label || tok.id }}</p>
+      <li v-for="tok in tokens" :key="tok.id ?? ''" class="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <p class="truncate text-sm font-medium text-text-primary">{{ tok.label || tok.id }}</p>
+            <SbBadge v-if="tok.mcp_profile && tok.mcp_profile !== 'disabled'" variant="neutral">MCP</SbBadge>
+          </div>
           <p class="text-xs text-text-secondary">
             {{ t('settings.parts.tokens.created', { when: when(tok.created) }) }} ·
             {{ t('settings.parts.tokens.lastUsed', { when: when(tok.last_used) }) }}

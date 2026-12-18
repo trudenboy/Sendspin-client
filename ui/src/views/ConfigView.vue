@@ -15,6 +15,7 @@ import {
   Archive,
   AudioLines,
   Bluetooth,
+  Bot,
   Download,
   FlaskConical,
   Home,
@@ -44,6 +45,8 @@ import SourceTargetSection from '@/components/settings/SourceTargetSection.vue'
 import LatencyAssistantSection from '@/components/settings/LatencyAssistantSection.vue'
 import AdaptersSection from '@/components/settings/AdaptersSection.vue'
 import HaStatusSection from '@/components/settings/HaStatusSection.vue'
+import AiProviderTestSection from '@/components/settings/AiProviderTestSection.vue'
+import McpConnectSection from '@/components/settings/McpConnectSection.vue'
 import AreaMapSection from '@/components/settings/AreaMapSection.vue'
 import PasswordSection from '@/components/settings/PasswordSection.vue'
 import TokensSection from '@/components/settings/TokensSection.vue'
@@ -64,6 +67,7 @@ const ICONS: Record<string, Component> = {
   experimental: FlaskConical,
   bluetooth: Bluetooth,
   home: Home,
+  mcp: Bot,
   shield: ShieldCheck,
   updates: Download,
   guidance: Lightbulb,
@@ -79,6 +83,8 @@ const PARTS: Record<SectionComponent, Component> = {
   latencyAssistant: LatencyAssistantSection,
   adapters: AdaptersSection,
   haStatus: HaStatusSection,
+  aiProviderTest: AiProviderTestSection,
+  mcpConnect: McpConnectSection,
   areaMap: AreaMapSection,
   password: PasswordSection,
   tokens: TokensSection,
@@ -276,6 +282,17 @@ onMounted(async () => {
     }
   }
 })
+
+watch(
+  () => route.hash,
+  async (hash) => {
+    const id = hash.replace(/^#settings-/, '')
+    if (id && SECTIONS.some((s) => s.id === id)) {
+      await nextTick()
+      jump(id)
+    }
+  },
+)
 </script>
 
 <template>
@@ -358,7 +375,7 @@ onMounted(async () => {
             <span class="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary-text">
               <component :is="ICONS[s.icon]" class="size-5" aria-hidden="true" />
             </span>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <h2 :id="`settings-${s.id}-title`" class="text-lg font-semibold leading-tight text-text-primary">
                   {{ t(`settings.sections.${s.id}.title`) }}

@@ -44,6 +44,8 @@ export interface FieldDef {
   placeholder?: string
   /** Hidden until "Show advanced settings" is on. */
   advanced?: boolean
+  /** Mark non-trivial fields that benefit from contextual AI help even when not advanced. */
+  complex?: boolean
   visible?: (config: ConfigDoc) => boolean
   /**
    * Toggle stays shown but cannot be switched on until this holds; the reason
@@ -64,6 +66,8 @@ export type SectionComponent =
   | 'latencyAssistant'
   | 'adapters'
   | 'haStatus'
+  | 'aiProviderTest'
+  | 'mcpConnect'
   | 'areaMap'
   | 'password'
   | 'tokens'
@@ -117,6 +121,9 @@ export function setPath(config: ConfigDoc, key: string, value: unknown): void {
 
 const haMode = (c: ConfigDoc) => getPath(c, 'HA_INTEGRATION.mode')
 const bruteForceOn = (c: ConfigDoc) => getPath(c, 'BRUTE_FORCE_PROTECTION') !== false
+const aiEnabled = (c: ConfigDoc) => getPath(c, 'AI_ENABLED') === true
+const aiExternalVisible = (c: ConfigDoc) =>
+  aiEnabled(c) && ['auto', 'openai_compatible'].includes(String(getPath(c, 'AI_PROVIDER') ?? 'auto'))
 
 const RAW_SECTIONS: readonly SectionDef[] = [
   {
@@ -157,8 +164,8 @@ const RAW_SECTIONS: readonly SectionDef[] = [
     id: 'audio',
     icon: 'audio',
     fields: [
-      { key: 'PULSE_LATENCY_MSEC', kind: 'number', step: 50, unit: 'ms' },
-      { key: 'PREFER_SBC_CODEC', kind: 'toggle' },
+      { key: 'PULSE_LATENCY_MSEC', kind: 'number', step: 50, unit: 'ms', complex: true },
+      { key: 'PREFER_SBC_CODEC', kind: 'toggle', complex: true },
       { key: 'DISABLE_PA_RESCUE_STREAMS', kind: 'toggle', advanced: true },
       { key: 'PULSE_SINK_RESET_ON_START', kind: 'toggle', advanced: true },
       { key: 'COMPENSATE_OUTPUT_LATENCY', kind: 'toggle', advanced: true },
@@ -170,10 +177,11 @@ const RAW_SECTIONS: readonly SectionDef[] = [
     icon: 'experimental',
     experimental: true,
     fields: [
-      { key: 'PLAYOUT_SYNC', kind: 'select' },
+      { key: 'PLAYOUT_SYNC', kind: 'select', complex: true },
       {
         key: 'EXPERIMENTAL_AIR_SENSOR',
         kind: 'toggle',
+        complex: true,
         enabledWhen: (c) => ['measure', 'loop'].includes(String(getPath(c, 'PLAYOUT_SYNC') ?? 'off')),
       },
       { key: 'PLAYOUT_DIAG', kind: 'toggle' },
@@ -206,6 +214,7 @@ const RAW_SECTIONS: readonly SectionDef[] = [
       {
         key: 'HA_INTEGRATION.mode',
         kind: 'select',
+        complex: true,
         // ``enabled`` predates the mode selector; the bridge still reads it.
         onChange: (value, set) => set('HA_INTEGRATION.enabled', value !== 'off'),
       },
@@ -242,6 +251,27 @@ const RAW_SECTIONS: readonly SectionDef[] = [
       { key: 'HA_CORE_URL', kind: 'text', placeholder: 'auto', advanced: true },
     ],
     after: ['areaMap'],
+  },
+  {
+    id: 'mcp',
+    icon: 'mcp',
+    experimental: true,
+    fields: [
+      { key: 'AI_ENABLED', kind: 'toggle' },
+      { key: 'AI_PROVIDER', kind: 'select', complex: true, visible: aiEnabled },
+      { key: 'AI_BASE_URL', kind: 'text', placeholder: 'http://localhost:11434/v1', visible: aiExternalVisible },
+      { key: 'AI_MODEL', kind: 'text', placeholder: 'llama3.2', visible: aiExternalVisible },
+      { key: 'AI_API_KEY', kind: 'password', visible: aiExternalVisible },
+      { key: 'AI_REDACT_NETWORK', kind: 'toggle', advanced: true, visible: aiEnabled },
+      { key: 'MCP_ENABLED', kind: 'toggle' },
+      {
+        key: 'MCP_HA_DISCOVERY_PROFILE',
+        kind: 'select',
+        complex: true,
+        visible: (c) => getPath(c, 'MCP_ENABLED') === true,
+      },
+    ],
+    after: ['aiProviderTest', 'mcpConnect'],
   },
   {
     id: 'security',
@@ -313,6 +343,8 @@ export const COMPONENT_SEARCH_TERMS: Readonly<Record<SectionComponent, readonly 
   latencyAssistant: ['sync', 'latency', 'calibration', 'delay', 'music assistant'],
   adapters: ['adapter', 'bluetooth', 'hci', 'mac', 'dongle', 'controller'],
   haStatus: ['home assistant', 'mqtt', 'mosquitto', 'rest', 'mdns', 'hacs', 'broker', 'integration'],
+  aiProviderTest: ['ai', 'llm', 'openai', 'endpoint', 'model', 'base url', 'api key', 'test'],
+  mcpConnect: ['mcp', 'model context protocol', 'ai', 'agent', 'llm', 'streamable http', 'json-rpc', 'assist', 'token', 'connect'],
   areaMap: ['area', 'room', 'zone', 'home assistant', 'lookup', 'map'],
   password: ['password', 'pass', 'login', 'authentication', 'security'],
   tokens: ['token', 'api', 'bearer', 'access', 'home assistant'],

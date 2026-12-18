@@ -20,6 +20,8 @@ dependencies = [
     # Signed session cookie for the SPA (Starlette SessionMiddleware).
     "itsdangerous==2.2.0",
     "python-multipart==0.0.32",
+    # Official Model Context Protocol SDK for the built-in /mcp endpoint.
+    "mcp==2.3.0",
     "dbus-fast==5.2.0",
     "pulsectl-asyncio==1.3.2",
     "music-assistant-client==1.10.0",
@@ -47,7 +49,7 @@ dependencies = [
 # Pin the project resolver used by contributors and CI to the same version as
 # Docker and pre-commit. The armv7 Docker fallback installs this version from
 # PyPI because the GHCR image manifest lacks linux/arm/v7.
-required-version = "==0.12.5"
+required-version = "==0.13.17"
 
 # The MA-compatible shim supplies the orjson API for transitive imports.
 exclude-dependencies = ["orjson"]

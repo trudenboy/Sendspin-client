@@ -326,6 +326,16 @@ def _delay_profiles_or_empty(raw: object) -> dict[str, DelayProfileSnapshot]:
     return out
 
 
+def _prewarm_state(raw: object) -> Literal["idle", "warming", "ready", "failed"]:
+    if raw == "warming":
+        return "warming"
+    if raw == "ready":
+        return "ready"
+    if raw == "failed":
+        return "failed"
+    return "idle"
+
+
 class DeviceTiming(ResponseModel):
     available: bool = False
     sampled_at: str | None = None
@@ -356,6 +366,7 @@ class DeviceTiming(ResponseModel):
     last_sync_error_ms: float | None = None
     last_reanchor_at: float | None = None
     delay_profiles: dict[str, DelayProfileSnapshot] = Field(default_factory=dict)
+    a2dp_prewarm_state: Literal["idle", "warming", "ready", "failed"] = "idle"
     latency_suggestion: LatencySuggestion
 
 
@@ -682,6 +693,7 @@ class Device(ResponseModel):
                 last_sync_error_ms=g("last_sync_error_ms"),
                 last_reanchor_at=g("last_reanchor_at"),
                 delay_profiles=_delay_profiles_or_empty(g("delay_profiles")),
+                a2dp_prewarm_state=_prewarm_state(g("a2dp_prewarm_state")),
                 latency_suggestion=LatencySuggestion(
                     suggested_static_delay_ms=g("suggested_static_delay_ms"),
                     source=g("latency_suggestion_source") or "unavailable",

@@ -13,8 +13,10 @@ import { ApiError } from '@/api/client'
 import { SbBadge, SbButton } from '@/kit'
 import SettingField from '@/components/settings/SettingField.vue'
 import SettingsRow from '@/components/settings/SettingsRow.vue'
+import DelayLiveTuner from '@/components/devices/DelayLiveTuner.vue'
 import { DEVICE_GROUPS } from '@/settings/device'
 import { technicalDetails } from '@/composables/useTechnicalDetails'
+import { evaluateCalibrationReadiness } from '@/utils/calibrationReadiness'
 import { signedMs } from '@/utils/deviceChips'
 import type { Device } from '@/api/types'
 
@@ -63,6 +65,16 @@ const inMeasurementMode = computed(() => Boolean(props.device.timing.playout?.me
 const isSilentForCalibration = computed(
   () => props.device.audio.muted || (typeof props.device.audio.volume === 'number' && props.device.audio.volume <= 0),
 )
+const readiness = computed(() => evaluateCalibrationReadiness(props.device))
+const readinessFactsText = computed(() => {
+  const f = readiness.value.facts
+  const parts: string[] = []
+  if (f.codec) parts.push(f.codec)
+  if (f.adapter) parts.push(f.adapter)
+  if (f.rssiDbm != null) parts.push(`${f.rssiDbm} dBm`)
+  if (f.paLatencyMs != null) parts.push(`PA ${f.paLatencyMs} ms`)
+  return parts.join(' · ')
+})
 
 /* The bridge's own suggestion (BlueZ delay report, codec defaults). */
 const suggestion = computed(() => props.device.timing.latency_suggestion)
@@ -212,6 +224,13 @@ async function onClearDelayProfiles() {
         >
           <SettingField v-if="!f.advanced" :field="f" i18n-base="settings.device" :read="read" :write="write" />
         </div>
+        <DelayLiveTuner
+          v-if="f.key === 'static_delay_ms'"
+          :device-id="device.id"
+          :delay-ms="device.audio.static_delay_ms"
+          :disabled="inMeasurementMode"
+          :playing="device.playback.playing"
+        />
       </template>
       <SettingsRow
         v-if="canSuggest"
@@ -230,6 +249,36 @@ async function onClearDelayProfiles() {
           {{ t('timing.maSync.open') }} ↗
         </SbButton>
       </SettingsRow>
+      <div
+        v-if="device.bluetooth != null || readiness.issues.length > 0 || inMeasurementMode"
+        data-testid="calibration-readiness"
+        class="space-y-1.5 py-2.5 text-xs"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-medium text-text-secondary">{{ t('timing.readiness.label') }}</span>
+            <SbBadge :tone="readiness.tone" size="sm" data-testid="calibration-readiness-badge">
+              {{ t(`timing.readiness.status.${readiness.tone}`) }}
+            </SbBadge>
+            <SbBadge
+              v-if="readiness.facts.prewarmState === 'warming' || (inMeasurementMode && readiness.facts.prewarmState === 'ready')"
+              :tone="readiness.facts.prewarmState === 'ready' ? 'success' : 'info'"
+              size="sm"
+              data-testid="calibration-prewarm-badge"
+            >
+              {{ t(`timing.readiness.prewarm.${readiness.facts.prewarmState}`) }}
+            </SbBadge>
+          </div>
+          <span v-if="readinessFactsText" class="text-text-tertiary tabular-nums">
+            {{ readinessFactsText }}
+          </span>
+        </div>
+        <ul v-if="readiness.issues.length" class="list-disc space-y-0.5 pl-4 text-text-secondary">
+          <li v-for="issue in readiness.issues" :key="issue.code">
+            {{ t(`timing.readiness.issues.${issue.code}`, issue.params ?? {}) }}
+          </li>
+        </ul>
+      </div>
       <p v-if="isSilentForCalibration" data-calibration-silent-hint class="py-2 text-xs text-warning-text">
         {{ t('timing.calibrationSilentHint') }}
       </p>

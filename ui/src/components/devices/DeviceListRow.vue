@@ -29,6 +29,7 @@ import {
   BatteryFull,
 } from 'lucide-vue-next'
 import SpeakerActionsMenu from './SpeakerActionsMenu.vue'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import SyncChip from './chips/SyncChip.vue'
 import SignalChip from './chips/SignalChip.vue'
 import GroupChip from './chips/GroupChip.vue'
@@ -381,7 +382,10 @@ function onTransport(command: 'play' | 'pause' | 'stop' | 'previous' | 'next') {
 
     <!-- Actions -->
     <td class="pl-2 pr-3 text-right" :class="compact ? 'py-1' : 'py-2'">
-      <SpeakerActionsMenu :device="device" />
+      <div class="inline-flex items-center justify-end gap-0.5">
+        <AskAiButton :entity="{ kind: 'player', id: device.id, label: device.name || device.id }" size="xs" />
+        <SpeakerActionsMenu :device="device" />
+      </div>
     </td>
   </tr>
   <tr

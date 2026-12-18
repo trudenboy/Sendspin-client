@@ -15,7 +15,7 @@ FROM ghcr.io/astral-sh/uv:0.13.17 AS uv-default
 # the same pinned uv version from its PyPI armv7 wheel instead.
 # Selected by passing --build-arg UV_STAGE=uv-armv7 in the release workflow.
 FROM python:3.13-slim AS uv-armv7
-RUN pip install --no-cache-dir --root-user-action=ignore "uv==0.12.5" && \
+RUN pip install --no-cache-dir --root-user-action=ignore "uv==0.13.17" && \
     cp "$(command -v uv)" /uv
 
 FROM ${UV_STAGE} AS uv-source

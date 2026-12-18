@@ -38,6 +38,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve entity contexts */
+        post: operations["assistant_context_api_v1_assistant_context_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/messages/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stream contextual AI assistant reply */
+        post: operations["assistant_stream_message_api_v1_assistant_messages_stream_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Clear in-memory assistant session */
+        delete: operations["assistant_delete_session_api_v1_assistant_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** AI assistant availability */
+        get: operations["assistant_status_api_v1_assistant_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test OpenAI-compatible endpoint */
+        post: operations["assistant_test_api_v1_assistant_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audio/cards/{name}/profile": {
         parameters: {
             query?: never;
@@ -300,7 +385,8 @@ export interface paths {
         delete: operations["revoke_token_api_v1_auth_tokens__token_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update token MCP profile */
+        patch: operations["update_token_profile_api_v1_auth_tokens__token_id__patch"];
         trace?: never;
     };
     "/api/v1/bluetooth/devices": {
@@ -1391,6 +1477,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/diagnostics/mcp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Built-in MCP server status and HA discovery */
+        get: operations["mcp_status_api_v1_diagnostics_mcp_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/diagnostics/onboarding": {
         parameters: {
             query?: never;
@@ -1470,6 +1573,74 @@ export interface paths {
         get: operations["timeline_csv_api_v1_diagnostics_timeline_csv_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/diagnostics/troubleshoot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Symptom-based troubleshooter context */
+        get: operations["troubleshoot_context_api_v1_diagnostics_troubleshoot_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/diagnostics/troubleshoot/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Home Assistant AI Task troubleshooting asynchronously */
+        post: operations["troubleshoot_ai_api_v1_diagnostics_troubleshoot_ai_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/diagnostics/troubleshoot/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply validated troubleshooter setting changes */
+        post: operations["troubleshoot_apply_api_v1_diagnostics_troubleshoot_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/diagnostics/troubleshoot/prompt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build a sanitized prompt for external LLM troubleshooting */
+        post: operations["troubleshoot_prompt_api_v1_diagnostics_troubleshoot_prompt_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2240,6 +2411,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AIPROVIDER
+         * @description AI backend selection for the contextual assistant.
+         * @enum {string}
+         */
+        AIPROVIDER: "auto" | "ha" | "openai_compatible" | "prompt_only";
         /** AUTHTOKEN */
         AUTHTOKEN: {
             /** Created */
@@ -2250,6 +2427,8 @@ export interface components {
             label?: string | null;
             /** Last Used */
             last_used?: string | null;
+            /** Mcp Profile */
+            mcp_profile?: string | null;
             /** Token Hash */
             token_hash?: string | null;
         } & {
@@ -2337,6 +2516,24 @@ export interface components {
              * @description AA_BB_CC_DD_EE_FF — audio sink names and D-Bus paths.
              */
             underscores: string;
+        };
+        /** AiProviderTestIn */
+        AiProviderTestIn: {
+            /** Api Key */
+            api_key?: string | null;
+            /** Base Url */
+            base_url?: string | null;
+            /** Model */
+            model?: string | null;
+        };
+        /** AiTroubleshootIn */
+        AiTroubleshootIn: {
+            /** Description */
+            description: string;
+            /** Device Id */
+            device_id?: string | null;
+            /** Entity Id */
+            entity_id?: string | null;
         };
         /**
          * AirSensorTiming
@@ -2454,6 +2651,46 @@ export interface components {
              */
             include_devices?: boolean;
         };
+        /** AssistantContextIn */
+        AssistantContextIn: {
+            /** Entities */
+            entities?: components["schemas"]["EntityRefIn"][];
+            /** Language */
+            language?: string | null;
+            /**
+             * Mode
+             * @default inspect
+             * @enum {string}
+             */
+            mode?: "inspect" | "chat";
+            /**
+             * Question
+             * @default
+             */
+            question?: string;
+        };
+        /** AssistantStreamIn */
+        AssistantStreamIn: {
+            /** Agent Id */
+            agent_id?: string | null;
+            /** Entities */
+            entities?: components["schemas"]["EntityRefIn"][];
+            /** Language */
+            language?: string | null;
+            /**
+             * Mode
+             * @default chat
+             * @enum {string}
+             */
+            mode?: "inspect" | "chat";
+            /**
+             * Question
+             * @default
+             */
+            question?: string;
+            /** Session Id */
+            session_id?: string | null;
+        };
         /**
          * AudioSection
          * @description The audio half of the read model: one list per entity kind.
@@ -2565,6 +2802,11 @@ export interface components {
         /** Bridge */
         Bridge: {
             /**
+             * Ai Enabled
+             * @default false
+             */
+            ai_enabled: boolean;
+            /**
              * Auth Enabled
              * @default false
              */
@@ -2608,6 +2850,11 @@ export interface components {
             ma_connected: boolean;
             /** Ma Web Url */
             ma_web_url: string | null;
+            /**
+             * Mcp Enabled
+             * @default false
+             */
+            mcp_enabled: boolean;
             /** Mock Runtime */
             mock_runtime: {
                 [key: string]: unknown;
@@ -2674,6 +2921,41 @@ export interface components {
          * @description Machine-readable schema for /config/config.json used by the Sendspin BT Bridge.
          */
         BridgeConfig: {
+            /**
+             * Ai Api Key
+             * @description Optional Bearer API key for the external OpenAI-compatible endpoint (stored privately and redacted on read).
+             * @default
+             */
+            AI_API_KEY?: string | null;
+            /**
+             * Ai Base Url
+             * @description Base URL of an OpenAI-compatible HTTP chat completions API (for example http://localhost:11434/v1).
+             * @default
+             */
+            AI_BASE_URL?: string | null;
+            /**
+             * Ai Enabled
+             * @description Enable experimental built-in AI assistant and Home Assistant AI troubleshooting (off by default).
+             * @default false
+             */
+            AI_ENABLED?: boolean | null;
+            /**
+             * Ai Model
+             * @description Model identifier requested from the OpenAI-compatible API.
+             * @default
+             */
+            AI_MODEL?: string | null;
+            /**
+             * @description Provider mode for the contextual AI assistant (auto prefers configured external endpoint, then Home Assistant AI, then prompt export).
+             * @default auto
+             */
+            AI_PROVIDER?: components["schemas"]["AIPROVIDER"] | null;
+            /**
+             * Ai Redact Network
+             * @description Mask MAC addresses, IPs, and URLs before sending entity context to an AI provider.
+             * @default true
+             */
+            AI_REDACT_NETWORK?: boolean | null;
             /**
              * Auth Enabled
              * @description Enable web UI password authentication.
@@ -2921,6 +3203,17 @@ export interface components {
              * @default
              */
             MA_USERNAME?: string | null;
+            /**
+             * Mcp Enabled
+             * @description Experimental (off by default): expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents.
+             * @default false
+             */
+            MCP_ENABLED?: boolean | null;
+            /**
+             * @description Capability profile granted to Home Assistant when MCP is announced via Supervisor discovery.
+             * @default control
+             */
+            MCP_HA_DISCOVERY_PROFILE?: components["schemas"]["MCPHAPROFILE"] | null;
             /**
              * Playout Diag
              * @description Playback clock diagnostics: let the audio sink provide its own clock so the log's Clock diag line also reports the sink's audio clock rate. Playback timing is unchanged. The SENDSPIN_PLAYOUT_DIAG environment variable overrides it.
@@ -4130,6 +4423,12 @@ export interface components {
         };
         /** DeviceTiming */
         DeviceTiming: {
+            /**
+             * A2Dp Prewarm State
+             * @default idle
+             * @enum {string}
+             */
+            a2dp_prewarm_state: "idle" | "warming" | "ready" | "failed";
             air_sensor: components["schemas"]["AirSensorTiming"] | null;
             /**
              * Available
@@ -4421,6 +4720,21 @@ export interface components {
              */
             volume: number | null;
         };
+        /** EntityRefIn */
+        EntityRefIn: {
+            /**
+             * Id
+             * @default
+             */
+            id?: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Label
+             * @default
+             */
+            label?: string;
+        };
         /**
          * Group
          * @description A Music Assistant sync group, or a solo speaker as a group of one (``id`` is null).
@@ -4706,6 +5020,11 @@ export interface components {
              * @enum {string}
              */
             field?: "static_delay_ms" | "required_lead_time_ms" | "min_buffer_ms";
+            /**
+             * Preview
+             * @default false
+             */
+            preview?: boolean;
             /** Recommendation Revision */
             recommendation_revision?: string | null;
             /**
@@ -4780,6 +5099,12 @@ export interface components {
              */
             level: "INFO" | "DEBUG";
         };
+        /**
+         * MCPHAPROFILE
+         * @description Capability profile granted to Home Assistant Supervisor discovery for /mcp.
+         * @enum {string}
+         */
+        MCPHAPROFILE: "read_only" | "control" | "troubleshoot";
         /** ManagementIn */
         ManagementIn: {
             /**
@@ -4886,6 +5211,12 @@ export interface components {
              * @default ha-custom-component
              */
             label?: string;
+            /**
+             * Mcp Profile
+             * @default disabled
+             * @enum {string}
+             */
+            mcp_profile?: "disabled" | "read_only" | "control" | "troubleshoot";
         };
         /** PairFailure */
         PairFailure: {
@@ -6136,6 +6467,14 @@ export interface components {
             /** Tokens */
             tokens: components["schemas"]["TokenRecord"][];
         };
+        /** TokenProfilePatch */
+        TokenProfilePatch: {
+            /**
+             * Mcp Profile
+             * @enum {string}
+             */
+            mcp_profile: "disabled" | "read_only" | "control" | "troubleshoot";
+        };
         /** TokenRecord */
         TokenRecord: {
             /** Created */
@@ -6146,6 +6485,12 @@ export interface components {
             label: string;
             /** Last Used */
             last_used?: string | null;
+            /**
+             * Mcp Profile
+             * @default disabled
+             * @enum {string}
+             */
+            mcp_profile?: "disabled" | "read_only" | "control" | "troubleshoot";
         };
         /** TokenSignIn */
         TokenSignIn: {
@@ -6235,6 +6580,50 @@ export interface components {
              * @description active | pending | idle
              */
             state: string | null;
+        };
+        /** TroubleshootApplyIn */
+        TroubleshootApplyIn: {
+            /** Changes */
+            changes: components["schemas"]["TroubleshootChangeIn"][];
+            /** Device Id */
+            device_id?: string | null;
+        };
+        /** TroubleshootApplyOut */
+        TroubleshootApplyOut: {
+            /** Applied */
+            applied: {
+                [key: string]: unknown;
+            }[];
+            /** Restart Needed */
+            restart_needed: boolean;
+        };
+        /** TroubleshootChangeIn */
+        TroubleshootChangeIn: {
+            /** Key */
+            key: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "bridge" | "device";
+            /** Value */
+            value: boolean | number | string;
+        };
+        /** TroubleshootPromptIn */
+        TroubleshootPromptIn: {
+            /** Description */
+            description: string;
+            /** Device Id */
+            device_id?: string | null;
+        };
+        /** TroubleshootPromptOut */
+        TroubleshootPromptOut: {
+            /** Char Count */
+            char_count: number;
+            /** Prompt */
+            prompt: string;
+            /** Redacted Count */
+            redacted_count: number;
         };
         /**
          * UPDATECHANNEL
@@ -6413,6 +6802,228 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PowerOut"];
+                };
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    assistant_context_api_v1_assistant_context_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantContextIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    assistant_stream_message_api_v1_assistant_messages_stream_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantStreamIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    assistant_delete_session_api_v1_assistant_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    assistant_status_api_v1_assistant_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    assistant_test_api_v1_assistant_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AiProviderTestIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Client error */
@@ -7094,6 +7705,52 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    update_token_profile_api_v1_auth_tokens__token_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenProfilePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenRecord"];
+                };
             };
             /** @description Client error */
             "4XX": {
@@ -10125,6 +10782,48 @@ export interface operations {
             };
         };
     };
+    mcp_status_api_v1_diagnostics_mcp_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     onboarding_api_v1_diagnostics_onboarding_get: {
         parameters: {
             query?: never;
@@ -10304,6 +11003,182 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    troubleshoot_context_api_v1_diagnostics_troubleshoot_get: {
+        parameters: {
+            query?: {
+                device_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    troubleshoot_ai_api_v1_diagnostics_troubleshoot_ai_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiTroubleshootIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    troubleshoot_apply_api_v1_diagnostics_troubleshoot_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TroubleshootApplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TroubleshootApplyOut"];
+                };
+            };
+            /** @description Client error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Server error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    troubleshoot_prompt_api_v1_diagnostics_troubleshoot_prompt_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TroubleshootPromptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TroubleshootPromptOut"];
+                };
             };
             /** @description Client error */
             "4XX": {

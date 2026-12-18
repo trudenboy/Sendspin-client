@@ -29,6 +29,11 @@ describe('bridge sync & EXPERIMENTAL_AIR_SENSOR settings', () => {
     expect(compensate.advanced).toBe(true)
     expect(audio.fields).toContain(compensate)
     expect(BRIDGE_FIELD_META.COMPENSATE_OUTPUT_LATENCY.default).toBe(true)
+
+    const mcp = SECTIONS.find((s) => s.id === 'mcp')!
+    expect(mcp.experimental).toBe(true)
+    expect(BRIDGE_FIELD_META.AI_ENABLED.default).toBe(false)
+    expect(BRIDGE_FIELD_META.MCP_ENABLED.default).toBe(false)
   })
 
   it.each([['en', en], ['ru', ru]])('has label and help in %s mentioning the requirements', (_l, m) => {

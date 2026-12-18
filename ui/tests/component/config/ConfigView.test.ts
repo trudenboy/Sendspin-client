@@ -37,6 +37,7 @@ vi.mock('@/components/settings/LatencyAssistantSection.vue', () => ({ default: {
 vi.mock('@/api/auth', () => ({
   listTokens: vi.fn().mockResolvedValue({ tokens: [] }),
   issueToken: vi.fn(),
+  updateTokenMcpProfile: vi.fn(),
   revokeToken: vi.fn(),
   setPassword: vi.fn(),
 }))
@@ -53,6 +54,23 @@ vi.mock('@/api/updates', () => ({
   getUpdateInfo: vi.fn().mockResolvedValue({ update_available: false }),
   startUpdateCheck: vi.fn(),
   applyUpdate: vi.fn(),
+}))
+vi.mock('@/api/diagnostics', () => ({
+  getMcpStatus: vi.fn().mockResolvedValue({
+    enabled: false,
+    endpoint: '/mcp',
+    port: 8080,
+    direct_url: 'http://192.168.1.10:8080/mcp',
+    internal_url: null,
+    is_ha_addon: false,
+    ingress_port_dynamic: false,
+    auth_required: false,
+    ha_discovery_profile: 'control',
+    ha_discovery: { announced: false, uuid: null, url: null, reason: 'not_ha_runtime', last_error: null },
+    profiles: ['read_only', 'control', 'troubleshoot'],
+    tool_counts: { read_only: 7, control: 13, troubleshoot: 14 },
+    active_tokens_count: 0,
+  }),
 }))
 vi.mock('@/api/status', () => ({ getStatus: vi.fn(), restartBridge: vi.fn().mockResolvedValue({}) }))
 const confirm = vi.hoisted(() => ({ confirmDialog: vi.fn() }))
@@ -98,11 +116,33 @@ describe('ConfigView (settings)', () => {
       'Bridge sync',
       'Bluetooth',
       'Home Assistant',
+      'MCP & AI agents',
       'Security',
       'Updates',
       'Guidance',
       'Backup',
     ])
+  })
+
+  it('keeps all MCP & AI configuration in the experimental MCP section, off by default until enabled', async () => {
+    const wDefault = await mountView(BASE)
+    const mcpDefault = wDefault.get('#settings-mcp')
+    expect(mcpDefault.get('[data-section-experimental]').text()).toBe('Experimental')
+    const defaultLabels = mcpDefault.findAll('label').map((l) => l.text())
+    expect(defaultLabels).toContain('AI assistant and troubleshooting')
+    expect(defaultLabels).toContain('Built-in MCP server')
+    expect(defaultLabels).not.toContain('AI assistant provider')
+    expect(defaultLabels).not.toContain('Home Assistant MCP access profile')
+
+    const w = await mountView({ ...BASE, AI_ENABLED: true, MCP_ENABLED: true })
+    const mcpLabels = w.get('#settings-mcp').findAll('label').map((l) => l.text())
+    const haLabels = w.get('#settings-homeAssistant').findAll('label').map((l) => l.text())
+    expect(mcpLabels).toContain('AI assistant and troubleshooting')
+    expect(mcpLabels).toContain('AI assistant provider')
+    expect(mcpLabels).toContain('Built-in MCP server')
+    expect(mcpLabels).toContain('Home Assistant MCP access profile')
+    expect(haLabels).not.toContain('Built-in MCP server')
+    expect(haLabels).not.toContain('Home Assistant MCP access profile')
   })
 
   it('shows experimental bridge sync controls in a dedicated badge-marked section and keeps output latency compensation in Audio', async () => {

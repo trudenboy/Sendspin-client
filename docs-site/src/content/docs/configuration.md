@@ -12,7 +12,7 @@ There are two main ways to manage settings:
 | Surface | Best for | Notes |
 |---|---|---|
 | **Web UI** | Day-to-day management of devices, adapters, Bluetooth inventory, auth, and runtime behavior | Works for Docker, LXC, and addon installs |
-| **HA addon Configuration tab** | Supervisor-managed addon options | Useful when you prefer HA-native editing or need to seed addon options outside the web UI |
+| **HA addon Configuration tab** | Startup options | Manage all other settings in the bridge web UI |
 
 ## Web UI configuration
 
@@ -85,7 +85,9 @@ The advanced device row also contains **Startup lead** (`required_lead_time_ms`)
 
 With the experimental air sensor on (**Settings → Audio → Air sensor (SBC speakers)**, `EXPERIMENTAL_AIR_SENSOR`, bridge restart required), the device's **Timing** panel also shows when the speaker's audio left over the air relative to its schedule, and, in `loop`, the sensor corrects the speaker once per stream start; the group sync wizard can measure and save the speaker's Bluetooth latency. Requirements, the panel's fields and calibration are described in [Bluetooth speakers › Air sensor](/bluetooth-speakers/#air-sensor-experimental).
 
-The Timing tab has one calibration path: **Tune with your group →** opens the group's sync tuning, where you tune by ear or measure with a microphone or phone. The per-speaker click track and microphone comparison that used to sit in this tab were removed; their API endpoints remain for other clients and are marked deprecated for the web UI in the OpenAPI document.
+Play rhythmic music in a group. In **Timing**, fine-tune compensation within a ±250 ms window in 1 ms steps. Press **+** if the speaker sounds late or **−** if it sounds early. Use **Revert** to restore the starting value.
+
+On the group card, choose **Tune by ear** to compare speakers, mute individual players or revert all adjustments. Before measuring in Music Assistant, check that the audio path is ready after A2DP pre-warming.
 
 ### Bluetooth tab
 
@@ -171,11 +173,18 @@ The footer is shared across tabs:
 - **Download** exports a share-safe timestamped JSON file with secrets such as `MA_API_TOKEN`, password hash, and secret key removed.
 - **Upload** imports a previously exported config and preserves the existing password hash, secret key, and stored MA token on the server.
 
+## Troubleshooting and AI
+
+Open the **Guided Troubleshooter** from Diagnostics or a speaker card. Select the whole bridge or one speaker, choose a symptom and review the suggested changes before applying them. The guided checks work with AI turned off.
+
+**Settings → MCP & AI agents** has two independent experimental features. Both are off by default.
+
+- **AI assistant** adds contextual questions to the dashboard. Choose Home Assistant AI, an OpenAI-compatible endpoint or prompt export only to prepare a prompt without calling a model.
+- **Built-in MCP server** exposes Streamable HTTP at `/mcp`. Save settings and open the connection wizard. The read-only profile is sufficient for status and logs.
+
 ## Home Assistant addon options
 
-![HA addon configuration panel with core options](/sendspin-bt-bridge/screenshots/screenshot-ha-addon-config.png)
-
-When running as a Home Assistant addon, the Supervisor exposes a native **Configuration** tab in HA.
+The Home Assistant **Configuration** tab contains only startup options. Supervisor assigns the Ingress port.
 
 Go to **Settings → Add-ons → Sendspin Bluetooth Bridge → Configuration**.
 
@@ -185,23 +194,12 @@ Core addon options include:
 |---|---|
 | **sendspin_server** | Hostname/IP of the Music Assistant server (no scheme prefix, no port, no path — just `192.168.1.11` or `ma.local`), or `auto` for mDNS |
 | **sendspin_port** | Sendspin WebSocket port — default `8927` matches Music Assistant's Sendspin provider. Legacy `9000` configs keep working; the bridge probes and auto-shifts if the configured port is closed |
-| **web_port** | Read but **not applied** in addon mode; Supervisor assigns the ingress port dynamically. Kept in the schema for legacy parity — you can leave it blank. |
 | **base_listen_port** | Starting port for auto-assigned device listeners |
 | **bridge_name** | Optional instance label appended to players |
 | **tz** | IANA timezone |
-| **bt_max_reconnect_fails** | Auto-disable threshold |
-| **auth_enabled** | Direct-listener auth toggle; HA addon mode still enforces HA auth regardless |
-| **volume_via_ma / mute_via_ma** | Route controls through MA to keep UI state aligned |
-| **update_channel** | In-app release-lane preference for update checks and warnings |
 | **log_level** | Base logging verbosity |
 
-Audio tuning (PulseAudio latency, codec preference, reconnect interval) and Music Assistant credentials are **web-UI settings** in the bridge itself; add-on options only cover what the bridge needs before its UI is reachable.
-
-![HA addon device and adapter lists plus device edit dialog](/sendspin-bt-bridge/screenshots/screenshot-ha-addon-config-bottom.png)
-
-![Home Assistant addon device edit dialog](/sendspin-bt-bridge/screenshots/screenshot-ha-addon-device-edit.png)
-
-The addon form also exposes the full **Bluetooth devices** and **Bluetooth adapters** structures. Older addon configs may still preserve a legacy `keepalive_silence` field during translation, but current runtime behavior is driven by `keepalive_interval`.
+Manage speakers, adapters, audio and Music Assistant credentials in the bridge web UI. These settings are stored in `config.json` and survive add-on restarts.
 
 ## Port and listener strategy
 
@@ -275,8 +273,8 @@ Use device-level overrides when:
 | `MA_AUTO_SILENT_AUTH` | boolean | Allow addon/Ingress pages to try silent HA-backed MA token creation on open |
 | `MA_ADDON_SLUG` | string | Slug of a Music Assistant add-on from a custom repository the bridge may sign in through (official and local add-ons need none) |
 | `MA_WEBSOCKET_MONITOR` | boolean | Live queue/now-playing monitor |
-| `VOLUME_VIA_MA` | boolean | Route volume changes through MA |
-| `MUTE_VIA_MA` | boolean | Route mute changes through MA |
+| `AI_ENABLED` | boolean | Experimental AI assistant, off by default |
+| `MCP_ENABLED` | boolean | Experimental MCP server, off by default |
 | `SMOOTH_RESTART` | boolean | Mute before restart and show restart progress |
 | `UPDATE_CHANNEL` | string | Update channel: `stable`, `rc`, or `beta` |
 | `AUTO_UPDATE` | boolean | Allow bridge-managed auto-update where supported |

@@ -2,14 +2,17 @@
 import { openExternal } from '@/utils/safeUrl'
 import { maAppUrl } from '@/utils/maUrl'
 import { speakerName } from '@/utils/speakerName'
-import { computed, onMounted, onUnmounted, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMaStore } from '@/stores/ma'
 import { useBridgeStore } from '@/stores/bridge'
 import { SbCard, SbBadge, SbButton, SbEmptyState } from '@/kit'
-import { ExternalLink } from 'lucide-vue-next'
+import { ExternalLink, SlidersHorizontal } from 'lucide-vue-next'
 import SpeakerMultipleIcon from '@/components/icons/SpeakerMultipleIcon.vue'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
+import GroupSyncTuneDrawer from './GroupSyncTuneDrawer.vue'
 import MaNowPlaying from './MaNowPlaying.vue'
+import type { Device, MaGroup } from '@/api/types'
 
 const { t } = useI18n()
 const ma = useMaStore()
@@ -55,6 +58,18 @@ async function discoverGroups() {
   await ma.refresh()
 }
 
+const tuningGroupId = ref<string | null>(null)
+const tuningGroup = computed(() => ma.groups.find((g) => g.id === tuningGroupId.value) ?? null)
+
+function bridgeDevicesForGroup(group: MaGroup): Device[] {
+  const memberIds = new Set(group.members.map((m) => m.id))
+  return (bridge.devices ?? []).filter(
+    (d) => d.music_assistant?.syncgroup_id === group.id || d.playback?.group?.id === group.id || memberIds.has(d.id),
+  )
+}
+
+const tuningDevices = computed(() => (tuningGroup.value ? bridgeDevicesForGroup(tuningGroup.value) : []))
+
 /** Playing members show green, members Music Assistant cannot reach amber. */
 function memberTone(member: { state?: string; available?: unknown }) {
   if (member.available === false) return 'warning'
@@ -85,6 +100,17 @@ onUnmounted(() => pending && clearTimeout(pending))
         <div class="flex items-center gap-3 px-4 pt-3">
           <SpeakerMultipleIcon class="size-5 shrink-0 text-text-secondary" aria-hidden="true" />
           <h2 class="min-w-0 flex-1 truncate font-medium text-text-primary">{{ group.name }}</h2>
+          <AskAiButton :entity="{ kind: 'sync_group', id: group.id, label: group.name }" size="xs" />
+          <SbButton
+            v-if="bridgeDevicesForGroup(group).length > 0"
+            variant="outline"
+            size="sm"
+            data-testid="group-tune-by-ear"
+            @click="tuningGroupId = group.id"
+          >
+            <SlidersHorizontal class="size-3.5" aria-hidden="true" />
+            {{ t('ma.groups.tuneByEar') }}
+          </SbButton>
           <SbButton v-if="maSyncUrl" variant="outline" size="sm" :aria-label="`${t('timing.maSync.open')}: ${group.name}`" @click="openMaSync">
             {{ t('timing.maSync.open') }} ↗
           </SbButton>
@@ -129,5 +155,12 @@ onUnmounted(() => pending && clearTimeout(pending))
         </SbButton>
       </template>
     </SbEmptyState>
+
+    <GroupSyncTuneDrawer
+      :model-value="tuningGroup !== null"
+      :group-name="tuningGroup?.name ?? ''"
+      :devices="tuningDevices"
+      @update:model-value="(open) => { if (!open) tuningGroupId = null }"
+    />
   </div>
 </template>

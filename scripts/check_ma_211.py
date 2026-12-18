@@ -1,4 +1,4 @@
-"""Compare the bridge's WS command shapes and media pins with a tagged MA server tree.
+"""Compare the bridge's WS command shapes and media pins with a MA server git ref or tag.
 
 Run with Python 3.14 (the MA server's Python version). No server code is executed.
 This static release check complements the loopback and live deployment tests.
@@ -57,13 +57,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repository", type=Path)
     parser.add_argument("--tag", default="2.11.0")
+    parser.add_argument("--ref", default="", help="Git ref/branch/commit to inspect instead of refs/tags/<tag>.")
     args = parser.parse_args()
 
     def git(*cmd: str) -> str:
         return subprocess.check_output(["git", "-C", str(args.repository), *cmd], text=True)
 
-    commit = git("rev-parse", "--verify", f"refs/tags/{args.tag}^{{commit}}").strip()
-    print(f"Music Assistant {args.tag} ({commit})")
+    target_label = args.ref or args.tag
+    target_spec = f"{args.ref}^{{commit}}" if args.ref else f"refs/tags/{args.tag}^{{commit}}"
+    commit = git("rev-parse", "--verify", target_spec).strip()
+    print(f"Music Assistant {target_label} ({commit})")
     manifest = json.loads(git("show", f"{commit}:music_assistant/providers/sendspin/manifest.json"))
     pins = (Path(__file__).resolve().parents[1] / "requirements.txt").read_text().splitlines()
     errors = []

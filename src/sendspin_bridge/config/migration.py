@@ -658,6 +658,9 @@ def _normalize_loaded_config(config: dict, *, defaults: Mapping[str, Any]) -> No
         "SENDSPIN_PLAYOUT_DEBUG",
         "SENDSPIN_AIR_DEBUG",
         "PLAYOUT_RATE",
+        "AI_ENABLED",
+        "AI_REDACT_NETWORK",
+        "MCP_ENABLED",
     ):
         _normalize_bool_setting(config, key, defaults=defaults)
 

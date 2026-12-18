@@ -520,6 +520,7 @@ class DeviceStatus:
     adapter_recovery_stage: str = "idle"
     adapter_recovery_result: str | None = None
     adapter_recovery_failure_reason: str | None = None
+    a2dp_prewarm_state: str = "idle"
     battery_level: int | None = None
     group_name: str | None = None
     group_id: str | None = None
@@ -776,6 +777,7 @@ class SendspinClient:
         self.min_buffer_ms = max(0, min(30000, int(min_buffer_ms)))
         self.measurement_mode: bool = False
         self._measurement_mode_timer: asyncio.TimerHandle | None = None
+        self._a2dp_prewarm_task: asyncio.Task[None] | None = None
 
         # Status tracking
         self.status = DeviceStatus(
@@ -3573,9 +3575,67 @@ class SendspinClient:
             logger.warning("[%s] Calibration tone failed: %s", self.player_name, exc)
             return False
 
+    async def _prewarm_a2dp_for_measurement(self) -> None:
+        """Warm the A2DP PulseAudio sink with silent PCM when MA calibration starts."""
+        if (
+            getattr(self, "backend_type", BLUETOOTH) == PULSE_SINK
+            or not self.bluetooth_sink_name
+            or not self.status.get("bluetooth_connected")
+        ):
+            return
+        if self.status.get("playing") or self.status.get("audio_streaming"):
+            self._update_status({"a2dp_prewarm_state": "ready"})
+            return
+        self._update_status({"a2dp_prewarm_state": "warming"})
+        proc: asyncio.subprocess.Process | None = None
+        try:
+            if self.status.get("bt_power_save"):
+                with contextlib.suppress(Exception):
+                    await self._exit_power_save()
+            silence = b"\x00" * (48000 * 2 * 2 * 3 // 2)
+            proc = await asyncio.create_subprocess_exec(
+                "paplay",
+                f"--device={self.bluetooth_sink_name}",
+                "--raw",
+                "--format=s16le",
+                "--rate=48000",
+                "--channels=2",
+                stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.DEVNULL,
+            )
+            if proc.stdin:
+                proc.stdin.write(silence)
+                await proc.stdin.drain()
+                proc.stdin.close()
+            await asyncio.wait_for(proc.wait(), timeout=4.0)
+            if proc.returncode == 0:
+                self._update_status({"a2dp_prewarm_state": "ready"})
+                logger.info("[%s] A2DP sink pre-warmed for measurement mode", self.player_name)
+            else:
+                self._update_status({"a2dp_prewarm_state": "failed"})
+                logger.debug("[%s] A2DP pre-warm exited with code %s", self.player_name, proc.returncode)
+        except asyncio.CancelledError:
+            if proc is not None and proc.returncode is None:
+                with contextlib.suppress(ProcessLookupError):
+                    proc.kill()
+                with contextlib.suppress(Exception):
+                    await proc.wait()
+            self._update_status({"a2dp_prewarm_state": "idle"})
+            raise
+        except Exception as exc:
+            if proc is not None and proc.returncode is None:
+                with contextlib.suppress(ProcessLookupError):
+                    proc.kill()
+                with contextlib.suppress(Exception):
+                    await proc.wait()
+            self._update_status({"a2dp_prewarm_state": "failed"})
+            logger.debug("[%s] A2DP pre-warm failed: %s", self.player_name, exc)
+
     async def set_measurement_mode(self, enabled: bool, *, ttl_s: float | None = None) -> None:
         """Freeze rate/jump actuation and extend warm-hold during MA calibration / Room Correction."""
         flag = bool(enabled)
+        was_enabled = bool(getattr(self, "measurement_mode", False))
         timer = getattr(self, "_measurement_mode_timer", None)
         if timer is not None:
             timer.cancel()
@@ -3591,6 +3651,23 @@ class SendspinClient:
                         description=f"measurement mode TTL expire ({self.player_name})",
                     ),
                 )
+        prewarm_task = getattr(self, "_a2dp_prewarm_task", None)
+        if flag and not was_enabled:
+            if prewarm_task is not None and not prewarm_task.done():
+                prewarm_task.cancel()
+            if (
+                getattr(self, "backend_type", BLUETOOTH) != PULSE_SINK
+                and self.bluetooth_sink_name
+                and self.status.get("bluetooth_connected")
+            ):
+                with contextlib.suppress(RuntimeError):
+                    loop = asyncio.get_running_loop()
+                    self._a2dp_prewarm_task = loop.create_task(self._prewarm_a2dp_for_measurement())
+        elif not flag:
+            if prewarm_task is not None and not prewarm_task.done():
+                prewarm_task.cancel()
+            self._a2dp_prewarm_task = None
+            self._update_status({"a2dp_prewarm_state": "idle"})
         if self.is_running():
             try:
                 await self.send_command(SetMeasurementMode(enabled=flag))
@@ -3603,6 +3680,10 @@ class SendspinClient:
         if timer is not None:
             timer.cancel()
             self._measurement_mode_timer = None
+        prewarm_task = getattr(self, "_a2dp_prewarm_task", None)
+        if prewarm_task is not None and not prewarm_task.done():
+            prewarm_task.cancel()
+        self._a2dp_prewarm_task = None
         await self._flush_persist_timers()
         # Flag the upcoming death as expected so the death-handler does NOT
         # populate ``last_error`` or emit the "exited unexpectedly" log.  Only

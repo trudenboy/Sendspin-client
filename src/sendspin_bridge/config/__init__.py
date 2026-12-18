@@ -48,7 +48,7 @@ from sendspin_bridge.config.network import (  # noqa: F401
     resolve_web_port,
 )
 
-VERSION = "3.4.0-rc.5"
+VERSION = "3.5.0-beta.13"
 BUILD_DATE = "2026-12-18"
 _RUNTIME_VERSION_REF_RE = re.compile(r"^v?\d+\.\d+\.\d+(?:-(?:rc|beta)\.\d+)?$")
 
@@ -124,6 +124,7 @@ SENSITIVE_CONFIG_KEYS = frozenset(
         "MA_API_TOKEN",
         "MA_ACCESS_TOKEN",
         "MA_REFRESH_TOKEN",
+        "AI_API_KEY",
         # AUTH_TOKENS persists hashes only, but the list as a whole is
         # security-sensitive — bug-report dumps must mask it.
         "AUTH_TOKENS",
