@@ -2,6 +2,9 @@ import re
 import tomllib
 from pathlib import Path
 
+from packaging.requirements import Requirement
+from packaging.specifiers import SpecifierSet
+
 
 def test_dockerfile_installs_bridge_package_in_builder():
     """Post-uv migration: the bridge package ships via the builder's
@@ -128,17 +131,21 @@ def test_dockerfile_installs_requirements_without_sendspin_package():
     assert "SENDSPIN_VERSION" not in dockerfile
 
 
-def test_render_demo_pins_aiosendspin_without_sendspin():
+def test_render_demo_matches_runtime_and_builds_spa():
     root = Path(__file__).resolve().parents[2]
-    pyproject = tomllib.loads((root / "pyproject.toml").read_text())
-    runtime = pyproject["project"]["dependencies"]
-    aiosendspin = next(requirement for requirement in runtime if requirement.startswith("aiosendspin=="))
-    demo = (root / "requirements-demo.txt").read_text()
-    render = (root / "render.yaml").read_text()
+    project = tomllib.loads((root / "pyproject.toml").read_text())["project"]
+    excluded = {"PyGObject", "bluetooth-auto-recovery", "btsocket"}
+    expected = {dep for dep in project["dependencies"] if Requirement(dep).name not in excluded}
+    lines = (root / "requirements-demo.txt").read_text().splitlines()
+    assert {line for line in lines if line and not line.startswith("#")} == expected
 
-    assert not re.search(r"^sendspin(?:\[.*\])?[=<>~]", demo, re.MULTILINE)
-    assert aiosendspin in demo
-    assert "pip install --no-deps sendspin" not in render
+    render = (root / "render.yaml").read_text()
+    python_version = re.search(r'key: PYTHON_VERSION\s+value: "([\d.]+)"', render)
+    assert python_version and python_version[1] in SpecifierSet(project["requires-python"])
+    assert "cd ui" in render
+    assert "npm ci" in render
+    assert "npm run build" in render
+    assert "pip install -r requirements-demo.txt" in render
 
 
 def test_ci_verifies_locked_dev_tool_versions():
