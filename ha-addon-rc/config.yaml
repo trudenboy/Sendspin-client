@@ -1,6 +1,6 @@
 ---
 name: "Sendspin Bluetooth Bridge (RC)"
-version: "3.4.0-rc.5"
+version: "3.5.0-rc.1"
 slug: "sendspin_bt_bridge_rc"
 description: "Bridge Music Assistant Sendspin protocol to Bluetooth speakers (RC channel)"
 url: "https://github.com/trudenboy/sendspin-bt-bridge"
@@ -29,6 +29,8 @@ audio: true
 # means "we'd like it if it's installed", not "we require it".
 services:
   - mqtt:want
+discovery:
+  - mcp
 apparmor: true
 init: false
 ingress: true

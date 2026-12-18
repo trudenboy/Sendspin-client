@@ -7,58 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.4.0-rc.5] - 2026-12-18
+## [3.5.0-rc.1] - 2026-12-18
 
 ### Added
 
-- Saved per-path Bluetooth delay profiles by codec, sample rate, and adapter, and added a diagnostic notice when the active Bluetooth transport path or air sensor state diverges from the calibrated delay.
-- Added a saved Bluetooth path delay profiles view with one-click reset inside each speaker's timing details, plus advanced per-speaker overrides for forcing SBC, preferred Sendspin audio format, and bind IP address.
-
-### Fixed
-
-- Verified actual Bluetooth link disconnection when releasing a speaker from its adapter and surfaced operation-scoped release status instead of masking failures with a generic error ([#630](https://github.com/trudenboy/sendspin-bt-bridge/issues/630)).
-- Stabilized the source audio line-sense protocol integration test.
-
-## [3.4.0-rc.4] - 2026-12-17
-
-### Added
-
-- Added Portuguese, Hebrew (RTL), Hindi, Sinhala, and Tamil translations for the web interface, Home Assistant integration, and add-on options.
-- Added advanced Web UI settings for diagnostics and deployment overrides previously configurable only through environment variables (audio sink retry count, strict SSRF protection, Home Assistant Core URL override, PipeWire capture node override, playout debug logs, air-sensor debug logs, and dynamic sink rate control).
+- Use the Guided Troubleshooter from Diagnostics or a speaker card to check symptoms, review suggested fixes and export a redacted prompt.
+- Fine-tune a speaker by ear in 1 ms steps within a ±250 ms window. From the group card, adjust several speakers, mute individual players or revert all changes.
+- The bridge now prepares the Bluetooth audio path automatically for Music Assistant calibration and shows when it is ready for measurement.
+- The experimental AI Assistant and built-in MCP server are both off by default. Enable either in Settings to ask contextual questions or connect an agent with a chosen access profile.
 
 ### Changed
 
-- Moved experimental bridge-level playback sync settings (playout sync, SBC air sensor, and playback clock diagnostics) into a dedicated Experimental "Bridge sync" section, off by default, and hid per-speaker playout sync overrides when bridge playout sync is disabled.
-- Trimmed Home Assistant add-on options to the minimal startup set (`sendspin_server`, `sendspin_port`, `base_listen_port`, `bridge_name`, `tz`, `log_level`) and switched add-on startup translation to non-destructive merging so all Web UI settings survive add-on restarts.
-- Added clear add-on hints in the Web UI on all startup fields controlled by the Home Assistant add-on options tab.
-
-### Removed
-
-- Removed the obsolete smooth-restart toggle from the Web UI and configuration schema.
+- Speaker cards now start in compact view. The interface offers 16 languages. Some new labels still appear in English outside the English and Russian interfaces.
 
 ### Fixed
 
-- Aligned the per-speaker headset profile (call mode) switch default in the Web UI with the backend behavior so the switch accurately shows enabled when unset.
-- Resolved Home Assistant Core's configured port and TLS scheme from Supervisor so Web UI login and Music Assistant authentication keep working when Home Assistant uses a custom port or HTTPS ([#624](https://github.com/trudenboy/sendspin-bt-bridge/issues/624)).
-
-## [3.4.0-rc.3] - 2026-12-17
-
-### Added
-
-- Added Arabic (RTL) translation for the web interface.
-
-### Fixed
-
-- Kept the air-offset bias frozen across lock losses and intermediate adjustments during an active Music Assistant Sendspin calibration session, and synced calibration mode when players are newly added.
-
-## [3.4.0-rc.2] - 2026-12-17
-
-### Fixed
-
-- Recovery checklist now recognizes active Sendspin transports for connected speakers instead of reporting them as inactive ([#620](https://github.com/trudenboy/sendspin-bt-bridge/issues/620)).
-- Short audio clips and TTS announcements now flush trailing decoder frames and finish draining buffered audio on natural stream end instead of cutting off the final word, while mid-track pause and stop remain immediate ([#616](https://github.com/trudenboy/sendspin-bt-bridge/issues/616)).
-- Cached the Home Assistant Supervisor ingress port after startup so Web UI requests no longer repeatedly query Supervisor or stall worker threads.
-- Deferred Music Assistant startup and reconnect unmute synchronization until the speaker connects and its Music Assistant player ID is accepted, preventing rejected commands on newly paired speakers in Music Assistant 2.11.
+- The bridge checks that the Bluetooth link has disconnected before reporting a successful speaker release (#630).
+- Home Assistant Ingress now forwards MCP requests correctly. Wide settings such as trusted proxies have more room for editing.
 
 ## [3.4.0-rc.1] - 2026-12-17
 
