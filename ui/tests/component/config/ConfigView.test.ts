@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { setActivePinia, createPinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/i18n/locales/en.json'
+import { useAssistantStore } from '@/stores/assistant'
 import ConfigView from '@/views/ConfigView.vue'
 import { getConfig, saveConfig } from '@/api/config'
 import { setTechnicalDetails } from '@/composables/useTechnicalDetails'
@@ -103,6 +104,19 @@ describe('ConfigView (settings)', () => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
     localStorage.clear()
+  })
+
+  it('opens Ask AI for the selected section or complex setting only when enabled', async () => {
+    const disabled = await mountView({ ...BASE, AI_ENABLED: false })
+    expect(disabled.find('[data-ask-ai]').exists()).toBe(false)
+    disabled.unmount()
+    const w = await mountView({ ...BASE, AI_ENABLED: true })
+    const open = vi.spyOn(useAssistantStore(), 'openForEntity').mockResolvedValue(undefined)
+    expect(w.findAll('section header [data-ask-ai]')).toHaveLength(w.findAll('section h2').length)
+    await w.get('#settings-audio header [data-ask-ai]').trigger('click')
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ kind: 'setting', id: 'section:audio' }))
+    await w.get('#settings-bridgeSync [data-ask-ai][aria-label*="Playout sync"]').trigger('click')
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ kind: 'setting', id: 'PLAYOUT_SYNC' }))
   })
 
   it('shows every section, named after what it does', async () => {

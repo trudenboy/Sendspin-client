@@ -140,6 +140,8 @@ mkdir -p /config
 if [[ ! -f /config/config.json ]]; then
   cat > /config/config.json <<'EOF'
 {
+  "AI_ENABLED": true,
+  "MCP_ENABLED": true,
   "SENDSPIN_SERVER": "auto",
   "BLUETOOTH_DEVICES": [],
   "TZ": "UTC"

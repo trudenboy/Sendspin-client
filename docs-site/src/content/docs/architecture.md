@@ -81,7 +81,7 @@ Music Assistant calibrates acoustic delay. The optional playout engine compares 
 
 ## Access and deployment
 
-Standalone deployments expose the web listener. The add-on uses Supervisor Ingress. Browser writes use CSRF tokens. Scripts can authenticate with bridge bearer tokens. Optional AI and MCP services are disabled by default. The Home Assistant integration uses dedicated compatibility routes.
+Standalone deployments expose the web listener. The add-on uses Supervisor Ingress. Browser writes use CSRF tokens. Scripts can authenticate with bridge bearer tokens. New installations enable AI and MCP. Upgrades preserve existing settings. The Home Assistant integration uses dedicated compatibility routes.
 
 ## Source map
 

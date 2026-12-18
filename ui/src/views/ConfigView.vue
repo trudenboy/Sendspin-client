@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import { useTheme } from '@/composables/useTheme'
 import { technicalDetails, setTechnicalDetails } from '@/composables/useTechnicalDetails'
 import { speakerName } from '@/utils/speakerName'
@@ -389,6 +390,10 @@ watch(
                 {{ t('settings.appliesAfterRestart') }}
               </p>
             </div>
+            <AskAiButton
+              :entity="{ kind: 'setting', id: `section:${s.id}`, label: t(`settings.sections.${s.id}.title`) }"
+              size="sm"
+            />
           </header>
           <p v-if="embedded && HA_OWNED[s.id]" class="px-4 py-4 text-sm text-text-primary sm:px-5" :data-embedded-note="s.id">
             {{ t(HA_OWNED[s.id]!) }}

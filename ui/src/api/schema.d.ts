@@ -2935,7 +2935,7 @@ export interface components {
             AI_BASE_URL?: string | null;
             /**
              * Ai Enabled
-             * @description Enable experimental built-in AI assistant and Home Assistant AI troubleshooting (off by default).
+             * @description Enable experimental built-in AI assistant and Home Assistant AI troubleshooting.
              * @default false
              */
             AI_ENABLED?: boolean | null;
@@ -3205,7 +3205,7 @@ export interface components {
             MA_USERNAME?: string | null;
             /**
              * Mcp Enabled
-             * @description Experimental (off by default): expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents.
+             * @description Experimental: expose a built-in Model Context Protocol (MCP) server at /mcp for Home Assistant Assist and AI agents.
              * @default false
              */
             MCP_ENABLED?: boolean | null;

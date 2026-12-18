@@ -2,6 +2,7 @@
 import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { SbToggle } from '@/kit'
+import AskAiButton from '@/components/assistant/AskAiButton.vue'
 import SettingsRow from './SettingsRow.vue'
 import TimezoneInput from './TimezoneInput.vue'
 import { getPath, type FieldDef } from '@/settings/layout'
@@ -119,6 +120,9 @@ const inputClass =
 
 <template>
   <SettingsRow :label="label" :help="help" :for="id" :help-id="helpId" :wide="field.kind === 'list'" :changed="changed">
+    <template v-if="field.complex" #label-extra>
+      <AskAiButton :entity="{ kind: 'setting', id: field.key, label }" size="xs" />
+    </template>
     <SbToggle
       v-if="field.kind === 'toggle'"
       :id="id"

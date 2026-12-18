@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-18
+
+### Added
+
+- Ask AI about a settings section or a complex option directly from its label. The assistant receives the selected settings and their defaults.
+
+### Changed
+
+- New installations enable the AI assistant and MCP server. Upgrades preserve previous choices, including when older configurations omit these options. With authentication off, MCP allows read-only access without a token.
+- The demo starts with all experimental controls enabled, including bridge sync, audio diagnostics and Bluetooth recovery.
+
+### Fixed
+
+- Completed the remaining translations for all 16 interface languages, including troubleshooting, group timing, Ask AI and MCP setup.
+- Restored the web demo build with the current server dependencies and dashboard.
+
 ## [3.5.0] - 2026-12-18
 
 ### Added

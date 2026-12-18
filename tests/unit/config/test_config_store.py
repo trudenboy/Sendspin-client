@@ -159,3 +159,20 @@ def test_replace_returns_the_previous_contents_for_diffing(store):
     previous = store.replace({"BRIDGE_NAME": "New"}, preserve=[])
 
     assert previous["BRIDGE_NAME"] == "Old"
+
+
+def test_assistant_defaults_only_on_first_install(store, monkeypatch):
+    from sendspin_bridge import config
+
+    monkeypatch.setattr(config, "CONFIG_FILE", store.path)
+    for load in (store.load, config.load_config):
+        fresh = load()
+        assert fresh["AI_ENABLED"] and fresh["MCP_ENABLED"]
+    config.update_config(lambda cfg: cfg.update(BRIDGE_NAME="New"))
+    assert config.load_config()["AI_ENABLED"] and store.load()["MCP_ENABLED"]
+    for existing in ({}, {"AI_ENABLED": False, "MCP_ENABLED": True}):
+        store.write(existing)
+        for load in (store.load, config.load_config):
+            saved = load()
+            assert saved["AI_ENABLED"] is False
+            assert saved["MCP_ENABLED"] is existing.get("MCP_ENABLED", False)

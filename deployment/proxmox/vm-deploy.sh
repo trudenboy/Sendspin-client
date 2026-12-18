@@ -96,6 +96,8 @@ if [[ "$CONFIG_EXISTS" == "no" ]]; then
   msg "Creating minimal config.json..."
   $SSH_CMD "cat > ${CONFIG_DIR}/config.json" << 'CONFIG_EOF'
 {
+  "AI_ENABLED": true,
+  "MCP_ENABLED": true,
   "SENDSPIN_SERVER": "auto",
   "SENDSPIN_PORT": 9000,
   "BLUETOOTH_DEVICES": [],

@@ -291,3 +291,17 @@ def test_entity_context_section_keys_exist_in_bridge_config():
     stale = {sec: [k for k in keys if k not in bridge_fields] for sec, keys in _SECTION_KEYS.items()}
     stale = {sec: keys for sec, keys in stale.items() if keys}
     assert stale == {}
+
+
+def test_home_assistant_section_exposes_mode_without_mqtt_credentials():
+    bundle = build_entity_context(
+        EntityRef(kind="setting", id="section:homeAssistant"),
+        bridge_status={},
+        config={"HA_INTEGRATION": {"mode": "mqtt", "mqtt": {"password": "private-password"}}},
+        diagnostics={},
+        inventory=None,
+        source_status=None,
+        schema_properties={},
+    )
+    assert bundle.state["fields"]["HA_INTEGRATION.mode"]["value"] == "mqtt"
+    assert "private-password" not in str(bundle.state)

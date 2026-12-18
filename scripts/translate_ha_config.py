@@ -184,12 +184,16 @@ def main() -> None:
     # Previous config.json (best effort: a missing / malformed file is fine).
     # Start from a deep copy of *existing* so any Web UI setting outside the
     # minimal HA add-on bootstrap options survives every restart untouched.
+    from sendspin_bridge.config.model import new_install_settings
+
     existing: dict = {}
     try:
         with open(CONFIG_FILE) as f:
             loaded = json.load(f)
         if isinstance(loaded, dict):
             existing = loaded
+    except FileNotFoundError:
+        existing = new_install_settings()
     except Exception as exc:
         logger.warning("Skipping preservation of existing config settings: %s", exc)
 

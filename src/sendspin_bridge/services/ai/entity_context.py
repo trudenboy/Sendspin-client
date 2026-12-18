@@ -90,7 +90,7 @@ _SECTION_KEYS: Final[dict[str, tuple[str, ...]]] = {
         "EXPERIMENTAL_PA_MODULE_RELOAD",
         "EXPERIMENTAL_ADAPTER_AUTO_RECOVERY",
     ),
-    "homeAssistant": ("HA_INTEGRATION", "HA_AREA_NAME_ASSIST_ENABLED", "HA_CORE_URL"),
+    "homeAssistant": ("HA_INTEGRATION.mode", "HA_AREA_NAME_ASSIST_ENABLED", "HA_CORE_URL"),
     "mcp": (
         "AI_ENABLED",
         "AI_PROVIDER",
@@ -124,6 +124,7 @@ _SECTION_CAPABILITIES: Final[dict[str, list[str]]] = {
     "security": ["configure_password", "manage_api_tokens", "configure_trusted_proxies"],
     "updates": ["check_for_updates", "select_update_channel"],
     "guidance": ["configure_guidance_verbosity"],
+    "backup": ["export_configuration", "restore_configuration"],
 }
 
 _QUICK_PROMPTS_BY_KIND: Final[dict[str, tuple[str, ...]]] = {
