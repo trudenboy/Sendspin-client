@@ -2369,6 +2369,10 @@
         "summary": "ブリッジはスピーカーなしで起動しました。config.json は変更されず、古いファイルのままです。エラー: {error}。バグレポートを送信してください。",
         "title": "設定をこのバージョンにアップデートできませんでした"
       },
+      "delay_profile_mismatch": {
+        "summary": "キャリブレーション後にアクティブな Bluetooth 経路が変更されました（{detail}）。再キャリブレーションするかスピーカーの遅延を確認してください。",
+        "title": "{device}: Bluetooth 遅延のキャリブレーションが古い可能性があります"
+      },
       "disconnected": {
         "summary": "スピーカーの電源を入れるか再接続してください。 | {devices} の電源を入れるか再接続してください。",
         "summary_error": "{error}",

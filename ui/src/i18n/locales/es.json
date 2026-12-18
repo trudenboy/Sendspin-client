@@ -2369,6 +2369,10 @@
         "summary": "El puente se inició sin altavoces. config.json quedó intacto y sigue siendo el archivo anterior. Error: {error}. Envía un informe de error.",
         "title": "No se pudo actualizar la configuración a esta versión"
       },
+      "delay_profile_mismatch": {
+        "summary": "La ruta Bluetooth activa cambió desde la calibración ({detail}). Vuelve a calibrar o verifica el retardo del altavoz.",
+        "title": "{device}: la calibración del retardo Bluetooth podría estar desactualizada"
+      },
       "disconnected": {
         "summary": "Enciende el altavoz o vuelve a conectarlo. | Enciende o vuelve a conectar {devices}.",
         "summary_error": "{error}",

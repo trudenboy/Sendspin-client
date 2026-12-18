@@ -190,6 +190,7 @@ class PlayerState(BaseModel):
     released: bool | None = None
     released_by: str | None = None
     air_host_offset: dict[str, Any] | None = None
+    delay_profiles: dict[str, Any] | None = None
 
 
 def legacy_device_to_player(device: dict[str, Any], *, existing_id: str | None = None) -> dict[str, Any]:
@@ -390,6 +391,190 @@ def record_air_host_offset(
         "updated_at": now_iso,
     }
     return valid_air_host_offset_map(valid)
+
+
+DELAY_PROFILE_MAX_ENTRIES = 16
+DELAY_PROFILE_MAX_SAMPLES = 5
+DELAY_PROFILE_MAX_MS = 5000.0
+
+
+def delay_profile_key(codec: str | None, rate: int | None, adapter: str | None) -> str | None:
+    """Canonical key ``"{codec}:{rate}:{adapter}"`` (rate ``0`` when transport rate is unavailable)."""
+    if not isinstance(codec, str):
+        return None
+    clean_codec = codec.strip().lower()
+    clean_adapter = normalize_mac(adapter)
+    if not clean_codec or not clean_adapter:
+        return None
+    clean_rate = rate if isinstance(rate, int) and not isinstance(rate, bool) and rate > 0 else 0
+    return f"{clean_codec}:{clean_rate}:{clean_adapter}"
+
+
+def _parse_delay_profile_key(key: object) -> tuple[str, int, str] | None:
+    if not isinstance(key, str):
+        return None
+    parts = key.split(":", 2)
+    if len(parts) != 3:
+        return None
+    codec_part, rate_part, adapter_part = parts
+    clean_codec = codec_part.strip().lower()
+    clean_adapter = normalize_mac(adapter_part)
+    try:
+        rate_val = int(rate_part)
+    except ValueError:
+        return None
+    if not clean_codec or rate_val < 0 or not clean_adapter:
+        return None
+    return clean_codec, rate_val, clean_adapter
+
+
+def valid_delay_profile_map(raw: object) -> dict[str, dict[str, Any]]:
+    """Validate per-path Bluetooth delay profiles stored in ``PLAYER_STATE``."""
+    if not isinstance(raw, dict):
+        return {}
+    cleaned: dict[str, dict[str, Any]] = {}
+    for key, entry in raw.items():
+        parsed = _parse_delay_profile_key(key)
+        if parsed is None or not isinstance(entry, dict):
+            continue
+        clean_codec, clean_rate, clean_adapter = parsed
+        canonical_key = f"{clean_codec}:{clean_rate}:{clean_adapter}"
+        raw_delay = entry.get("static_delay_ms")
+        if isinstance(raw_delay, bool) or not isinstance(raw_delay, (int, float)) or not math.isfinite(raw_delay):
+            continue
+        if not 0.0 <= float(raw_delay) <= DELAY_PROFILE_MAX_MS:
+            continue
+        raw_samples = entry.get("samples")
+        samples: list[float] = []
+        if isinstance(raw_samples, list):
+            samples = [
+                round(float(v), 1)
+                for v in raw_samples
+                if isinstance(v, (int, float))
+                and not isinstance(v, bool)
+                and math.isfinite(v)
+                and 0.0 <= float(v) <= DELAY_PROFILE_MAX_MS
+            ][-DELAY_PROFILE_MAX_SAMPLES:]
+        if not samples:
+            samples = [round(float(raw_delay), 1)]
+        avdtp_raw = entry.get("avdtp_reported_ms")
+        avdtp_ms = (
+            round(float(avdtp_raw), 1)
+            if isinstance(avdtp_raw, (int, float))
+            and not isinstance(avdtp_raw, bool)
+            and math.isfinite(avdtp_raw)
+            and 0.0 <= float(avdtp_raw) <= DELAY_PROFILE_MAX_MS
+            else None
+        )
+        air_offset_raw = entry.get("air_host_offset_ms")
+        air_offset_ms = (
+            round(float(air_offset_raw), 3)
+            if isinstance(air_offset_raw, (int, float))
+            and not isinstance(air_offset_raw, bool)
+            and math.isfinite(air_offset_raw)
+            else None
+        )
+        cleaned[canonical_key] = {
+            "static_delay_ms": round(float(raw_delay), 1),
+            "samples": samples,
+            "source": str(entry.get("source") or "music_assistant"),
+            "codec": clean_codec,
+            "sample_rate": clean_rate,
+            "adapter": clean_adapter,
+            "avdtp_reported_ms": avdtp_ms,
+            "air_sensor_active": bool(entry.get("air_sensor_active", False)),
+            "air_host_offset_ms": air_offset_ms,
+            "updated_at": str(entry.get("updated_at") or ""),
+        }
+    if len(cleaned) > DELAY_PROFILE_MAX_ENTRIES:
+        newest = sorted(cleaned.keys(), key=lambda k: _updated_at(cleaned[k]), reverse=True)[:DELAY_PROFILE_MAX_ENTRIES]
+        cleaned = {k: cleaned[k] for k in newest}
+    return cleaned
+
+
+def resolve_delay_profile(
+    state_entry: Mapping[str, Any] | None, codec: str | None, rate: int | None, adapter: str | None
+) -> dict[str, Any] | None:
+    """Return the cached delay profile for ``(codec, rate, adapter)`` if available."""
+    if not isinstance(state_entry, Mapping):
+        return None
+    profiles = valid_delay_profile_map(state_entry.get("delay_profiles"))
+    if not profiles:
+        return None
+    key_str = delay_profile_key(codec, rate, adapter)
+    if key_str is None:
+        return None
+    if key_str in profiles:
+        return dict(profiles[key_str])
+    parsed = _parse_delay_profile_key(key_str)
+    if parsed is None:
+        return None
+    clean_codec, clean_rate, clean_adapter = parsed
+    if clean_rate > 0:
+        fallback_zero = profiles.get(f"{clean_codec}:0:{clean_adapter}")
+        return dict(fallback_zero) if fallback_zero is not None else None
+    matches = [
+        entry
+        for entry in profiles.values()
+        if entry.get("codec") == clean_codec and entry.get("adapter") == clean_adapter
+    ]
+    if not matches:
+        return None
+    matches.sort(key=_updated_at, reverse=True)
+    return dict(matches[0])
+
+
+def record_delay_profile(
+    raw_map: object,
+    *,
+    codec: str | None,
+    rate: int | None,
+    adapter: str | None,
+    static_delay_ms: float,
+    source: str,
+    avdtp_reported_ms: float | None = None,
+    air_sensor_active: bool = False,
+    air_host_offset_ms: float | None = None,
+    updated_at: str | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Record or update a calibrated delay profile for one Bluetooth path."""
+    valid = valid_delay_profile_map(raw_map)
+    key_str = delay_profile_key(codec, rate, adapter)
+    if key_str is None:
+        return valid
+    if isinstance(static_delay_ms, bool) or not isinstance(static_delay_ms, (int, float)):
+        return valid
+    delay_val = float(static_delay_ms)
+    if not math.isfinite(delay_val) or not 0.0 <= delay_val <= DELAY_PROFILE_MAX_MS:
+        return valid
+    parsed = _parse_delay_profile_key(key_str)
+    assert parsed is not None
+    clean_codec, clean_rate, clean_adapter = parsed
+    rounded_delay = round(delay_val, 1)
+    prev_samples = list(valid[key_str]["samples"]) if key_str in valid else []
+    samples = [*prev_samples, rounded_delay][-DELAY_PROFILE_MAX_SAMPLES:]
+    now_iso = updated_at or datetime.now(UTC).isoformat(timespec="seconds")
+    valid[key_str] = {
+        "static_delay_ms": rounded_delay,
+        "samples": samples,
+        "source": str(source or "music_assistant"),
+        "codec": clean_codec,
+        "sample_rate": clean_rate,
+        "adapter": clean_adapter,
+        "avdtp_reported_ms": round(float(avdtp_reported_ms), 1)
+        if isinstance(avdtp_reported_ms, (int, float))
+        and not isinstance(avdtp_reported_ms, bool)
+        and math.isfinite(avdtp_reported_ms)
+        else None,
+        "air_sensor_active": bool(air_sensor_active),
+        "air_host_offset_ms": round(float(air_host_offset_ms), 3)
+        if isinstance(air_host_offset_ms, (int, float))
+        and not isinstance(air_host_offset_ms, bool)
+        and math.isfinite(air_host_offset_ms)
+        else None,
+        "updated_at": now_iso,
+    }
+    return valid_delay_profile_map(valid)
 
 
 def supported_actions_for(backend_type: str) -> list[str]:

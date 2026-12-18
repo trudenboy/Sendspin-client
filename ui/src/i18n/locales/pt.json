@@ -2369,6 +2369,10 @@
         "summary": "A bridge iniciou sem caixas de som. config.json não foi alterado e continua sendo o arquivo antigo. Erro: {error}. Envie um relatório de erro.",
         "title": "Não foi possível atualizar a configuração para esta versão"
       },
+      "delay_profile_mismatch": {
+        "summary": "O caminho Bluetooth ativo mudou desde a calibração ({detail}). Recalibre ou verifique o atraso da caixa de som.",
+        "title": "{device}: a calibração de atraso Bluetooth pode estar desatualizada"
+      },
       "disconnected": {
         "summary": "Ligue a caixa de som ou reconecte-a. | Ligue ou reconecte {devices}.",
         "summary_error": "{error}",

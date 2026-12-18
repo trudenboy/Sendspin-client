@@ -2369,6 +2369,10 @@
         "summary": "The bridge started without speakers. config.json was left untouched and is still the old file. Error: {error}. Please send a bug report.",
         "title": "The configuration could not be updated to this version"
       },
+      "delay_profile_mismatch": {
+        "summary": "The active Bluetooth path changed since calibration ({detail}). Re-calibrate or verify speaker timing.",
+        "title": "{device}: Bluetooth delay calibration may be stale"
+      },
       "disconnected": {
         "summary": "Power on the speaker or reconnect it. | Power on or reconnect {devices}.",
         "summary_error": "{error}",

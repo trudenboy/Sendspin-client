@@ -2369,6 +2369,10 @@
         "summary": "Die Bridge startete ohne Lautsprecher. config.json blieb unberührt und ist weiterhin die alte Datei. Fehler: {error}. Bitte sende einen Fehlerbericht.",
         "title": "Die Konfiguration konnte nicht auf diese Version aktualisiert werden"
       },
+      "delay_profile_mismatch": {
+        "summary": "Der aktive Bluetooth-Pfad hat sich seit der Kalibrierung geändert ({detail}). Kalibriere neu oder prüfe die Lautsprecherverzögerung.",
+        "title": "{device}: Bluetooth-Verzögerungskalibrierung ist möglicherweise veraltet"
+      },
       "disconnected": {
         "summary": "Schalte den Lautsprecher ein oder verbinde ihn neu. | Schalte {devices} ein oder verbinde sie neu.",
         "summary_error": "{error}",

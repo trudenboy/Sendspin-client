@@ -25,6 +25,71 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 _CALIBRATION_MEASUREMENT_TTL_S = 600.0
+_PROFILE_CALIBRATED_SOURCES = frozenset(
+    {
+        "group_sync",
+        "manual",
+        "manual_calibration",
+        "microphone_calibration",
+        "music_assistant",
+        "recommendation",
+    }
+)
+
+
+def _capture_path_context(host: Any) -> dict[str, Any]:
+    """Snapshot the live Bluetooth/air-sensor path fields without touching I/O."""
+    from sendspin_bridge.config.players import normalize_mac
+
+    status = getattr(host, "status", None)
+    status_dict = status if isinstance(status, dict) else {}
+    raw_air_sensor = status_dict.get("air_sensor")
+    air_sensor: dict[str, Any] = raw_air_sensor if isinstance(raw_air_sensor, dict) else {}
+    raw_playout = status_dict.get("playout")
+    playout: dict[str, Any] = raw_playout if isinstance(raw_playout, dict) else {}
+    bt_mgr = getattr(host, "bt_manager", None)
+
+    raw_codec = air_sensor.get("codec") or status_dict.get("bt_codec_name") or status_dict.get("bt_codec")
+    codec = str(raw_codec).strip().lower() if isinstance(raw_codec, str) and raw_codec.strip() else None
+
+    raw_rate = air_sensor.get("rate") or status_dict.get("bt_sample_rate")
+    rate = raw_rate if isinstance(raw_rate, int) and not isinstance(raw_rate, bool) and raw_rate > 0 else None
+
+    raw_adapter = (
+        air_sensor.get("adapter")
+        or (getattr(bt_mgr, "effective_adapter_mac", None) if bt_mgr is not None else None)
+        or (getattr(bt_mgr, "adapter_mac", None) if bt_mgr is not None else None)
+        or status_dict.get("bt_adapter_mac")
+    )
+    adapter = normalize_mac(raw_adapter) or None
+
+    raw_avdtp = status_dict.get("bt_reported_delay_ms")
+    avdtp_reported_ms = (
+        float(raw_avdtp)
+        if isinstance(raw_avdtp, (int, float)) and not isinstance(raw_avdtp, bool) and math.isfinite(raw_avdtp)
+        else None
+    )
+    air_sensor_active = bool(
+        playout.get("air_bias_state") in ("seeded", "active") or air_sensor.get("state") == "locked"
+    )
+    air_host = playout.get("air_host_offset")
+    air_host_offset_ms = (
+        float(air_host["offset_ms"])
+        if isinstance(air_host, dict)
+        and isinstance(air_host.get("offset_ms"), (int, float))
+        and not isinstance(air_host.get("offset_ms"), bool)
+        and math.isfinite(air_host["offset_ms"])
+        else None
+    )
+    return {
+        "codec": codec,
+        "rate": rate,
+        "adapter": adapter,
+        "avdtp_reported_ms": avdtp_reported_ms,
+        "air_sensor_active": air_sensor_active,
+        "air_host_offset_ms": air_host_offset_ms,
+    }
+
 
 FIELDS = frozenset({"static_delay_ms", "required_lead_time_ms", "min_buffer_ms"})
 _COMMANDS = {
@@ -104,13 +169,87 @@ class SpeakerTiming:
             return self._write_epoch
 
     def _persist_current(
-        self, epoch: int, field: str, value: int, source: str, codec: str | None, *, set_at: str | None = None
+        self,
+        epoch: int,
+        field: str,
+        value: int,
+        source: str,
+        codec: str | None,
+        *,
+        set_at: str | None = None,
+        path_ctx: dict[str, Any] | None = None,
     ) -> None:
         from sendspin_bridge.config import config_lock
 
         with self._write_lock, config_lock:
             if field != "static_delay_ms" or epoch == self._current_epoch():
                 self._persist(field, value, source, codec, set_at=set_at)
+                if (
+                    self._persist_adapter is None
+                    and field == "static_delay_ms"
+                    and source in _PROFILE_CALIBRATED_SOURCES
+                    and path_ctx is not None
+                ):
+                    config_id = getattr(self.host, "config_id", None)
+                    eff_codec = codec or path_ctx.get("codec")
+                    eff_adapter = path_ctx.get("adapter")
+                    if config_id and eff_codec and eff_adapter:
+                        from sendspin_bridge import config
+
+                        config.save_player_delay_profile(
+                            str(config_id),
+                            codec=eff_codec,
+                            rate=path_ctx.get("rate"),
+                            adapter=eff_adapter,
+                            static_delay_ms=float(value),
+                            source=source,
+                            avdtp_reported_ms=path_ctx.get("avdtp_reported_ms"),
+                            air_sensor_active=bool(path_ctx.get("air_sensor_active")),
+                            air_host_offset_ms=path_ctx.get("air_host_offset_ms"),
+                        )
+
+    def _record_host_calibrated_profile(
+        self,
+        *,
+        value: int,
+        source: str,
+        codec: str | None,
+        path_ctx: dict[str, Any],
+        set_at: str | None,
+    ) -> None:
+        eff_codec = codec or path_ctx.get("codec")
+        eff_rate = path_ctx.get("rate")
+        eff_adapter = path_ctx.get("adapter")
+        updated_at = set_at or datetime.now(timezone.utc).isoformat(timespec="seconds")
+        snapshot = {
+            "static_delay_ms": float(value),
+            "source": source,
+            "codec": eff_codec,
+            "sample_rate": eff_rate if isinstance(eff_rate, int) else 0,
+            "adapter": eff_adapter,
+            "avdtp_reported_ms": path_ctx.get("avdtp_reported_ms"),
+            "air_sensor_active": bool(path_ctx.get("air_sensor_active")),
+            "air_host_offset_ms": path_ctx.get("air_host_offset_ms"),
+            "updated_at": updated_at,
+        }
+        if source in _PROFILE_CALIBRATED_SOURCES:
+            self.host._last_calibrated_profile = snapshot
+            if eff_codec and eff_adapter:
+                from sendspin_bridge.config.players import record_delay_profile
+
+                existing = getattr(self.host, "delay_profiles_map", None)
+                self.host.delay_profiles_map = record_delay_profile(
+                    existing,
+                    codec=eff_codec,
+                    rate=eff_rate,
+                    adapter=eff_adapter,
+                    static_delay_ms=float(value),
+                    source=source,
+                    avdtp_reported_ms=path_ctx.get("avdtp_reported_ms"),
+                    air_sensor_active=bool(path_ctx.get("air_sensor_active")),
+                    air_host_offset_ms=path_ctx.get("air_host_offset_ms"),
+                    updated_at=updated_at,
+                )
 
     def _check(self) -> None:
         if self._busy is not None and self._busy():
@@ -189,17 +328,36 @@ class SpeakerTiming:
             if self.host.status.get(field) != round(number):
                 raise UseCaseError(409, "timing_changed", "Music Assistant changed the delay during this operation")
             return round(number)
+        path_ctx: dict[str, Any] | None = None
         if field == "static_delay_ms":
             self.invalidate_pending_writes()
+            path_ctx = _capture_path_context(self.host)
+            codec = codec or path_ctx.get("codec")
+            calibrated_at = datetime.now(timezone.utc).isoformat()
             self.host._update_status(
                 {
                     "static_delay_source": source,
                     "static_delay_codec": codec,
-                    "static_delay_calibrated_at": datetime.now(timezone.utc).isoformat(),
+                    "static_delay_calibrated_at": calibrated_at,
                 }
             )
+            self._record_host_calibrated_profile(
+                value=round(number),
+                source=source,
+                codec=codec,
+                path_ctx=path_ctx,
+                set_at=calibrated_at,
+            )
         try:
-            await asyncio.to_thread(self._persist_current, self._current_epoch(), field, round(number), source, codec)
+            await asyncio.to_thread(
+                self._persist_current,
+                self._current_epoch(),
+                field,
+                round(number),
+                source,
+                codec,
+                path_ctx=path_ctx,
+            )
         except (OSError, ValueError) as exc:
             raise UseCaseError(
                 500,
@@ -343,20 +501,41 @@ class SpeakerTiming:
         self._apply_observed_status_and_persist(value, set_at, epoch)
 
     def _apply_observed_status_and_persist(self, value: float, set_at: str, epoch: int) -> None:
+        path_ctx = _capture_path_context(self.host)
+        codec = path_ctx.get("codec")
+        rounded = round(value)
         self.host._update_status(
             {
-                "static_delay_ms": round(value),
+                "static_delay_ms": rounded,
                 "static_delay_source": "music_assistant",
                 "static_delay_calibrated_at": set_at,
-                "static_delay_codec": None,
+                "static_delay_codec": codec,
             }
         )
-        save = functools.partial(self._persist_observed, set_at=set_at, epoch=epoch)
+        self._record_host_calibrated_profile(
+            value=rounded,
+            source="music_assistant",
+            codec=codec,
+            path_ctx=path_ctx,
+            set_at=set_at,
+        )
+        save = functools.partial(self._persist_observed, set_at=set_at, epoch=epoch, path_ctx=path_ctx)
         owner = str(getattr(self.host, "config_id", None) or getattr(self.host, "player_id", ""))
-        self.host._schedule_persist("static_delay", save, owner, round(value))
+        self.host._schedule_persist("static_delay", save, owner, rounded)
 
-    def _persist_observed(self, _owner: str, value: int, *, set_at: str, epoch: int) -> None:
-        self._persist_current(epoch, "static_delay_ms", value, "music_assistant", None, set_at=set_at)
+    def _persist_observed(
+        self, _owner: str, value: int, *, set_at: str, epoch: int, path_ctx: dict[str, Any] | None = None
+    ) -> None:
+        codec = path_ctx.get("codec") if isinstance(path_ctx, dict) else None
+        self._persist_current(
+            epoch,
+            "static_delay_ms",
+            value,
+            "music_assistant",
+            codec,
+            set_at=set_at,
+            path_ctx=path_ctx,
+        )
 
 
 def timing_for(host: Any) -> SpeakerTiming:

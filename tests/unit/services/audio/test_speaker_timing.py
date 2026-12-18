@@ -194,3 +194,39 @@ async def test_observe_server_zero_persists_when_calibration_is_inactive():
     assert host.status["static_delay_ms"] == 0
     assert measurement_calls == []
     assert saved == [("static_delay_ms", 0, "music_assistant", None)]
+
+
+async def test_speaker_timing_captures_active_codec_and_delay_profile_on_observe_and_change():
+    import asyncio
+    from types import SimpleNamespace
+
+    host = speaker()
+    host.player_id = "spk-prof"
+    host.bt_manager = SimpleNamespace(effective_adapter_mac="c0:fb:f9:62:d7:d6")
+    host.status.update(
+        {
+            "bt_codec_name": "SBC",
+            "bt_reported_delay_ms": 128.0,
+            "air_sensor": {"state": "locked", "codec": "sbc", "rate": 44100, "adapter": "C0:FB:F9:62:D7:D6"},
+            "playout": {"air_bias_state": "active", "air_host_offset": {"offset_ms": 12.5}},
+        }
+    )
+    saved = []
+    host._schedule_persist = lambda _key, save, identity, value: save(identity, value)
+    owner = SpeakerTiming(host, persist=lambda *args: saved.append(args), busy=lambda: False)
+
+    owner.observe_server(145)
+    await asyncio.sleep(0)
+
+    assert host.status["static_delay_codec"] == "sbc"
+    assert saved[-1] == ("static_delay_ms", 145, "music_assistant", "sbc")
+    profile = host.delay_profiles_map["sbc:44100:C0:FB:F9:62:D7:D6"]
+    assert profile["static_delay_ms"] == 145.0
+    assert profile["avdtp_reported_ms"] == 128.0
+    assert profile["air_sensor_active"] is True
+    assert profile["air_host_offset_ms"] == 12.5
+
+    await owner.change("static_delay_ms", 160, source="manual")
+    assert host.status["static_delay_codec"] == "sbc"
+    assert saved[-1] == ("static_delay_ms", 160, "manual", "sbc")
+    assert host.delay_profiles_map["sbc:44100:C0:FB:F9:62:D7:D6"]["static_delay_ms"] == 160.0

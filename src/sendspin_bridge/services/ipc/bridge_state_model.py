@@ -154,6 +154,7 @@ def build_normalized_device_state(device: Any) -> NormalizedDeviceState:
             "host_sink_suspends": facts.host_sink_suspends,
             "air_sensor": facts.air_sensor,
             "playout": facts.playout,
+            "delay_profile_mismatch": facts.delay_profile_mismatch,
         },
         transport={
             "daemon_connected": bool(_obj_get(device, "server_connected", False)),
