@@ -67,21 +67,21 @@ Home Assistant packaging now uses the **installed add-on track** as the only rea
 
 | Concept | What it means | How it changes |
 |---|---|---|
-| **Installed add-on track** | The actual add-on variant installed from the HA store (`stable`, `RC`, or `Beta`). This determines the add-on slug, branding, default ingress port, default player listen-port base, startup policy, and update lane. | Install or switch the matching add-on variant in the HA store. |
+| **Installed add-on track** | The actual add-on variant installed from the HA store (`stable`, `RC`, or `Beta`). This determines the add-on slug, branding, default player listen-port base, startup policy, and update lane. | Install or switch the matching add-on variant in the HA store. |
 | **Bridge UI indication** | The bridge web UI shows which track is installed and explains how updates work for that track. | Read-only indication; switching tracks still happens in the HA store. |
 
 ### Published add-on variants
 
-| Track | Repository directory | Add-on slug | Default ingress | Default player port base | Startup default |
+| Track | Repository directory | Add-on slug | Ingress | Default player port base | Startup default |
 |---|---|---|---|---|---|
-| **Stable** | `ha-addon/` | `sendspin_bt_bridge` | `8080` | `8928` | `auto` |
-| **RC** | generated `ha-addon-rc/` | `sendspin_bt_bridge_rc` | `8081` | `9028` | `manual` |
-| **Beta** | generated `ha-addon-beta/` | `sendspin_bt_bridge_beta` | `8082` | `9128` | `manual` |
+| **Stable** | `ha-addon/` | `sendspin_bt_bridge` | Automatic | `8928` | `auto` |
+| **RC** | generated `ha-addon-rc/` | `sendspin_bt_bridge_rc` | Automatic | `9028` | `manual` |
+| **Beta** | generated `ha-addon-beta/` | `sendspin_bt_bridge_beta` | Automatic | `9128` | `manual` |
 
 Important:
 
 - this checked-in `ha-addon/` directory is the **stable** source surface; prerelease variants are generated into `ha-addon-rc/` and `ha-addon-beta/`
-- stable / RC / Beta variants can run side by side on one HAOS host because they use different default HA ingress ports and different default player listen-port ranges
+- stable / RC / Beta variants can run side by side on one HAOS host because they use different default HA ingress ports assigned by Supervisor and distinct player listen-port ranges
 - stable starts automatically after host boot; RC/Beta default to manual start so prerelease builds stay opt-in
 - do **not** configure the same Bluetooth speaker in more than one variant at the same time
 - do **not** let multiple variants manage the same Bluetooth adapter unless you intentionally isolate devices and ports
@@ -94,11 +94,10 @@ Important:
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `sendspin_server` | string | `auto` | Hostname or IP of the Music Assistant server. `auto` uses mDNS discovery (recommended). |
-| `sendspin_port` | port | `9000` | WebSocket port exposed by the MA Sendspin provider. Only change if you run multiple MA instances or use a custom port. |
+| `sendspin_port` | port | `8927` | WebSocket port exposed by the MA Sendspin provider. Only change if you run multiple MA instances or use a custom port. |
 | `base_listen_port` | port | _(track default)_ | Optional starting port for auto-assigned Sendspin player listeners. Defaults are `8928` (stable), `9028` (RC), and `9128` (beta). |
 | `bridge_name` | string | _(empty)_ | Custom name for this bridge instance. When empty the system hostname is used automatically. |
 | `tz` | string | _(empty)_ | IANA timezone (e.g. `Europe/London`, `America/New_York`). Leave empty to inherit the Home Assistant system timezone. |
-| `bt_max_reconnect_fails` | int | `0` | Maximum consecutive reconnect attempts before giving up. `0` means unlimited (keep retrying forever). |
 | `log_level` | list | `info` | Logging verbosity: `info` or `debug`. Use `debug` when troubleshooting. |
 
 Audio tuning (PulseAudio latency, codec preference, reconnect interval) and Music Assistant credentials are managed in the bridge's web UI: add-on options set the bridge up before its UI is reachable.
@@ -118,21 +117,8 @@ you update the addon.
 
 ### Bluetooth adapters
 
-```yaml
-bluetooth_adapters:
-  - id: "hci0"
-    name: "Built-in Adapter"
-```
-
-Optional—leave empty for automatic detection. Only needed when you have
-multiple Bluetooth adapters and want to assign specific speakers to specific
-adapters.
-
-| Field | Required | Type | Description |
-|---|---|---|---|
-| `id` | **yes** | string | Adapter identifier (`hci0`, `hci1`, etc.). |
-| `mac` | no | string | MAC address of the adapter (for display purposes). |
-| `name` | no | string | Friendly name shown in the web UI. |
+The bridge detects adapters automatically. To assign a speaker to a specific
+adapter, edit the speaker in the bridge web interface.
 
 ## Port strategy and addon tracks
 
@@ -146,15 +132,15 @@ appropriate update instructions.
 
 When multiple addon variants are installed on the same HAOS host, they use different default ports to reduce collisions:
 
-| Track | Default ingress / web port | Default base listen port |
+| Track | Ingress port | Default base listen port |
 |---|---|---|
-| Stable | `8080` | `8928` |
-| RC | `8081` | `9028` |
-| Beta | `8082` | `9128` |
+| Stable | Automatic | `8928` |
+| RC | Automatic | `9028` |
+| Beta | Automatic | `9128` |
 
 ### Manual port overrides
 
-- The Home Assistant Ingress web UI port is fixed by the installed addon track: `8080` (stable), `8081` (RC), `8082` (beta). You cannot remap the Ingress port from addon config.
+- Supervisor assigns the Home Assistant Ingress port dynamically. You cannot remap the Ingress port from addon config.
 - Leave `base_listen_port` empty unless you need to shift the whole device-port range for this addon instance.
 - Use per-device `listen_port` only for targeted exceptions.
 
